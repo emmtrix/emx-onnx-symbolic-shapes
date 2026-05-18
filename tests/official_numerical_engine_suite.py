@@ -22,6 +22,9 @@ EXPECTED_RESULTS_PATH = (
 NUMPY_EXPECTED_RESULTS_PATH = (
     Path(__file__).resolve().parent / "data" / "test_numpy_engine_expected.json"
 )
+C_EXPECTED_RESULTS_PATH = (
+    Path(__file__).resolve().parent / "data" / "test_c_engine_expected.json"
+)
 STATUS_PAGE_PATH = (
     Path(__file__).resolve().parent.parent / "docs" / "test-engine-status.md"
 )
