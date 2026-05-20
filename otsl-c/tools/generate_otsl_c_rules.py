@@ -365,8 +365,7 @@ def _compile_shape_value_expr(
     if isinstance(expr, Identifier):
         return (
             [
-                f"OtslInferredShape {var_name};",
-                f"otsl_shape_init(&{var_name});",
+                f"OtslInferredShape {var_name} = {{0}};",
                 "if (!otsl_expression_shape_from_shape(value_map, "
                 f"{_input_var(expr.name)}, &{var_name})) {{",
                 "    return 0;",
@@ -378,7 +377,7 @@ def _compile_shape_value_expr(
         )
     literal_dims = _literal_shape_dims(expr)
     if literal_dims is not None:
-        lines = [f"OtslInferredShape {var_name};", f"otsl_shape_init(&{var_name});"]
+        lines = [f"OtslInferredShape {var_name} = {{0}};"]
         input_names = tuple(
             dict.fromkeys(input_name for _, _, input_name in literal_dims if input_name)
         )
@@ -406,8 +405,7 @@ def _compile_shape_value_expr(
             return None
         return (
             [
-                f"OtslInferredShape {var_name};",
-                f"otsl_shape_init(&{var_name});",
+                f"OtslInferredShape {var_name} = {{0}};",
                 "if (!otsl_expression_shape_from_shape(value_map, "
                 f"{_input_var(input_name)}, &{var_name})) {{",
                 "    return 0;",
@@ -430,8 +428,7 @@ def _compile_shape_value_expr(
         lines.extend(right_lines)
         lines.extend(
             [
-                f"OtslInferredShape {var_name};",
-                f"otsl_shape_init(&{var_name});",
+                f"OtslInferredShape {var_name} = {{0}};",
                 "if (!otsl_expression_shape_from_broadcast("
                 f"&{var_name}, &{left_var}, &{right_var}, value_map->allocator)) {{",
                 f"    otsl_shape_destroy_contents(&{right_var}, value_map->allocator);",
@@ -452,8 +449,7 @@ def _compile_shape_value_expr(
         lines = list(arg_lines)
         lines.extend(
             [
-                f"OtslInferredShape {var_name};",
-                f"otsl_shape_init(&{var_name});",
+                f"OtslInferredShape {var_name} = {{0}};",
                 "if (!otsl_expression_shape_from_global_pool_shape("
                 f"&{var_name}, &{arg_var}, value_map->allocator)) {{",
                 f"    otsl_shape_destroy_contents(&{arg_var}, value_map->allocator);",
@@ -476,8 +472,7 @@ def _compile_shape_value_expr(
         lines.extend(right_lines)
         lines.extend(
             [
-                f"OtslInferredShape {var_name};",
-                f"otsl_shape_init(&{var_name});",
+                f"OtslInferredShape {var_name} = {{0}};",
                 "if (!otsl_expression_shape_from_concat("
                 f"&{var_name}, &{left_var}, &{right_var}, value_map->allocator)) {{",
                 f"    otsl_shape_destroy_contents(&{right_var}, value_map->allocator);",
@@ -503,8 +498,7 @@ def _compile_shape_value_expr(
         lines = list(arg_lines)
         lines.extend(
             [
-                f"OtslInferredShape {var_name};",
-                f"otsl_shape_init(&{var_name});",
+                f"OtslInferredShape {var_name} = {{0}};",
                 "if (!otsl_expression_shape_from_prefix("
                 f"&{var_name}, &{arg_var}, {expr.args[1].value}, value_map->allocator)) {{",
                 f"    otsl_shape_destroy_contents(&{arg_var}, value_map->allocator);",
@@ -524,8 +518,7 @@ def _compile_shape_value_expr(
         lines = list(arg_lines)
         lines.extend(
             [
-                f"OtslInferredShape {var_name};",
-                f"otsl_shape_init(&{var_name});",
+                f"OtslInferredShape {var_name} = {{0}};",
                 f"if (!{c_function}(",
                 f"    &{var_name}, &{arg_var},",
                 "    otsl_generated_int_attribute_or_default("
@@ -548,8 +541,7 @@ def _compile_shape_value_expr(
         lines = list(arg_lines)
         lines.extend(
             [
-                f"OtslInferredShape {var_name};",
-                f"otsl_shape_init(&{var_name});",
+                f"OtslInferredShape {var_name} = {{0}};",
                 "if (!otsl_expression_shape_from_reduce_shape(",
                 f"    &{var_name}, &{arg_var},",
                 "    otsl_generated_int_attribute_or_default("
@@ -574,8 +566,7 @@ def _compile_shape_value_expr(
         lines = list(arg_lines)
         lines.extend(
             [
-                f"OtslInferredShape {var_name};",
-                f"otsl_shape_init(&{var_name});",
+                f"OtslInferredShape {var_name} = {{0}};",
                 "if (!otsl_expression_shape_from_dft_shape(",
                 f"    &{var_name}, &{arg_var},",
                 "    otsl_generated_int_attribute_or_default("

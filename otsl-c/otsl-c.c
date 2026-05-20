@@ -57,21 +57,15 @@ static void otsl_pb_free(void *allocator_data, void *pointer) {
 }
 
 static ProtobufCAllocator otsl_pb_allocator(OtslAllocator *allocator) {
-    ProtobufCAllocator pb_allocator;
-
-    pb_allocator.alloc = otsl_pb_alloc;
-    pb_allocator.free = otsl_pb_free;
-    pb_allocator.allocator_data = allocator;
+    ProtobufCAllocator pb_allocator = {otsl_pb_alloc, otsl_pb_free, allocator};
     return pb_allocator;
 }
 
 /* String helpers */
 
 static OtslString otsl_string_from_cstring(const char *text) {
-    OtslString string;
+    OtslString string = {text, 0};
 
-    string.data = text;
-    string.length = 0;
     if (text != 0) {
         while (text[string.length] != '\0') {
             string.length += 1;
@@ -85,15 +79,13 @@ static int otsl_string_is_empty(OtslString string) {
 }
 
 static int otsl_string_equals(OtslString left, OtslString right) {
-    size_t i;
-
     if (left.length != right.length) {
         return 0;
     }
     if (left.data == 0 || right.data == 0) {
         return left.data == right.data;
     }
-    for (i = 0; i < left.length; ++i) {
+    for (size_t i = 0; i < left.length; ++i) {
         if (left.data[i] != right.data[i]) {
             return 0;
         }
@@ -109,15 +101,13 @@ static char otsl_ascii_lower(char value) {
 }
 
 static int otsl_string_equals_ignore_ascii_case(OtslString left, OtslString right) {
-    size_t i;
-
     if (left.length != right.length) {
         return 0;
     }
     if (left.data == 0 || right.data == 0) {
         return left.data == right.data;
     }
-    for (i = 0; i < left.length; ++i) {
+    for (size_t i = 0; i < left.length; ++i) {
         if (otsl_ascii_lower(left.data[i]) != otsl_ascii_lower(right.data[i])) {
             return 0;
         }
@@ -126,22 +116,17 @@ static int otsl_string_equals_ignore_ascii_case(OtslString left, OtslString righ
 }
 
 static OtslString otsl_string_copy(OtslString text, OtslAllocator *allocator) {
-    size_t i;
-    char *copy;
-    OtslString result;
-
-    result.data = 0;
-    result.length = 0;
+    OtslString result = {0, 0};
 
     if (text.data == 0 || allocator == 0 || allocator->alloc == 0) {
         return result;
     }
 
-    copy = (char *)allocator->alloc(allocator->allocator_data, text.length + 1);
+    char *copy = (char *)allocator->alloc(allocator->allocator_data, text.length + 1);
     if (copy == 0) {
         return result;
     }
-    for (i = 0; i < text.length; ++i) {
+    for (size_t i = 0; i < text.length; ++i) {
         copy[i] = text.data[i];
     }
     copy[text.length] = '\0';
