@@ -14,6 +14,16 @@ typedef struct OtslValueMap {
     OtslAllocator *allocator;
 } OtslValueMap;
 
+typedef enum OtslGeneratedDimensionKind {
+    OTSL_GENERATED_DIM_UNKNOWN = 0,
+    OTSL_GENERATED_DIM_VALUE = 1
+} OtslGeneratedDimensionKind;
+
+typedef struct OtslGeneratedDimensionSpec {
+    OtslGeneratedDimensionKind kind;
+    int64_t value;
+} OtslGeneratedDimensionSpec;
+
 static void *otsl_pb_alloc(void *allocator_data, size_t size) {
     OtslAllocator *allocator = (OtslAllocator *)allocator_data;
 
@@ -513,6 +523,50 @@ static int otsl_result_type_from_type(OtslValueMap *values, OtslString output_na
         return 0;
     }
     otsl_primitive_result_type_from_input_type(&output->shape, &input->shape);
+    return 1;
+}
+
+static int otsl_result_shape_from_literal(OtslValueMap *values, OtslString output_name,
+                                          const OtslGeneratedDimensionSpec *dims,
+                                          size_t rank) {
+    OtslValueShape *output;
+    size_t i;
+
+    if (values == 0 || otsl_string_is_empty(output_name)) {
+        return 1;
+    }
+    output = otsl_value_map_get_or_add_empty(values, output_name, 1);
+    if (output == 0) {
+        return 0;
+    }
+
+    otsl_shape_destroy_dims(&output->shape, values->allocator);
+    output->shape.has_shape = 1;
+    output->shape.rank = rank;
+    output->shape.dim_capacity = rank;
+    if (rank == 0) {
+        output->shape.dims = 0;
+        return 1;
+    }
+
+    output->shape.dims = (OtslDimension *)values->allocator->alloc(
+        values->allocator->allocator_data, rank * sizeof(OtslDimension));
+    if (output->shape.dims == 0) {
+        output->shape.has_shape = 0;
+        output->shape.rank = 0;
+        output->shape.dim_capacity = 0;
+        return 0;
+    }
+
+    for (i = 0; i < rank; ++i) {
+        output->shape.dims[i].kind = OTSL_DIMENSION_UNKNOWN;
+        output->shape.dims[i].value = 0;
+        output->shape.dims[i].param = 0;
+        if (dims[i].kind == OTSL_GENERATED_DIM_VALUE) {
+            output->shape.dims[i].kind = OTSL_DIMENSION_VALUE;
+            output->shape.dims[i].value = dims[i].value;
+        }
+    }
     return 1;
 }
 

@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from otsl.ast import FuncCall, Identifier, ResultStmt, ShapeSpec
+from otsl.ast import FuncCall, Identifier, NumberLit, ResultStmt, ShapeLiteral, ShapeSpec, UnknownDim
 from otsl.loader import load_all_specs
 
 
@@ -109,6 +109,14 @@ def _compile_result_stmt(stmt: ResultStmt, input_names: set[str]) -> GeneratedSt
                 input_names=(input_name,),
                 output_names=(stmt.target,),
             )
+    if stmt.field == "shape":
+        literal_dims = _literal_shape_dims(stmt.expr)
+        if literal_dims is not None:
+            return GeneratedStatement(
+                _literal_shape_code(stmt.target, literal_dims),
+                input_names=(),
+                output_names=(stmt.target,),
+            )
     raise NotImplementedError(f"unsupported result {stmt.target}.{stmt.field}")
 
 
@@ -120,6 +128,54 @@ def _is_func_of_identifier(expr: object, func_name: str, identifier: str) -> boo
         and isinstance(expr.args[0], Identifier)
         and expr.args[0].name == identifier
     )
+
+
+def _literal_shape_dims(expr: object) -> tuple[tuple[str, int], ...] | None:
+    if not isinstance(expr, ShapeLiteral):
+        return None
+    dims: list[tuple[str, int]] = []
+    for dim in expr.dims:
+        if isinstance(dim, NumberLit):
+            dims.append(("OTSL_GENERATED_DIM_VALUE", dim.value))
+        elif isinstance(dim, UnknownDim):
+            dims.append(("OTSL_GENERATED_DIM_UNKNOWN", 0))
+        elif (
+            isinstance(dim, FuncCall)
+            and dim.name == "unknown_nonnegative"
+            and len(dim.args) == 0
+        ):
+            dims.append(("OTSL_GENERATED_DIM_UNKNOWN", 0))
+        else:
+            return None
+    return tuple(dims)
+
+
+def _literal_shape_code(target: str, dims: tuple[tuple[str, int], ...]) -> str:
+    if not dims:
+        return (
+            "    if (!otsl_result_shape_from_literal(value_map, "
+            f"{_output_var(target)}, 0, 0)) {{\n"
+            "        return 0;\n"
+            "    }"
+        )
+    var_name = f"dims_{_c_ident(target)}"
+    lines = [
+        "    {",
+        f"        OtslGeneratedDimensionSpec {var_name}[] = {{",
+    ]
+    for kind, value in dims:
+        lines.append(f"            {{{kind}, {value}}},")
+    lines.extend(
+        [
+            "        };",
+            "        if (!otsl_result_shape_from_literal(value_map, "
+            f"{_output_var(target)}, {var_name}, {len(dims)})) {{",
+            "            return 0;",
+            "        }",
+            "    }",
+        ]
+    )
+    return "\n".join(lines)
 
 
 def _c_ident(name: str) -> str:

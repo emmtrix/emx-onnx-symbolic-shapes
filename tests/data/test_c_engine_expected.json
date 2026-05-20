@@ -4362,7 +4362,7 @@
     },
     "node::test_compress_0": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['output']",
+        "c_vs_onnx": "output 'output' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [\"?\"]} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 2]}",
         "status": "failing"
       },
       "kind": "node",
@@ -4371,7 +4371,7 @@
     },
     "node::test_compress_1": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['output']",
+        "c_vs_onnx": "output 'output' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [\"?\"]} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [3, 1]}",
         "status": "failing"
       },
       "kind": "node",
@@ -4380,7 +4380,7 @@
     },
     "node::test_compress_default_axis": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['output']",
+        "c_vs_onnx": "output 'output' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [\"?\"]} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2]}",
         "status": "failing"
       },
       "kind": "node",
@@ -4389,7 +4389,7 @@
     },
     "node::test_compress_negative_axis": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['output']",
+        "c_vs_onnx": "output 'output' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [\"?\"]} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [3, 1]}",
         "status": "failing"
       },
       "kind": "node",
@@ -14667,7 +14667,7 @@
     },
     "node::test_unique_length_1": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y', 'counts', 'indices', 'inverse_indices']",
+        "c_vs_onnx": "output names differ: OTSL=['Y'] ONNX=['Y', 'counts', 'indices', 'inverse_indices']",
         "status": "failing"
       },
       "kind": "node",
@@ -14676,7 +14676,7 @@
     },
     "node::test_unique_not_sorted_without_axis": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y', 'counts', 'indices', 'inverse_indices']",
+        "c_vs_onnx": "output names differ: OTSL=['Y'] ONNX=['Y', 'counts', 'indices', 'inverse_indices']",
         "status": "failing"
       },
       "kind": "node",
@@ -14685,7 +14685,7 @@
     },
     "node::test_unique_sorted_with_axis": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y', 'counts', 'indices', 'inverse_indices']",
+        "c_vs_onnx": "output names differ: OTSL=['Y'] ONNX=['Y', 'counts', 'indices', 'inverse_indices']",
         "status": "failing"
       },
       "kind": "node",
@@ -14694,7 +14694,7 @@
     },
     "node::test_unique_sorted_with_axis_3d": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y', 'counts', 'indices', 'inverse_indices']",
+        "c_vs_onnx": "output names differ: OTSL=['Y'] ONNX=['Y', 'counts', 'indices', 'inverse_indices']",
         "status": "failing"
       },
       "kind": "node",
@@ -14703,7 +14703,7 @@
     },
     "node::test_unique_sorted_with_negative_axis": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y', 'counts', 'indices', 'inverse_indices']",
+        "c_vs_onnx": "output names differ: OTSL=['Y'] ONNX=['Y', 'counts', 'indices', 'inverse_indices']",
         "status": "failing"
       },
       "kind": "node",
@@ -14712,7 +14712,7 @@
     },
     "node::test_unique_sorted_without_axis": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y', 'counts', 'indices', 'inverse_indices']",
+        "c_vs_onnx": "output names differ: OTSL=['Y'] ONNX=['Y', 'counts', 'indices', 'inverse_indices']",
         "status": "failing"
       },
       "kind": "node",
