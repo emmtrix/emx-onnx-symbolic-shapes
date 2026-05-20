@@ -4857,8 +4857,8 @@
     },
     "node::test_depthtospace_crd_mode_example": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_depthtospace_crd_mode_example",
@@ -4866,8 +4866,8 @@
     },
     "node::test_depthtospace_example": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_depthtospace_example",
@@ -13605,8 +13605,8 @@
     },
     "node::test_spacetodepth": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_spacetodepth",
@@ -13614,8 +13614,8 @@
     },
     "node::test_spacetodepth_example": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_spacetodepth_example",

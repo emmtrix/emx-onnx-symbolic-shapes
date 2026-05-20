@@ -585,6 +585,72 @@ static int otsl_primitive_result_shape_from_prefix(OtslInferredShape *output,
     return 1;
 }
 
+static void otsl_dimension_multiply_value(OtslDimension *dim, int64_t value) {
+    if (dim->kind == OTSL_DIMENSION_VALUE) {
+        dim->value *= value;
+    } else if (dim->kind == OTSL_DIMENSION_PARAM) {
+        dim->kind = OTSL_DIMENSION_UNKNOWN;
+        dim->value = 0;
+        dim->param = 0;
+    }
+}
+
+static void otsl_dimension_divide_value(OtslDimension *dim, int64_t value) {
+    if (value == 0) {
+        dim->kind = OTSL_DIMENSION_UNKNOWN;
+        dim->value = 0;
+        dim->param = 0;
+    } else if (dim->kind == OTSL_DIMENSION_VALUE) {
+        dim->value /= value;
+    } else if (dim->kind == OTSL_DIMENSION_PARAM) {
+        dim->kind = OTSL_DIMENSION_UNKNOWN;
+        dim->value = 0;
+        dim->param = 0;
+    }
+}
+
+static int otsl_primitive_result_shape_from_depth_to_space(OtslInferredShape *output,
+                                                           const OtslInferredShape *input,
+                                                           int64_t blocksize,
+                                                           OtslAllocator *allocator) {
+    int ok;
+    int64_t spatial_factor;
+
+    ok = otsl_primitive_result_shape_from_input_shape(output, input, allocator);
+    if (!ok || !output->has_shape || output->rank < 4) {
+        return ok;
+    }
+    if (blocksize <= 0) {
+        blocksize = 1;
+    }
+    spatial_factor = blocksize * blocksize;
+    otsl_dimension_divide_value(&output->dims[1], spatial_factor);
+    otsl_dimension_multiply_value(&output->dims[2], blocksize);
+    otsl_dimension_multiply_value(&output->dims[3], blocksize);
+    return 1;
+}
+
+static int otsl_primitive_result_shape_from_space_to_depth(OtslInferredShape *output,
+                                                           const OtslInferredShape *input,
+                                                           int64_t blocksize,
+                                                           OtslAllocator *allocator) {
+    int ok;
+    int64_t spatial_factor;
+
+    ok = otsl_primitive_result_shape_from_input_shape(output, input, allocator);
+    if (!ok || !output->has_shape || output->rank < 4) {
+        return ok;
+    }
+    if (blocksize <= 0) {
+        blocksize = 1;
+    }
+    spatial_factor = blocksize * blocksize;
+    otsl_dimension_multiply_value(&output->dims[1], spatial_factor);
+    otsl_dimension_divide_value(&output->dims[2], blocksize);
+    otsl_dimension_divide_value(&output->dims[3], blocksize);
+    return 1;
+}
+
 static void otsl_value_map_destroy(OtslValueMap *map) {
     size_t i;
 
@@ -900,6 +966,28 @@ static int otsl_expression_shape_from_prefix(OtslInferredShape *result,
         return 1;
     }
     return otsl_primitive_result_shape_from_prefix(result, input, count, allocator);
+}
+
+static int otsl_expression_shape_from_depthtospace_shape(OtslInferredShape *result,
+                                                         const OtslInferredShape *input,
+                                                         int64_t blocksize,
+                                                         OtslAllocator *allocator) {
+    if (result == 0 || input == 0) {
+        return 1;
+    }
+    return otsl_primitive_result_shape_from_depth_to_space(
+        result, input, blocksize, allocator);
+}
+
+static int otsl_expression_shape_from_spacetodepth_shape(OtslInferredShape *result,
+                                                         const OtslInferredShape *input,
+                                                         int64_t blocksize,
+                                                         OtslAllocator *allocator) {
+    if (result == 0 || input == 0) {
+        return 1;
+    }
+    return otsl_primitive_result_shape_from_space_to_depth(
+        result, input, blocksize, allocator);
 }
 
 static int otsl_expression_shape_from_literal(OtslValueMap *values,

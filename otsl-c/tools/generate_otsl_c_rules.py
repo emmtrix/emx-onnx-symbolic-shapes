@@ -514,6 +514,42 @@ def _compile_shape_value_expr(
             ]
         )
         return lines, var_name, input_names, next_index
+    spatial_builtin = _spatial_relayout_shape_call(expr)
+    if spatial_builtin is not None:
+        c_function, arg_expr, blocksize_attr = spatial_builtin
+        arg = _compile_shape_value_expr(arg_expr, prefix, index + 1)
+        if arg is None:
+            return None
+        arg_lines, arg_var, input_names, next_index = arg
+        lines = list(arg_lines)
+        lines.extend(
+            [
+                f"OtslInferredShape {var_name};",
+                f"otsl_shape_init(&{var_name});",
+                f"if (!{c_function}(",
+                f"    &{var_name}, &{arg_var},",
+                "    otsl_generated_int_attribute_or_default("
+                f"node, {_c_string(blocksize_attr)}, 1),",
+                "    value_map->allocator)) {",
+                f"    otsl_shape_destroy_contents(&{arg_var}, value_map->allocator);",
+                "    return 0;",
+                "}",
+                f"otsl_shape_destroy_contents(&{arg_var}, value_map->allocator);",
+            ]
+        )
+        return lines, var_name, input_names, next_index
+    return None
+
+
+def _spatial_relayout_shape_call(expr: object) -> tuple[str, object, str] | None:
+    if not isinstance(expr, FuncCall) or len(expr.args) != 2:
+        return None
+    if not isinstance(expr.args[1], Identifier):
+        return None
+    if expr.name == "depthtospace_shape":
+        return "otsl_expression_shape_from_depthtospace_shape", expr.args[0], expr.args[1].name
+    if expr.name == "spacetodepth_shape":
+        return "otsl_expression_shape_from_spacetodepth_shape", expr.args[0], expr.args[1].name
     return None
 
 
