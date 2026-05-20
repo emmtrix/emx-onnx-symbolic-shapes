@@ -384,8 +384,8 @@
     },
     "node::test_argmax_default_axis_example": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['result']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_argmax_default_axis_example",
@@ -393,8 +393,8 @@
     },
     "node::test_argmax_default_axis_example_select_last_index": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['result']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_argmax_default_axis_example_select_last_index",
@@ -402,8 +402,8 @@
     },
     "node::test_argmax_default_axis_random": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['result']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_argmax_default_axis_random",
@@ -411,8 +411,8 @@
     },
     "node::test_argmax_default_axis_random_select_last_index": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['result']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_argmax_default_axis_random_select_last_index",
@@ -420,8 +420,8 @@
     },
     "node::test_argmax_keepdims_example": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['result']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_argmax_keepdims_example",
@@ -429,8 +429,8 @@
     },
     "node::test_argmax_keepdims_example_select_last_index": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['result']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_argmax_keepdims_example_select_last_index",
@@ -438,8 +438,8 @@
     },
     "node::test_argmax_keepdims_random": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['result']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_argmax_keepdims_random",
@@ -447,8 +447,8 @@
     },
     "node::test_argmax_keepdims_random_select_last_index": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['result']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_argmax_keepdims_random_select_last_index",
@@ -456,8 +456,8 @@
     },
     "node::test_argmax_negative_axis_keepdims_example": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['result']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_argmax_negative_axis_keepdims_example",
@@ -465,8 +465,8 @@
     },
     "node::test_argmax_negative_axis_keepdims_example_select_last_index": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['result']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_argmax_negative_axis_keepdims_example_select_last_index",
@@ -474,8 +474,8 @@
     },
     "node::test_argmax_negative_axis_keepdims_random": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['result']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_argmax_negative_axis_keepdims_random",
@@ -483,8 +483,8 @@
     },
     "node::test_argmax_negative_axis_keepdims_random_select_last_index": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['result']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_argmax_negative_axis_keepdims_random_select_last_index",
@@ -492,8 +492,8 @@
     },
     "node::test_argmax_no_keepdims_example": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['result']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_argmax_no_keepdims_example",
@@ -501,8 +501,8 @@
     },
     "node::test_argmax_no_keepdims_example_select_last_index": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['result']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_argmax_no_keepdims_example_select_last_index",
@@ -510,8 +510,8 @@
     },
     "node::test_argmax_no_keepdims_random": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['result']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_argmax_no_keepdims_random",
@@ -519,8 +519,8 @@
     },
     "node::test_argmax_no_keepdims_random_select_last_index": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['result']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_argmax_no_keepdims_random_select_last_index",
@@ -528,8 +528,8 @@
     },
     "node::test_argmin_default_axis_example": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['result']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_argmin_default_axis_example",
@@ -537,8 +537,8 @@
     },
     "node::test_argmin_default_axis_example_select_last_index": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['result']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_argmin_default_axis_example_select_last_index",
@@ -546,8 +546,8 @@
     },
     "node::test_argmin_default_axis_random": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['result']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_argmin_default_axis_random",
@@ -555,8 +555,8 @@
     },
     "node::test_argmin_default_axis_random_select_last_index": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['result']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_argmin_default_axis_random_select_last_index",
@@ -564,8 +564,8 @@
     },
     "node::test_argmin_keepdims_example": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['result']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_argmin_keepdims_example",
@@ -573,8 +573,8 @@
     },
     "node::test_argmin_keepdims_example_select_last_index": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['result']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_argmin_keepdims_example_select_last_index",
@@ -582,8 +582,8 @@
     },
     "node::test_argmin_keepdims_random": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['result']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_argmin_keepdims_random",
@@ -591,8 +591,8 @@
     },
     "node::test_argmin_keepdims_random_select_last_index": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['result']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_argmin_keepdims_random_select_last_index",
@@ -600,8 +600,8 @@
     },
     "node::test_argmin_negative_axis_keepdims_example": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['result']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_argmin_negative_axis_keepdims_example",
@@ -609,8 +609,8 @@
     },
     "node::test_argmin_negative_axis_keepdims_example_select_last_index": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['result']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_argmin_negative_axis_keepdims_example_select_last_index",
@@ -618,8 +618,8 @@
     },
     "node::test_argmin_negative_axis_keepdims_random": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['result']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_argmin_negative_axis_keepdims_random",
@@ -627,8 +627,8 @@
     },
     "node::test_argmin_negative_axis_keepdims_random_select_last_index": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['result']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_argmin_negative_axis_keepdims_random_select_last_index",
@@ -636,8 +636,8 @@
     },
     "node::test_argmin_no_keepdims_example": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['result']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_argmin_no_keepdims_example",
@@ -645,8 +645,8 @@
     },
     "node::test_argmin_no_keepdims_example_select_last_index": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['result']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_argmin_no_keepdims_example_select_last_index",
@@ -654,8 +654,8 @@
     },
     "node::test_argmin_no_keepdims_random": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['result']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_argmin_no_keepdims_random",
@@ -663,8 +663,8 @@
     },
     "node::test_argmin_no_keepdims_random_select_last_index": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['result']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_argmin_no_keepdims_random_select_last_index",

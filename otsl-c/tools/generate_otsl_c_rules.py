@@ -538,6 +538,32 @@ def _compile_shape_value_expr(
             ]
         )
         return lines, var_name, input_names, next_index
+    reduce_call = _reduce_shape_call(expr)
+    if reduce_call is not None:
+        arg_expr, axis_attr, keepdims_attr = reduce_call
+        arg = _compile_shape_value_expr(arg_expr, prefix, index + 1)
+        if arg is None:
+            return None
+        arg_lines, arg_var, input_names, next_index = arg
+        lines = list(arg_lines)
+        lines.extend(
+            [
+                f"OtslInferredShape {var_name};",
+                f"otsl_shape_init(&{var_name});",
+                "if (!otsl_expression_shape_from_reduce_shape(",
+                f"    &{var_name}, &{arg_var},",
+                "    otsl_generated_int_attribute_or_default("
+                f"node, {_c_string(axis_attr)}, 0),",
+                "    otsl_generated_int_attribute_or_default("
+                f"node, {_c_string(keepdims_attr)}, 1),",
+                "    value_map->allocator)) {",
+                f"    otsl_shape_destroy_contents(&{arg_var}, value_map->allocator);",
+                "    return 0;",
+                "}",
+                f"otsl_shape_destroy_contents(&{arg_var}, value_map->allocator);",
+            ]
+        )
+        return lines, var_name, input_names, next_index
     return None
 
 
@@ -550,6 +576,21 @@ def _spatial_relayout_shape_call(expr: object) -> tuple[str, object, str] | None
         return "otsl_expression_shape_from_depthtospace_shape", expr.args[0], expr.args[1].name
     if expr.name == "spacetodepth_shape":
         return "otsl_expression_shape_from_spacetodepth_shape", expr.args[0], expr.args[1].name
+    return None
+
+
+def _reduce_shape_call(expr: object) -> tuple[object, str, str] | None:
+    if not isinstance(expr, FuncCall) or expr.name != "reduce_shape" or len(expr.args) != 3:
+        return None
+    axes = expr.args[1]
+    keepdims = expr.args[2]
+    if (
+        isinstance(axes, ShapeLiteral)
+        and len(axes.dims) == 1
+        and isinstance(axes.dims[0], Identifier)
+        and isinstance(keepdims, Identifier)
+    ):
+        return expr.args[0], axes.dims[0].name, keepdims.name
     return None
 
 

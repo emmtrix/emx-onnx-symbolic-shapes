@@ -651,6 +651,67 @@ static int otsl_primitive_result_shape_from_space_to_depth(OtslInferredShape *ou
     return 1;
 }
 
+static int otsl_primitive_result_shape_from_reduce(OtslInferredShape *output,
+                                                   const OtslInferredShape *input,
+                                                   int64_t axis,
+                                                   int64_t keepdims,
+                                                   OtslAllocator *allocator) {
+    size_t i;
+    size_t out_i;
+    size_t normal_axis;
+
+    if (!input->has_shape) {
+        return 1;
+    }
+    if (input->rank == 0) {
+        return otsl_primitive_result_shape_from_input_shape(output, input, allocator);
+    }
+    if (axis < 0) {
+        axis += (int64_t)input->rank;
+    }
+    if (axis < 0 || axis >= (int64_t)input->rank) {
+        return otsl_primitive_result_shape_from_input_shape(output, input, allocator);
+    }
+    normal_axis = (size_t)axis;
+
+    otsl_shape_destroy_dims(output, allocator);
+    output->has_shape = 1;
+    output->rank = keepdims ? input->rank : input->rank - 1;
+    output->dim_capacity = output->rank;
+    if (output->rank == 0) {
+        output->dims = 0;
+        return 1;
+    }
+
+    output->dims = (OtslDimension *)allocator->alloc(allocator->allocator_data,
+                                                     output->rank * sizeof(OtslDimension));
+    if (output->dims == 0) {
+        output->has_shape = 0;
+        output->rank = 0;
+        output->dim_capacity = 0;
+        return 0;
+    }
+
+    out_i = 0;
+    for (i = 0; i < input->rank; ++i) {
+        if (i == normal_axis) {
+            if (keepdims) {
+                output->dims[out_i].kind = OTSL_DIMENSION_VALUE;
+                output->dims[out_i].value = 1;
+                output->dims[out_i].param = 0;
+                out_i += 1;
+            }
+            continue;
+        }
+        if (!otsl_dimension_copy(&output->dims[out_i], &input->dims[i], allocator)) {
+            otsl_shape_destroy_dims(output, allocator);
+            return 0;
+        }
+        out_i += 1;
+    }
+    return 1;
+}
+
 static void otsl_value_map_destroy(OtslValueMap *map) {
     size_t i;
 
@@ -988,6 +1049,18 @@ static int otsl_expression_shape_from_spacetodepth_shape(OtslInferredShape *resu
     }
     return otsl_primitive_result_shape_from_space_to_depth(
         result, input, blocksize, allocator);
+}
+
+static int otsl_expression_shape_from_reduce_shape(OtslInferredShape *result,
+                                                   const OtslInferredShape *input,
+                                                   int64_t axis,
+                                                   int64_t keepdims,
+                                                   OtslAllocator *allocator) {
+    if (result == 0 || input == 0) {
+        return 1;
+    }
+    return otsl_primitive_result_shape_from_reduce(
+        result, input, axis, keepdims, allocator);
 }
 
 static int otsl_expression_shape_from_literal(OtslValueMap *values,
