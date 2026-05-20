@@ -438,12 +438,6 @@ static int otsl_primitive_result_shape_from_input_shape(OtslInferredShape *outpu
     return 1;
 }
 
-static void otsl_primitive_result_type_from_input_type(OtslInferredShape *output,
-                                                       const OtslInferredShape *input) {
-    output->has_elem_type = input->has_elem_type;
-    output->elem_type = input->elem_type;
-}
-
 static int otsl_primitive_result_shape_from_broadcast(OtslInferredShape *output,
                                                       const OtslInferredShape *left,
                                                       const OtslInferredShape *right,
@@ -839,10 +833,6 @@ static OtslValueShape *otsl_value_map_get_or_add_empty(OtslValueMap *map, OtslSt
 
 /* Generated-rule support */
 
-static int otsl_domain_is_default(const char *domain) {
-    return domain == 0 || domain[0] == '\0';
-}
-
 static OtslString otsl_generated_node_input(const Onnx__NodeProto *node, size_t index) {
     if (node == 0 || index >= node->n_input) {
         return otsl_string_from_cstring(0);
@@ -939,7 +929,8 @@ static int otsl_result_type_from_type(OtslValueMap *values, OtslString output_na
     if (output == 0) {
         return 0;
     }
-    otsl_primitive_result_type_from_input_type(&output->shape, &input->shape);
+    output->shape.has_elem_type = input->shape.has_elem_type;
+    output->shape.elem_type = input->shape.elem_type;
     return 1;
 }
 
@@ -1273,7 +1264,7 @@ OtslInferenceResult *otsl_infer_shapes(OtslModel *model, OtslAllocator *allocato
     for (i = 0; i < graph->n_node; ++i) {
         Onnx__NodeProto *node = graph->node[i];
 
-        if (node == 0 || !otsl_domain_is_default(node->domain)) {
+        if (node == 0 || (node->domain != 0 && node->domain[0] != '\0')) {
             continue;
         }
         if (!otsl_dispatch_generated_rule(&values, node)) {

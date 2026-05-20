@@ -138,9 +138,14 @@ def _compile_result_stmt(stmt: ResultStmt, input_names: set[str]) -> GeneratedSt
                 output_names=(stmt.target,),
             )
     if stmt.field == "type":
-        type_result = _compile_type_result_stmt(stmt.target, stmt.expr)
-        if type_result is not None:
-            return type_result
+        compiled = _compile_type_result_code(stmt.target, stmt.expr)
+        if compiled is not None:
+            code_lines, input_names = compiled
+            return GeneratedStatement(
+                "\n".join(f"    {line}" for line in code_lines),
+                input_names=input_names,
+                output_names=(stmt.target,),
+            )
     raise NotImplementedError(f"unsupported result {stmt.target}.{stmt.field}")
 
 
@@ -156,10 +161,6 @@ def _is_func_of_input(expr: object, func_name: str, identifier: str) -> bool:
 def _is_input_reference(expr: object, identifier: str) -> bool:
     if isinstance(expr, Identifier):
         return expr.name == identifier
-    return _is_first_index_of_identifier(expr, identifier)
-
-
-def _is_first_index_of_identifier(expr: object, identifier: str) -> bool:
     return (
         isinstance(expr, IndexExpr)
         and isinstance(expr.obj, Identifier)
@@ -180,18 +181,6 @@ def _input_reference_name(expr: object) -> str | None:
     ):
         return expr.obj.name
     return None
-
-
-def _compile_type_result_stmt(target: str, expr: object) -> GeneratedStatement | None:
-    compiled = _compile_type_result_code(target, expr)
-    if compiled is None:
-        return None
-    code_lines, input_names = compiled
-    return GeneratedStatement(
-        "\n".join(f"    {line}" for line in code_lines),
-        input_names=input_names,
-        output_names=(target,),
-    )
 
 
 def _compile_type_result_code(
