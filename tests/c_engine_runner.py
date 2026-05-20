@@ -132,6 +132,9 @@ def compare_official_case_with_reference_engines(
             _load_first_input_data_set(model, case),
         )
         c_outputs = run_c_engine(executable, enriched_model, tmp_path)
+    except subprocess.CalledProcessError as exc:
+        result = f"CalledProcessError: returned non-zero exit status {exc.returncode}"
+        return CEngineOfficialComparison(c_vs_onnx=result)
     except Exception as exc:  # noqa: BLE001
         result = f"{type(exc).__name__}: {exc}"
         return CEngineOfficialComparison(c_vs_onnx=result)

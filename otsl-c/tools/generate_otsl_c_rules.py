@@ -121,7 +121,9 @@ def _compile_result_stmt(stmt: ResultStmt, input_names: set[str]) -> GeneratedSt
         if literal_dims is not None:
             return GeneratedStatement(
                 _literal_shape_code(stmt.target, literal_dims),
-                input_names=(),
+                input_names=tuple(
+                    dict.fromkeys(input_name for _, _, input_name in literal_dims if input_name)
+                ),
                 output_names=(stmt.target,),
             )
         shape_expr = _compile_shape_expr(stmt.target, stmt.expr)
@@ -130,6 +132,17 @@ def _compile_result_stmt(stmt: ResultStmt, input_names: set[str]) -> GeneratedSt
             return GeneratedStatement(
                 code,
                 input_names=expr_inputs,
+                output_names=(stmt.target,),
+            )
+    if stmt.field == "type" and isinstance(stmt.expr, Identifier):
+        elem_type = _builtin_type_identifier(stmt.expr.name)
+        if elem_type is not None:
+            return GeneratedStatement(
+                "    if (!otsl_result_type_from_element_type(value_map, "
+                f"{_output_var(stmt.target)}, {elem_type})) {{\n"
+                "        return 0;\n"
+                "    }",
+                input_names=(),
                 output_names=(stmt.target,),
             )
     raise NotImplementedError(f"unsupported result {stmt.target}.{stmt.field}")
@@ -180,7 +193,7 @@ def _compile_shape_expr(
     compiled = _compile_shape_value_expr(expr, "expr", 0)
     if compiled is None:
         return None
-    lines, var_name, input_names = compiled
+    lines, var_name, input_names, _ = compiled
     code_lines = ["    {"]
     code_lines.extend(f"        {line}" for line in lines)
     code_lines.extend(
@@ -200,7 +213,7 @@ def _compile_shape_value_expr(
     expr: object,
     prefix: str,
     index: int,
-) -> tuple[list[str], str, tuple[str, ...]] | None:
+) -> tuple[list[str], str, tuple[str, ...], int] | None:
     var_name = f"{prefix}_{index}"
     if isinstance(expr, FuncCall) and expr.name == "shape" and len(expr.args) == 1:
         input_name = _input_reference_name(expr.args[0])
@@ -217,31 +230,64 @@ def _compile_shape_value_expr(
             ],
             var_name,
             (input_name,),
+            index + 1,
         )
+    if isinstance(expr, FuncCall) and expr.name == "broadcast" and len(expr.args) == 2:
+        left = _compile_shape_value_expr(expr.args[0], prefix, index + 1)
+        if left is None:
+            return None
+        left_lines, left_var, left_inputs, next_index = left
+        right = _compile_shape_value_expr(expr.args[1], prefix, next_index)
+        if right is None:
+            return None
+        right_lines, right_var, right_inputs, next_index = right
+        lines = list(left_lines)
+        lines.extend(right_lines)
+        lines.extend(
+            [
+                f"OtslInferredShape {var_name};",
+                f"otsl_shape_init(&{var_name});",
+                "if (!otsl_expression_shape_from_broadcast("
+                f"&{var_name}, &{left_var}, &{right_var}, value_map->allocator)) {{",
+                f"    otsl_shape_destroy_contents(&{right_var}, value_map->allocator);",
+                f"    otsl_shape_destroy_contents(&{left_var}, value_map->allocator);",
+                "    return 0;",
+                "}",
+                f"otsl_shape_destroy_contents(&{right_var}, value_map->allocator);",
+                f"otsl_shape_destroy_contents(&{left_var}, value_map->allocator);",
+            ]
+        )
+        input_names = tuple(dict.fromkeys((*left_inputs, *right_inputs)))
+        return lines, var_name, input_names, next_index
     return None
 
 
-def _literal_shape_dims(expr: object) -> tuple[tuple[str, int], ...] | None:
+def _literal_shape_dims(expr: object) -> tuple[tuple[str, int, str | None], ...] | None:
     if not isinstance(expr, ShapeLiteral):
         return None
-    dims: list[tuple[str, int]] = []
+    dims: list[tuple[str, int, str | None]] = []
     for dim in expr.dims:
         if isinstance(dim, NumberLit):
-            dims.append(("OTSL_GENERATED_DIM_VALUE", dim.value))
+            dims.append(("OTSL_GENERATED_DIM_VALUE", dim.value, None))
         elif isinstance(dim, UnknownDim):
-            dims.append(("OTSL_GENERATED_DIM_UNKNOWN", 0))
+            dims.append(("OTSL_GENERATED_DIM_UNKNOWN", 0, None))
         elif (
             isinstance(dim, FuncCall)
             and dim.name == "unknown_nonnegative"
             and len(dim.args) == 0
         ):
-            dims.append(("OTSL_GENERATED_DIM_UNKNOWN", 0))
+            dims.append(("OTSL_GENERATED_DIM_UNKNOWN", 0, None))
+        elif isinstance(dim, FuncCall) and dim.name == "rank" and len(dim.args) == 1:
+            input_name = _input_reference_name(dim.args[0])
+            if input_name is None:
+                return None
+            dims.append(("OTSL_GENERATED_DIM_INPUT_RANK", 0, input_name))
         else:
             return None
     return tuple(dims)
 
 
-def _literal_shape_code(target: str, dims: tuple[tuple[str, int], ...]) -> str:
+def _literal_shape_code(target: str, dims: tuple[tuple[str, int, str | None], ...]) -> str:
     if not dims:
         return (
             "    if (!otsl_result_shape_from_literal(value_map, "
@@ -254,8 +300,9 @@ def _literal_shape_code(target: str, dims: tuple[tuple[str, int], ...]) -> str:
         "    {",
         f"        OtslGeneratedDimensionSpec {var_name}[] = {{",
     ]
-    for kind, value in dims:
-        lines.append(f"            {{{kind}, {value}}},")
+    for kind, value, input_name in dims:
+        input_value = _input_var(input_name) if input_name is not None else "OTSL_STRING_NULL"
+        lines.append(f"            {{{kind}, {value}, {input_value}}},")
     lines.extend(
         [
             "        };",
@@ -267,6 +314,17 @@ def _literal_shape_code(target: str, dims: tuple[tuple[str, int], ...]) -> str:
         ]
     )
     return "\n".join(lines)
+
+
+def _builtin_type_identifier(name: str) -> str | None:
+    return {
+        "bool": "ONNX__TENSOR_PROTO__DATA_TYPE__BOOL",
+        "float": "ONNX__TENSOR_PROTO__DATA_TYPE__FLOAT",
+        "int32": "ONNX__TENSOR_PROTO__DATA_TYPE__INT32",
+        "int64": "ONNX__TENSOR_PROTO__DATA_TYPE__INT64",
+        "string": "ONNX__TENSOR_PROTO__DATA_TYPE__STRING",
+        "uint8": "ONNX__TENSOR_PROTO__DATA_TYPE__UINT8",
+    }.get(name)
 
 
 def _c_ident(name: str) -> str:
