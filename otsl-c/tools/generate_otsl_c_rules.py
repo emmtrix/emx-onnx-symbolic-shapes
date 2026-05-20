@@ -760,7 +760,7 @@ def _emit_dispatch_arm(function: GeneratedFunction) -> list[str]:
     op = function.op_type
     lines = [
         f"    if (otsl_string_equals_ignore_ascii_case(op_type, "
-        f"(OtslString){{{_c_string(op)}, {len(op)}}})) {{",
+        f"otsl_literal({_c_string(op)}))) {{",
         f"        return {function.function_name}(value_map, node);",
     ]
     lines.append("    }")

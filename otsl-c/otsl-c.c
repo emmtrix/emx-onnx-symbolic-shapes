@@ -28,6 +28,7 @@ typedef struct OtslGeneratedDimensionSpec {
     OtslString input_name;
 } OtslGeneratedDimensionSpec;
 
+#define otsl_literal(text) (OtslString){text, sizeof(text) - 1}
 #define OTSL_STRING_NULL (OtslString){0, 0}
 
 /* Protobuf allocation bridge */
