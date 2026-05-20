@@ -969,8 +969,8 @@ static int64_t otsl_generated_int_attribute_or_default(const Onnx__NodeProto *no
 
 /* OTSL result and expression adapters */
 
-static int otsl_result_shape_from_shape(OtslValueMap *values, OtslString output_name,
-                                        OtslString input_name) {
+static int otsl_shape_from_shape(OtslValueMap *values, OtslString output_name,
+                                 OtslString input_name) {
     OtslValueShape *input;
     OtslValueShape *output;
 
@@ -1010,9 +1010,9 @@ static int otsl_result_type_from_type(OtslValueMap *values, OtslString output_na
     return 1;
 }
 
-static int otsl_result_shape_from_literal(OtslValueMap *values, OtslString output_name,
-                                          const OtslGeneratedDimensionSpec *dims,
-                                          size_t rank) {
+static int otsl_shape_from_literal(OtslValueMap *values, OtslString output_name,
+                                   const OtslGeneratedDimensionSpec *dims,
+                                   size_t rank) {
     OtslValueShape *output;
     size_t i;
 
@@ -1204,8 +1204,8 @@ static int otsl_expression_shape_from_literal(OtslValueMap *values,
     return 1;
 }
 
-static int otsl_result_shape_from_expression(OtslValueMap *values, OtslString output_name,
-                                             const OtslInferredShape *expr) {
+static int otsl_shape_from_expression(OtslValueMap *values, OtslString output_name,
+                                      const OtslInferredShape *expr) {
     OtslValueShape *output;
 
     if (values == 0 || expr == 0 || !expr->has_shape || otsl_string_is_empty(output_name)) {

@@ -103,7 +103,7 @@ def _compile_result_stmt(stmt: ResultStmt, input_names: set[str]) -> GeneratedSt
     for input_name in sorted(input_names):
         if stmt.field == "shape" and _is_func_of_input(stmt.expr, "shape", input_name):
             return GeneratedStatement(
-                "    if (!otsl_result_shape_from_shape(value_map, "
+                "    if (!otsl_shape_from_shape(value_map, "
                 f"{_output_var(stmt.target)}, {_input_var(input_name)})) {{\n"
                 "        return 0;\n"
                 "    }",
@@ -345,7 +345,7 @@ def _compile_shape_expr(
     code_lines.extend(f"        {line}" for line in lines)
     code_lines.extend(
         [
-            "        if (!otsl_result_shape_from_expression(value_map, "
+            "        if (!otsl_shape_from_expression(value_map, "
             f"{_output_var(target)}, &{var_name})) {{",
             "            return 0;",
             "        }",
@@ -656,7 +656,7 @@ def _literal_shape_dims(expr: object) -> tuple[tuple[str, int, str | None], ...]
 def _literal_shape_code(target: str, dims: tuple[tuple[str, int, str | None], ...]) -> str:
     if not dims:
         return (
-            "    if (!otsl_result_shape_from_literal(value_map, "
+            "    if (!otsl_shape_from_literal(value_map, "
             f"{_output_var(target)}, 0, 0)) {{\n"
             "        return 0;\n"
             "    }"
@@ -672,7 +672,7 @@ def _literal_shape_code(target: str, dims: tuple[tuple[str, int, str | None], ..
     lines.extend(
         [
             "        };",
-            "        if (!otsl_result_shape_from_literal(value_map, "
+            "        if (!otsl_shape_from_literal(value_map, "
             f"{_output_var(target)}, {var_name}, {len(dims)})) {{",
             "            return 0;",
             "        }",
