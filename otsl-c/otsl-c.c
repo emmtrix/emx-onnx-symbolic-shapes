@@ -744,6 +744,19 @@ static const Onnx__AttributeProto *otsl_generated_node_attribute(
     return 0;
 }
 
+static int64_t otsl_generated_int_attribute_or_default(const Onnx__NodeProto *node,
+                                                       const char *attribute_name,
+                                                       int64_t default_value) {
+    const Onnx__AttributeProto *attribute;
+
+    attribute = otsl_generated_node_attribute(
+        node, otsl_string_from_cstring(attribute_name));
+    if (attribute == 0 || !attribute->has_i) {
+        return default_value;
+    }
+    return attribute->i;
+}
+
 static int otsl_result_shape_from_shape(OtslValueMap *values, OtslString output_name,
                                         OtslString input_name) {
     OtslValueShape *input;
@@ -976,6 +989,22 @@ static int otsl_result_type_from_int_attribute(OtslValueMap *values, OtslString 
         return 1;
     }
     return otsl_result_type_from_element_type(values, output_name, (int32_t)attribute->i);
+}
+
+static int otsl_result_type_from_input_type_or_element_type(OtslValueMap *values,
+                                                            OtslString output_name,
+                                                            OtslString input_name,
+                                                            int32_t default_elem_type) {
+    OtslValueShape *input;
+
+    if (values == 0 || otsl_string_is_empty(input_name)) {
+        return otsl_result_type_from_element_type(values, output_name, default_elem_type);
+    }
+    input = otsl_value_map_find(values, input_name);
+    if (input == 0 || !input->shape.has_elem_type) {
+        return otsl_result_type_from_element_type(values, output_name, default_elem_type);
+    }
+    return otsl_result_type_from_element_type(values, output_name, input->shape.elem_type);
 }
 
 #include "otsl-generated-rules.h"

@@ -23,13 +23,16 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from otsl.ast import (
+    BinOp,
     FuncCall,
     Identifier,
+    IfExpr,
     IndexExpr,
     NumberLit,
     ResultStmt,
     ShapeLiteral,
     ShapeSpec,
+    StringLit,
     UnknownDim,
 )
 from otsl.loader import load_all_specs
@@ -134,25 +137,10 @@ def _compile_result_stmt(stmt: ResultStmt, input_names: set[str]) -> GeneratedSt
                 input_names=expr_inputs,
                 output_names=(stmt.target,),
             )
-    if stmt.field == "type" and isinstance(stmt.expr, Identifier):
-        elem_type = _builtin_type_identifier(stmt.expr.name)
-        if elem_type is not None:
-            return GeneratedStatement(
-                "    if (!otsl_result_type_from_element_type(value_map, "
-                f"{_output_var(stmt.target)}, {elem_type})) {{\n"
-                "        return 0;\n"
-                "    }",
-                input_names=(),
-                output_names=(stmt.target,),
-            )
-        return GeneratedStatement(
-            "    if (!otsl_result_type_from_int_attribute(value_map, "
-            f"{_output_var(stmt.target)}, node, {_c_string(stmt.expr.name)})) {{\n"
-            "        return 0;\n"
-            "    }",
-            input_names=(),
-            output_names=(stmt.target,),
-        )
+    if stmt.field == "type":
+        type_result = _compile_type_result_stmt(stmt.target, stmt.expr)
+        if type_result is not None:
+            return type_result
     raise NotImplementedError(f"unsupported result {stmt.target}.{stmt.field}")
 
 
@@ -192,6 +180,158 @@ def _input_reference_name(expr: object) -> str | None:
     ):
         return expr.obj.name
     return None
+
+
+def _compile_type_result_stmt(target: str, expr: object) -> GeneratedStatement | None:
+    compiled = _compile_type_result_code(target, expr)
+    if compiled is None:
+        return None
+    code_lines, input_names = compiled
+    return GeneratedStatement(
+        "\n".join(f"    {line}" for line in code_lines),
+        input_names=input_names,
+        output_names=(target,),
+    )
+
+
+def _compile_type_result_code(
+    target: str,
+    expr: object,
+) -> tuple[list[str], tuple[str, ...]] | None:
+    output = _output_var(target)
+    if isinstance(expr, Identifier):
+        elem_type = _builtin_type_identifier(expr.name)
+        if elem_type is not None:
+            return (
+                [
+                    "if (!otsl_result_type_from_element_type(value_map, "
+                    f"{output}, {elem_type})) {{",
+                    "    return 0;",
+                    "}",
+                ],
+                (),
+            )
+        return (
+            [
+                "if (!otsl_result_type_from_int_attribute(value_map, "
+                f"{output}, node, {_c_string(expr.name)})) {{",
+                "    return 0;",
+                "}",
+            ],
+            (),
+        )
+    input_name = _type_input_reference(expr)
+    if input_name is not None:
+        return (
+            [
+                "if (!otsl_result_type_from_type(value_map, "
+                f"{output}, {_input_var(input_name)})) {{",
+                "    return 0;",
+                "}",
+            ],
+            (input_name,),
+        )
+    attr_expr = _attribute_int_expr(expr)
+    if attr_expr is not None:
+        attr_name, default_value = attr_expr
+        return (
+            [
+                "if (!otsl_result_type_from_element_type(value_map, "
+                f"{output}, (int32_t)otsl_generated_int_attribute_or_default("
+                f"node, {_c_string(attr_name)}, {default_value}))) {{",
+                "    return 0;",
+                "}",
+            ],
+            (),
+        )
+    input_type_expr = _input_type_expr(expr)
+    if input_type_expr is not None:
+        input_name, default_elem_type = input_type_expr
+        return (
+            [
+                "if (!otsl_result_type_from_input_type_or_element_type(value_map, "
+                f"{output}, {_input_var(input_name)}, {default_elem_type})) {{",
+                "    return 0;",
+                "}",
+            ],
+            (input_name,),
+        )
+    if isinstance(expr, IfExpr):
+        condition = _compile_type_condition(expr.condition)
+        then_branch = _compile_type_result_code(target, expr.then_expr)
+        else_branch = _compile_type_result_code(target, expr.else_expr)
+        if condition is None or then_branch is None or else_branch is None:
+            return None
+        then_lines, then_inputs = then_branch
+        else_lines, else_inputs = else_branch
+        lines = [f"if ({condition}) {{"]
+        lines.extend(f"    {line}" for line in then_lines)
+        lines.append("} else {")
+        lines.extend(f"    {line}" for line in else_lines)
+        lines.append("}")
+        input_names = tuple(dict.fromkeys((*then_inputs, *else_inputs)))
+        return lines, input_names
+    return None
+
+
+def _compile_type_condition(expr: object) -> str | None:
+    if (
+        isinstance(expr, BinOp)
+        and expr.op == "!="
+        and isinstance(expr.right, NumberLit)
+    ):
+        left = _int_value_expr(expr.left)
+        if left is not None:
+            return f"{left} != {expr.right.value}"
+    return None
+
+
+def _int_value_expr(expr: object) -> str | None:
+    if isinstance(expr, Identifier):
+        return f"otsl_generated_int_attribute_or_default(node, {_c_string(expr.name)}, 0)"
+    attr_expr = _attribute_int_expr(expr)
+    if attr_expr is not None:
+        attr_name, default_value = attr_expr
+        return (
+            "otsl_generated_int_attribute_or_default("
+            f"node, {_c_string(attr_name)}, {default_value})"
+        )
+    if isinstance(expr, NumberLit):
+        return str(expr.value)
+    return None
+
+
+def _type_input_reference(expr: object) -> str | None:
+    if isinstance(expr, FuncCall) and expr.name == "type" and len(expr.args) == 1:
+        return _input_reference_name(expr.args[0])
+    return None
+
+
+def _attribute_int_expr(expr: object) -> tuple[str, int] | None:
+    if (
+        isinstance(expr, FuncCall)
+        and expr.name == "attribute"
+        and len(expr.args) == 2
+        and isinstance(expr.args[0], StringLit)
+        and isinstance(expr.args[1], NumberLit)
+    ):
+        return expr.args[0].value, expr.args[1].value
+    return None
+
+
+def _input_type_expr(expr: object) -> tuple[str, str] | None:
+    if (
+        isinstance(expr, FuncCall)
+        and expr.name == "input_type"
+        and len(expr.args) == 2
+        and isinstance(expr.args[0], StringLit)
+        and isinstance(expr.args[1], Identifier)
+    ):
+        default_elem_type = _builtin_type_identifier(expr.args[1].name)
+        if default_elem_type is not None:
+            return expr.args[0].value, default_elem_type
+    return None
+
 
 def _compile_shape_expr(
     target: str,

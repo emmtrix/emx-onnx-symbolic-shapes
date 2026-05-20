@@ -2112,8 +2112,8 @@
     },
     "node::test_bernoulli": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_bernoulli",
@@ -2121,8 +2121,8 @@
     },
     "node::test_bernoulli_double": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_bernoulli_double",
@@ -2130,8 +2130,8 @@
     },
     "node::test_bernoulli_double_expanded": {
       "expected": {
-        "c_vs_onnx": "output 'y' mismatch: OTSL={\"elem_type\": \"DOUBLE\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"DOUBLE\", \"kind\": \"tensor\", \"shape\": [10]}",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_bernoulli_double_expanded",
@@ -2139,8 +2139,8 @@
     },
     "node::test_bernoulli_expanded": {
       "expected": {
-        "c_vs_onnx": "output 'y' mismatch: OTSL={\"elem_type\": \"DOUBLE\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"DOUBLE\", \"kind\": \"tensor\", \"shape\": [10]}",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_bernoulli_expanded",
@@ -2148,8 +2148,8 @@
     },
     "node::test_bernoulli_seed": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_bernoulli_seed",
@@ -2157,8 +2157,8 @@
     },
     "node::test_bernoulli_seed_expanded": {
       "expected": {
-        "c_vs_onnx": "output 'y' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [10]}",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_bernoulli_seed_expanded",
@@ -5217,7 +5217,7 @@
     },
     "node::test_dynamicquantizelinear_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=['y_zero_point'] ONNX=['y', 'y_scale', 'y_zero_point']",
+        "c_vs_onnx": "output names differ: OTSL=['y', 'y_zero_point'] ONNX=['y', 'y_scale', 'y_zero_point']",
         "status": "failing"
       },
       "kind": "node",
@@ -5235,7 +5235,7 @@
     },
     "node::test_dynamicquantizelinear_max_adjusted_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=['y_zero_point'] ONNX=['y', 'y_scale', 'y_zero_point']",
+        "c_vs_onnx": "output names differ: OTSL=['y', 'y_zero_point'] ONNX=['y', 'y_scale', 'y_zero_point']",
         "status": "failing"
       },
       "kind": "node",
@@ -5253,7 +5253,7 @@
     },
     "node::test_dynamicquantizelinear_min_adjusted_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=['y_zero_point'] ONNX=['y', 'y_scale', 'y_zero_point']",
+        "c_vs_onnx": "output names differ: OTSL=['y', 'y_zero_point'] ONNX=['y', 'y_scale', 'y_zero_point']",
         "status": "failing"
       },
       "kind": "node",
@@ -5514,8 +5514,8 @@
     },
     "node::test_eyelike_populate_off_main_diagonal": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_eyelike_populate_off_main_diagonal",
@@ -5523,8 +5523,8 @@
     },
     "node::test_eyelike_with_dtype": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_eyelike_with_dtype",
@@ -5532,8 +5532,8 @@
     },
     "node::test_eyelike_without_dtype": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_eyelike_without_dtype",
@@ -9708,8 +9708,8 @@
     },
     "node::test_quantizelinear": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_quantizelinear",
@@ -9717,8 +9717,8 @@
     },
     "node::test_quantizelinear_axis": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_quantizelinear_axis",
@@ -9726,8 +9726,8 @@
     },
     "node::test_quantizelinear_blocked_asymmetric": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_quantizelinear_blocked_asymmetric",
@@ -9735,8 +9735,8 @@
     },
     "node::test_quantizelinear_blocked_symmetric": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_quantizelinear_blocked_symmetric",
@@ -9744,8 +9744,8 @@
     },
     "node::test_quantizelinear_e4m3fn": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_quantizelinear_e4m3fn",
@@ -9753,8 +9753,8 @@
     },
     "node::test_quantizelinear_e5m2": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_quantizelinear_e5m2",
@@ -9762,8 +9762,8 @@
     },
     "node::test_quantizelinear_float4e2m1": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_quantizelinear_float4e2m1",
@@ -9771,8 +9771,8 @@
     },
     "node::test_quantizelinear_int16": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_quantizelinear_int16",
@@ -9780,7 +9780,7 @@
     },
     "node::test_quantizelinear_int2": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
+        "c_vs_onnx": "output 'y' mismatch: OTSL={\"elem_type\": \"UNKNOWN\", \"kind\": \"tensor\", \"shape\": [3, 4]} ONNX={\"elem_type\": \"INT2\", \"kind\": \"tensor\", \"shape\": [3, 4]}",
         "status": "failing"
       },
       "kind": "node",
@@ -9789,8 +9789,8 @@
     },
     "node::test_quantizelinear_int4": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_quantizelinear_int4",
@@ -9798,8 +9798,8 @@
     },
     "node::test_quantizelinear_uint16": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_quantizelinear_uint16",
@@ -9807,7 +9807,7 @@
     },
     "node::test_quantizelinear_uint2": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
+        "c_vs_onnx": "output 'y' mismatch: OTSL={\"elem_type\": \"UNKNOWN\", \"kind\": \"tensor\", \"shape\": [3, 4]} ONNX={\"elem_type\": \"UINT2\", \"kind\": \"tensor\", \"shape\": [3, 4]}",
         "status": "failing"
       },
       "kind": "node",
@@ -9816,8 +9816,8 @@
     },
     "node::test_quantizelinear_uint4": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_quantizelinear_uint4",
