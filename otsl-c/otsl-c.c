@@ -9,7 +9,13 @@ typedef struct OtslValueShape {
     int inferred;
 } OtslValueShape;
 
+typedef struct OtslValueMapEntry {
+    OtslString name;
+    size_t value_index;
+} OtslValueMapEntry;
+
 typedef struct OtslValueMap {
+    OtslValueMapEntry *entries;
     OtslValueShape *values;
     size_t count;
     size_t capacity;
@@ -763,29 +769,42 @@ static void otsl_value_map_destroy(OtslValueMap *map) {
     for (i = 0; i < map->count; ++i) {
         otsl_shape_destroy_contents(&map->values[i].shape, map->allocator);
     }
+    if (map->entries != 0) {
+        map->allocator->free(map->allocator->allocator_data, map->entries);
+    }
     if (map->values != 0) {
         map->allocator->free(map->allocator->allocator_data, map->values);
     }
+    map->entries = 0;
     map->values = 0;
     map->count = 0;
     map->capacity = 0;
 }
 
-static OtslValueShape *otsl_value_map_find(OtslValueMap *map, OtslString name) {
+static OtslValueMapEntry *otsl_value_map_find_entry(OtslValueMap *map, OtslString name) {
     size_t i;
 
     if (map == 0 || name.data == 0) {
         return 0;
     }
     for (i = 0; i < map->count; ++i) {
-        if (otsl_string_equals(map->values[i].shape.name, name)) {
-            return &map->values[i];
+        if (otsl_string_equals(map->entries[i].name, name)) {
+            return &map->entries[i];
         }
     }
     return 0;
 }
 
+static OtslValueShape *otsl_value_map_find(OtslValueMap *map, OtslString name) {
+    OtslValueMapEntry *entry = otsl_value_map_find_entry(map, name);
+    if (entry == 0) {
+        return 0;
+    }
+    return &map->values[entry->value_index];
+}
+
 static int otsl_value_map_reserve(OtslValueMap *map, size_t capacity) {
+    OtslValueMapEntry *new_entries;
     OtslValueShape *new_values;
     size_t i;
 
@@ -793,17 +812,30 @@ static int otsl_value_map_reserve(OtslValueMap *map, size_t capacity) {
         return 1;
     }
 
+    new_entries = (OtslValueMapEntry *)map->allocator->alloc(
+        map->allocator->allocator_data, capacity * sizeof(OtslValueMapEntry));
+    if (new_entries == 0) {
+        return 0;
+    }
     new_values = (OtslValueShape *)map->allocator->alloc(
         map->allocator->allocator_data, capacity * sizeof(OtslValueShape));
     if (new_values == 0) {
+        if (map->allocator->free != 0) {
+            map->allocator->free(map->allocator->allocator_data, new_entries);
+        }
         return 0;
     }
     for (i = 0; i < map->count; ++i) {
+        new_entries[i] = map->entries[i];
         new_values[i] = map->values[i];
+    }
+    if (map->entries != 0 && map->allocator->free != 0) {
+        map->allocator->free(map->allocator->allocator_data, map->entries);
     }
     if (map->values != 0 && map->allocator->free != 0) {
         map->allocator->free(map->allocator->allocator_data, map->values);
     }
+    map->entries = new_entries;
     map->values = new_values;
     map->capacity = capacity;
     return 1;
@@ -811,10 +843,12 @@ static int otsl_value_map_reserve(OtslValueMap *map, size_t capacity) {
 
 static int otsl_value_map_put(OtslValueMap *map, OtslString name,
                               const OtslInferredShape *shape, int inferred) {
+    OtslValueMapEntry *map_entry;
     OtslValueShape *entry;
 
-    entry = otsl_value_map_find(map, name);
-    if (entry != 0) {
+    map_entry = otsl_value_map_find_entry(map, name);
+    if (map_entry != 0) {
+        entry = &map->values[map_entry->value_index];
         otsl_shape_destroy_contents(&entry->shape, map->allocator);
     } else {
         if (map->count == map->capacity) {
@@ -823,13 +857,16 @@ static int otsl_value_map_put(OtslValueMap *map, OtslString name,
                 return 0;
             }
         }
+        map_entry = &map->entries[map->count];
         entry = &map->values[map->count];
+        map_entry->value_index = map->count;
         map->count += 1;
     }
 
     if (!otsl_shape_copy(&entry->shape, shape, name, map->allocator)) {
         return 0;
     }
+    map_entry->name = entry->shape.name;
     entry->inferred = inferred;
     return 1;
 }
@@ -867,6 +904,7 @@ static OtslValueShape *otsl_value_map_get_or_add_empty(OtslValueMap *map, OtslSt
     }
 
     entry = &map->values[map->count];
+    map->entries[map->count].value_index = map->count;
     map->count += 1;
     otsl_shape_init(&entry->shape);
     entry->shape.name = otsl_string_copy(name, map->allocator);
@@ -874,6 +912,7 @@ static OtslValueShape *otsl_value_map_get_or_add_empty(OtslValueMap *map, OtslSt
         map->count -= 1;
         return 0;
     }
+    map->entries[map->count - 1].name = entry->shape.name;
     entry->inferred = inferred;
     return entry;
 }
@@ -1314,6 +1353,7 @@ OtslInferenceResult *otsl_infer_shapes(OtslModel *model, OtslAllocator *allocato
         }
     }
 
+    values.entries = 0;
     values.values = 0;
     values.count = 0;
     values.capacity = 0;
