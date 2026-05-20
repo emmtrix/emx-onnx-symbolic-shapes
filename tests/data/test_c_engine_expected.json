@@ -5901,8 +5901,8 @@
     },
     "node::test_globalaveragepool": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_globalaveragepool",
@@ -5910,8 +5910,8 @@
     },
     "node::test_globalaveragepool_precomputed": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_globalaveragepool_precomputed",
@@ -5919,8 +5919,8 @@
     },
     "node::test_globalmaxpool": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_globalmaxpool",
@@ -5928,8 +5928,8 @@
     },
     "node::test_globalmaxpool_precomputed": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_globalmaxpool_precomputed",

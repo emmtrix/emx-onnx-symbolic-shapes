@@ -185,7 +185,6 @@ def _input_reference_name(expr: object) -> str | None:
         return expr.obj.name
     return None
 
-
 def _compile_shape_expr(
     target: str,
     expr: object,
@@ -258,6 +257,25 @@ def _compile_shape_value_expr(
             ]
         )
         input_names = tuple(dict.fromkeys((*left_inputs, *right_inputs)))
+        return lines, var_name, input_names, next_index
+    if isinstance(expr, FuncCall) and expr.name == "global_pool_shape" and len(expr.args) == 1:
+        arg = _compile_shape_value_expr(expr.args[0], prefix, index + 1)
+        if arg is None:
+            return None
+        arg_lines, arg_var, input_names, next_index = arg
+        lines = list(arg_lines)
+        lines.extend(
+            [
+                f"OtslInferredShape {var_name};",
+                f"otsl_shape_init(&{var_name});",
+                "if (!otsl_expression_shape_from_global_pool_shape("
+                f"&{var_name}, &{arg_var}, value_map->allocator)) {{",
+                f"    otsl_shape_destroy_contents(&{arg_var}, value_map->allocator);",
+                "    return 0;",
+                "}",
+                f"otsl_shape_destroy_contents(&{arg_var}, value_map->allocator);",
+            ]
+        )
         return lines, var_name, input_names, next_index
     return None
 

@@ -457,6 +457,45 @@ static int otsl_primitive_result_shape_from_broadcast(OtslInferredShape *output,
     return 1;
 }
 
+static int otsl_primitive_result_shape_from_global_pool_shape(OtslInferredShape *output,
+                                                              const OtslInferredShape *input,
+                                                              OtslAllocator *allocator) {
+    size_t i;
+
+    if (!input->has_shape) {
+        return 1;
+    }
+
+    otsl_shape_destroy_dims(output, allocator);
+    output->has_shape = 1;
+    output->rank = input->rank;
+    output->dim_capacity = input->rank;
+    if (input->rank == 0) {
+        output->dims = 0;
+        return 1;
+    }
+
+    output->dims = (OtslDimension *)allocator->alloc(allocator->allocator_data,
+                                                     input->rank * sizeof(OtslDimension));
+    if (output->dims == 0) {
+        output->has_shape = 0;
+        output->rank = 0;
+        output->dim_capacity = 0;
+        return 0;
+    }
+
+    for (i = 0; i < input->rank; ++i) {
+        output->dims[i].kind = OTSL_DIMENSION_VALUE;
+        output->dims[i].value = 1;
+        output->dims[i].param = 0;
+        if (i < 2 && !otsl_dimension_copy(&output->dims[i], &input->dims[i], allocator)) {
+            otsl_shape_destroy_dims(output, allocator);
+            return 0;
+        }
+    }
+    return 1;
+}
+
 static void otsl_value_map_destroy(OtslValueMap *map) {
     size_t i;
 
@@ -713,6 +752,15 @@ static int otsl_expression_shape_from_broadcast(OtslInferredShape *result,
         return 1;
     }
     return otsl_primitive_result_shape_from_broadcast(result, left, right, allocator);
+}
+
+static int otsl_expression_shape_from_global_pool_shape(OtslInferredShape *result,
+                                                        const OtslInferredShape *input,
+                                                        OtslAllocator *allocator) {
+    if (result == 0 || input == 0) {
+        return 1;
+    }
+    return otsl_primitive_result_shape_from_global_pool_shape(result, input, allocator);
 }
 
 static int otsl_result_shape_from_expression(OtslValueMap *values, OtslString output_name,
