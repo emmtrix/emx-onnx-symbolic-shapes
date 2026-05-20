@@ -214,6 +214,44 @@ def _compile_shape_value_expr(
     index: int,
 ) -> tuple[list[str], str, tuple[str, ...], int] | None:
     var_name = f"{prefix}_{index}"
+    if isinstance(expr, Identifier):
+        return (
+            [
+                f"OtslInferredShape {var_name};",
+                f"otsl_shape_init(&{var_name});",
+                "if (!otsl_expression_shape_from_shape(value_map, "
+                f"{_input_var(expr.name)}, &{var_name})) {{",
+                "    return 0;",
+                "}",
+            ],
+            var_name,
+            (expr.name,),
+            index + 1,
+        )
+    literal_dims = _literal_shape_dims(expr)
+    if literal_dims is not None:
+        lines = [f"OtslInferredShape {var_name};", f"otsl_shape_init(&{var_name});"]
+        input_names = tuple(
+            dict.fromkeys(input_name for _, _, input_name in literal_dims if input_name)
+        )
+        if literal_dims:
+            dims_var = f"dims_{var_name}"
+            lines.append(f"OtslGeneratedDimensionSpec {dims_var}[] = {{")
+            for kind, value, input_name in literal_dims:
+                input_value = _input_var(input_name) if input_name is not None else "OTSL_STRING_NULL"
+                lines.append(f"    {{{kind}, {value}, {input_value}}},")
+            lines.append("};")
+            lines.append(
+                "if (!otsl_expression_shape_from_literal(value_map, "
+                f"{dims_var}, {len(literal_dims)}, &{var_name})) {{"
+            )
+        else:
+            lines.append(
+                "if (!otsl_expression_shape_from_literal(value_map, "
+                f"0, 0, &{var_name})) {{"
+            )
+        lines.extend(["    return 0;", "}"])
+        return lines, var_name, input_names, index + 1
     if isinstance(expr, FuncCall) and expr.name == "shape" and len(expr.args) == 1:
         input_name = _input_reference_name(expr.args[0])
         if input_name is None:
@@ -270,6 +308,57 @@ def _compile_shape_value_expr(
                 f"otsl_shape_init(&{var_name});",
                 "if (!otsl_expression_shape_from_global_pool_shape("
                 f"&{var_name}, &{arg_var}, value_map->allocator)) {{",
+                f"    otsl_shape_destroy_contents(&{arg_var}, value_map->allocator);",
+                "    return 0;",
+                "}",
+                f"otsl_shape_destroy_contents(&{arg_var}, value_map->allocator);",
+            ]
+        )
+        return lines, var_name, input_names, next_index
+    if isinstance(expr, FuncCall) and expr.name == "concat" and len(expr.args) == 2:
+        left = _compile_shape_value_expr(expr.args[0], prefix, index + 1)
+        if left is None:
+            return None
+        left_lines, left_var, left_inputs, next_index = left
+        right = _compile_shape_value_expr(expr.args[1], prefix, next_index)
+        if right is None:
+            return None
+        right_lines, right_var, right_inputs, next_index = right
+        lines = list(left_lines)
+        lines.extend(right_lines)
+        lines.extend(
+            [
+                f"OtslInferredShape {var_name};",
+                f"otsl_shape_init(&{var_name});",
+                "if (!otsl_expression_shape_from_concat("
+                f"&{var_name}, &{left_var}, &{right_var}, value_map->allocator)) {{",
+                f"    otsl_shape_destroy_contents(&{right_var}, value_map->allocator);",
+                f"    otsl_shape_destroy_contents(&{left_var}, value_map->allocator);",
+                "    return 0;",
+                "}",
+                f"otsl_shape_destroy_contents(&{right_var}, value_map->allocator);",
+                f"otsl_shape_destroy_contents(&{left_var}, value_map->allocator);",
+            ]
+        )
+        input_names = tuple(dict.fromkeys((*left_inputs, *right_inputs)))
+        return lines, var_name, input_names, next_index
+    if (
+        isinstance(expr, FuncCall)
+        and expr.name == "prefix"
+        and len(expr.args) == 2
+        and isinstance(expr.args[1], NumberLit)
+    ):
+        arg = _compile_shape_value_expr(expr.args[0], prefix, index + 1)
+        if arg is None:
+            return None
+        arg_lines, arg_var, input_names, next_index = arg
+        lines = list(arg_lines)
+        lines.extend(
+            [
+                f"OtslInferredShape {var_name};",
+                f"otsl_shape_init(&{var_name});",
+                "if (!otsl_expression_shape_from_prefix("
+                f"&{var_name}, &{arg_var}, {expr.args[1].value}, value_map->allocator)) {{",
                 f"    otsl_shape_destroy_contents(&{arg_var}, value_map->allocator);",
                 "    return 0;",
                 "}",

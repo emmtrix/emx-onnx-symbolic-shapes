@@ -5001,8 +5001,8 @@
     },
     "node::test_det_2d": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_det_2d",
@@ -5010,8 +5010,8 @@
     },
     "node::test_det_nd": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_det_nd",
@@ -13893,7 +13893,7 @@
     },
     "node::test_string_split_basic": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['length', 'substrings']",
+        "c_vs_onnx": "output 'substrings' mismatch: OTSL={\"elem_type\": \"STRING\", \"kind\": \"tensor\", \"shape\": [2, \"?\"]} ONNX={\"elem_type\": \"STRING\", \"kind\": \"tensor\", \"shape\": [2, 2]}",
         "status": "failing"
       },
       "kind": "node",
@@ -13902,7 +13902,7 @@
     },
     "node::test_string_split_consecutive_delimiters": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['length', 'substrings']",
+        "c_vs_onnx": "output 'substrings' mismatch: OTSL={\"elem_type\": \"STRING\", \"kind\": \"tensor\", \"shape\": [2, \"?\"]} ONNX={\"elem_type\": \"STRING\", \"kind\": \"tensor\", \"shape\": [2, 6]}",
         "status": "failing"
       },
       "kind": "node",
@@ -13911,7 +13911,7 @@
     },
     "node::test_string_split_empty_string_delimiter": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['length', 'substrings']",
+        "c_vs_onnx": "output 'substrings' mismatch: OTSL={\"elem_type\": \"STRING\", \"kind\": \"tensor\", \"shape\": [3, \"?\"]} ONNX={\"elem_type\": \"STRING\", \"kind\": \"tensor\", \"shape\": [3, 3]}",
         "status": "failing"
       },
       "kind": "node",
@@ -13920,7 +13920,7 @@
     },
     "node::test_string_split_empty_tensor": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['length', 'substrings']",
+        "c_vs_onnx": "output 'substrings' mismatch: OTSL={\"elem_type\": \"STRING\", \"kind\": \"tensor\", \"shape\": [0, \"?\"]} ONNX={\"elem_type\": \"STRING\", \"kind\": \"tensor\", \"shape\": [0, \"unk__0\"]}",
         "status": "failing"
       },
       "kind": "node",
@@ -13929,7 +13929,7 @@
     },
     "node::test_string_split_maxsplit": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['length', 'substrings']",
+        "c_vs_onnx": "output 'substrings' mismatch: OTSL={\"elem_type\": \"STRING\", \"kind\": \"tensor\", \"shape\": [2, 2, \"?\"]} ONNX={\"elem_type\": \"STRING\", \"kind\": \"tensor\", \"shape\": [2, 2, 3]}",
         "status": "failing"
       },
       "kind": "node",
@@ -13938,7 +13938,7 @@
     },
     "node::test_string_split_no_delimiter": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['length', 'substrings']",
+        "c_vs_onnx": "output 'substrings' mismatch: OTSL={\"elem_type\": \"STRING\", \"kind\": \"tensor\", \"shape\": [3, \"?\"]} ONNX={\"elem_type\": \"STRING\", \"kind\": \"tensor\", \"shape\": [3, 3]}",
         "status": "failing"
       },
       "kind": "node",
