@@ -208,27 +208,33 @@ static int otsl_dimension_broadcast(OtslDimension *dst, const OtslDimension *lef
     return 1;
 }
 
+static void otsl_dimension_set_unknown(OtslDimension *dim) {
+    dim->kind = OTSL_DIMENSION_UNKNOWN;
+    dim->value = 0;
+    dim->param = 0;
+}
+
 static void otsl_dimension_multiply_value(OtslDimension *dim, int64_t value) {
     if (dim->kind == OTSL_DIMENSION_VALUE) {
         dim->value *= value;
     } else if (dim->kind == OTSL_DIMENSION_PARAM) {
-        dim->kind = OTSL_DIMENSION_UNKNOWN;
-        dim->value = 0;
-        dim->param = 0;
+        otsl_dimension_set_unknown(dim);
     }
+}
+
+static void otsl_dimension_set_value(OtslDimension *dim, int64_t value) {
+    dim->kind = OTSL_DIMENSION_VALUE;
+    dim->value = value;
+    dim->param = 0;
 }
 
 static void otsl_dimension_divide_value(OtslDimension *dim, int64_t value) {
     if (value == 0) {
-        dim->kind = OTSL_DIMENSION_UNKNOWN;
-        dim->value = 0;
-        dim->param = 0;
+        otsl_dimension_set_unknown(dim);
     } else if (dim->kind == OTSL_DIMENSION_VALUE) {
         dim->value /= value;
     } else if (dim->kind == OTSL_DIMENSION_PARAM) {
-        dim->kind = OTSL_DIMENSION_UNKNOWN;
-        dim->value = 0;
-        dim->param = 0;
+        otsl_dimension_set_unknown(dim);
     }
 }
 
@@ -397,6 +403,33 @@ static void otsl_shape_destroy_dims(OtslInferredShape *shape, OtslAllocator *all
     shape->has_shape = 0;
 }
 
+static int otsl_shape_prepare_dims(OtslInferredShape *shape, size_t rank,
+                                   OtslAllocator *allocator) {
+    size_t i;
+
+    otsl_shape_destroy_dims(shape, allocator);
+    shape->has_shape = 1;
+    shape->rank = rank;
+    shape->dim_capacity = rank;
+    if (rank == 0) {
+        shape->dims = 0;
+        return 1;
+    }
+
+    shape->dims = (OtslDimension *)allocator->alloc(allocator->allocator_data,
+                                                    rank * sizeof(OtslDimension));
+    if (shape->dims == 0) {
+        shape->has_shape = 0;
+        shape->rank = 0;
+        shape->dim_capacity = 0;
+        return 0;
+    }
+    for (i = 0; i < rank; ++i) {
+        otsl_dimension_set_unknown(&shape->dims[i]);
+    }
+    return 1;
+}
+
 /* OTSL primitive implementations */
 
 static int otsl_primitive_result_shape_from_input_shape(OtslInferredShape *output,
@@ -404,37 +437,17 @@ static int otsl_primitive_result_shape_from_input_shape(OtslInferredShape *outpu
                                                         OtslAllocator *allocator) {
     size_t i;
 
-    otsl_shape_destroy_dims(output, allocator);
-    output->has_shape = input->has_shape;
-    output->rank = input->rank;
-    output->dim_capacity = input->rank;
-    if (!input->has_shape || input->rank == 0) {
+    if (!input->has_shape) {
         return 1;
     }
-
-    output->dims = (OtslDimension *)allocator->alloc(allocator->allocator_data,
-                                                     input->rank * sizeof(OtslDimension));
-    if (output->dims == 0) {
-        output->has_shape = 0;
-        output->rank = 0;
-        output->dim_capacity = 0;
+    if (!otsl_shape_prepare_dims(output, input->rank, allocator)) {
         return 0;
     }
 
     for (i = 0; i < input->rank; ++i) {
-        output->dims[i].kind = input->dims[i].kind;
-        output->dims[i].value = input->dims[i].value;
-        output->dims[i].param = 0;
-        if (input->dims[i].kind == OTSL_DIMENSION_PARAM && input->dims[i].param != 0) {
-            OtslString param = otsl_string_copy(
-                otsl_string_from_cstring(input->dims[i].param), allocator);
-            output->dims[i].param = param.data;
-            if (output->dims[i].param == 0) {
-                otsl_shape_destroy_dims(output, allocator);
-                return 0;
-            }
-        } else if (input->dims[i].kind == OTSL_DIMENSION_PARAM) {
-            output->dims[i].kind = OTSL_DIMENSION_UNKNOWN;
+        if (!otsl_dimension_copy(&output->dims[i], &input->dims[i], allocator)) {
+            otsl_shape_destroy_dims(output, allocator);
+            return 0;
         }
     }
     return 1;
@@ -458,21 +471,7 @@ static int otsl_primitive_result_shape_from_broadcast(OtslInferredShape *output,
     }
 
     rank = left->rank > right->rank ? left->rank : right->rank;
-    otsl_shape_destroy_dims(output, allocator);
-    output->has_shape = 1;
-    output->rank = rank;
-    output->dim_capacity = rank;
-    if (rank == 0) {
-        output->dims = 0;
-        return 1;
-    }
-
-    output->dims = (OtslDimension *)allocator->alloc(allocator->allocator_data,
-                                                     rank * sizeof(OtslDimension));
-    if (output->dims == 0) {
-        output->has_shape = 0;
-        output->rank = 0;
-        output->dim_capacity = 0;
+    if (!otsl_shape_prepare_dims(output, rank, allocator)) {
         return 0;
     }
 
@@ -483,15 +482,10 @@ static int otsl_primitive_result_shape_from_broadcast(OtslInferredShape *output,
         const OtslDimension *left_dim;
         const OtslDimension *right_dim;
 
-        left_one.kind = OTSL_DIMENSION_VALUE;
-        left_one.value = 1;
-        left_one.param = 0;
+        otsl_dimension_set_value(&left_one, 1);
         right_one = left_one;
         left_dim = from_end <= left->rank ? &left->dims[left->rank - from_end] : &left_one;
         right_dim = from_end <= right->rank ? &right->dims[right->rank - from_end] : &right_one;
-        output->dims[i].kind = OTSL_DIMENSION_UNKNOWN;
-        output->dims[i].value = 0;
-        output->dims[i].param = 0;
         if (!otsl_dimension_broadcast(&output->dims[i], left_dim, right_dim, allocator)) {
             otsl_shape_destroy_dims(output, allocator);
             return 1;
@@ -509,28 +503,12 @@ static int otsl_primitive_result_shape_from_global_pool_shape(OtslInferredShape 
         return 1;
     }
 
-    otsl_shape_destroy_dims(output, allocator);
-    output->has_shape = 1;
-    output->rank = input->rank;
-    output->dim_capacity = input->rank;
-    if (input->rank == 0) {
-        output->dims = 0;
-        return 1;
-    }
-
-    output->dims = (OtslDimension *)allocator->alloc(allocator->allocator_data,
-                                                     input->rank * sizeof(OtslDimension));
-    if (output->dims == 0) {
-        output->has_shape = 0;
-        output->rank = 0;
-        output->dim_capacity = 0;
+    if (!otsl_shape_prepare_dims(output, input->rank, allocator)) {
         return 0;
     }
 
     for (i = 0; i < input->rank; ++i) {
-        output->dims[i].kind = OTSL_DIMENSION_VALUE;
-        output->dims[i].value = 1;
-        output->dims[i].param = 0;
+        otsl_dimension_set_value(&output->dims[i], 1);
         if (i < 2 && !otsl_dimension_copy(&output->dims[i], &input->dims[i], allocator)) {
             otsl_shape_destroy_dims(output, allocator);
             return 0;
@@ -549,21 +527,7 @@ static int otsl_primitive_result_shape_from_concat(OtslInferredShape *output,
         return 1;
     }
 
-    otsl_shape_destroy_dims(output, allocator);
-    output->has_shape = 1;
-    output->rank = left->rank + right->rank;
-    output->dim_capacity = output->rank;
-    if (output->rank == 0) {
-        output->dims = 0;
-        return 1;
-    }
-
-    output->dims = (OtslDimension *)allocator->alloc(allocator->allocator_data,
-                                                     output->rank * sizeof(OtslDimension));
-    if (output->dims == 0) {
-        output->has_shape = 0;
-        output->rank = 0;
-        output->dim_capacity = 0;
+    if (!otsl_shape_prepare_dims(output, left->rank + right->rank, allocator)) {
         return 0;
     }
 
@@ -602,21 +566,7 @@ static int otsl_primitive_result_shape_from_prefix(OtslInferredShape *output,
         end = input->rank;
     }
 
-    otsl_shape_destroy_dims(output, allocator);
-    output->has_shape = 1;
-    output->rank = end;
-    output->dim_capacity = end;
-    if (end == 0) {
-        output->dims = 0;
-        return 1;
-    }
-
-    output->dims = (OtslDimension *)allocator->alloc(allocator->allocator_data,
-                                                     end * sizeof(OtslDimension));
-    if (output->dims == 0) {
-        output->has_shape = 0;
-        output->rank = 0;
-        output->dim_capacity = 0;
+    if (!otsl_shape_prepare_dims(output, end, allocator)) {
         return 0;
     }
     for (i = 0; i < end; ++i) {
@@ -693,21 +643,8 @@ static int otsl_primitive_result_shape_from_reduce(OtslInferredShape *output,
     }
     normal_axis = (size_t)axis;
 
-    otsl_shape_destroy_dims(output, allocator);
-    output->has_shape = 1;
-    output->rank = keepdims ? input->rank : input->rank - 1;
-    output->dim_capacity = output->rank;
-    if (output->rank == 0) {
-        output->dims = 0;
-        return 1;
-    }
-
-    output->dims = (OtslDimension *)allocator->alloc(allocator->allocator_data,
-                                                     output->rank * sizeof(OtslDimension));
-    if (output->dims == 0) {
-        output->has_shape = 0;
-        output->rank = 0;
-        output->dim_capacity = 0;
+    if (!otsl_shape_prepare_dims(output, keepdims ? input->rank : input->rank - 1,
+                                 allocator)) {
         return 0;
     }
 
@@ -715,9 +652,7 @@ static int otsl_primitive_result_shape_from_reduce(OtslInferredShape *output,
     for (i = 0; i < input->rank; ++i) {
         if (i == normal_axis) {
             if (keepdims) {
-                output->dims[out_i].kind = OTSL_DIMENSION_VALUE;
-                output->dims[out_i].value = 1;
-                output->dims[out_i].param = 0;
+                otsl_dimension_set_value(&output->dims[out_i], 1);
                 out_i += 1;
             }
             continue;
@@ -1037,36 +972,18 @@ static int otsl_shape_from_literal(OtslValueMap *values, OtslString output_name,
         return 0;
     }
 
-    otsl_shape_destroy_dims(&output->shape, values->allocator);
-    output->shape.has_shape = 1;
-    output->shape.rank = rank;
-    output->shape.dim_capacity = rank;
-    if (rank == 0) {
-        output->shape.dims = 0;
-        return 1;
-    }
-
-    output->shape.dims = (OtslDimension *)values->allocator->alloc(
-        values->allocator->allocator_data, rank * sizeof(OtslDimension));
-    if (output->shape.dims == 0) {
-        output->shape.has_shape = 0;
-        output->shape.rank = 0;
-        output->shape.dim_capacity = 0;
+    if (!otsl_shape_prepare_dims(&output->shape, rank, values->allocator)) {
         return 0;
     }
 
     for (i = 0; i < rank; ++i) {
-        output->shape.dims[i].kind = OTSL_DIMENSION_UNKNOWN;
-        output->shape.dims[i].value = 0;
-        output->shape.dims[i].param = 0;
         if (dims[i].kind == OTSL_GENERATED_DIM_VALUE) {
-            output->shape.dims[i].kind = OTSL_DIMENSION_VALUE;
-            output->shape.dims[i].value = dims[i].value;
+            otsl_dimension_set_value(&output->shape.dims[i], dims[i].value);
         } else if (dims[i].kind == OTSL_GENERATED_DIM_INPUT_RANK) {
             OtslValueShape *input = otsl_value_map_find(values, dims[i].input_name);
             if (input != 0 && input->shape.has_shape) {
-                output->shape.dims[i].kind = OTSL_DIMENSION_VALUE;
-                output->shape.dims[i].value = (int64_t)input->shape.rank;
+                otsl_dimension_set_value(&output->shape.dims[i],
+                                         (int64_t)input->shape.rank);
             }
         }
     }
@@ -1181,36 +1098,17 @@ static int otsl_expression_shape_from_literal(OtslValueMap *values,
     if (values == 0 || result == 0) {
         return 1;
     }
-    otsl_shape_destroy_dims(result, values->allocator);
-    result->has_shape = 1;
-    result->rank = rank;
-    result->dim_capacity = rank;
-    if (rank == 0) {
-        result->dims = 0;
-        return 1;
-    }
-
-    result->dims = (OtslDimension *)values->allocator->alloc(
-        values->allocator->allocator_data, rank * sizeof(OtslDimension));
-    if (result->dims == 0) {
-        result->has_shape = 0;
-        result->rank = 0;
-        result->dim_capacity = 0;
+    if (!otsl_shape_prepare_dims(result, rank, values->allocator)) {
         return 0;
     }
 
     for (i = 0; i < rank; ++i) {
-        result->dims[i].kind = OTSL_DIMENSION_UNKNOWN;
-        result->dims[i].value = 0;
-        result->dims[i].param = 0;
         if (dims[i].kind == OTSL_GENERATED_DIM_VALUE) {
-            result->dims[i].kind = OTSL_DIMENSION_VALUE;
-            result->dims[i].value = dims[i].value;
+            otsl_dimension_set_value(&result->dims[i], dims[i].value);
         } else if (dims[i].kind == OTSL_GENERATED_DIM_INPUT_RANK) {
             OtslValueShape *input = otsl_value_map_find(values, dims[i].input_name);
             if (input != 0 && input->shape.has_shape) {
-                result->dims[i].kind = OTSL_DIMENSION_VALUE;
-                result->dims[i].value = (int64_t)input->shape.rank;
+                otsl_dimension_set_value(&result->dims[i], (int64_t)input->shape.rank);
             }
         }
     }
