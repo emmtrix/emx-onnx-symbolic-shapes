@@ -570,6 +570,36 @@ static int otsl_result_shape_from_literal(OtslValueMap *values, OtslString outpu
     return 1;
 }
 
+static int otsl_expression_shape_from_shape(OtslValueMap *values, OtslString input_name,
+                                            OtslInferredShape *result) {
+    OtslValueShape *input;
+
+    if (result == 0 || values == 0 || otsl_string_is_empty(input_name)) {
+        return 1;
+    }
+    input = otsl_value_map_find(values, input_name);
+    if (input == 0) {
+        return 1;
+    }
+    return otsl_primitive_result_shape_from_input_shape(
+        result, &input->shape, values->allocator);
+}
+
+static int otsl_result_shape_from_expression(OtslValueMap *values, OtslString output_name,
+                                             const OtslInferredShape *expr) {
+    OtslValueShape *output;
+
+    if (values == 0 || expr == 0 || !expr->has_shape || otsl_string_is_empty(output_name)) {
+        return 1;
+    }
+    output = otsl_value_map_get_or_add_empty(values, output_name, 1);
+    if (output == 0) {
+        return 0;
+    }
+    return otsl_primitive_result_shape_from_input_shape(
+        &output->shape, expr, values->allocator);
+}
+
 #include "otsl-generated-rules.h"
 
 static int otsl_append_result_output(OtslInferenceResult *result, OtslString name,

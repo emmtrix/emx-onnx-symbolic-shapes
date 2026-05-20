@@ -22,7 +22,16 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from otsl.ast import FuncCall, Identifier, NumberLit, ResultStmt, ShapeLiteral, ShapeSpec, UnknownDim
+from otsl.ast import (
+    FuncCall,
+    Identifier,
+    IndexExpr,
+    NumberLit,
+    ResultStmt,
+    ShapeLiteral,
+    ShapeSpec,
+    UnknownDim,
+)
 from otsl.loader import load_all_specs
 
 
@@ -50,8 +59,6 @@ def _compile_function(op_type: str, spec: ShapeSpec) -> GeneratedFunction:
     outputs = tuple(spec.outputs)
 
     try:
-        if any(input_decl.variadic for input_decl in spec.inputs):
-            raise NotImplementedError("variadic inputs")
         statements = tuple(_compile_statements(spec))
         if not statements:
             raise NotImplementedError("no supported statements")
@@ -91,7 +98,7 @@ def _compile_statements(spec: ShapeSpec) -> list[GeneratedStatement]:
 
 def _compile_result_stmt(stmt: ResultStmt, input_names: set[str]) -> GeneratedStatement:
     for input_name in sorted(input_names):
-        if stmt.field == "shape" and _is_func_of_identifier(stmt.expr, "shape", input_name):
+        if stmt.field == "shape" and _is_func_of_input(stmt.expr, "shape", input_name):
             return GeneratedStatement(
                 "    if (!otsl_result_shape_from_shape(value_map, "
                 f"{_output_var(stmt.target)}, {_input_var(input_name)})) {{\n"
@@ -100,7 +107,7 @@ def _compile_result_stmt(stmt: ResultStmt, input_names: set[str]) -> GeneratedSt
                 input_names=(input_name,),
                 output_names=(stmt.target,),
             )
-        if stmt.field == "type" and _is_func_of_identifier(stmt.expr, "type", input_name):
+        if stmt.field == "type" and _is_func_of_input(stmt.expr, "type", input_name):
             return GeneratedStatement(
                 "    if (!otsl_result_type_from_type(value_map, "
                 f"{_output_var(stmt.target)}, {_input_var(input_name)})) {{\n"
@@ -117,17 +124,101 @@ def _compile_result_stmt(stmt: ResultStmt, input_names: set[str]) -> GeneratedSt
                 input_names=(),
                 output_names=(stmt.target,),
             )
+        shape_expr = _compile_shape_expr(stmt.target, stmt.expr)
+        if shape_expr is not None:
+            code, expr_inputs = shape_expr
+            return GeneratedStatement(
+                code,
+                input_names=expr_inputs,
+                output_names=(stmt.target,),
+            )
     raise NotImplementedError(f"unsupported result {stmt.target}.{stmt.field}")
 
 
-def _is_func_of_identifier(expr: object, func_name: str, identifier: str) -> bool:
+def _is_func_of_input(expr: object, func_name: str, identifier: str) -> bool:
     return (
         isinstance(expr, FuncCall)
         and expr.name == func_name
         and len(expr.args) == 1
-        and isinstance(expr.args[0], Identifier)
-        and expr.args[0].name == identifier
+        and _is_input_reference(expr.args[0], identifier)
     )
+
+
+def _is_input_reference(expr: object, identifier: str) -> bool:
+    if isinstance(expr, Identifier):
+        return expr.name == identifier
+    return _is_first_index_of_identifier(expr, identifier)
+
+
+def _is_first_index_of_identifier(expr: object, identifier: str) -> bool:
+    return (
+        isinstance(expr, IndexExpr)
+        and isinstance(expr.obj, Identifier)
+        and expr.obj.name == identifier
+        and isinstance(expr.index, NumberLit)
+        and expr.index.value == 0
+    )
+
+
+def _input_reference_name(expr: object) -> str | None:
+    if isinstance(expr, Identifier):
+        return expr.name
+    if (
+        isinstance(expr, IndexExpr)
+        and isinstance(expr.obj, Identifier)
+        and isinstance(expr.index, NumberLit)
+        and expr.index.value == 0
+    ):
+        return expr.obj.name
+    return None
+
+
+def _compile_shape_expr(
+    target: str,
+    expr: object,
+) -> tuple[str, tuple[str, ...]] | None:
+    compiled = _compile_shape_value_expr(expr, "expr", 0)
+    if compiled is None:
+        return None
+    lines, var_name, input_names = compiled
+    code_lines = ["    {"]
+    code_lines.extend(f"        {line}" for line in lines)
+    code_lines.extend(
+        [
+            "        if (!otsl_result_shape_from_expression(value_map, "
+            f"{_output_var(target)}, &{var_name})) {{",
+            "            return 0;",
+            "        }",
+            f"        otsl_shape_destroy_contents(&{var_name}, value_map->allocator);",
+            "    }",
+        ]
+    )
+    return "\n".join(code_lines), input_names
+
+
+def _compile_shape_value_expr(
+    expr: object,
+    prefix: str,
+    index: int,
+) -> tuple[list[str], str, tuple[str, ...]] | None:
+    var_name = f"{prefix}_{index}"
+    if isinstance(expr, FuncCall) and expr.name == "shape" and len(expr.args) == 1:
+        input_name = _input_reference_name(expr.args[0])
+        if input_name is None:
+            return None
+        return (
+            [
+                f"OtslInferredShape {var_name};",
+                f"otsl_shape_init(&{var_name});",
+                "if (!otsl_expression_shape_from_shape(value_map, "
+                f"{_input_var(input_name)}, &{var_name})) {{",
+                "    return 0;",
+                "}",
+            ],
+            var_name,
+            (input_name,),
+        )
+    return None
 
 
 def _literal_shape_dims(expr: object) -> tuple[tuple[str, int], ...] | None:

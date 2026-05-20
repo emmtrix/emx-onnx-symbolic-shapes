@@ -8070,8 +8070,8 @@
     },
     "node::test_max_example": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['result']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_max_example",
@@ -8079,8 +8079,8 @@
     },
     "node::test_max_float16": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['result']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_max_float16",
@@ -8088,8 +8088,8 @@
     },
     "node::test_max_float32": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['result']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_max_float32",
@@ -8097,8 +8097,8 @@
     },
     "node::test_max_float64": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['result']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_max_float64",
@@ -8106,8 +8106,8 @@
     },
     "node::test_max_int16": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['result']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_max_int16",
@@ -8115,8 +8115,8 @@
     },
     "node::test_max_int32": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['result']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_max_int32",
@@ -8124,8 +8124,8 @@
     },
     "node::test_max_int64": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['result']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_max_int64",
@@ -8133,8 +8133,8 @@
     },
     "node::test_max_int8": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['result']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_max_int8",
@@ -8142,8 +8142,8 @@
     },
     "node::test_max_one_input": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['result']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_max_one_input",
@@ -8151,8 +8151,8 @@
     },
     "node::test_max_two_inputs": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['result']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_max_two_inputs",
@@ -8160,8 +8160,8 @@
     },
     "node::test_max_uint16": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['result']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_max_uint16",
@@ -8169,8 +8169,8 @@
     },
     "node::test_max_uint32": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['result']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_max_uint32",
@@ -8178,8 +8178,8 @@
     },
     "node::test_max_uint64": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['result']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_max_uint64",
@@ -8187,8 +8187,8 @@
     },
     "node::test_max_uint8": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['result']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_max_uint8",
@@ -8385,8 +8385,8 @@
     },
     "node::test_mean_example": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['result']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_mean_example",
@@ -8394,8 +8394,8 @@
     },
     "node::test_mean_one_input": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['result']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_mean_one_input",
@@ -8403,8 +8403,8 @@
     },
     "node::test_mean_two_inputs": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['result']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_mean_two_inputs",
@@ -8421,8 +8421,8 @@
     },
     "node::test_min_example": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['result']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_min_example",
@@ -8430,8 +8430,8 @@
     },
     "node::test_min_float16": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['result']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_min_float16",
@@ -8439,8 +8439,8 @@
     },
     "node::test_min_float32": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['result']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_min_float32",
@@ -8448,8 +8448,8 @@
     },
     "node::test_min_float64": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['result']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_min_float64",
@@ -8457,8 +8457,8 @@
     },
     "node::test_min_int16": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['result']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_min_int16",
@@ -8466,8 +8466,8 @@
     },
     "node::test_min_int32": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['result']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_min_int32",
@@ -8475,8 +8475,8 @@
     },
     "node::test_min_int64": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['result']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_min_int64",
@@ -8484,8 +8484,8 @@
     },
     "node::test_min_int8": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['result']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_min_int8",
@@ -8493,8 +8493,8 @@
     },
     "node::test_min_one_input": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['result']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_min_one_input",
@@ -8502,8 +8502,8 @@
     },
     "node::test_min_two_inputs": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['result']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_min_two_inputs",
@@ -8511,8 +8511,8 @@
     },
     "node::test_min_uint16": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['result']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_min_uint16",
@@ -8520,8 +8520,8 @@
     },
     "node::test_min_uint32": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['result']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_min_uint32",
@@ -8529,8 +8529,8 @@
     },
     "node::test_min_uint64": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['result']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_min_uint64",
@@ -8538,8 +8538,8 @@
     },
     "node::test_min_uint8": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['result']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_min_uint8",
@@ -11103,8 +11103,8 @@
     },
     "node::test_relu_expanded_ver18": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_relu_expanded_ver18",
@@ -14082,8 +14082,8 @@
     },
     "node::test_sum_example": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['result']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_sum_example",
@@ -14091,8 +14091,8 @@
     },
     "node::test_sum_one_input": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['result']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_sum_one_input",
@@ -14100,8 +14100,8 @@
     },
     "node::test_sum_two_inputs": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['result']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_sum_two_inputs",
@@ -15765,8 +15765,8 @@
     },
     "pytorch-operator::test_operator_max": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['2']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "pytorch-operator",
       "model_name": "test_operator_max",
@@ -15783,8 +15783,8 @@
     },
     "pytorch-operator::test_operator_min": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['2']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "pytorch-operator",
       "model_name": "test_operator_min",
@@ -15927,8 +15927,8 @@
     },
     "pytorch-operator::test_operator_symbolic_override_nested": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=['4', '5'] ONNX=['3', '4', '5']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "pytorch-operator",
       "model_name": "test_operator_symbolic_override_nested",
