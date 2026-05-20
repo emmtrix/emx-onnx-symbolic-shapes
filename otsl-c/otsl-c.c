@@ -969,6 +969,19 @@ static int64_t otsl_generated_int_attribute_or_default(const Onnx__NodeProto *no
 
 /* OTSL result and expression adapters */
 
+/*
+ * Reference AST shape-result contract (docs/rfc-otsl.md, "Reference AST"):
+ * - ResultStmt assigns an expression to a declared output field such as Y.shape.
+ * - Supported expression nodes here are Identifier, FuncCall(shape),
+ *   ShapeLiteral, and built-in FuncCall combinations lowered by the generator.
+ * - Evaluation is eager and conservative: missing input information leaves the
+ *   output less inferred instead of aborting model-level inference.
+ *
+ * The otsl_shape_* adapters below implement ResultStmt targets for .shape:
+ * - otsl_shape_from_shape:     result Y.shape = shape(X) or equivalent X alias
+ * - otsl_shape_from_literal:   result Y.shape = [literal dims...]
+ * - otsl_shape_from_expression: result Y.shape = <already-evaluated shape expr>
+ */
 static int otsl_shape_from_shape(OtslValueMap *values, OtslString output_name,
                                  OtslString input_name) {
     OtslValueShape *input;
