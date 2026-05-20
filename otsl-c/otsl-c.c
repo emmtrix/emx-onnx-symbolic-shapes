@@ -712,6 +712,33 @@ static int otsl_primitive_result_shape_from_reduce(OtslInferredShape *output,
     return 1;
 }
 
+static int otsl_primitive_result_shape_from_dft(OtslInferredShape *output,
+                                                const OtslInferredShape *input,
+                                                int64_t axis,
+                                                int64_t onesided,
+                                                OtslAllocator *allocator) {
+    int ok;
+
+    ok = otsl_primitive_result_shape_from_input_shape(output, input, allocator);
+    if (!ok || !output->has_shape || output->rank == 0 || !onesided) {
+        return ok;
+    }
+    if (axis < 0) {
+        axis += (int64_t)output->rank;
+    }
+    if (axis < 0 || axis >= (int64_t)output->rank) {
+        return 1;
+    }
+    if (output->dims[axis].kind == OTSL_DIMENSION_VALUE) {
+        output->dims[axis].value = output->dims[axis].value / 2 + 1;
+    } else if (output->dims[axis].kind == OTSL_DIMENSION_PARAM) {
+        output->dims[axis].kind = OTSL_DIMENSION_UNKNOWN;
+        output->dims[axis].value = 0;
+        output->dims[axis].param = 0;
+    }
+    return 1;
+}
+
 static void otsl_value_map_destroy(OtslValueMap *map) {
     size_t i;
 
@@ -1061,6 +1088,17 @@ static int otsl_expression_shape_from_reduce_shape(OtslInferredShape *result,
     }
     return otsl_primitive_result_shape_from_reduce(
         result, input, axis, keepdims, allocator);
+}
+
+static int otsl_expression_shape_from_dft_shape(OtslInferredShape *result,
+                                                const OtslInferredShape *input,
+                                                int64_t axis,
+                                                int64_t onesided,
+                                                OtslAllocator *allocator) {
+    if (result == 0 || input == 0) {
+        return 1;
+    }
+    return otsl_primitive_result_shape_from_dft(result, input, axis, onesided, allocator);
 }
 
 static int otsl_expression_shape_from_literal(OtslValueMap *values,

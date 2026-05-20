@@ -5019,7 +5019,7 @@
     },
     "node::test_dft": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
+        "c_vs_onnx": "output 'y' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [1, 10, 10, 1]} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [1, 10, 10, 2]}",
         "status": "failing"
       },
       "kind": "node",
@@ -5028,7 +5028,7 @@
     },
     "node::test_dft_axis": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
+        "c_vs_onnx": "output 'y' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [1, 10, 10, 1]} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [1, 10, 10, 2]}",
         "status": "failing"
       },
       "kind": "node",
@@ -5037,7 +5037,7 @@
     },
     "node::test_dft_axis_opset19": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
+        "c_vs_onnx": "output 'y' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [1, 10, 10, 1]} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [1, 10, 10, 2]}",
         "status": "failing"
       },
       "kind": "node",
@@ -5046,8 +5046,8 @@
     },
     "node::test_dft_inverse": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_dft_inverse",
@@ -5055,8 +5055,8 @@
     },
     "node::test_dft_inverse_opset19": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_dft_inverse_opset19",
@@ -5064,7 +5064,7 @@
     },
     "node::test_dft_opset19": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
+        "c_vs_onnx": "output 'y' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [1, 10, 10, 1]} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [1, 10, 10, 2]}",
         "status": "failing"
       },
       "kind": "node",
