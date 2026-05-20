@@ -6,6 +6,9 @@ __pycache__/
 # C extensions
 *.so
 
+# Generated C backend rules
+otsl-c/generated/
+
 # Distribution / packaging
 .Python
 build/

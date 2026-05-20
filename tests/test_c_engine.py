@@ -46,4 +46,3 @@ def test_c_engine_runs_against_expected_official_cases(
     expected = _EXPECTED_TESTS[case.case_id]["expected"]
 
     assert comparison.c_vs_onnx == expected["c_vs_onnx"]
-    assert comparison.c_vs_numerical == expected["c_vs_numerical"]

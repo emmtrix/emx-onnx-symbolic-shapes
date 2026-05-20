@@ -2,7 +2,17 @@
 
 #include "onnx.pb-c.h"
 
-typedef Onnx__ModelProto OtslModelImpl;
+typedef struct OtslValueShape {
+    OtslInferredShape shape;
+    int inferred;
+} OtslValueShape;
+
+typedef struct OtslValueMap {
+    OtslValueShape *values;
+    size_t count;
+    size_t capacity;
+    OtslAllocator *allocator;
+} OtslValueMap;
 
 static void *otsl_pb_alloc(void *allocator_data, size_t size) {
     OtslAllocator *allocator = (OtslAllocator *)allocator_data;
@@ -30,6 +40,500 @@ static ProtobufCAllocator otsl_pb_allocator(OtslAllocator *allocator) {
     return pb_allocator;
 }
 
+static OtslString otsl_string_from_cstring(const char *text) {
+    OtslString string;
+
+    string.data = text;
+    string.length = 0;
+    if (text != 0) {
+        while (text[string.length] != '\0') {
+            string.length += 1;
+        }
+    }
+    return string;
+}
+
+static int otsl_string_is_empty(OtslString string) {
+    return string.data == 0 || string.length == 0;
+}
+
+static int otsl_string_equals(OtslString left, OtslString right) {
+    size_t i;
+
+    if (left.length != right.length) {
+        return 0;
+    }
+    if (left.data == 0 || right.data == 0) {
+        return left.data == right.data;
+    }
+    for (i = 0; i < left.length; ++i) {
+        if (left.data[i] != right.data[i]) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+static char otsl_ascii_lower(char value) {
+    if (value >= 'A' && value <= 'Z') {
+        return (char)(value - 'A' + 'a');
+    }
+    return value;
+}
+
+static int otsl_string_equals_ignore_ascii_case(OtslString left, OtslString right) {
+    size_t i;
+
+    if (left.length != right.length) {
+        return 0;
+    }
+    if (left.data == 0 || right.data == 0) {
+        return left.data == right.data;
+    }
+    for (i = 0; i < left.length; ++i) {
+        if (otsl_ascii_lower(left.data[i]) != otsl_ascii_lower(right.data[i])) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+static OtslString otsl_string_copy(OtslString text, OtslAllocator *allocator) {
+    size_t i;
+    char *copy;
+    OtslString result;
+
+    result.data = 0;
+    result.length = 0;
+
+    if (text.data == 0 || allocator == 0 || allocator->alloc == 0) {
+        return result;
+    }
+
+    copy = (char *)allocator->alloc(allocator->allocator_data, text.length + 1);
+    if (copy == 0) {
+        return result;
+    }
+    for (i = 0; i < text.length; ++i) {
+        copy[i] = text.data[i];
+    }
+    copy[text.length] = '\0';
+    result.data = copy;
+    result.length = text.length;
+    return result;
+}
+
+static void otsl_shape_init(OtslInferredShape *shape) {
+    shape->name.data = 0;
+    shape->name.length = 0;
+    shape->has_elem_type = 0;
+    shape->elem_type = 0;
+    shape->has_shape = 0;
+    shape->rank = 0;
+    shape->dims = 0;
+    shape->dim_capacity = 0;
+}
+
+static void otsl_shape_destroy_contents(OtslInferredShape *shape, OtslAllocator *allocator) {
+    size_t i;
+
+    if (shape == 0 || allocator == 0 || allocator->free == 0) {
+        return;
+    }
+    if (shape->name.data != 0) {
+        allocator->free(allocator->allocator_data, (void *)shape->name.data);
+    }
+    if (shape->dims != 0) {
+        for (i = 0; i < shape->rank; ++i) {
+            if (shape->dims[i].kind == OTSL_DIMENSION_PARAM && shape->dims[i].param != 0) {
+                allocator->free(allocator->allocator_data, (void *)shape->dims[i].param);
+            }
+        }
+        allocator->free(allocator->allocator_data, shape->dims);
+    }
+    otsl_shape_init(shape);
+}
+
+static int otsl_shape_copy(OtslInferredShape *dst, const OtslInferredShape *src,
+                           OtslString name, OtslAllocator *allocator) {
+    size_t i;
+
+    otsl_shape_init(dst);
+    dst->name = otsl_string_copy(name, allocator);
+    if (dst->name.data == 0) {
+        return 0;
+    }
+    dst->has_elem_type = src->has_elem_type;
+    dst->elem_type = src->elem_type;
+    dst->has_shape = src->has_shape;
+    dst->rank = src->rank;
+    dst->dim_capacity = src->rank;
+
+    if (src->rank == 0) {
+        dst->dims = 0;
+        return 1;
+    }
+
+    dst->dims = (OtslDimension *)allocator->alloc(allocator->allocator_data,
+                                                  src->rank * sizeof(OtslDimension));
+    if (dst->dims == 0) {
+        otsl_shape_destroy_contents(dst, allocator);
+        return 0;
+    }
+
+    for (i = 0; i < src->rank; ++i) {
+        dst->dims[i].kind = src->dims[i].kind;
+        dst->dims[i].value = src->dims[i].value;
+        dst->dims[i].param = 0;
+        if (src->dims[i].kind == OTSL_DIMENSION_PARAM && src->dims[i].param != 0) {
+            OtslString param = otsl_string_copy(
+                otsl_string_from_cstring(src->dims[i].param), allocator);
+            dst->dims[i].param = param.data;
+            if (dst->dims[i].param == 0) {
+                otsl_shape_destroy_contents(dst, allocator);
+                return 0;
+            }
+        } else if (src->dims[i].kind == OTSL_DIMENSION_PARAM) {
+            dst->dims[i].kind = OTSL_DIMENSION_UNKNOWN;
+        }
+    }
+    return 1;
+}
+
+static int otsl_shape_from_type(OtslInferredShape *dst, OtslString name,
+                                const Onnx__TypeProto *type, OtslAllocator *allocator) {
+    size_t i;
+    const Onnx__TypeProto__Tensor *tensor_type;
+    const Onnx__TensorShapeProto *shape;
+
+    otsl_shape_init(dst);
+    if (type == 0 || type->value_case != ONNX__TYPE_PROTO__VALUE_TENSOR_TYPE ||
+        type->tensor_type == 0) {
+        return 0;
+    }
+
+    dst->name = otsl_string_copy(name, allocator);
+    if (dst->name.data == 0) {
+        return 0;
+    }
+
+    tensor_type = type->tensor_type;
+    dst->has_elem_type = tensor_type->has_elem_type;
+    dst->elem_type = tensor_type->elem_type;
+
+    shape = tensor_type->shape;
+    if (shape == 0) {
+        return 1;
+    }
+
+    dst->has_shape = 1;
+    dst->rank = shape->n_dim;
+    dst->dim_capacity = shape->n_dim;
+    if (shape->n_dim == 0) {
+        return 1;
+    }
+
+    dst->dims = (OtslDimension *)allocator->alloc(allocator->allocator_data,
+                                                  shape->n_dim * sizeof(OtslDimension));
+    if (dst->dims == 0) {
+        otsl_shape_destroy_contents(dst, allocator);
+        return 0;
+    }
+
+    for (i = 0; i < shape->n_dim; ++i) {
+        const Onnx__TensorShapeProto__Dimension *dim = shape->dim[i];
+        dst->dims[i].kind = OTSL_DIMENSION_UNKNOWN;
+        dst->dims[i].value = 0;
+        dst->dims[i].param = 0;
+        if (dim == 0) {
+            continue;
+        }
+        if (dim->value_case == ONNX__TENSOR_SHAPE_PROTO__DIMENSION__VALUE_DIM_VALUE) {
+            dst->dims[i].kind = OTSL_DIMENSION_VALUE;
+            dst->dims[i].value = dim->dim_value;
+        } else if (dim->value_case ==
+                   ONNX__TENSOR_SHAPE_PROTO__DIMENSION__VALUE_DIM_PARAM) {
+            if (dim->dim_param != 0) {
+                OtslString param = otsl_string_copy(
+                    otsl_string_from_cstring(dim->dim_param), allocator);
+                dst->dims[i].kind = OTSL_DIMENSION_PARAM;
+                dst->dims[i].param = param.data;
+                if (dst->dims[i].param == 0) {
+                    otsl_shape_destroy_contents(dst, allocator);
+                    return 0;
+                }
+            }
+        }
+    }
+    return 1;
+}
+
+static void otsl_shape_destroy_dims(OtslInferredShape *shape, OtslAllocator *allocator) {
+    size_t i;
+
+    if (shape == 0 || allocator == 0 || allocator->free == 0 || shape->dims == 0) {
+        return;
+    }
+    for (i = 0; i < shape->rank; ++i) {
+        if (shape->dims[i].kind == OTSL_DIMENSION_PARAM && shape->dims[i].param != 0) {
+            allocator->free(allocator->allocator_data, (void *)shape->dims[i].param);
+        }
+    }
+    allocator->free(allocator->allocator_data, shape->dims);
+    shape->dims = 0;
+    shape->rank = 0;
+    shape->dim_capacity = 0;
+    shape->has_shape = 0;
+}
+
+static int otsl_primitive_result_shape_from_input_shape(OtslInferredShape *output,
+                                                        const OtslInferredShape *input,
+                                                        OtslAllocator *allocator) {
+    size_t i;
+
+    otsl_shape_destroy_dims(output, allocator);
+    output->has_shape = input->has_shape;
+    output->rank = input->rank;
+    output->dim_capacity = input->rank;
+    if (!input->has_shape || input->rank == 0) {
+        return 1;
+    }
+
+    output->dims = (OtslDimension *)allocator->alloc(allocator->allocator_data,
+                                                     input->rank * sizeof(OtslDimension));
+    if (output->dims == 0) {
+        output->has_shape = 0;
+        output->rank = 0;
+        output->dim_capacity = 0;
+        return 0;
+    }
+
+    for (i = 0; i < input->rank; ++i) {
+        output->dims[i].kind = input->dims[i].kind;
+        output->dims[i].value = input->dims[i].value;
+        output->dims[i].param = 0;
+        if (input->dims[i].kind == OTSL_DIMENSION_PARAM && input->dims[i].param != 0) {
+            OtslString param = otsl_string_copy(
+                otsl_string_from_cstring(input->dims[i].param), allocator);
+            output->dims[i].param = param.data;
+            if (output->dims[i].param == 0) {
+                otsl_shape_destroy_dims(output, allocator);
+                return 0;
+            }
+        } else if (input->dims[i].kind == OTSL_DIMENSION_PARAM) {
+            output->dims[i].kind = OTSL_DIMENSION_UNKNOWN;
+        }
+    }
+    return 1;
+}
+
+static void otsl_primitive_result_type_from_input_type(OtslInferredShape *output,
+                                                       const OtslInferredShape *input) {
+    output->has_elem_type = input->has_elem_type;
+    output->elem_type = input->elem_type;
+}
+
+static void otsl_value_map_destroy(OtslValueMap *map) {
+    size_t i;
+
+    if (map == 0 || map->allocator == 0 || map->allocator->free == 0) {
+        return;
+    }
+    for (i = 0; i < map->count; ++i) {
+        otsl_shape_destroy_contents(&map->values[i].shape, map->allocator);
+    }
+    if (map->values != 0) {
+        map->allocator->free(map->allocator->allocator_data, map->values);
+    }
+    map->values = 0;
+    map->count = 0;
+    map->capacity = 0;
+}
+
+static OtslValueShape *otsl_value_map_find(OtslValueMap *map, OtslString name) {
+    size_t i;
+
+    if (map == 0 || name.data == 0) {
+        return 0;
+    }
+    for (i = 0; i < map->count; ++i) {
+        if (otsl_string_equals(map->values[i].shape.name, name)) {
+            return &map->values[i];
+        }
+    }
+    return 0;
+}
+
+static int otsl_value_map_reserve(OtslValueMap *map, size_t capacity) {
+    OtslValueShape *new_values;
+    size_t i;
+
+    if (capacity <= map->capacity) {
+        return 1;
+    }
+
+    new_values = (OtslValueShape *)map->allocator->alloc(
+        map->allocator->allocator_data, capacity * sizeof(OtslValueShape));
+    if (new_values == 0) {
+        return 0;
+    }
+    for (i = 0; i < map->count; ++i) {
+        new_values[i] = map->values[i];
+    }
+    if (map->values != 0 && map->allocator->free != 0) {
+        map->allocator->free(map->allocator->allocator_data, map->values);
+    }
+    map->values = new_values;
+    map->capacity = capacity;
+    return 1;
+}
+
+static int otsl_value_map_put(OtslValueMap *map, OtslString name,
+                              const OtslInferredShape *shape, int inferred) {
+    OtslValueShape *entry;
+
+    entry = otsl_value_map_find(map, name);
+    if (entry != 0) {
+        otsl_shape_destroy_contents(&entry->shape, map->allocator);
+    } else {
+        if (map->count == map->capacity) {
+            size_t capacity = map->capacity == 0 ? 8 : map->capacity * 2;
+            if (!otsl_value_map_reserve(map, capacity)) {
+                return 0;
+            }
+        }
+        entry = &map->values[map->count];
+        map->count += 1;
+    }
+
+    if (!otsl_shape_copy(&entry->shape, shape, name, map->allocator)) {
+        return 0;
+    }
+    entry->inferred = inferred;
+    return 1;
+}
+
+static int otsl_value_map_put_type(OtslValueMap *map, OtslString name,
+                                   const Onnx__TypeProto *type, int inferred) {
+    OtslInferredShape shape;
+    int ok;
+
+    if (!otsl_shape_from_type(&shape, name, type, map->allocator)) {
+        return 1;
+    }
+    ok = otsl_value_map_put(map, name, &shape, inferred);
+    otsl_shape_destroy_contents(&shape, map->allocator);
+    return ok;
+}
+
+static OtslValueShape *otsl_value_map_get_or_add_empty(OtslValueMap *map, OtslString name,
+                                                       int inferred) {
+    OtslValueShape *entry;
+
+    entry = otsl_value_map_find(map, name);
+    if (entry != 0) {
+        if (inferred) {
+            entry->inferred = 1;
+        }
+        return entry;
+    }
+
+    if (map->count == map->capacity) {
+        size_t capacity = map->capacity == 0 ? 8 : map->capacity * 2;
+        if (!otsl_value_map_reserve(map, capacity)) {
+            return 0;
+        }
+    }
+
+    entry = &map->values[map->count];
+    map->count += 1;
+    otsl_shape_init(&entry->shape);
+    entry->shape.name = otsl_string_copy(name, map->allocator);
+    if (entry->shape.name.data == 0) {
+        map->count -= 1;
+        return 0;
+    }
+    entry->inferred = inferred;
+    return entry;
+}
+
+static int otsl_domain_is_default(const char *domain) {
+    return domain == 0 || domain[0] == '\0';
+}
+
+static OtslString otsl_generated_node_input(const Onnx__NodeProto *node, size_t index) {
+    if (node == 0 || index >= node->n_input) {
+        return otsl_string_from_cstring(0);
+    }
+    return otsl_string_from_cstring(node->input[index]);
+}
+
+static OtslString otsl_generated_node_output(const Onnx__NodeProto *node, size_t index) {
+    if (node == 0 || index >= node->n_output) {
+        return otsl_string_from_cstring(0);
+    }
+    return otsl_string_from_cstring(node->output[index]);
+}
+
+static int otsl_result_shape_from_shape(OtslValueMap *values, OtslString output_name,
+                                        OtslString input_name) {
+    OtslValueShape *input;
+    OtslValueShape *output;
+
+    if (values == 0 || otsl_string_is_empty(input_name) || otsl_string_is_empty(output_name)) {
+        return 1;
+    }
+    input = otsl_value_map_find(values, input_name);
+    if (input == 0) {
+        return 1;
+    }
+    output = otsl_value_map_get_or_add_empty(values, output_name, 1);
+    if (output == 0) {
+        return 0;
+    }
+    (void)otsl_primitive_result_shape_from_input_shape(
+        &output->shape, &input->shape, values->allocator);
+    return 1;
+}
+
+static int otsl_result_type_from_type(OtslValueMap *values, OtslString output_name,
+                                      OtslString input_name) {
+    OtslValueShape *input;
+    OtslValueShape *output;
+
+    if (values == 0 || otsl_string_is_empty(input_name) || otsl_string_is_empty(output_name)) {
+        return 1;
+    }
+    input = otsl_value_map_find(values, input_name);
+    if (input == 0) {
+        return 1;
+    }
+    output = otsl_value_map_get_or_add_empty(values, output_name, 1);
+    if (output == 0) {
+        return 0;
+    }
+    otsl_primitive_result_type_from_input_type(&output->shape, &input->shape);
+    return 1;
+}
+
+#include "otsl-generated-rules.h"
+
+static int otsl_append_result_output(OtslInferenceResult *result, OtslString name,
+                                     const OtslInferredShape *shape,
+                                     OtslAllocator *allocator) {
+    OtslInferredShape *output;
+
+    if (result->output_count == result->output_capacity) {
+        return 0;
+    }
+    output = &result->outputs[result->output_count];
+    if (!otsl_shape_copy(output, shape, name, allocator)) {
+        return 0;
+    }
+    result->output_count += 1;
+    return 1;
+}
+
 OtslModel *otsl_model_create(const unsigned char *data, size_t length, OtslAllocator *allocator) {
     Onnx__ModelProto *model;
     ProtobufCAllocator pb_allocator;
@@ -50,7 +554,7 @@ OtslModel *otsl_model_create(const unsigned char *data, size_t length, OtslAlloc
 
 void otsl_model_destroy(OtslModel *model, OtslAllocator *allocator) {
     if (model != 0) {
-        OtslModelImpl *impl = (OtslModelImpl *)model;
+        Onnx__ModelProto *impl = (Onnx__ModelProto *)model;
         if (allocator == 0) {
             onnx__model_proto__free_unpacked(impl, NULL);
         } else {
@@ -61,9 +565,13 @@ void otsl_model_destroy(OtslModel *model, OtslAllocator *allocator) {
 }
 
 OtslInferenceResult *otsl_infer_shapes(OtslModel *model, OtslAllocator *allocator) {
+    Onnx__ModelProto *impl;
+    Onnx__GraphProto *graph;
+    OtslValueMap values;
     OtslInferenceResult *result;
+    size_t i;
 
-    if (model == 0 || allocator == 0 || allocator->alloc == 0) {
+    if (model == 0 || allocator == 0 || allocator->alloc == 0 || allocator->free == 0) {
         return 0;
     }
 
@@ -75,11 +583,90 @@ OtslInferenceResult *otsl_infer_shapes(OtslModel *model, OtslAllocator *allocato
     result->outputs = 0;
     result->output_count = 0;
     result->output_capacity = 0;
+
+    impl = (Onnx__ModelProto *)model;
+    graph = impl->graph;
+    if (graph == 0) {
+        return result;
+    }
+
+    result->output_capacity = graph->n_output;
+    if (result->output_capacity > 0) {
+        result->outputs = (OtslInferredShape *)allocator->alloc(
+            allocator->allocator_data, result->output_capacity * sizeof(OtslInferredShape));
+        if (result->outputs == 0) {
+            allocator->free(allocator->allocator_data, result);
+            return 0;
+        }
+        for (i = 0; i < result->output_capacity; ++i) {
+            otsl_shape_init(&result->outputs[i]);
+        }
+    }
+
+    values.values = 0;
+    values.count = 0;
+    values.capacity = 0;
+    values.allocator = allocator;
+
+    for (i = 0; i < graph->n_input; ++i) {
+        Onnx__ValueInfoProto *input = graph->input[i];
+        if (input != 0) {
+            (void)otsl_value_map_put_type(
+                &values, otsl_string_from_cstring(input->name), input->type, 0);
+        }
+    }
+    for (i = 0; i < graph->n_value_info; ++i) {
+        Onnx__ValueInfoProto *value_info = graph->value_info[i];
+        if (value_info != 0) {
+            (void)otsl_value_map_put_type(
+                &values, otsl_string_from_cstring(value_info->name), value_info->type, 0);
+        }
+    }
+
+    for (i = 0; i < graph->n_node; ++i) {
+        Onnx__NodeProto *node = graph->node[i];
+
+        if (node == 0 || !otsl_domain_is_default(node->domain)) {
+            continue;
+        }
+        if (!otsl_dispatch_generated_rule(&values, node)) {
+            otsl_value_map_destroy(&values);
+            otsl_inference_result_destroy(result, allocator);
+            return 0;
+        }
+    }
+
+    for (i = 0; i < graph->n_output; ++i) {
+        Onnx__ValueInfoProto *output = graph->output[i];
+        OtslValueShape *value;
+
+        if (output == 0 || output->name == 0) {
+            continue;
+        }
+        value = otsl_value_map_find(&values, otsl_string_from_cstring(output->name));
+        if (value != 0 && value->inferred) {
+            if (!otsl_append_result_output(
+                    result, otsl_string_from_cstring(output->name), &value->shape, allocator)) {
+                otsl_value_map_destroy(&values);
+                otsl_inference_result_destroy(result, allocator);
+                return 0;
+            }
+        }
+    }
+
+    otsl_value_map_destroy(&values);
     return result;
 }
 
 void otsl_inference_result_destroy(OtslInferenceResult *result, OtslAllocator *allocator) {
     if (result != 0 && allocator != 0 && allocator->free != 0) {
+        size_t i;
+        for (i = 0; i < result->output_count; ++i) {
+            otsl_shape_destroy_contents(&result->outputs[i], allocator);
+        }
+        if (result->outputs != 0) {
+            allocator->free(allocator->allocator_data, result->outputs);
+        }
         allocator->free(allocator->allocator_data, result);
     }
 }

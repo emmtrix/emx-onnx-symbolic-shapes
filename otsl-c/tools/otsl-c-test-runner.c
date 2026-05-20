@@ -146,6 +146,67 @@ static int jw_put_json_string(JsonWriter *writer, const char *text) {
     return jw_putc(writer, '"');
 }
 
+static int jw_put_json_otsl_string(JsonWriter *writer, OtslString text) {
+    size_t index;
+
+    if (!jw_putc(writer, '"')) {
+        return 0;
+    }
+    if (text.data == NULL) {
+        text.length = 0;
+    }
+    for (index = 0; index < text.length; ++index) {
+        unsigned char ch = (unsigned char)text.data[index];
+        switch (ch) {
+        case '"':
+            if (!jw_puts(writer, "\\\"")) {
+                return 0;
+            }
+            break;
+        case '\\':
+            if (!jw_puts(writer, "\\\\")) {
+                return 0;
+            }
+            break;
+        case '\b':
+            if (!jw_puts(writer, "\\b")) {
+                return 0;
+            }
+            break;
+        case '\f':
+            if (!jw_puts(writer, "\\f")) {
+                return 0;
+            }
+            break;
+        case '\n':
+            if (!jw_puts(writer, "\\n")) {
+                return 0;
+            }
+            break;
+        case '\r':
+            if (!jw_puts(writer, "\\r")) {
+                return 0;
+            }
+            break;
+        case '\t':
+            if (!jw_puts(writer, "\\t")) {
+                return 0;
+            }
+            break;
+        default:
+            if (ch < 0x20) {
+                if (!jw_put_hex4(writer, ch)) {
+                    return 0;
+                }
+            } else if (!jw_putc(writer, (char)ch)) {
+                return 0;
+            }
+            break;
+        }
+    }
+    return jw_putc(writer, '"');
+}
+
 static const char *elem_type_name(int32_t elem_type) {
     switch (elem_type) {
     case ONNX__TENSOR_PROTO__DATA_TYPE__UNDEFINED:
@@ -268,7 +329,7 @@ static int write_inference_result_json(const OtslInferenceResult *result, char *
         if (i > 0 && !jw_putc(&writer, ',')) {
             return TEST_RUNNER_ERROR_MEMORY;
         }
-        if (!jw_put_json_string(&writer, output->name)) {
+        if (!jw_put_json_otsl_string(&writer, output->name)) {
             return TEST_RUNNER_ERROR_MEMORY;
         }
         if (!jw_putc(&writer, ':')) {
@@ -355,7 +416,7 @@ int main(int argc, char **argv) {
     if (result == NULL) {
         free(json);
         otsl_model_destroy(model, &allocator);
-        fprintf(stderr, "otsl-c-test-runner: out of memory\n");
+        fprintf(stderr, "otsl-c-test-runner: shape inference failed or ran out of memory\n");
         return TEST_RUNNER_ERROR_MEMORY;
     }
 

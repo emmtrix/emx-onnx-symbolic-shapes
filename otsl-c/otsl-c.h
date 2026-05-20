@@ -12,6 +12,11 @@ typedef struct OtslAllocator {
     void *allocator_data;
 } OtslAllocator;
 
+typedef struct OtslString {
+    const char *data;
+    size_t length;
+} OtslString;
+
 typedef enum OtslDimensionKind {
     OTSL_DIMENSION_UNKNOWN = 0,
     OTSL_DIMENSION_VALUE = 1,
@@ -25,7 +30,7 @@ typedef struct OtslDimension {
 } OtslDimension;
 
 typedef struct OtslInferredShape {
-    const char *name;
+    OtslString name;
     int has_elem_type;
     int32_t elem_type;
     int has_shape;

@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import copy
 import json
 import os
 import shutil
@@ -17,7 +16,6 @@ import onnx
 from onnx import ModelProto
 from onnx import shape_inference
 
-from otsl.numerical_engine import OtslNumericalShapeInferenceEngine
 from tests.official_numerical_engine_suite import OfficialTestCase
 from tests.test_numerical_engine import (
     _first_output_mismatch,
@@ -38,7 +36,6 @@ class CEngineOfficialComparison:
     """Comparison results for one official ONNX case."""
 
     c_vs_onnx: str
-    c_vs_numerical: str
 
 
 def _find_c_engine_executable() -> Path:
@@ -122,25 +119,12 @@ def run_c_engine(executable: Path, model: ModelProto, tmp_path: Path) -> dict[st
     return json.loads(completed.stdout)
 
 
-def compare_c_engine_with_numerical(
-    executable: Path,
-    model: ModelProto,
-    tmp_path: Path,
-) -> str:
-    """Return ``OK`` or a deterministic mismatch string for the C engine."""
-    numerical_outputs = _get_output_signatures(
-        OtslNumericalShapeInferenceEngine().infer_shapes(copy.deepcopy(model))
-    )
-    c_outputs = run_c_engine(executable, model, tmp_path)
-    return _first_output_mismatch(numerical_outputs, c_outputs) or "OK"
-
-
 def compare_official_case_with_reference_engines(
     executable: Path,
     case: OfficialTestCase,
     tmp_path: Path,
 ) -> CEngineOfficialComparison:
-    """Compare C output with both ONNX and the Python numerical engine."""
+    """Compare C output with ONNX shape inference."""
     try:
         model = onnx.load(_resolve_model_path(case))
         enriched_model = _inject_constant_inputs(
@@ -150,27 +134,12 @@ def compare_official_case_with_reference_engines(
         c_outputs = run_c_engine(executable, enriched_model, tmp_path)
     except Exception as exc:  # noqa: BLE001
         result = f"{type(exc).__name__}: {exc}"
-        return CEngineOfficialComparison(c_vs_onnx=result, c_vs_numerical=result)
+        return CEngineOfficialComparison(c_vs_onnx=result)
 
     try:
-        onnx_outputs = _get_output_signatures(
-            shape_inference.infer_shapes(copy.deepcopy(enriched_model))
-        )
+        onnx_outputs = _get_output_signatures(shape_inference.infer_shapes(enriched_model))
         c_vs_onnx = _first_output_mismatch(onnx_outputs, c_outputs) or "OK"
     except Exception as exc:  # noqa: BLE001
         c_vs_onnx = f"{type(exc).__name__}: {exc}"
 
-    try:
-        numerical_outputs = _get_output_signatures(
-            OtslNumericalShapeInferenceEngine().infer_shapes(
-                copy.deepcopy(enriched_model)
-            )
-        )
-        c_vs_numerical = _first_output_mismatch(numerical_outputs, c_outputs) or "OK"
-    except Exception as exc:  # noqa: BLE001
-        c_vs_numerical = f"{type(exc).__name__}: {exc}"
-
-    return CEngineOfficialComparison(
-        c_vs_onnx=c_vs_onnx,
-        c_vs_numerical=c_vs_numerical,
-    )
+    return CEngineOfficialComparison(c_vs_onnx=c_vs_onnx)

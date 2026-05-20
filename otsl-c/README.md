@@ -1,8 +1,11 @@
 # OTSL C
 
-This directory contains the scaffold for a C shape inference engine. The C
-engine is intended to be generated from `../otsl/specs/*.otsl` eventually, but
-generation is intentionally not implemented yet.
+This directory contains the scaffold for a C shape inference engine. Generated
+operator functions and the generated dispatcher are produced from every file in
+`../otsl/specs/*.otsl` by `tools/generate_otsl_c_rules.py`. Specs that only
+require implemented C primitives emit executable function bodies; specs that
+require missing primitives emit deterministic dummy functions that perform no
+inference.
 
 For now the project provides:
 
