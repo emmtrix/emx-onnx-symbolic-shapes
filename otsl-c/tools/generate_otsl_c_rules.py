@@ -145,6 +145,14 @@ def _compile_result_stmt(stmt: ResultStmt, input_names: set[str]) -> GeneratedSt
                 input_names=(),
                 output_names=(stmt.target,),
             )
+        return GeneratedStatement(
+            "    if (!otsl_result_type_from_int_attribute(value_map, "
+            f"{_output_var(stmt.target)}, node, {_c_string(stmt.expr.name)})) {{\n"
+            "        return 0;\n"
+            "    }",
+            input_names=(),
+            output_names=(stmt.target,),
+        )
     raise NotImplementedError(f"unsupported result {stmt.target}.{stmt.field}")
 
 
