@@ -4623,8 +4623,8 @@
     },
     "node::test_convtranspose": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_convtranspose",
@@ -4632,8 +4632,8 @@
     },
     "node::test_convtranspose_1d": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_convtranspose_1d",
@@ -4641,8 +4641,8 @@
     },
     "node::test_convtranspose_3d": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_convtranspose_3d",
@@ -4650,8 +4650,8 @@
     },
     "node::test_convtranspose_autopad_same": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_convtranspose_autopad_same",
@@ -4659,8 +4659,8 @@
     },
     "node::test_convtranspose_dilations": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_convtranspose_dilations",
@@ -4668,8 +4668,8 @@
     },
     "node::test_convtranspose_group_2": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_convtranspose_group_2",
@@ -4677,8 +4677,8 @@
     },
     "node::test_convtranspose_group_2_image_3": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_convtranspose_group_2_image_3",
@@ -4686,8 +4686,8 @@
     },
     "node::test_convtranspose_kernel_shape": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_convtranspose_kernel_shape",
@@ -4695,8 +4695,8 @@
     },
     "node::test_convtranspose_output_shape": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_convtranspose_output_shape",
@@ -4704,8 +4704,8 @@
     },
     "node::test_convtranspose_pad": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_convtranspose_pad",
@@ -4713,8 +4713,8 @@
     },
     "node::test_convtranspose_pads": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_convtranspose_pads",
@@ -15243,8 +15243,8 @@
     },
     "pytorch-converted::test_ConvTranspose2d": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['3']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "pytorch-converted",
       "model_name": "test_ConvTranspose2d",
@@ -15252,8 +15252,8 @@
     },
     "pytorch-converted::test_ConvTranspose2d_no_bias": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['2']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "pytorch-converted",
       "model_name": "test_ConvTranspose2d_no_bias",
@@ -15729,8 +15729,8 @@
     },
     "pytorch-operator::test_operator_convtranspose": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['2']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "pytorch-operator",
       "model_name": "test_operator_convtranspose",

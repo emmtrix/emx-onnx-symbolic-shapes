@@ -975,6 +975,101 @@ static int otsl_expression_shape_from_conv_shape(OtslInferredShape *output,
     return 1;
 }
 
+static int otsl_expression_shape_from_convtranspose_shape(OtslInferredShape *output,
+                                                          const OtslInferredShape *input,
+                                                          const OtslInferredShape *weights,
+                                                          const Onnx__NodeProto *node,
+                                                          const char *kernel_shape_attr,
+                                                          const char *strides_attr,
+                                                          const char *pads_attr,
+                                                          const char *dilations_attr,
+                                                          const char *group_attr,
+                                                          const char *auto_pad_attr,
+                                                          const char *output_padding_attr,
+                                                          const char *output_shape_attr,
+                                                          OtslAllocator *allocator) {
+    int ok;
+    size_t spatial_rank;
+    size_t i;
+    int64_t group;
+
+    if (output == 0 || input == 0 || weights == 0) {
+        return 1;
+    }
+    ok = otsl_shape_copy_dims(output, input, allocator);
+    if (!ok || !output->has_shape || output->rank < 2) {
+        return ok;
+    }
+    group = otsl_generated_int_attribute_or_default(node, group_attr, 1);
+    if (weights->has_shape && weights->rank > 1) {
+        if (!otsl_dimension_copy(&output->dims[1], &weights->dims[1], allocator)) {
+            otsl_shape_destroy_dims(output, allocator);
+            return 0;
+        }
+        otsl_dimension_multiply_value(&output->dims[1], group);
+    } else {
+        otsl_dimension_set_unknown(&output->dims[1]);
+    }
+
+    spatial_rank = output->rank - 2;
+    for (i = 0; i < spatial_rank; ++i) {
+        OtslDimension *dim = &output->dims[i + 2];
+        int64_t d;
+        int64_t k;
+        int64_t stride;
+        int64_t dilation;
+        int64_t pad_begin;
+        int64_t pad_end;
+        int64_t output_padding;
+        int64_t explicit_output;
+        int64_t effective_kernel;
+        int64_t out;
+
+        explicit_output = otsl_generated_ints_attribute_value_or_default(
+            node, output_shape_attr, i, -1);
+        if (explicit_output >= 0) {
+            otsl_dimension_set_value(dim, explicit_output);
+            continue;
+        }
+        if (dim->kind != OTSL_DIMENSION_VALUE) {
+            otsl_dimension_set_unknown(dim);
+            continue;
+        }
+        d = dim->value;
+        if (weights->has_shape && weights->rank > i + 2 &&
+            weights->dims[i + 2].kind == OTSL_DIMENSION_VALUE) {
+            k = weights->dims[i + 2].value;
+        } else {
+            k = 1;
+        }
+        k = otsl_generated_ints_attribute_value_or_default(node, kernel_shape_attr, i, k);
+        stride = otsl_generated_ints_attribute_value_or_default(node, strides_attr, i, 1);
+        dilation = otsl_generated_ints_attribute_value_or_default(node, dilations_attr, i, 1);
+        pad_begin = otsl_generated_ints_attribute_value_or_default(node, pads_attr, i, 0);
+        pad_end = otsl_generated_ints_attribute_value_or_default(
+            node, pads_attr, i + spatial_rank, 0);
+        output_padding = otsl_generated_ints_attribute_value_or_default(
+            node, output_padding_attr, i, 0);
+        effective_kernel = (k - 1) * dilation + 1;
+        if (otsl_generated_string_attribute_equals_or_default(
+                node, auto_pad_attr, "NOTSET", "SAME_UPPER") ||
+            otsl_generated_string_attribute_equals_or_default(
+                node, auto_pad_attr, "NOTSET", "SAME_LOWER")) {
+            out = d * stride;
+        } else if (otsl_generated_string_attribute_equals_or_default(
+                       node, auto_pad_attr, "NOTSET", "VALID")) {
+            out = d * stride + (effective_kernel > stride ? effective_kernel - stride : 0);
+        } else {
+            out = (d - 1) * stride + effective_kernel - pad_begin - pad_end + output_padding;
+        }
+        if (out < 0) {
+            out = 0;
+        }
+        otsl_dimension_set_value(dim, out);
+    }
+    return 1;
+}
+
 /* Value map */
 
 static void otsl_value_map_destroy(OtslValueMap *map) {
