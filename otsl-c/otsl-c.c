@@ -25,7 +25,8 @@ typedef struct OtslValueMap {
 typedef enum OtslGeneratedDimensionKind {
     OTSL_GENERATED_DIM_UNKNOWN = 0,
     OTSL_GENERATED_DIM_VALUE = 1,
-    OTSL_GENERATED_DIM_INPUT_RANK = 2
+    OTSL_GENERATED_DIM_INPUT_RANK = 2,
+    OTSL_GENERATED_DIM_INPUT_DIM = 3
 } OtslGeneratedDimensionKind;
 
 typedef struct OtslGeneratedDimensionSpec {
@@ -1527,6 +1528,21 @@ static int otsl_shape_from_literal(OtslValueMap *values, OtslString output_name,
                 otsl_dimension_set_value(&output->shape.dims[i],
                                          (int64_t)input->shape.rank);
             }
+        } else if (dims[i].kind == OTSL_GENERATED_DIM_INPUT_DIM) {
+            OtslValueShape *input = otsl_value_map_find(values, dims[i].input_name);
+            int64_t dim_index = dims[i].value;
+            if (input != 0 && input->shape.has_shape) {
+                if (dim_index < 0) {
+                    dim_index += (int64_t)input->shape.rank;
+                }
+                if (dim_index >= 0 && dim_index < (int64_t)input->shape.rank &&
+                    !otsl_dimension_copy(&output->shape.dims[i],
+                                         &input->shape.dims[dim_index],
+                                         values->allocator)) {
+                    otsl_shape_destroy_dims(&output->shape, values->allocator);
+                    return 0;
+                }
+            }
         }
     }
     return 1;
@@ -1566,6 +1582,20 @@ static int otsl_expression_shape_from_literal(OtslValueMap *values,
             OtslValueShape *input = otsl_value_map_find(values, dims[i].input_name);
             if (input != 0 && input->shape.has_shape) {
                 otsl_dimension_set_value(&result->dims[i], (int64_t)input->shape.rank);
+            }
+        } else if (dims[i].kind == OTSL_GENERATED_DIM_INPUT_DIM) {
+            OtslValueShape *input = otsl_value_map_find(values, dims[i].input_name);
+            int64_t dim_index = dims[i].value;
+            if (input != 0 && input->shape.has_shape) {
+                if (dim_index < 0) {
+                    dim_index += (int64_t)input->shape.rank;
+                }
+                if (dim_index >= 0 && dim_index < (int64_t)input->shape.rank &&
+                    !otsl_dimension_copy(&result->dims[i], &input->shape.dims[dim_index],
+                                         values->allocator)) {
+                    otsl_shape_destroy_dims(result, values->allocator);
+                    return 0;
+                }
             }
         }
     }

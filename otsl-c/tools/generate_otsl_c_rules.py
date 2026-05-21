@@ -205,10 +205,12 @@ def _compile_result_stmt(
     if stmt.field == "type":
         compiled = _compile_type_result_code(stmt.target, stmt.expr)
         if compiled is not None:
-            code_lines, input_names = compiled
+            code_lines, type_input_names = compiled
+            if any(input_name not in input_names for input_name in type_input_names):
+                raise NotImplementedError(f"unknown type input in {stmt.target}.{stmt.field}")
             return GeneratedStatement(
                 "\n".join(f"    {line}" for line in code_lines),
-                input_names=input_names,
+                input_names=type_input_names,
                 output_names=(stmt.target,),
             )
     raise NotImplementedError(f"unsupported result {stmt.target}.{stmt.field}")
@@ -1018,6 +1020,11 @@ def _literal_shape_dims(expr: object) -> tuple[tuple[str, int, str | None], ...]
             if input_name is None:
                 return None
             dims.append(("OTSL_GENERATED_DIM_INPUT_RANK", 0, input_name))
+        elif isinstance(dim, FuncCall) and dim.name == "dim" and len(dim.args) == 2:
+            input_name = _input_reference_name(dim.args[0])
+            if input_name is None or not isinstance(dim.args[1], NumberLit):
+                return None
+            dims.append(("OTSL_GENERATED_DIM_INPUT_DIM", dim.args[1].value, input_name))
         else:
             return None
     return tuple(dims)

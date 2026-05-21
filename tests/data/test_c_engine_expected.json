@@ -1194,7 +1194,7 @@
     },
     "node::test_attention_4d_attn_mask_3d_causal_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
+        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 3, 4, 8]}",
         "status": "failing"
       },
       "kind": "node",
@@ -1203,7 +1203,7 @@
     },
     "node::test_attention_4d_attn_mask_3d_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
+        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 3, 4, 8]}",
         "status": "failing"
       },
       "kind": "node",
@@ -1230,7 +1230,7 @@
     },
     "node::test_attention_4d_attn_mask_4d_causal_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
+        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 3, 4, 8]}",
         "status": "failing"
       },
       "kind": "node",
@@ -1239,7 +1239,7 @@
     },
     "node::test_attention_4d_attn_mask_4d_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
+        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 3, 4, 8]}",
         "status": "failing"
       },
       "kind": "node",
@@ -1266,7 +1266,7 @@
     },
     "node::test_attention_4d_attn_mask_bool_4d_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
+        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 3, 4, 8]}",
         "status": "failing"
       },
       "kind": "node",
@@ -1275,7 +1275,7 @@
     },
     "node::test_attention_4d_attn_mask_bool_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
+        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 3, 4, 8]}",
         "status": "failing"
       },
       "kind": "node",
@@ -1284,7 +1284,7 @@
     },
     "node::test_attention_4d_attn_mask_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
+        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 3, 4, 8]}",
         "status": "failing"
       },
       "kind": "node",
@@ -1302,7 +1302,7 @@
     },
     "node::test_attention_4d_causal_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
+        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 3, 4, 8]}",
         "status": "failing"
       },
       "kind": "node",
@@ -1320,7 +1320,7 @@
     },
     "node::test_attention_4d_diff_heads_mask4d_padded_kv_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
+        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 3, 4, 10]}",
         "status": "failing"
       },
       "kind": "node",
@@ -1347,7 +1347,7 @@
     },
     "node::test_attention_4d_diff_heads_sizes_attn_mask_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
+        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 3, 4, 10]}",
         "status": "failing"
       },
       "kind": "node",
@@ -1365,7 +1365,7 @@
     },
     "node::test_attention_4d_diff_heads_sizes_causal_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
+        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 3, 4, 10]}",
         "status": "failing"
       },
       "kind": "node",
@@ -1374,7 +1374,7 @@
     },
     "node::test_attention_4d_diff_heads_sizes_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
+        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 3, 4, 10]}",
         "status": "failing"
       },
       "kind": "node",
@@ -1392,7 +1392,7 @@
     },
     "node::test_attention_4d_diff_heads_sizes_scaled_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
+        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 3, 4, 10]}",
         "status": "failing"
       },
       "kind": "node",
@@ -1410,7 +1410,7 @@
     },
     "node::test_attention_4d_diff_heads_sizes_softcap_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
+        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 3, 4, 10]}",
         "status": "failing"
       },
       "kind": "node",
@@ -1428,7 +1428,7 @@
     },
     "node::test_attention_4d_diff_heads_with_past_and_present_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=['present_key', 'present_value'] ONNX=['Y', 'present_key', 'present_value']",
+        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 3, 4, 10]}",
         "status": "failing"
       },
       "kind": "node",
@@ -1446,7 +1446,7 @@
     },
     "node::test_attention_4d_diff_heads_with_past_and_present_mask3d_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=['present_key', 'present_value'] ONNX=['Y', 'present_key', 'present_value']",
+        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 3, 4, 10]}",
         "status": "failing"
       },
       "kind": "node",
@@ -1464,7 +1464,7 @@
     },
     "node::test_attention_4d_diff_heads_with_past_and_present_mask4d_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=['present_key', 'present_value'] ONNX=['Y', 'present_key', 'present_value']",
+        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 3, 4, 10]}",
         "status": "failing"
       },
       "kind": "node",
@@ -1473,7 +1473,7 @@
     },
     "node::test_attention_4d_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
+        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 3, 4, 8]}",
         "status": "failing"
       },
       "kind": "node",
@@ -1491,7 +1491,7 @@
     },
     "node::test_attention_4d_fp16_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
+        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"FLOAT16\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT16\", \"kind\": \"tensor\", \"shape\": [2, 3, 4, 8]}",
         "status": "failing"
       },
       "kind": "node",
@@ -1518,7 +1518,7 @@
     },
     "node::test_attention_4d_gqa_attn_mask_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
+        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 9, 4, 8]}",
         "status": "failing"
       },
       "kind": "node",
@@ -1536,7 +1536,7 @@
     },
     "node::test_attention_4d_gqa_causal_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
+        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 9, 4, 8]}",
         "status": "failing"
       },
       "kind": "node",
@@ -1545,7 +1545,7 @@
     },
     "node::test_attention_4d_gqa_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
+        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 9, 4, 8]}",
         "status": "failing"
       },
       "kind": "node",
@@ -1563,7 +1563,7 @@
     },
     "node::test_attention_4d_gqa_scaled_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
+        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 9, 4, 8]}",
         "status": "failing"
       },
       "kind": "node",
@@ -1581,7 +1581,7 @@
     },
     "node::test_attention_4d_gqa_softcap_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
+        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 9, 4, 8]}",
         "status": "failing"
       },
       "kind": "node",
@@ -1599,7 +1599,7 @@
     },
     "node::test_attention_4d_gqa_with_past_and_present_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=['present_key', 'present_value'] ONNX=['Y', 'present_key', 'present_value']",
+        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 9, 4, 8]}",
         "status": "failing"
       },
       "kind": "node",
@@ -1617,7 +1617,7 @@
     },
     "node::test_attention_4d_gqa_with_past_and_present_fp16_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=['present_key', 'present_value'] ONNX=['Y', 'present_key', 'present_value']",
+        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"FLOAT16\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT16\", \"kind\": \"tensor\", \"shape\": [2, 9, 4, 8]}",
         "status": "failing"
       },
       "kind": "node",
@@ -1635,7 +1635,7 @@
     },
     "node::test_attention_4d_scaled_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
+        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 3, 4, 8]}",
         "status": "failing"
       },
       "kind": "node",
@@ -1653,7 +1653,7 @@
     },
     "node::test_attention_4d_softcap_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
+        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 3, 4, 8]}",
         "status": "failing"
       },
       "kind": "node",
@@ -1671,7 +1671,7 @@
     },
     "node::test_attention_4d_with_past_and_present_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=['present_key', 'present_value'] ONNX=['Y', 'present_key', 'present_value']",
+        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 3, 4, 8]}",
         "status": "failing"
       },
       "kind": "node",
@@ -1716,7 +1716,7 @@
     },
     "node::test_attention_4d_with_past_and_present_qk_matmul_bias_3d_mask_causal_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=['present_key', 'present_value', 'qk_matmul_output'] ONNX=['Y', 'present_key', 'present_value', 'qk_matmul_output']",
+        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 3, 4, 8]}",
         "status": "failing"
       },
       "kind": "node",
@@ -1725,7 +1725,7 @@
     },
     "node::test_attention_4d_with_past_and_present_qk_matmul_bias_3d_mask_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=['present_key', 'present_value', 'qk_matmul_output'] ONNX=['Y', 'present_key', 'present_value', 'qk_matmul_output']",
+        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 3, 4, 8]}",
         "status": "failing"
       },
       "kind": "node",
@@ -1752,7 +1752,7 @@
     },
     "node::test_attention_4d_with_past_and_present_qk_matmul_bias_4d_mask_causal_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=['present_key', 'present_value', 'qk_matmul_output'] ONNX=['Y', 'present_key', 'present_value', 'qk_matmul_output']",
+        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 3, 4, 8]}",
         "status": "failing"
       },
       "kind": "node",
@@ -1761,7 +1761,7 @@
     },
     "node::test_attention_4d_with_past_and_present_qk_matmul_bias_4d_mask_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=['present_key', 'present_value', 'qk_matmul_output'] ONNX=['Y', 'present_key', 'present_value', 'qk_matmul_output']",
+        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 3, 4, 8]}",
         "status": "failing"
       },
       "kind": "node",
@@ -1770,7 +1770,7 @@
     },
     "node::test_attention_4d_with_past_and_present_qk_matmul_bias_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=['present_key', 'present_value', 'qk_matmul_output'] ONNX=['Y', 'present_key', 'present_value', 'qk_matmul_output']",
+        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 3, 4, 8]}",
         "status": "failing"
       },
       "kind": "node",
@@ -1779,7 +1779,7 @@
     },
     "node::test_attention_4d_with_past_and_present_qk_matmul_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=['present_key', 'present_value'] ONNX=['Y', 'present_key', 'present_value', 'qk_matmul_output']",
+        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 3, 4, 8]}",
         "status": "failing"
       },
       "kind": "node",
@@ -1806,7 +1806,7 @@
     },
     "node::test_attention_4d_with_qk_matmul_bias_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=['qk_matmul_output'] ONNX=['Y', 'qk_matmul_output']",
+        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 3, 4, 8]}",
         "status": "failing"
       },
       "kind": "node",
@@ -1815,7 +1815,7 @@
     },
     "node::test_attention_4d_with_qk_matmul_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y', 'qk_matmul_output']",
+        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 3, 4, 8]}",
         "status": "failing"
       },
       "kind": "node",
@@ -1833,7 +1833,7 @@
     },
     "node::test_attention_4d_with_qk_matmul_softcap_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=['qk_matmul_output'] ONNX=['Y', 'qk_matmul_output']",
+        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 3, 4, 8]}",
         "status": "failing"
       },
       "kind": "node",
@@ -1851,7 +1851,7 @@
     },
     "node::test_attention_4d_with_qk_matmul_softmax_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=['qk_matmul_output'] ONNX=['Y', 'qk_matmul_output']",
+        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 3, 4, 8]}",
         "status": "failing"
       },
       "kind": "node",
@@ -7998,7 +7998,7 @@
     },
     "node::test_matmul_1d_1d": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['c']",
+        "c_vs_onnx": "output 'c' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [\"?\", 3]} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": []}",
         "status": "failing"
       },
       "kind": "node",
@@ -8007,7 +8007,7 @@
     },
     "node::test_matmul_1d_3d": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['c']",
+        "c_vs_onnx": "output 'c' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, \"?\", 1]} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 1]}",
         "status": "failing"
       },
       "kind": "node",
@@ -8016,8 +8016,8 @@
     },
     "node::test_matmul_2d": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['c']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_matmul_2d",
@@ -8025,8 +8025,8 @@
     },
     "node::test_matmul_3d": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['c']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_matmul_3d",
@@ -8034,8 +8034,8 @@
     },
     "node::test_matmul_4d": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['c']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_matmul_4d",
@@ -8043,7 +8043,7 @@
     },
     "node::test_matmul_4d_1d": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['c']",
+        "c_vs_onnx": "output 'c' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [1, 2, 4, 3]} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [1, 2, 4]}",
         "status": "failing"
       },
       "kind": "node",
@@ -8052,8 +8052,8 @@
     },
     "node::test_matmul_bcast": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['c']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_matmul_bcast",
@@ -8061,8 +8061,8 @@
     },
     "node::test_matmulinteger": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_matmulinteger",
@@ -15333,8 +15333,8 @@
     },
     "pytorch-converted::test_Linear_no_bias": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['3']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "pytorch-converted",
       "model_name": "test_Linear_no_bias",
