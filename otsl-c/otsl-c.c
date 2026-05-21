@@ -1536,6 +1536,111 @@ static int otsl_shape_from_expression(OtslValueMap *values, OtslString output_na
     return otsl_shape_copy_dims(&output->shape, expr, values->allocator);
 }
 
+static int otsl_shape_from_concat_variadic(OtslValueMap *values,
+                                           OtslString output_name,
+                                           const Onnx__NodeProto *node,
+                                           size_t input_start,
+                                           const char *axis_attr) {
+    OtslValueShape *first_value;
+    OtslValueShape *output;
+    const OtslInferredShape *first_shape;
+    int64_t axis;
+    int64_t axis_total = 0;
+    int axis_known = 1;
+    size_t axis_index;
+    size_t i;
+    size_t j;
+
+    if (values == 0 || node == 0 || otsl_string_is_empty(output_name) ||
+        input_start >= node->n_input) {
+        return 1;
+    }
+
+    first_value = otsl_value_map_find(
+        values, otsl_string_from_cstring(node->input[input_start]));
+    if (first_value == 0 || !first_value->shape.has_shape) {
+        return 1;
+    }
+    first_shape = &first_value->shape;
+
+    axis = otsl_generated_int_attribute_or_default(node, axis_attr, 0);
+    if (axis < 0) {
+        axis += (int64_t)first_shape->rank;
+    }
+    if (axis < 0 || axis >= (int64_t)first_shape->rank) {
+        return otsl_shape_from_shape(
+            values, output_name, otsl_string_from_cstring(node->input[input_start]));
+    }
+    axis_index = (size_t)axis;
+
+    output = otsl_value_map_get_or_add_empty(values, output_name, 1);
+    if (output == 0) {
+        return 0;
+    }
+    if (!otsl_shape_prepare_dims(&output->shape, first_shape->rank, values->allocator)) {
+        return 0;
+    }
+    for (j = 0; j < first_shape->rank; ++j) {
+        if (!otsl_dimension_copy(&output->shape.dims[j], &first_shape->dims[j],
+                                 values->allocator)) {
+            otsl_shape_destroy_dims(&output->shape, values->allocator);
+            return 0;
+        }
+    }
+
+    if (first_shape->dims[axis_index].kind == OTSL_DIMENSION_VALUE) {
+        axis_total = first_shape->dims[axis_index].value;
+    } else {
+        axis_known = 0;
+    }
+
+    for (i = input_start + 1; i < node->n_input; ++i) {
+        OtslValueShape *input_value;
+        const OtslInferredShape *input_shape;
+
+        input_value = otsl_value_map_find(values, otsl_string_from_cstring(node->input[i]));
+        if (input_value == 0 || !input_value->shape.has_shape) {
+            axis_known = 0;
+            continue;
+        }
+        input_shape = &input_value->shape;
+        if (input_shape->rank != first_shape->rank) {
+            axis_known = 0;
+            continue;
+        }
+
+        if (input_shape->dims[axis_index].kind == OTSL_DIMENSION_VALUE && axis_known) {
+            axis_total += input_shape->dims[axis_index].value;
+        } else {
+            axis_known = 0;
+        }
+
+        for (j = 0; j < input_shape->rank; ++j) {
+            OtslDimension *out_dim;
+
+            if (j == axis_index) {
+                continue;
+            }
+            out_dim = &output->shape.dims[j];
+            if (out_dim->kind == OTSL_DIMENSION_UNKNOWN &&
+                input_shape->dims[j].kind == OTSL_DIMENSION_VALUE) {
+                otsl_dimension_set_value(out_dim, input_shape->dims[j].value);
+            } else if (out_dim->kind == OTSL_DIMENSION_VALUE &&
+                       input_shape->dims[j].kind == OTSL_DIMENSION_VALUE &&
+                       out_dim->value != input_shape->dims[j].value) {
+                otsl_dimension_set_unknown(out_dim);
+            }
+        }
+    }
+
+    if (axis_known) {
+        otsl_dimension_set_value(&output->shape.dims[axis_index], axis_total);
+    } else {
+        otsl_dimension_set_unknown(&output->shape.dims[axis_index]);
+    }
+    return 1;
+}
+
 static int otsl_result_type_from_element_type(OtslValueMap *values, OtslString output_name,
                                               int32_t elem_type) {
     OtslValueShape *output;

@@ -86,6 +86,11 @@ def _compile_function(op_type: str, spec: ShapeSpec) -> GeneratedFunction:
 
 def _compile_statements(spec: ShapeSpec) -> list[GeneratedStatement]:
     input_names = {input_decl.name for input_decl in spec.inputs}
+    variadic_starts = {
+        input_decl.name: index
+        for index, input_decl in enumerate(spec.inputs)
+        if input_decl.variadic
+    }
     output_names = set(spec.outputs)
     statements: list[GeneratedStatement] = []
 
@@ -94,12 +99,16 @@ def _compile_statements(spec: ShapeSpec) -> list[GeneratedStatement]:
             raise NotImplementedError(f"unsupported statement {type(stmt).__name__}")
         if stmt.target not in output_names:
             raise NotImplementedError(f"unknown output {stmt.target!r}")
-        statements.append(_compile_result_stmt(stmt, input_names))
+        statements.append(_compile_result_stmt(stmt, input_names, variadic_starts))
 
     return statements
 
 
-def _compile_result_stmt(stmt: ResultStmt, input_names: set[str]) -> GeneratedStatement:
+def _compile_result_stmt(
+    stmt: ResultStmt,
+    input_names: set[str],
+    variadic_starts: dict[str, int],
+) -> GeneratedStatement:
     for input_name in sorted(input_names):
         if stmt.field == "shape" and _is_func_of_input(stmt.expr, "shape", input_name):
             return GeneratedStatement(
@@ -120,6 +129,17 @@ def _compile_result_stmt(stmt: ResultStmt, input_names: set[str]) -> GeneratedSt
                 output_names=(stmt.target,),
             )
     if stmt.field == "shape":
+        concat_shape = _concat_shape_result_call(stmt.expr, variadic_starts)
+        if concat_shape is not None:
+            input_start, axis_attr = concat_shape
+            return GeneratedStatement(
+                "    if (!otsl_shape_from_concat_variadic(value_map, "
+                f"{_output_var(stmt.target)}, node, {input_start}, {_c_string(axis_attr)})) {{\n"
+                "        return 0;\n"
+                "    }",
+                input_names=(),
+                output_names=(stmt.target,),
+            )
         literal_dims = _literal_shape_dims(stmt.expr)
         if literal_dims is not None:
             return GeneratedStatement(
@@ -147,6 +167,20 @@ def _compile_result_stmt(stmt: ResultStmt, input_names: set[str]) -> GeneratedSt
                 output_names=(stmt.target,),
             )
     raise NotImplementedError(f"unsupported result {stmt.target}.{stmt.field}")
+
+
+def _concat_shape_result_call(
+    expr: object,
+    variadic_starts: dict[str, int],
+) -> tuple[int, str] | None:
+    if not isinstance(expr, FuncCall) or expr.name != "concat_shape" or len(expr.args) != 2:
+        return None
+    if not isinstance(expr.args[0], Identifier) or not isinstance(expr.args[1], Identifier):
+        return None
+    input_start = variadic_starts.get(expr.args[0].name)
+    if input_start is None:
+        return None
+    return input_start, expr.args[1].name
 
 
 def _is_func_of_input(expr: object, func_name: str, identifier: str) -> bool:
