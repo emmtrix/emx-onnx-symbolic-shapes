@@ -26,7 +26,7 @@ typedef enum OtslDimensionKind {
 typedef struct OtslDimension {
     OtslDimensionKind kind;
     int64_t value;
-    const char *param;
+    OtslString param;
 } OtslDimension;
 
 typedef struct OtslInferredShape {

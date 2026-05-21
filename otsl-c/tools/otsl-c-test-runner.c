@@ -10,6 +10,8 @@ typedef struct JsonWriter {
     size_t length;
 } JsonWriter;
 
+#define otsl_literal(text) (OtslString){text, sizeof(text) - 1}
+
 enum TestRunnerStatus {
     TEST_RUNNER_OK = 0,
     TEST_RUNNER_ERROR_IO = 1,
@@ -84,68 +86,6 @@ static int jw_put_hex4(JsonWriter *writer, unsigned char value) {
            jw_putc(writer, hex[value & 0xf]);
 }
 
-static int jw_put_json_string(JsonWriter *writer, const char *text) {
-    const unsigned char *cursor;
-
-    if (!jw_putc(writer, '"')) {
-        return 0;
-    }
-    if (text == NULL) {
-        text = "";
-    }
-    cursor = (const unsigned char *)text;
-    while (*cursor != '\0') {
-        switch (*cursor) {
-        case '"':
-            if (!jw_puts(writer, "\\\"")) {
-                return 0;
-            }
-            break;
-        case '\\':
-            if (!jw_puts(writer, "\\\\")) {
-                return 0;
-            }
-            break;
-        case '\b':
-            if (!jw_puts(writer, "\\b")) {
-                return 0;
-            }
-            break;
-        case '\f':
-            if (!jw_puts(writer, "\\f")) {
-                return 0;
-            }
-            break;
-        case '\n':
-            if (!jw_puts(writer, "\\n")) {
-                return 0;
-            }
-            break;
-        case '\r':
-            if (!jw_puts(writer, "\\r")) {
-                return 0;
-            }
-            break;
-        case '\t':
-            if (!jw_puts(writer, "\\t")) {
-                return 0;
-            }
-            break;
-        default:
-            if (*cursor < 0x20) {
-                if (!jw_put_hex4(writer, *cursor)) {
-                    return 0;
-                }
-            } else if (!jw_putc(writer, (char)*cursor)) {
-                return 0;
-            }
-            break;
-        }
-        cursor += 1;
-    }
-    return jw_putc(writer, '"');
-}
-
 static int jw_put_json_otsl_string(JsonWriter *writer, OtslString text) {
     size_t index;
 
@@ -207,58 +147,58 @@ static int jw_put_json_otsl_string(JsonWriter *writer, OtslString text) {
     return jw_putc(writer, '"');
 }
 
-static const char *elem_type_name(int32_t elem_type) {
+static OtslString elem_type_name(int32_t elem_type) {
     switch (elem_type) {
     case ONNX__TENSOR_PROTO__DATA_TYPE__UNDEFINED:
-        return "UNDEFINED";
+        return otsl_literal("UNDEFINED");
     case ONNX__TENSOR_PROTO__DATA_TYPE__FLOAT:
-        return "FLOAT";
+        return otsl_literal("FLOAT");
     case ONNX__TENSOR_PROTO__DATA_TYPE__UINT8:
-        return "UINT8";
+        return otsl_literal("UINT8");
     case ONNX__TENSOR_PROTO__DATA_TYPE__INT8:
-        return "INT8";
+        return otsl_literal("INT8");
     case ONNX__TENSOR_PROTO__DATA_TYPE__UINT16:
-        return "UINT16";
+        return otsl_literal("UINT16");
     case ONNX__TENSOR_PROTO__DATA_TYPE__INT16:
-        return "INT16";
+        return otsl_literal("INT16");
     case ONNX__TENSOR_PROTO__DATA_TYPE__INT32:
-        return "INT32";
+        return otsl_literal("INT32");
     case ONNX__TENSOR_PROTO__DATA_TYPE__INT64:
-        return "INT64";
+        return otsl_literal("INT64");
     case ONNX__TENSOR_PROTO__DATA_TYPE__STRING:
-        return "STRING";
+        return otsl_literal("STRING");
     case ONNX__TENSOR_PROTO__DATA_TYPE__BOOL:
-        return "BOOL";
+        return otsl_literal("BOOL");
     case ONNX__TENSOR_PROTO__DATA_TYPE__FLOAT16:
-        return "FLOAT16";
+        return otsl_literal("FLOAT16");
     case ONNX__TENSOR_PROTO__DATA_TYPE__DOUBLE:
-        return "DOUBLE";
+        return otsl_literal("DOUBLE");
     case ONNX__TENSOR_PROTO__DATA_TYPE__UINT32:
-        return "UINT32";
+        return otsl_literal("UINT32");
     case ONNX__TENSOR_PROTO__DATA_TYPE__UINT64:
-        return "UINT64";
+        return otsl_literal("UINT64");
     case ONNX__TENSOR_PROTO__DATA_TYPE__COMPLEX64:
-        return "COMPLEX64";
+        return otsl_literal("COMPLEX64");
     case ONNX__TENSOR_PROTO__DATA_TYPE__COMPLEX128:
-        return "COMPLEX128";
+        return otsl_literal("COMPLEX128");
     case ONNX__TENSOR_PROTO__DATA_TYPE__BFLOAT16:
-        return "BFLOAT16";
+        return otsl_literal("BFLOAT16");
     case ONNX__TENSOR_PROTO__DATA_TYPE__FLOAT8E4M3FN:
-        return "FLOAT8E4M3FN";
+        return otsl_literal("FLOAT8E4M3FN");
     case ONNX__TENSOR_PROTO__DATA_TYPE__FLOAT8E4M3FNUZ:
-        return "FLOAT8E4M3FNUZ";
+        return otsl_literal("FLOAT8E4M3FNUZ");
     case ONNX__TENSOR_PROTO__DATA_TYPE__FLOAT8E5M2:
-        return "FLOAT8E5M2";
+        return otsl_literal("FLOAT8E5M2");
     case ONNX__TENSOR_PROTO__DATA_TYPE__FLOAT8E5M2FNUZ:
-        return "FLOAT8E5M2FNUZ";
+        return otsl_literal("FLOAT8E5M2FNUZ");
     case ONNX__TENSOR_PROTO__DATA_TYPE__UINT4:
-        return "UINT4";
+        return otsl_literal("UINT4");
     case ONNX__TENSOR_PROTO__DATA_TYPE__INT4:
-        return "INT4";
+        return otsl_literal("INT4");
     case ONNX__TENSOR_PROTO__DATA_TYPE__FLOAT4E2M1:
-        return "FLOAT4E2M1";
+        return otsl_literal("FLOAT4E2M1");
     default:
-        return "UNKNOWN";
+        return otsl_literal("UNKNOWN");
     }
 }
 
@@ -279,10 +219,10 @@ static int append_inferred_shape(JsonWriter *writer, const OtslInferredShape *sh
                     return 0;
                 }
             } else if (dim->kind == OTSL_DIMENSION_PARAM) {
-                if (!jw_put_json_string(writer, dim->param)) {
+                if (!jw_put_json_otsl_string(writer, dim->param)) {
                     return 0;
                 }
-            } else if (!jw_put_json_string(writer, "?")) {
+            } else if (!jw_put_json_otsl_string(writer, otsl_literal("?"))) {
                 return 0;
             }
         }
@@ -294,9 +234,9 @@ static int append_inferred_type_signature(JsonWriter *writer, const OtslInferred
     if (!jw_puts(writer, "{\"kind\":\"tensor\",\"elem_type\":")) {
         return 0;
     }
-    if (!jw_put_json_string(writer, shape != NULL && shape->has_elem_type
-                                        ? elem_type_name(shape->elem_type)
-                                        : "UNDEFINED")) {
+    if (!jw_put_json_otsl_string(writer, shape != NULL && shape->has_elem_type
+                                             ? elem_type_name(shape->elem_type)
+                                             : otsl_literal("UNDEFINED"))) {
         return 0;
     }
     if (shape != NULL && shape->has_shape) {

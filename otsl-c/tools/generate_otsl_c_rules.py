@@ -935,7 +935,11 @@ def _dimension_condition_operand(
         if binding is not None and binding.value_kind == "dim":
             return binding.c_name
         if binding is None and expr.name in attribute_names:
-            return f"(OtslDimension){{OTSL_DIMENSION_VALUE, otsl_generated_int_attribute_or_default(node, {_c_string(expr.name)}, 0), 0}}"
+            return (
+                f"(OtslDimension){{OTSL_DIMENSION_VALUE, "
+                f"otsl_generated_int_attribute_or_default(node, {_c_string(expr.name)}, 0), "
+                "OTSL_STRING_NULL}"
+            )
     return None
 
 

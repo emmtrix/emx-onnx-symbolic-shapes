@@ -143,11 +143,10 @@ static int otsl_dimension_copy(OtslDimension *dst, const OtslDimension *src,
                                OtslAllocator *allocator) {
     dst->kind = src->kind;
     dst->value = src->value;
-    dst->param = 0;
-    if (src->kind == OTSL_DIMENSION_PARAM && src->param != 0) {
-        OtslString param = otsl_string_copy(otsl_string_from_cstring(src->param), allocator);
-        dst->param = param.data;
-        if (dst->param == 0) {
+    dst->param = OTSL_STRING_NULL;
+    if (src->kind == OTSL_DIMENSION_PARAM && src->param.data != 0) {
+        dst->param = otsl_string_copy(src->param, allocator);
+        if (dst->param.data == 0) {
             return 0;
         }
     } else if (src->kind == OTSL_DIMENSION_PARAM) {
@@ -171,11 +170,7 @@ static int otsl_dimension_same_symbol(const OtslDimension *left,
     if (left->kind == OTSL_DIMENSION_UNKNOWN) {
         return 1;
     }
-    if (left->param == 0 || right->param == 0) {
-        return left->param == right->param;
-    }
-    return otsl_string_equals(otsl_string_from_cstring(left->param),
-                              otsl_string_from_cstring(right->param));
+    return otsl_string_equals(left->param, right->param);
 }
 
 static int otsl_dimension_broadcast(OtslDimension *dst, const OtslDimension *left,
@@ -191,14 +186,14 @@ static int otsl_dimension_broadcast(OtslDimension *dst, const OtslDimension *lef
     }
     dst->kind = OTSL_DIMENSION_UNKNOWN;
     dst->value = 0;
-    dst->param = 0;
+    dst->param = OTSL_STRING_NULL;
     return 1;
 }
 
 static void otsl_dimension_set_unknown(OtslDimension *dim) {
     dim->kind = OTSL_DIMENSION_UNKNOWN;
     dim->value = 0;
-    dim->param = 0;
+    dim->param = OTSL_STRING_NULL;
 }
 
 static void otsl_dimension_multiply_value(OtslDimension *dim, int64_t value) {
@@ -212,14 +207,14 @@ static void otsl_dimension_multiply_value(OtslDimension *dim, int64_t value) {
 static void otsl_dimension_set_value(OtslDimension *dim, int64_t value) {
     dim->kind = OTSL_DIMENSION_VALUE;
     dim->value = value;
-    dim->param = 0;
+    dim->param = OTSL_STRING_NULL;
 }
 
 static void otsl_dimension_destroy_contents(OtslDimension *dim,
                                             OtslAllocator *allocator) {
-    if (dim != 0 && dim->kind == OTSL_DIMENSION_PARAM && dim->param != 0 &&
+    if (dim != 0 && dim->kind == OTSL_DIMENSION_PARAM && dim->param.data != 0 &&
         allocator != 0 && allocator->free != 0) {
-        allocator->free(allocator->allocator_data, (void *)dim->param);
+        allocator->free(allocator->allocator_data, (void *)dim->param.data);
     }
     if (dim != 0) {
         otsl_dimension_set_unknown(dim);
@@ -260,8 +255,10 @@ static void otsl_shape_destroy_contents(OtslInferredShape *shape, OtslAllocator 
     }
     if (shape->dims != 0) {
         for (i = 0; i < shape->rank; ++i) {
-            if (shape->dims[i].kind == OTSL_DIMENSION_PARAM && shape->dims[i].param != 0) {
-                allocator->free(allocator->allocator_data, (void *)shape->dims[i].param);
+            if (shape->dims[i].kind == OTSL_DIMENSION_PARAM &&
+                shape->dims[i].param.data != 0) {
+                allocator->free(allocator->allocator_data,
+                                (void *)shape->dims[i].param.data);
             }
         }
         allocator->free(allocator->allocator_data, shape->dims);
@@ -299,12 +296,11 @@ static int otsl_shape_copy(OtslInferredShape *dst, const OtslInferredShape *src,
     for (i = 0; i < src->rank; ++i) {
         dst->dims[i].kind = src->dims[i].kind;
         dst->dims[i].value = src->dims[i].value;
-        dst->dims[i].param = 0;
-        if (src->dims[i].kind == OTSL_DIMENSION_PARAM && src->dims[i].param != 0) {
-            OtslString param = otsl_string_copy(
-                otsl_string_from_cstring(src->dims[i].param), allocator);
-            dst->dims[i].param = param.data;
-            if (dst->dims[i].param == 0) {
+        dst->dims[i].param = OTSL_STRING_NULL;
+        if (src->dims[i].kind == OTSL_DIMENSION_PARAM &&
+            src->dims[i].param.data != 0) {
+            dst->dims[i].param = otsl_string_copy(src->dims[i].param, allocator);
+            if (dst->dims[i].param.data == 0) {
                 otsl_shape_destroy_contents(dst, allocator);
                 return 0;
             }
@@ -359,7 +355,7 @@ static int otsl_shape_from_type(OtslInferredShape *dst, OtslString name,
         const Onnx__TensorShapeProto__Dimension *dim = shape->dim[i];
         dst->dims[i].kind = OTSL_DIMENSION_UNKNOWN;
         dst->dims[i].value = 0;
-        dst->dims[i].param = 0;
+        dst->dims[i].param = OTSL_STRING_NULL;
         if (dim == 0) {
             continue;
         }
@@ -372,8 +368,8 @@ static int otsl_shape_from_type(OtslInferredShape *dst, OtslString name,
                 OtslString param = otsl_string_copy(
                     otsl_string_from_cstring(dim->dim_param), allocator);
                 dst->dims[i].kind = OTSL_DIMENSION_PARAM;
-                dst->dims[i].param = param.data;
-                if (dst->dims[i].param == 0) {
+                dst->dims[i].param = param;
+                if (dst->dims[i].param.data == 0) {
                     otsl_shape_destroy_contents(dst, allocator);
                     return 0;
                 }
@@ -404,8 +400,9 @@ static void otsl_shape_destroy_dims(OtslInferredShape *shape, OtslAllocator *all
         return;
     }
     for (i = 0; i < shape->rank; ++i) {
-        if (shape->dims[i].kind == OTSL_DIMENSION_PARAM && shape->dims[i].param != 0) {
-            allocator->free(allocator->allocator_data, (void *)shape->dims[i].param);
+        if (shape->dims[i].kind == OTSL_DIMENSION_PARAM &&
+            shape->dims[i].param.data != 0) {
+            allocator->free(allocator->allocator_data, (void *)shape->dims[i].param.data);
         }
     }
     allocator->free(allocator->allocator_data, shape->dims);
@@ -717,7 +714,7 @@ static int otsl_expression_shape_from_dft_shape(OtslInferredShape *output,
     } else if (output->dims[axis].kind == OTSL_DIMENSION_PARAM) {
         output->dims[axis].kind = OTSL_DIMENSION_UNKNOWN;
         output->dims[axis].value = 0;
-        output->dims[axis].param = 0;
+        output->dims[axis].param = OTSL_STRING_NULL;
     }
     return 1;
 }
