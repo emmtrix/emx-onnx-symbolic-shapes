@@ -213,6 +213,71 @@ def _compile_result_stmt(
     attribute_names: set[str],
 ) -> GeneratedStatement:
     if stmt.field == "shape":
+        if _is_func_call(stmt.expr, "split_shapes", 4):
+            input_shape = _compile_shape_value_expr(
+                stmt.expr.args[0], "expr", 0, let_bindings, attribute_names
+            )
+            axis = _compile_int_arg(
+                stmt.expr.args[1], "expr", input_shape[3] if input_shape else 0,
+                0, let_bindings, attribute_names
+            )
+            sizes = _compile_shape_value_expr(
+                stmt.expr.args[2], "expr", axis[3] if axis else 0,
+                let_bindings, attribute_names
+            )
+            count = _compile_int_arg(
+                stmt.expr.args[3], "expr", sizes[3] if sizes else 0,
+                0, let_bindings, attribute_names
+            )
+            if input_shape is None or axis is None or sizes is None or count is None:
+                raise NotImplementedError(f"unsupported result {stmt.target}.{stmt.field}")
+            input_lines, input_var, input_names, _ = input_shape
+            axis_lines, axis_value, axis_inputs, _, axis_cleanup = axis
+            sizes_lines, sizes_var, sizes_inputs, _ = sizes
+            count_lines, count_value, count_inputs, _, count_cleanup = count
+            code_lines = ["    {"]
+            code_lines.extend(f"        {line}" for line in input_lines)
+            code_lines.extend(f"        {line}" for line in axis_lines)
+            code_lines.extend(f"        {line}" for line in sizes_lines)
+            code_lines.extend(f"        {line}" for line in count_lines)
+            code_lines.extend(
+                [
+                    "        if (!otsl_shapes_from_split_shapes(value_map, node, "
+                    f"&{input_var}, {axis_value}, &{sizes_var}, {count_value})) {{",
+                ]
+            )
+            for line in reversed(count_cleanup):
+                code_lines.append(f"            {line}")
+            code_lines.append(
+                f"            otsl_shape_destroy(&{sizes_var}, value_map->allocator);"
+            )
+            for line in reversed(axis_cleanup):
+                code_lines.append(f"            {line}")
+            code_lines.append(
+                f"            otsl_shape_destroy(&{input_var}, value_map->allocator);"
+            )
+            code_lines.extend(
+                [
+                    "            return 0;",
+                    "        }",
+                ]
+            )
+            code_lines.extend(f"        {line}" for line in count_cleanup)
+            code_lines.append(
+                f"        otsl_shape_destroy(&{sizes_var}, value_map->allocator);"
+            )
+            code_lines.extend(f"        {line}" for line in axis_cleanup)
+            code_lines.append(
+                f"        otsl_shape_destroy(&{input_var}, value_map->allocator);"
+            )
+            code_lines.append("    }")
+            return GeneratedStatement(
+                "\n".join(code_lines),
+                input_names=tuple(dict.fromkeys(
+                    (*input_names, *axis_inputs, *sizes_inputs, *count_inputs)
+                )),
+                output_names=(),
+            )
         if (
             _is_func_call(stmt.expr, "concat_shape", 2)
             and isinstance(stmt.expr.args[0], Identifier)
