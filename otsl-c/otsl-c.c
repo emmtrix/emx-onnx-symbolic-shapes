@@ -6,6 +6,7 @@
 
 typedef struct OtslValueShape {
     OtslInferredShape shape;
+    OtslInferredShape value;
     int inferred;
 } OtslValueShape;
 
@@ -212,6 +213,17 @@ static void otsl_dimension_set_value(OtslDimension *dim, int64_t value) {
     dim->kind = OTSL_DIMENSION_VALUE;
     dim->value = value;
     dim->param = 0;
+}
+
+static void otsl_dimension_destroy_contents(OtslDimension *dim,
+                                            OtslAllocator *allocator) {
+    if (dim != 0 && dim->kind == OTSL_DIMENSION_PARAM && dim->param != 0 &&
+        allocator != 0 && allocator->free != 0) {
+        allocator->free(allocator->allocator_data, (void *)dim->param);
+    }
+    if (dim != 0) {
+        otsl_dimension_set_unknown(dim);
+    }
 }
 
 static void otsl_dimension_divide_value(OtslDimension *dim, int64_t value) {
@@ -1222,6 +1234,11 @@ static void otsl_value_map_destroy(OtslValueMap *map) {
         map->allocator->free(map->allocator->allocator_data, map->entries);
     }
     if (map->values != 0) {
+        size_t i;
+        for (i = 0; i < map->count; ++i) {
+            otsl_shape_destroy_contents(&map->values[i].shape, map->allocator);
+            otsl_shape_destroy_contents(&map->values[i].value, map->allocator);
+        }
         map->allocator->free(map->allocator->allocator_data, map->values);
     }
     map->entries = 0;
@@ -1315,6 +1332,7 @@ static int otsl_value_map_put(OtslValueMap *map, OtslString name,
     if (!otsl_shape_copy(&entry->shape, shape, name, map->allocator)) {
         return 0;
     }
+    otsl_shape_init(&entry->value);
     map_entry->name = entry->shape.name;
     entry->inferred = inferred;
     return 1;
@@ -1356,6 +1374,7 @@ static OtslValueShape *otsl_value_map_get_or_add_empty(OtslValueMap *map, OtslSt
     map->entries[map->count].value_index = map->count;
     map->count += 1;
     otsl_shape_init(&entry->shape);
+    otsl_shape_init(&entry->value);
     entry->shape.name = otsl_string_copy(name, map->allocator);
     if (entry->shape.name.data == 0) {
         map->count -= 1;
@@ -1364,6 +1383,44 @@ static OtslValueShape *otsl_value_map_get_or_add_empty(OtslValueMap *map, OtslSt
     map->entries[map->count - 1].name = entry->shape.name;
     entry->inferred = inferred;
     return entry;
+}
+
+static int otsl_value_map_put_tensor_value(OtslValueMap *map,
+                                           const Onnx__TensorProto *tensor) {
+    OtslValueShape *entry;
+    OtslString name;
+    size_t i;
+
+    if (map == 0 || tensor == 0 || tensor->name == 0) {
+        return 1;
+    }
+    name = otsl_string_from_cstring(tensor->name);
+    entry = otsl_value_map_get_or_add_empty(map, name, 0);
+    if (entry == 0) {
+        return 0;
+    }
+    otsl_shape_destroy_contents(&entry->value, map->allocator);
+    otsl_shape_init(&entry->value);
+
+    if (tensor->n_int64_data > 0 && tensor->int64_data != 0) {
+        if (!otsl_shape_prepare_dims(&entry->value, tensor->n_int64_data, map->allocator)) {
+            return 0;
+        }
+        for (i = 0; i < tensor->n_int64_data; ++i) {
+            otsl_dimension_set_value(&entry->value.dims[i], tensor->int64_data[i]);
+        }
+        return 1;
+    }
+    if (tensor->n_int32_data > 0 && tensor->int32_data != 0) {
+        if (!otsl_shape_prepare_dims(&entry->value, tensor->n_int32_data, map->allocator)) {
+            return 0;
+        }
+        for (i = 0; i < tensor->n_int32_data; ++i) {
+            otsl_dimension_set_value(&entry->value.dims[i], tensor->int32_data[i]);
+        }
+        return 1;
+    }
+    return 1;
 }
 
 /* Generated-rule support */
@@ -1560,6 +1617,59 @@ static int otsl_expression_shape_from_shape(OtslValueMap *values, OtslString inp
         return 1;
     }
     return otsl_shape_copy_dims(result, &input->shape, values->allocator);
+}
+
+static int otsl_expression_shape_from_tensor_value(OtslValueMap *values,
+                                                   OtslString input_name,
+                                                   OtslInferredShape *result) {
+    OtslValueShape *input;
+
+    if (result == 0 || values == 0 || otsl_string_is_empty(input_name)) {
+        return 1;
+    }
+    input = otsl_value_map_find(values, input_name);
+    if (input == 0 || !input->value.has_shape) {
+        return 1;
+    }
+    return otsl_shape_copy_dims(result, &input->value, values->allocator);
+}
+
+static int otsl_generated_rank_equals(OtslValueMap *values, OtslString input_name,
+                                      int64_t rank) {
+    OtslValueShape *input;
+
+    if (values == 0 || otsl_string_is_empty(input_name) || rank < 0) {
+        return 0;
+    }
+    input = otsl_value_map_find(values, input_name);
+    return input != 0 && input->shape.has_shape && input->shape.rank == (size_t)rank;
+}
+
+static int otsl_expression_shape_from_ints_attribute_or_default(
+    const Onnx__NodeProto *node, const char *attribute_name,
+    const OtslInferredShape *default_value, OtslInferredShape *result,
+    OtslAllocator *allocator) {
+    const Onnx__AttributeProto *attribute;
+    size_t i;
+
+    if (result == 0) {
+        return 1;
+    }
+    attribute = otsl_generated_node_attribute(
+        node, otsl_string_from_cstring(attribute_name));
+    if (attribute == 0 || attribute->ints == 0) {
+        if (default_value == 0) {
+            return 1;
+        }
+        return otsl_shape_copy_dims(result, default_value, allocator);
+    }
+    if (!otsl_shape_prepare_dims(result, attribute->n_ints, allocator)) {
+        return 0;
+    }
+    for (i = 0; i < attribute->n_ints; ++i) {
+        otsl_dimension_set_value(&result->dims[i], attribute->ints[i]);
+    }
+    return 1;
 }
 
 static int otsl_expression_shape_from_literal(OtslValueMap *values,
@@ -1874,6 +1984,9 @@ OtslInferenceResult *otsl_infer_shapes(OtslModel *model, OtslAllocator *allocato
             (void)otsl_value_map_put_type(
                 &values, otsl_string_from_cstring(value_info->name), value_info->type, 0);
         }
+    }
+    for (i = 0; i < graph->n_initializer; ++i) {
+        (void)otsl_value_map_put_tensor_value(&values, graph->initializer[i]);
     }
 
     for (i = 0; i < graph->n_node; ++i) {
