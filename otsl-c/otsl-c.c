@@ -344,7 +344,8 @@ static int otsl_shape_from_type(OtslInferredShape *dst, OtslString name,
     }
 
     tensor_type = type->tensor_type;
-    dst->has_elem_type = tensor_type->has_elem_type;
+    dst->has_elem_type = tensor_type->has_elem_type ||
+        tensor_type->elem_type != ONNX__TENSOR_PROTO__DATA_TYPE__UNDEFINED;
     dst->elem_type = tensor_type->elem_type;
 
     shape = tensor_type->shape;
@@ -1847,17 +1848,26 @@ static int64_t otsl_read_raw_int64_le(const uint8_t *data) {
     return (int64_t)value;
 }
 
-static int64_t otsl_read_raw_float_as_int_le(const uint8_t *data) {
+static int otsl_read_raw_float_as_int_le(const uint8_t *data, int64_t *result) {
     union {
         uint32_t bits;
         float value;
     } raw;
 
+    if (result == 0) {
+        return 0;
+    }
     raw.bits = ((uint32_t)data[0]) |
                ((uint32_t)data[1] << 8) |
                ((uint32_t)data[2] << 16) |
                ((uint32_t)data[3] << 24);
-    return (int64_t)raw.value;
+    if (!(raw.value == raw.value) ||
+        raw.value > 9223372036854775807.0f ||
+        raw.value < -9223372036854775807.0f) {
+        return 0;
+    }
+    *result = (int64_t)raw.value;
+    return 1;
 }
 
 static int otsl_value_map_put_raw_integer_tensor_value(OtslValueMap *map,
@@ -1876,16 +1886,27 @@ static int otsl_value_map_put_raw_integer_tensor_value(OtslValueMap *map,
     if (count == 0 || tensor->raw_data.len % elem_size != 0) {
         return 1;
     }
+    if (is_float && count != 1) {
+        return 1;
+    }
     if (!otsl_shape_prepare_dims(&entry->value, count, map->allocator)) {
         return 0;
     }
     data = (const uint8_t *)tensor->raw_data.data;
     for (i = 0; i < count; ++i) {
-        int64_t value = is_float ? otsl_read_raw_float_as_int_le(data + i * elem_size) :
-            (elem_size == 8 ? otsl_read_raw_int64_le(data + i * elem_size) :
-             otsl_read_raw_int32_le(data + i * elem_size));
+        int64_t value;
 
-        otsl_dimension_set_value(&entry->value.dims[i], value);
+        if (is_float) {
+            if (otsl_read_raw_float_as_int_le(data + i * elem_size, &value)) {
+                otsl_dimension_set_value(&entry->value.dims[i], value);
+            } else {
+                otsl_dimension_set_unknown(&entry->value.dims[i]);
+            }
+        } else {
+            value = elem_size == 8 ? otsl_read_raw_int64_le(data + i * elem_size) :
+                otsl_read_raw_int32_le(data + i * elem_size);
+            otsl_dimension_set_value(&entry->value.dims[i], value);
+        }
     }
     return 1;
 }
@@ -1937,6 +1958,11 @@ static int otsl_value_map_put_tensor_value(OtslValueMap *map,
     entry = otsl_value_map_get_or_add_empty(map, name, 0);
     if (entry == 0) {
         return 0;
+    }
+    if (tensor->has_data_type &&
+        tensor->data_type != ONNX__TENSOR_PROTO__DATA_TYPE__UNDEFINED) {
+        entry->shape.has_elem_type = 1;
+        entry->shape.elem_type = tensor->data_type;
     }
     otsl_shape_destroy(&entry->value, map->allocator);
     otsl_shape_init(&entry->value);
@@ -2084,6 +2110,10 @@ static int otsl_shape_from_shape(OtslValueMap *values, OtslString output_name,
     if (output == 0) {
         return 0;
     }
+    input = otsl_value_map_find(values, input_name);
+    if (input == 0) {
+        return 1;
+    }
     (void)otsl_shape_copy_dims(&output->shape, &input->shape, values->allocator);
     return 1;
 }
@@ -2092,6 +2122,8 @@ static int otsl_result_type_from_type(OtslValueMap *values, OtslString output_na
                                       OtslString input_name) {
     OtslValueShape *input;
     OtslValueShape *output;
+    int has_elem_type;
+    int32_t elem_type;
 
     if (values == 0 || otsl_string_is_empty(input_name) || otsl_string_is_empty(output_name)) {
         return 1;
@@ -2100,12 +2132,14 @@ static int otsl_result_type_from_type(OtslValueMap *values, OtslString output_na
     if (input == 0) {
         return 1;
     }
+    has_elem_type = input->shape.has_elem_type;
+    elem_type = input->shape.elem_type;
     output = otsl_value_map_get_or_add_empty(values, output_name, 1);
     if (output == 0) {
         return 0;
     }
-    output->shape.has_elem_type = input->shape.has_elem_type;
-    output->shape.elem_type = input->shape.elem_type;
+    output->shape.has_elem_type = has_elem_type;
+    output->shape.elem_type = elem_type;
     return 1;
 }
 
@@ -2432,6 +2466,12 @@ static int otsl_shape_from_concat_variadic(OtslValueMap *values,
     if (output == 0) {
         return 0;
     }
+    first_value = otsl_value_map_find(
+        values, otsl_string_from_cstring(node->input[input_start]));
+    if (first_value == 0 || !first_value->shape.has_shape) {
+        return 1;
+    }
+    first_shape = &first_value->shape;
     if (!otsl_shape_prepare_dims(&output->shape, first_shape->rank, values->allocator)) {
         return 0;
     }
