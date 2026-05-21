@@ -210,15 +210,6 @@ def _compile_result_stmt(
                 input_names=(input_name,),
                 output_names=(stmt.target,),
             )
-        if stmt.field == "type" and _is_func_of_input(stmt.expr, "type", input_name):
-            return GeneratedStatement(
-                "    if (!otsl_result_type_from_type(value_map, "
-                f"{_output_var(stmt.target)}, {_input_var(input_name)})) {{\n"
-                "        return 0;\n"
-                "    }",
-                input_names=(input_name,),
-                output_names=(stmt.target,),
-            )
     if stmt.field == "shape":
         concat_shape = _concat_shape_result_call(stmt.expr, variadic_starts)
         if concat_shape is not None:
