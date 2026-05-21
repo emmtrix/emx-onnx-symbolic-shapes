@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import keyword
 import sys
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -201,22 +202,42 @@ def _compile_result_stmt(
     attribute_names: set[str],
 ) -> GeneratedStatement:
     if stmt.field == "shape":
-        concat_shape = _concat_shape_result_call(stmt.expr, variadic_starts)
-        if concat_shape is not None:
-            input_start, axis_attr = concat_shape
-            return GeneratedStatement(
-                "    if (!otsl_shape_from_concat_variadic(value_map, "
-                f"{_output_var(stmt.target)}, node, {input_start}, {_c_string(axis_attr)})) {{\n"
-                "        return 0;\n"
-                "    }",
-                input_names=(),
-                output_names=(stmt.target,),
-            )
-        shape_expr = _compile_shape_expr(stmt.target, stmt.expr, let_bindings, attribute_names)
+        if (
+            isinstance(stmt.expr, FuncCall)
+            and stmt.expr.name == "concat_shape"
+            and len(stmt.expr.args) == 2
+            and isinstance(stmt.expr.args[0], Identifier)
+            and isinstance(stmt.expr.args[1], Identifier)
+        ):
+            input_start = variadic_starts.get(stmt.expr.args[0].name)
+            if input_start is not None:
+                axis_attr = stmt.expr.args[1].name
+                return GeneratedStatement(
+                    "    if (!otsl_shape_from_concat_variadic(value_map, "
+                    f"{_output_var(stmt.target)}, node, {input_start}, "
+                    f"{_c_string(axis_attr)})) {{\n"
+                    "        return 0;\n"
+                    "    }",
+                    input_names=(),
+                    output_names=(stmt.target,),
+                )
+        shape_expr = _compile_shape_value_expr(stmt.expr, "expr", 0, let_bindings, attribute_names)
         if shape_expr is not None:
-            code, expr_inputs = shape_expr
+            lines, var_name, expr_inputs, _ = shape_expr
+            code_lines = ["    {"]
+            code_lines.extend(f"        {line}" for line in lines)
+            code_lines.extend(
+                [
+                    "        if (!otsl_shape_from_expression(value_map, "
+                    f"{_output_var(stmt.target)}, &{var_name})) {{",
+                    "            return 0;",
+                    "        }",
+                    f"        otsl_shape_destroy_contents(&{var_name}, value_map->allocator);",
+                    "    }",
+                ]
+            )
             return GeneratedStatement(
-                code,
+                "\n".join(code_lines),
                 input_names=expr_inputs,
                 output_names=(stmt.target,),
             )
@@ -234,32 +255,6 @@ def _compile_result_stmt(
     raise NotImplementedError(f"unsupported result {stmt.target}.{stmt.field}")
 
 
-def _concat_shape_result_call(
-    expr: object,
-    variadic_starts: dict[str, int],
-) -> tuple[int, str] | None:
-    if not isinstance(expr, FuncCall) or expr.name != "concat_shape" or len(expr.args) != 2:
-        return None
-    if not isinstance(expr.args[0], Identifier) or not isinstance(expr.args[1], Identifier):
-        return None
-    input_start = variadic_starts.get(expr.args[0].name)
-    if input_start is None:
-        return None
-    return input_start, expr.args[1].name
-
-
-def _is_input_reference(expr: object, identifier: str) -> bool:
-    if isinstance(expr, Identifier):
-        return expr.name == identifier
-    return (
-        isinstance(expr, IndexExpr)
-        and isinstance(expr.obj, Identifier)
-        and expr.obj.name == identifier
-        and isinstance(expr.index, NumberLit)
-        and expr.index.value == 0
-    )
-
-
 def _input_reference_name(expr: object) -> str | None:
     if isinstance(expr, Identifier):
         return expr.name
@@ -271,6 +266,15 @@ def _input_reference_name(expr: object) -> str | None:
     ):
         return expr.obj.name
     return None
+
+
+def _identifier_names(args: Sequence[object]) -> tuple[str, ...] | None:
+    names: list[str] = []
+    for arg in args:
+        if not isinstance(arg, Identifier):
+            return None
+        names.append(arg.name)
+    return tuple(names)
 
 
 def _compile_type_result_code(
@@ -302,17 +306,18 @@ def _compile_type_result_code(
             ],
             (),
         )
-    input_name = _type_input_reference(expr)
-    if input_name is not None:
-        return (
-            [
-                "if (!otsl_result_type_from_type(value_map, "
-                f"{output}, {_input_var(input_name)})) {{",
-                "    return 0;",
-                "}",
-            ],
-            (input_name,),
-        )
+    if isinstance(expr, FuncCall) and expr.name == "type" and len(expr.args) == 1:
+        input_name = _input_reference_name(expr.args[0])
+        if input_name is not None:
+            return (
+                [
+                    "if (!otsl_result_type_from_type(value_map, "
+                    f"{output}, {_input_var(input_name)})) {{",
+                    "    return 0;",
+                    "}",
+                ],
+                (input_name,),
+            )
     attr_expr = _attribute_int_expr(expr)
     if attr_expr is not None:
         attr_name, default_value = attr_expr
@@ -326,32 +331,71 @@ def _compile_type_result_code(
             ],
             (),
         )
-    input_type_expr = _input_type_expr(expr)
-    if input_type_expr is not None:
-        input_name, default_elem_type = input_type_expr
-        return (
-            [
-                "if (!otsl_result_type_from_input_type_or_element_type(value_map, "
-                f"{output}, {_input_var(input_name)}, {default_elem_type})) {{",
-                "    return 0;",
-                "}",
-            ],
-            (input_name,),
-        )
-    tensor_attribute_type = _tensor_attribute_type_expr(expr)
-    if tensor_attribute_type is not None:
-        attr_name, default_elem_type = tensor_attribute_type
-        return (
-            [
-                "if (!otsl_result_type_from_tensor_attribute_or_element_type("
-                f"value_map, {output}, node, {_c_string(attr_name)}, {default_elem_type})) {{",
-                "    return 0;",
-                "}",
-            ],
-            (),
-        )
+    if (
+        isinstance(expr, FuncCall)
+        and expr.name == "input_type"
+        and len(expr.args) == 2
+        and isinstance(expr.args[0], StringLit)
+        and isinstance(expr.args[1], Identifier)
+    ):
+        default_elem_type = _builtin_type_identifier(expr.args[1].name)
+        if default_elem_type is not None:
+            input_name = expr.args[0].value
+            return (
+                [
+                    "if (!otsl_result_type_from_input_type_or_element_type(value_map, "
+                    f"{output}, {_input_var(input_name)}, {default_elem_type})) {{",
+                    "    return 0;",
+                    "}",
+                ],
+                (input_name,),
+            )
+    if (
+        isinstance(expr, FuncCall)
+        and expr.name == "tensor_attribute_type"
+        and len(expr.args) == 2
+        and isinstance(expr.args[0], StringLit)
+        and isinstance(expr.args[1], Identifier)
+    ):
+        default_elem_type = _builtin_type_identifier(expr.args[1].name)
+        if default_elem_type is not None:
+            attr_name = expr.args[0].value
+            return (
+                [
+                    "if (!otsl_result_type_from_tensor_attribute_or_element_type("
+                    f"value_map, {output}, node, {_c_string(attr_name)}, "
+                    f"{default_elem_type})) {{",
+                    "    return 0;",
+                    "}",
+                ],
+                (),
+            )
     if isinstance(expr, IfExpr):
-        condition = _compile_type_condition(expr.condition, attribute_names)
+        condition = None
+        if (
+            isinstance(expr.condition, BinOp)
+            and expr.condition.op == "!="
+            and isinstance(expr.condition.right, NumberLit)
+        ):
+            left_expr = expr.condition.left
+            left = None
+            if isinstance(left_expr, Identifier) and left_expr.name in attribute_names:
+                left = (
+                    "otsl_generated_int_attribute_or_default("
+                    f"node, {_c_string(left_expr.name)}, 0)"
+                )
+            else:
+                attr_expr = _attribute_int_expr(left_expr)
+                if attr_expr is not None:
+                    attr_name, default_value = attr_expr
+                    left = (
+                        "otsl_generated_int_attribute_or_default("
+                        f"node, {_c_string(attr_name)}, {default_value})"
+                    )
+                elif isinstance(left_expr, NumberLit):
+                    left = str(left_expr.value)
+            if left is not None:
+                condition = f"{left} != {expr.condition.right.value}"
         then_branch = _compile_type_result_code(target, expr.then_expr, attribute_names)
         else_branch = _compile_type_result_code(target, expr.else_expr, attribute_names)
         if condition is None or then_branch is None or else_branch is None:
@@ -368,39 +412,6 @@ def _compile_type_result_code(
     return None
 
 
-def _compile_type_condition(expr: object, attribute_names: set[str]) -> str | None:
-    if (
-        isinstance(expr, BinOp)
-        and expr.op == "!="
-        and isinstance(expr.right, NumberLit)
-    ):
-        left = _int_value_expr(expr.left, attribute_names)
-        if left is not None:
-            return f"{left} != {expr.right.value}"
-    return None
-
-
-def _int_value_expr(expr: object, attribute_names: set[str]) -> str | None:
-    if isinstance(expr, Identifier) and expr.name in attribute_names:
-        return f"otsl_generated_int_attribute_or_default(node, {_c_string(expr.name)}, 0)"
-    attr_expr = _attribute_int_expr(expr)
-    if attr_expr is not None:
-        attr_name, default_value = attr_expr
-        return (
-            "otsl_generated_int_attribute_or_default("
-            f"node, {_c_string(attr_name)}, {default_value})"
-        )
-    if isinstance(expr, NumberLit):
-        return str(expr.value)
-    return None
-
-
-def _type_input_reference(expr: object) -> str | None:
-    if isinstance(expr, FuncCall) and expr.name == "type" and len(expr.args) == 1:
-        return _input_reference_name(expr.args[0])
-    return None
-
-
 def _attribute_int_expr(expr: object) -> tuple[str, int] | None:
     if (
         isinstance(expr, FuncCall)
@@ -410,34 +421,6 @@ def _attribute_int_expr(expr: object) -> tuple[str, int] | None:
         and isinstance(expr.args[1], NumberLit)
     ):
         return expr.args[0].value, expr.args[1].value
-    return None
-
-
-def _input_type_expr(expr: object) -> tuple[str, str] | None:
-    if (
-        isinstance(expr, FuncCall)
-        and expr.name == "input_type"
-        and len(expr.args) == 2
-        and isinstance(expr.args[0], StringLit)
-        and isinstance(expr.args[1], Identifier)
-    ):
-        default_elem_type = _builtin_type_identifier(expr.args[1].name)
-        if default_elem_type is not None:
-            return expr.args[0].value, default_elem_type
-    return None
-
-
-def _tensor_attribute_type_expr(expr: object) -> tuple[str, str] | None:
-    if (
-        isinstance(expr, FuncCall)
-        and expr.name == "tensor_attribute_type"
-        and len(expr.args) == 2
-        and isinstance(expr.args[0], StringLit)
-        and isinstance(expr.args[1], Identifier)
-    ):
-        default_elem_type = _builtin_type_identifier(expr.args[1].name)
-        if default_elem_type is not None:
-            return expr.args[0].value, default_elem_type
     return None
 
 
@@ -910,31 +893,6 @@ def _dimension_condition_operand(
     return None
 
 
-def _compile_shape_expr(
-    target: str,
-    expr: object,
-    let_bindings: dict[str, LetBinding],
-    attribute_names: set[str],
-) -> tuple[str, tuple[str, ...]] | None:
-    compiled = _compile_shape_value_expr(expr, "expr", 0, let_bindings, attribute_names)
-    if compiled is None:
-        return None
-    lines, var_name, input_names, _ = compiled
-    code_lines = ["    {"]
-    code_lines.extend(f"        {line}" for line in lines)
-    code_lines.extend(
-        [
-            "        if (!otsl_shape_from_expression(value_map, "
-            f"{_output_var(target)}, &{var_name})) {{",
-            "            return 0;",
-            "        }",
-            f"        otsl_shape_destroy_contents(&{var_name}, value_map->allocator);",
-            "    }",
-        ]
-    )
-    return "\n".join(code_lines), input_names
-
-
 def _compile_shape_value_expr(
     expr: object,
     prefix: str,
@@ -973,7 +931,53 @@ def _compile_shape_value_expr(
             index + 1,
         )
     if isinstance(expr, ShapeLiteral):
-        return _compile_dynamic_shape_literal(expr, prefix, index, let_bindings, attribute_names)
+        next_index = index + 1
+        lines = [f"OtslInferredShape {var_name} = {{0}};"]
+        input_names: tuple[str, ...] = ()
+        dim_vars: list[str] = []
+        for dim in expr.dims:
+            compiled = _compile_dimension_expr(
+                dim, prefix, next_index, let_bindings, attribute_names
+            )
+            if compiled is None:
+                return None
+            dim_lines, dim_var, dim_inputs, next_index = compiled
+            lines.extend(dim_lines)
+            dim_vars.append(dim_var)
+            input_names = tuple(dict.fromkeys((*input_names, *dim_inputs)))
+        lines.extend(
+            [
+                f"if (!otsl_shape_prepare_dims(&{var_name}, {len(dim_vars)}, "
+                "value_map->allocator)) {",
+            ]
+        )
+        for dim_var in reversed(dim_vars):
+            lines.append(
+                f"    otsl_dimension_destroy_contents(&{dim_var}, value_map->allocator);"
+            )
+        lines.extend(["    return 0;", "}"])
+        for i, dim_var in enumerate(dim_vars):
+            lines.extend(
+                [
+                    f"if (!otsl_dimension_copy(&{var_name}.dims[{i}], &{dim_var}, "
+                    "value_map->allocator)) {",
+                ]
+            )
+            for cleanup_var in reversed(dim_vars):
+                lines.append(
+                    f"    otsl_dimension_destroy_contents(&{cleanup_var}, "
+                    "value_map->allocator);"
+                )
+            lines.extend(
+                [
+                    f"    otsl_shape_destroy_contents(&{var_name}, value_map->allocator);",
+                    "    return 0;",
+                    "}",
+                ]
+            )
+        for dim_var in reversed(dim_vars):
+            lines.append(f"otsl_dimension_destroy_contents(&{dim_var}, value_map->allocator);")
+        return lines, var_name, input_names, next_index
     if isinstance(expr, FuncCall) and expr.name == "shape" and len(expr.args) == 1:
         input_name = _input_reference_name(expr.args[0])
         if input_name is None:
@@ -1452,9 +1456,18 @@ def _compile_shape_value_expr(
         )
         all_inputs = tuple(dict.fromkeys((*input_names, *start_inputs)))
         return lines, var_name, all_inputs, next_index
-    spatial_builtin = _spatial_relayout_shape_call(expr)
-    if spatial_builtin is not None:
-        c_function, arg_expr, blocksize_attr = spatial_builtin
+    if (
+        isinstance(expr, FuncCall)
+        and expr.name in ("depthtospace_shape", "spacetodepth_shape")
+        and len(expr.args) == 2
+        and isinstance(expr.args[1], Identifier)
+    ):
+        c_function = {
+            "depthtospace_shape": "otsl_expression_shape_from_depthtospace_shape",
+            "spacetodepth_shape": "otsl_expression_shape_from_spacetodepth_shape",
+        }[expr.name]
+        arg_expr = expr.args[0]
+        blocksize_attr = expr.args[1].name
         arg = _compile_shape_value_expr(arg_expr, prefix, index + 1, let_bindings, attribute_names)
         if arg is None:
             return None
@@ -1475,9 +1488,19 @@ def _compile_shape_value_expr(
             ]
         )
         return lines, var_name, input_names, next_index
-    reduce_call = _reduce_shape_call(expr)
-    if reduce_call is not None:
-        arg_expr, axis_attr, keepdims_attr = reduce_call
+    if isinstance(expr, FuncCall) and expr.name == "reduce_shape" and len(expr.args) == 3:
+        axes = expr.args[1]
+        keepdims = expr.args[2]
+        if not (
+            isinstance(axes, ShapeLiteral)
+            and len(axes.dims) == 1
+            and isinstance(axes.dims[0], Identifier)
+            and isinstance(keepdims, Identifier)
+        ):
+            return None
+        arg_expr = expr.args[0]
+        axis_attr = axes.dims[0].name
+        keepdims_attr = keepdims.name
         arg = _compile_shape_value_expr(arg_expr, prefix, index + 1, let_bindings, attribute_names)
         if arg is None:
             return None
@@ -1500,9 +1523,16 @@ def _compile_shape_value_expr(
             ]
         )
         return lines, var_name, input_names, next_index
-    dft_call = _dft_shape_call(expr)
-    if dft_call is not None:
-        arg_expr, axis_attr, onesided_attr = dft_call
+    if (
+        isinstance(expr, FuncCall)
+        and expr.name == "dft_shape"
+        and len(expr.args) == 3
+        and isinstance(expr.args[1], Identifier)
+        and isinstance(expr.args[2], Identifier)
+    ):
+        arg_expr = expr.args[0]
+        axis_attr = expr.args[1].name
+        onesided_attr = expr.args[2].name
         arg = _compile_shape_value_expr(arg_expr, prefix, index + 1, let_bindings, attribute_names)
         if arg is None:
             return None
@@ -1525,9 +1555,15 @@ def _compile_shape_value_expr(
             ]
         )
         return lines, var_name, input_names, next_index
-    gathernd_call = _gathernd_shape_call(expr)
-    if gathernd_call is not None:
-        data_expr, indices_expr, batch_dims_attr = gathernd_call
+    if (
+        isinstance(expr, FuncCall)
+        and expr.name == "gathernd_shape"
+        and len(expr.args) == 3
+        and isinstance(expr.args[2], Identifier)
+    ):
+        data_expr = expr.args[0]
+        indices_expr = expr.args[1]
+        batch_dims_attr = expr.args[2].name
         data = _compile_shape_value_expr(data_expr, prefix, index + 1, let_bindings, attribute_names)
         if data is None:
             return None
@@ -1556,9 +1592,15 @@ def _compile_shape_value_expr(
         )
         input_names = tuple(dict.fromkeys((*data_inputs, *indices_inputs)))
         return lines, var_name, input_names, next_index
-    nll_call = _nll_loss_shape_call(expr)
-    if nll_call is not None:
-        input_expr, target_expr, reduction_attr = nll_call
+    if (
+        isinstance(expr, FuncCall)
+        and expr.name == "nll_loss_shape"
+        and len(expr.args) == 3
+        and isinstance(expr.args[2], Identifier)
+    ):
+        input_expr = expr.args[0]
+        target_expr = expr.args[1]
+        reduction_attr = expr.args[2].name
         input_shape = _compile_shape_value_expr(input_expr, prefix, index + 1, let_bindings, attribute_names)
         if input_shape is None:
             return None
@@ -1585,9 +1627,11 @@ def _compile_shape_value_expr(
         )
         input_names = tuple(dict.fromkeys((*input_names, *target_inputs)))
         return lines, var_name, input_names, next_index
-    pool_call = _pool_shape_call(expr)
-    if pool_call is not None:
-        arg_expr, attrs = pool_call
+    if isinstance(expr, FuncCall) and expr.name == "pool_shape" and len(expr.args) == 7:
+        attrs = _identifier_names(expr.args[1:])
+        if attrs is None:
+            return None
+        arg_expr = expr.args[0]
         arg = _compile_shape_value_expr(arg_expr, prefix, index + 1, let_bindings, attribute_names)
         if arg is None:
             return None
@@ -1609,9 +1653,12 @@ def _compile_shape_value_expr(
             ]
         )
         return lines, var_name, input_names, next_index
-    conv_call = _conv_shape_call(expr)
-    if conv_call is not None:
-        input_expr, weight_expr, attrs = conv_call
+    if isinstance(expr, FuncCall) and expr.name == "conv_shape" and len(expr.args) == 8:
+        attrs = _identifier_names(expr.args[2:])
+        if attrs is None:
+            return None
+        input_expr = expr.args[0]
+        weight_expr = expr.args[1]
         input_shape = _compile_shape_value_expr(input_expr, prefix, index + 1, let_bindings, attribute_names)
         if input_shape is None:
             return None
@@ -1641,9 +1688,16 @@ def _compile_shape_value_expr(
         )
         input_names = tuple(dict.fromkeys((*input_names, *weight_inputs)))
         return lines, var_name, input_names, next_index
-    convtranspose_call = _convtranspose_shape_call(expr)
-    if convtranspose_call is not None:
-        input_expr, weight_expr, attrs = convtranspose_call
+    if (
+        isinstance(expr, FuncCall)
+        and expr.name == "convtranspose_shape"
+        and len(expr.args) == 10
+    ):
+        attrs = _identifier_names(expr.args[2:])
+        if attrs is None:
+            return None
+        input_expr = expr.args[0]
+        weight_expr = expr.args[1]
         input_shape = _compile_shape_value_expr(input_expr, prefix, index + 1, let_bindings, attribute_names)
         if input_shape is None:
             return None
@@ -1674,9 +1728,9 @@ def _compile_shape_value_expr(
         )
         input_names = tuple(dict.fromkeys((*input_names, *weight_inputs)))
         return lines, var_name, input_names, next_index
-    gridsample_call = _binary_shape_call(expr, "gridsample_shape")
-    if gridsample_call is not None:
-        left_expr, right_expr = gridsample_call
+    if isinstance(expr, FuncCall) and expr.name == "gridsample_shape" and len(expr.args) == 2:
+        left_expr = expr.args[0]
+        right_expr = expr.args[1]
         left = _compile_shape_value_expr(left_expr, prefix, index + 1, let_bindings, attribute_names)
         if left is None:
             return None
@@ -1702,9 +1756,17 @@ def _compile_shape_value_expr(
         )
         input_names = tuple(dict.fromkeys((*left_inputs, *right_inputs)))
         return lines, var_name, input_names, next_index
-    roialign_call = _roialign_shape_call(expr)
-    if roialign_call is not None:
-        input_expr, rois_expr, output_height_attr, output_width_attr = roialign_call
+    if (
+        isinstance(expr, FuncCall)
+        and expr.name == "roialign_shape"
+        and len(expr.args) == 4
+        and isinstance(expr.args[2], Identifier)
+        and isinstance(expr.args[3], Identifier)
+    ):
+        input_expr = expr.args[0]
+        rois_expr = expr.args[1]
+        output_height_attr = expr.args[2].name
+        output_width_attr = expr.args[3].name
         input_shape = _compile_shape_value_expr(input_expr, prefix, index + 1, let_bindings, attribute_names)
         if input_shape is None:
             return None
@@ -1733,58 +1795,6 @@ def _compile_shape_value_expr(
         input_names = tuple(dict.fromkeys((*input_names, *rois_inputs)))
         return lines, var_name, input_names, next_index
     return None
-
-
-def _compile_dynamic_shape_literal(
-    expr: ShapeLiteral,
-    prefix: str,
-    index: int,
-    let_bindings: dict[str, LetBinding],
-    attribute_names: set[str],
-) -> tuple[list[str], str, tuple[str, ...], int] | None:
-    var_name = f"{prefix}_{index}"
-    next_index = index + 1
-    lines = [f"OtslInferredShape {var_name} = {{0}};"]
-    input_names: tuple[str, ...] = ()
-    dim_vars: list[str] = []
-    for dim in expr.dims:
-        compiled = _compile_dimension_expr(dim, prefix, next_index, let_bindings, attribute_names)
-        if compiled is None:
-            return None
-        dim_lines, dim_var, dim_inputs, next_index = compiled
-        lines.extend(dim_lines)
-        dim_vars.append(dim_var)
-        input_names = tuple(dict.fromkeys((*input_names, *dim_inputs)))
-    lines.extend(
-        [
-            f"if (!otsl_shape_prepare_dims(&{var_name}, {len(dim_vars)}, "
-            "value_map->allocator)) {",
-        ]
-    )
-    for dim_var in reversed(dim_vars):
-        lines.append(f"    otsl_dimension_destroy_contents(&{dim_var}, value_map->allocator);")
-    lines.extend(["    return 0;", "}"])
-    for i, dim_var in enumerate(dim_vars):
-        lines.extend(
-            [
-                f"if (!otsl_dimension_copy(&{var_name}.dims[{i}], &{dim_var}, "
-                "value_map->allocator)) {",
-            ]
-        )
-        for cleanup_var in reversed(dim_vars):
-            lines.append(
-                f"    otsl_dimension_destroy_contents(&{cleanup_var}, value_map->allocator);"
-            )
-        lines.extend(
-            [
-                f"    otsl_shape_destroy_contents(&{var_name}, value_map->allocator);",
-                "    return 0;",
-                "}",
-            ]
-        )
-    for dim_var in reversed(dim_vars):
-        lines.append(f"otsl_dimension_destroy_contents(&{dim_var}, value_map->allocator);")
-    return lines, var_name, input_names, next_index
 
 
 def _generated_counted_shape_lines(var_name: str, count_var: str, mode: str) -> list[str]:
@@ -1962,108 +1972,6 @@ def _compile_overlay_expr(
     )
     input_names = tuple(dict.fromkeys((*values_inputs, *base_inputs, *axes_inputs)))
     return lines, var_name, input_names, next_index
-
-
-def _spatial_relayout_shape_call(expr: object) -> tuple[str, object, str] | None:
-    if not isinstance(expr, FuncCall) or len(expr.args) != 2:
-        return None
-    if not isinstance(expr.args[1], Identifier):
-        return None
-    if expr.name == "depthtospace_shape":
-        return "otsl_expression_shape_from_depthtospace_shape", expr.args[0], expr.args[1].name
-    if expr.name == "spacetodepth_shape":
-        return "otsl_expression_shape_from_spacetodepth_shape", expr.args[0], expr.args[1].name
-    return None
-
-
-def _reduce_shape_call(expr: object) -> tuple[object, str, str] | None:
-    if not isinstance(expr, FuncCall) or expr.name != "reduce_shape" or len(expr.args) != 3:
-        return None
-    axes = expr.args[1]
-    keepdims = expr.args[2]
-    if (
-        isinstance(axes, ShapeLiteral)
-        and len(axes.dims) == 1
-        and isinstance(axes.dims[0], Identifier)
-        and isinstance(keepdims, Identifier)
-    ):
-        return expr.args[0], axes.dims[0].name, keepdims.name
-    return None
-
-
-def _dft_shape_call(expr: object) -> tuple[object, str, str] | None:
-    if not isinstance(expr, FuncCall) or expr.name != "dft_shape" or len(expr.args) != 3:
-        return None
-    if isinstance(expr.args[1], Identifier) and isinstance(expr.args[2], Identifier):
-        return expr.args[0], expr.args[1].name, expr.args[2].name
-    return None
-
-
-def _gathernd_shape_call(expr: object) -> tuple[object, object, str] | None:
-    if not isinstance(expr, FuncCall) or expr.name != "gathernd_shape" or len(expr.args) != 3:
-        return None
-    if isinstance(expr.args[2], Identifier):
-        return expr.args[0], expr.args[1], expr.args[2].name
-    return None
-
-
-def _nll_loss_shape_call(expr: object) -> tuple[object, object, str] | None:
-    if not isinstance(expr, FuncCall) or expr.name != "nll_loss_shape" or len(expr.args) != 3:
-        return None
-    if isinstance(expr.args[2], Identifier):
-        return expr.args[0], expr.args[1], expr.args[2].name
-    return None
-
-
-def _pool_shape_call(expr: object) -> tuple[object, tuple[str, str, str, str, str, str]] | None:
-    if not isinstance(expr, FuncCall) or expr.name != "pool_shape" or len(expr.args) != 7:
-        return None
-    attrs: list[str] = []
-    for arg in expr.args[1:]:
-        if not isinstance(arg, Identifier):
-            return None
-        attrs.append(arg.name)
-    return expr.args[0], tuple(attrs)  # type: ignore[return-value]
-
-
-def _conv_shape_call(
-    expr: object,
-) -> tuple[object, object, tuple[str, str, str, str, str, str]] | None:
-    if not isinstance(expr, FuncCall) or expr.name != "conv_shape" or len(expr.args) != 8:
-        return None
-    attrs: list[str] = []
-    for arg in expr.args[2:]:
-        if not isinstance(arg, Identifier):
-            return None
-        attrs.append(arg.name)
-    return expr.args[0], expr.args[1], tuple(attrs)  # type: ignore[return-value]
-
-
-def _convtranspose_shape_call(
-    expr: object,
-) -> tuple[object, object, tuple[str, str, str, str, str, str, str, str]] | None:
-    if not isinstance(expr, FuncCall) or expr.name != "convtranspose_shape" or len(expr.args) != 10:
-        return None
-    attrs: list[str] = []
-    for arg in expr.args[2:]:
-        if not isinstance(arg, Identifier):
-            return None
-        attrs.append(arg.name)
-    return expr.args[0], expr.args[1], tuple(attrs)  # type: ignore[return-value]
-
-
-def _binary_shape_call(expr: object, name: str) -> tuple[object, object] | None:
-    if isinstance(expr, FuncCall) and expr.name == name and len(expr.args) == 2:
-        return expr.args[0], expr.args[1]
-    return None
-
-
-def _roialign_shape_call(expr: object) -> tuple[object, object, str, str] | None:
-    if not isinstance(expr, FuncCall) or expr.name != "roialign_shape" or len(expr.args) != 4:
-        return None
-    if isinstance(expr.args[2], Identifier) and isinstance(expr.args[3], Identifier):
-        return expr.args[0], expr.args[1], expr.args[2].name, expr.args[3].name
-    return None
 
 
 def _builtin_type_identifier(name: str) -> str | None:
