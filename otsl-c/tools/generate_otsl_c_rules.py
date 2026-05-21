@@ -231,15 +231,6 @@ def _compile_result_stmt(
                 input_names=(),
                 output_names=(stmt.target,),
             )
-        literal_dims = _literal_shape_dims(stmt.expr)
-        if literal_dims is not None:
-            return GeneratedStatement(
-                _literal_shape_code(stmt.target, literal_dims),
-                input_names=tuple(
-                    dict.fromkeys(input_name for _, _, input_name in literal_dims if input_name)
-                ),
-                output_names=(stmt.target,),
-            )
         shape_expr = _compile_shape_expr(stmt.target, stmt.expr, let_bindings, attribute_names)
         if shape_expr is not None:
             code, expr_inputs = shape_expr
@@ -276,15 +267,6 @@ def _concat_shape_result_call(
     return input_start, expr.args[1].name
 
 
-def _is_func_of_input(expr: object, func_name: str, identifier: str) -> bool:
-    return (
-        isinstance(expr, FuncCall)
-        and expr.name == func_name
-        and len(expr.args) == 1
-        and _is_input_reference(expr.args[0], identifier)
-    )
-
-
 def _is_input_reference(expr: object, identifier: str) -> bool:
     if isinstance(expr, Identifier):
         return expr.name == identifier
@@ -308,6 +290,15 @@ def _input_reference_name(expr: object) -> str | None:
     ):
         return expr.obj.name
     return None
+
+
+def _is_func_of_input(expr: object, func_name: str, identifier: str) -> bool:
+    return (
+        isinstance(expr, FuncCall)
+        and expr.name == func_name
+        and len(expr.args) == 1
+        and _is_input_reference(expr.args[0], identifier)
+    )
 
 
 def _compile_type_result_code(
@@ -981,30 +972,6 @@ def _compile_shape_value_expr(
             (expr.name,),
             index + 1,
         )
-    literal_dims = _literal_shape_dims(expr)
-    if literal_dims is not None:
-        lines = [f"OtslInferredShape {var_name} = {{0}};"]
-        input_names = tuple(
-            dict.fromkeys(input_name for _, _, input_name in literal_dims if input_name)
-        )
-        if literal_dims:
-            dims_var = f"dims_{var_name}"
-            lines.append(f"OtslGeneratedDimensionSpec {dims_var}[] = {{")
-            for kind, value, input_name in literal_dims:
-                input_value = _input_var(input_name) if input_name is not None else "OTSL_STRING_NULL"
-                lines.append(f"    {{{kind}, {value}, {input_value}}},")
-            lines.append("};")
-            lines.append(
-                "if (!otsl_expression_shape_from_literal(value_map, "
-                f"{dims_var}, {len(literal_dims)}, &{var_name})) {{"
-            )
-        else:
-            lines.append(
-                "if (!otsl_expression_shape_from_literal(value_map, "
-                f"0, 0, &{var_name})) {{"
-            )
-        lines.extend(["    return 0;", "}"])
-        return lines, var_name, input_names, index + 1
     if isinstance(expr, ShapeLiteral):
         return _compile_dynamic_shape_literal(expr, prefix, index, let_bindings, attribute_names)
     if isinstance(expr, FuncCall) and expr.name == "shape" and len(expr.args) == 1:
@@ -2140,65 +2107,6 @@ def _roialign_shape_call(expr: object) -> tuple[object, object, str, str] | None
     if isinstance(expr.args[2], Identifier) and isinstance(expr.args[3], Identifier):
         return expr.args[0], expr.args[1], expr.args[2].name, expr.args[3].name
     return None
-
-
-def _literal_shape_dims(expr: object) -> tuple[tuple[str, int, str | None], ...] | None:
-    if not isinstance(expr, ShapeLiteral):
-        return None
-    dims: list[tuple[str, int, str | None]] = []
-    for dim in expr.dims:
-        if isinstance(dim, NumberLit):
-            dims.append(("OTSL_GENERATED_DIM_VALUE", dim.value, None))
-        elif isinstance(dim, UnknownDim):
-            dims.append(("OTSL_GENERATED_DIM_UNKNOWN", 0, None))
-        elif (
-            isinstance(dim, FuncCall)
-            and dim.name == "unknown_nonnegative"
-            and len(dim.args) == 0
-        ):
-            dims.append(("OTSL_GENERATED_DIM_UNKNOWN", 0, None))
-        elif isinstance(dim, FuncCall) and dim.name == "rank" and len(dim.args) == 1:
-            input_name = _input_reference_name(dim.args[0])
-            if input_name is None:
-                return None
-            dims.append(("OTSL_GENERATED_DIM_INPUT_RANK", 0, input_name))
-        elif isinstance(dim, FuncCall) and dim.name == "dim" and len(dim.args) == 2:
-            input_name = _input_reference_name(dim.args[0])
-            if input_name is None or not isinstance(dim.args[1], NumberLit):
-                return None
-            dims.append(("OTSL_GENERATED_DIM_INPUT_DIM", dim.args[1].value, input_name))
-        else:
-            return None
-    return tuple(dims)
-
-
-def _literal_shape_code(target: str, dims: tuple[tuple[str, int, str | None], ...]) -> str:
-    if not dims:
-        return (
-            "    if (!otsl_shape_from_literal(value_map, "
-            f"{_output_var(target)}, 0, 0)) {{\n"
-            "        return 0;\n"
-            "    }"
-        )
-    var_name = f"dims_{_c_ident(target)}"
-    lines = [
-        "    {",
-        f"        OtslGeneratedDimensionSpec {var_name}[] = {{",
-    ]
-    for kind, value, input_name in dims:
-        input_value = _input_var(input_name) if input_name is not None else "OTSL_STRING_NULL"
-        lines.append(f"            {{{kind}, {value}, {input_value}}},")
-    lines.extend(
-        [
-            "        };",
-            "        if (!otsl_shape_from_literal(value_map, "
-            f"{_output_var(target)}, {var_name}, {len(dims)})) {{",
-            "            return 0;",
-            "        }",
-            "    }",
-        ]
-    )
-    return "\n".join(lines)
 
 
 def _builtin_type_identifier(name: str) -> str | None:
