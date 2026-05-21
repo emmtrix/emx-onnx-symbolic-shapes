@@ -695,6 +695,76 @@ static int otsl_expression_shape_from_dft_shape(OtslInferredShape *output,
     return 1;
 }
 
+static int otsl_expression_shape_from_gathernd_shape(OtslInferredShape *output,
+                                                     const OtslInferredShape *data,
+                                                     const OtslInferredShape *indices,
+                                                     int64_t batch_dims,
+                                                     OtslAllocator *allocator) {
+    size_t i;
+    size_t out_i;
+    size_t last_index_dim;
+    size_t data_tail_start;
+    size_t out_rank;
+
+    if (output == 0 || data == 0 || indices == 0) {
+        return 1;
+    }
+    if (!data->has_shape || !indices->has_shape) {
+        return 1;
+    }
+    if (indices->rank == 0 ||
+        indices->dims[indices->rank - 1].kind != OTSL_DIMENSION_VALUE) {
+        if (!otsl_shape_prepare_dims(output, 1, allocator)) {
+            return 0;
+        }
+        otsl_dimension_set_unknown(&output->dims[0]);
+        return 1;
+    }
+    if (batch_dims < 0) {
+        batch_dims = 0;
+    }
+    if ((size_t)batch_dims > indices->rank) {
+        batch_dims = (int64_t)indices->rank;
+    }
+    last_index_dim = (size_t)indices->dims[indices->rank - 1].value;
+    data_tail_start = (size_t)batch_dims + last_index_dim;
+    if (data_tail_start > data->rank) {
+        data_tail_start = data->rank;
+    }
+    out_rank = (size_t)batch_dims;
+    if (indices->rank > (size_t)batch_dims + 1) {
+        out_rank += indices->rank - (size_t)batch_dims - 1;
+    }
+    out_rank += data->rank - data_tail_start;
+
+    if (!otsl_shape_prepare_dims(output, out_rank, allocator)) {
+        return 0;
+    }
+    out_i = 0;
+    for (i = 0; i < (size_t)batch_dims && i < indices->rank; ++i) {
+        if (!otsl_dimension_copy(&output->dims[out_i], &indices->dims[i], allocator)) {
+            otsl_shape_destroy_dims(output, allocator);
+            return 0;
+        }
+        out_i += 1;
+    }
+    for (i = (size_t)batch_dims; i + 1 < indices->rank; ++i) {
+        if (!otsl_dimension_copy(&output->dims[out_i], &indices->dims[i], allocator)) {
+            otsl_shape_destroy_dims(output, allocator);
+            return 0;
+        }
+        out_i += 1;
+    }
+    for (i = data_tail_start; i < data->rank; ++i) {
+        if (!otsl_dimension_copy(&output->dims[out_i], &data->dims[i], allocator)) {
+            otsl_shape_destroy_dims(output, allocator);
+            return 0;
+        }
+        out_i += 1;
+    }
+    return 1;
+}
+
 /* Value map */
 
 static void otsl_value_map_destroy(OtslValueMap *map) {

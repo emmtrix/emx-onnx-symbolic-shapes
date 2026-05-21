@@ -570,6 +570,37 @@ def _compile_shape_value_expr(
             ]
         )
         return lines, var_name, input_names, next_index
+    gathernd_call = _gathernd_shape_call(expr)
+    if gathernd_call is not None:
+        data_expr, indices_expr, batch_dims_attr = gathernd_call
+        data = _compile_shape_value_expr(data_expr, prefix, index + 1)
+        if data is None:
+            return None
+        data_lines, data_var, data_inputs, next_index = data
+        indices = _compile_shape_value_expr(indices_expr, prefix, next_index)
+        if indices is None:
+            return None
+        indices_lines, indices_var, indices_inputs, next_index = indices
+        lines = list(data_lines)
+        lines.extend(indices_lines)
+        lines.extend(
+            [
+                f"OtslInferredShape {var_name} = {{0}};",
+                "if (!otsl_expression_shape_from_gathernd_shape(",
+                f"    &{var_name}, &{data_var}, &{indices_var},",
+                "    otsl_generated_int_attribute_or_default("
+                f"node, {_c_string(batch_dims_attr)}, 0),",
+                "    value_map->allocator)) {",
+                f"    otsl_shape_destroy_contents(&{indices_var}, value_map->allocator);",
+                f"    otsl_shape_destroy_contents(&{data_var}, value_map->allocator);",
+                "    return 0;",
+                "}",
+                f"otsl_shape_destroy_contents(&{indices_var}, value_map->allocator);",
+                f"otsl_shape_destroy_contents(&{data_var}, value_map->allocator);",
+            ]
+        )
+        input_names = tuple(dict.fromkeys((*data_inputs, *indices_inputs)))
+        return lines, var_name, input_names, next_index
     return None
 
 
@@ -605,6 +636,14 @@ def _dft_shape_call(expr: object) -> tuple[object, str, str] | None:
         return None
     if isinstance(expr.args[1], Identifier) and isinstance(expr.args[2], Identifier):
         return expr.args[0], expr.args[1].name, expr.args[2].name
+    return None
+
+
+def _gathernd_shape_call(expr: object) -> tuple[object, object, str] | None:
+    if not isinstance(expr, FuncCall) or expr.name != "gathernd_shape" or len(expr.args) != 3:
+        return None
+    if isinstance(expr.args[2], Identifier):
+        return expr.args[0], expr.args[1], expr.args[2].name
     return None
 
 

@@ -5703,8 +5703,8 @@
     },
     "node::test_gathernd_example_float32": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['output']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_gathernd_example_float32",
@@ -5712,8 +5712,8 @@
     },
     "node::test_gathernd_example_int32": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['output']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_gathernd_example_int32",
@@ -5721,8 +5721,8 @@
     },
     "node::test_gathernd_example_int32_batch_dim1": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['output']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_gathernd_example_int32_batch_dim1",
