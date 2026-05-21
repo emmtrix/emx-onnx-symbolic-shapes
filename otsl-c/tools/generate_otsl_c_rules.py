@@ -601,6 +601,35 @@ def _compile_shape_value_expr(
         )
         input_names = tuple(dict.fromkeys((*data_inputs, *indices_inputs)))
         return lines, var_name, input_names, next_index
+    nll_call = _nll_loss_shape_call(expr)
+    if nll_call is not None:
+        input_expr, target_expr, reduction_attr = nll_call
+        input_shape = _compile_shape_value_expr(input_expr, prefix, index + 1)
+        if input_shape is None:
+            return None
+        input_lines, input_var, input_names, next_index = input_shape
+        target_shape = _compile_shape_value_expr(target_expr, prefix, next_index)
+        if target_shape is None:
+            return None
+        target_lines, target_var, target_inputs, next_index = target_shape
+        lines = list(input_lines)
+        lines.extend(target_lines)
+        lines.extend(
+            [
+                f"OtslInferredShape {var_name} = {{0}};",
+                "if (!otsl_expression_shape_from_nll_loss_shape(",
+                f"    &{var_name}, &{input_var}, &{target_var},",
+                f"    node, {_c_string(reduction_attr)}, value_map->allocator)) {{",
+                f"    otsl_shape_destroy_contents(&{target_var}, value_map->allocator);",
+                f"    otsl_shape_destroy_contents(&{input_var}, value_map->allocator);",
+                "    return 0;",
+                "}",
+                f"otsl_shape_destroy_contents(&{target_var}, value_map->allocator);",
+                f"otsl_shape_destroy_contents(&{input_var}, value_map->allocator);",
+            ]
+        )
+        input_names = tuple(dict.fromkeys((*input_names, *target_inputs)))
+        return lines, var_name, input_names, next_index
     return None
 
 
@@ -641,6 +670,14 @@ def _dft_shape_call(expr: object) -> tuple[object, str, str] | None:
 
 def _gathernd_shape_call(expr: object) -> tuple[object, object, str] | None:
     if not isinstance(expr, FuncCall) or expr.name != "gathernd_shape" or len(expr.args) != 3:
+        return None
+    if isinstance(expr.args[2], Identifier):
+        return expr.args[0], expr.args[1], expr.args[2].name
+    return None
+
+
+def _nll_loss_shape_call(expr: object) -> tuple[object, object, str] | None:
+    if not isinstance(expr, FuncCall) or expr.name != "nll_loss_shape" or len(expr.args) != 3:
         return None
     if isinstance(expr.args[2], Identifier):
         return expr.args[0], expr.args[1], expr.args[2].name

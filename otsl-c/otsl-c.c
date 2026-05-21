@@ -765,6 +765,25 @@ static int otsl_expression_shape_from_gathernd_shape(OtslInferredShape *output,
     return 1;
 }
 
+static int otsl_expression_shape_from_nll_loss_shape(OtslInferredShape *output,
+                                                     const OtslInferredShape *input,
+                                                     const OtslInferredShape *target,
+                                                     const Onnx__NodeProto *node,
+                                                     const char *reduction_attr,
+                                                     OtslAllocator *allocator) {
+    (void)input;
+    if (output == 0 || target == 0) {
+        return 1;
+    }
+    if (otsl_generated_string_attribute_equals_or_default(
+            node, reduction_attr, "mean", "mean") ||
+        otsl_generated_string_attribute_equals_or_default(
+            node, reduction_attr, "mean", "sum")) {
+        return otsl_shape_prepare_dims(output, 0, allocator);
+    }
+    return otsl_shape_copy_dims(output, target, allocator);
+}
+
 /* Value map */
 
 static void otsl_value_map_destroy(OtslValueMap *map) {
@@ -968,6 +987,25 @@ static int64_t otsl_generated_int_attribute_or_default(const Onnx__NodeProto *no
         return default_value;
     }
     return attribute->i;
+}
+
+static int otsl_generated_string_attribute_equals_or_default(const Onnx__NodeProto *node,
+                                                             const char *attribute_name,
+                                                             const char *default_value,
+                                                             const char *expected) {
+    const Onnx__AttributeProto *attribute;
+    OtslString value;
+
+    attribute = otsl_generated_node_attribute(
+        node, otsl_string_from_cstring(attribute_name));
+    if (attribute == 0 || !attribute->has_s || attribute->s.data == 0) {
+        return otsl_string_equals(
+            otsl_string_from_cstring(default_value),
+            otsl_string_from_cstring(expected));
+    }
+    value.data = (const char *)attribute->s.data;
+    value.length = attribute->s.len;
+    return otsl_string_equals(value, otsl_string_from_cstring(expected));
 }
 
 /* OTSL result and expression adapters */

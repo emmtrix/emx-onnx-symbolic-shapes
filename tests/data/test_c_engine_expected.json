@@ -8835,8 +8835,8 @@
     },
     "node::test_nllloss_NC": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['loss']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_nllloss_NC",
@@ -8853,8 +8853,8 @@
     },
     "node::test_nllloss_NCd1": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['loss']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_nllloss_NCd1",
@@ -8871,8 +8871,8 @@
     },
     "node::test_nllloss_NCd1_ii": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['loss']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_nllloss_NCd1_ii",
@@ -8889,8 +8889,8 @@
     },
     "node::test_nllloss_NCd1_mean_weight_negative_ii": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['loss']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_nllloss_NCd1_mean_weight_negative_ii",
@@ -8907,8 +8907,8 @@
     },
     "node::test_nllloss_NCd1_weight": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['loss']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_nllloss_NCd1_weight",
@@ -8925,8 +8925,8 @@
     },
     "node::test_nllloss_NCd1_weight_ii": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['loss']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_nllloss_NCd1_weight_ii",
@@ -8943,8 +8943,8 @@
     },
     "node::test_nllloss_NCd1d2": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['loss']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_nllloss_NCd1d2",
@@ -8961,8 +8961,8 @@
     },
     "node::test_nllloss_NCd1d2_no_weight_reduction_mean_ii": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['loss']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_nllloss_NCd1d2_no_weight_reduction_mean_ii",
@@ -8979,8 +8979,8 @@
     },
     "node::test_nllloss_NCd1d2_reduction_mean": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['loss']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_nllloss_NCd1d2_reduction_mean",
@@ -8997,8 +8997,8 @@
     },
     "node::test_nllloss_NCd1d2_reduction_sum": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['loss']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_nllloss_NCd1d2_reduction_sum",
@@ -9015,8 +9015,8 @@
     },
     "node::test_nllloss_NCd1d2_with_weight": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['loss']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_nllloss_NCd1d2_with_weight",
@@ -9033,8 +9033,8 @@
     },
     "node::test_nllloss_NCd1d2_with_weight_reduction_mean": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['loss']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_nllloss_NCd1d2_with_weight_reduction_mean",
@@ -9051,8 +9051,8 @@
     },
     "node::test_nllloss_NCd1d2_with_weight_reduction_sum": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['loss']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_nllloss_NCd1d2_with_weight_reduction_sum",
@@ -9069,8 +9069,8 @@
     },
     "node::test_nllloss_NCd1d2_with_weight_reduction_sum_ii": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['loss']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_nllloss_NCd1d2_with_weight_reduction_sum_ii",
@@ -9087,8 +9087,8 @@
     },
     "node::test_nllloss_NCd1d2d3_none_no_weight_negative_ii": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['loss']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_nllloss_NCd1d2d3_none_no_weight_negative_ii",
@@ -9105,8 +9105,8 @@
     },
     "node::test_nllloss_NCd1d2d3_sum_weight_high_ii": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['loss']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_nllloss_NCd1d2d3_sum_weight_high_ii",
@@ -9123,8 +9123,8 @@
     },
     "node::test_nllloss_NCd1d2d3d4d5_mean_weight": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['loss']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_nllloss_NCd1d2d3d4d5_mean_weight",
@@ -9141,8 +9141,8 @@
     },
     "node::test_nllloss_NCd1d2d3d4d5_none_no_weight": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['loss']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_nllloss_NCd1d2d3d4d5_none_no_weight",
@@ -12237,8 +12237,8 @@
     },
     "node::test_sce_NCd1_mean_weight_negative_ii": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['z']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_sce_NCd1_mean_weight_negative_ii",
@@ -12246,7 +12246,7 @@
     },
     "node::test_sce_NCd1_mean_weight_negative_ii_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['z']",
+        "c_vs_onnx": "output 'z' mismatch: OTSL={\"elem_type\": \"UNDEFINED\", \"kind\": \"tensor\", \"shape\": []} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": []}",
         "status": "failing"
       },
       "kind": "node",
@@ -12255,8 +12255,8 @@
     },
     "node::test_sce_NCd1_mean_weight_negative_ii_log_prob": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['log_prob', 'z']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_sce_NCd1_mean_weight_negative_ii_log_prob",
@@ -12264,7 +12264,7 @@
     },
     "node::test_sce_NCd1_mean_weight_negative_ii_log_prob_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['log_prob', 'z']",
+        "c_vs_onnx": "output names differ: OTSL=['z'] ONNX=['log_prob', 'z']",
         "status": "failing"
       },
       "kind": "node",
@@ -12273,8 +12273,8 @@
     },
     "node::test_sce_NCd1d2d3_none_no_weight_negative_ii": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['z']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_sce_NCd1d2d3_none_no_weight_negative_ii",
@@ -12282,7 +12282,7 @@
     },
     "node::test_sce_NCd1d2d3_none_no_weight_negative_ii_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['z']",
+        "c_vs_onnx": "output 'z' mismatch: OTSL={\"elem_type\": \"UNDEFINED\", \"kind\": \"tensor\", \"shape\": [3, 6, 6, 5]} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [3, 6, 6, 5]}",
         "status": "failing"
       },
       "kind": "node",
@@ -12291,8 +12291,8 @@
     },
     "node::test_sce_NCd1d2d3_none_no_weight_negative_ii_log_prob": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['log_prob', 'z']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_sce_NCd1d2d3_none_no_weight_negative_ii_log_prob",
@@ -12300,7 +12300,7 @@
     },
     "node::test_sce_NCd1d2d3_none_no_weight_negative_ii_log_prob_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['log_prob', 'z']",
+        "c_vs_onnx": "output names differ: OTSL=['z'] ONNX=['log_prob', 'z']",
         "status": "failing"
       },
       "kind": "node",
@@ -12309,8 +12309,8 @@
     },
     "node::test_sce_NCd1d2d3_sum_weight_high_ii": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['z']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_sce_NCd1d2d3_sum_weight_high_ii",
@@ -12318,7 +12318,7 @@
     },
     "node::test_sce_NCd1d2d3_sum_weight_high_ii_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['z']",
+        "c_vs_onnx": "output 'z' mismatch: OTSL={\"elem_type\": \"UNDEFINED\", \"kind\": \"tensor\", \"shape\": []} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": []}",
         "status": "failing"
       },
       "kind": "node",
@@ -12327,8 +12327,8 @@
     },
     "node::test_sce_NCd1d2d3_sum_weight_high_ii_log_prob": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['log_prob', 'z']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_sce_NCd1d2d3_sum_weight_high_ii_log_prob",
@@ -12336,7 +12336,7 @@
     },
     "node::test_sce_NCd1d2d3_sum_weight_high_ii_log_prob_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['log_prob', 'z']",
+        "c_vs_onnx": "output names differ: OTSL=['z'] ONNX=['log_prob', 'z']",
         "status": "failing"
       },
       "kind": "node",
@@ -12345,8 +12345,8 @@
     },
     "node::test_sce_NCd1d2d3d4d5_mean_weight": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['z']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_sce_NCd1d2d3d4d5_mean_weight",
@@ -12354,7 +12354,7 @@
     },
     "node::test_sce_NCd1d2d3d4d5_mean_weight_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['z']",
+        "c_vs_onnx": "output 'z' mismatch: OTSL={\"elem_type\": \"UNDEFINED\", \"kind\": \"tensor\", \"shape\": []} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": []}",
         "status": "failing"
       },
       "kind": "node",
@@ -12363,8 +12363,8 @@
     },
     "node::test_sce_NCd1d2d3d4d5_mean_weight_log_prob": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['log_prob', 'z']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_sce_NCd1d2d3d4d5_mean_weight_log_prob",
@@ -12372,7 +12372,7 @@
     },
     "node::test_sce_NCd1d2d3d4d5_mean_weight_log_prob_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['log_prob', 'z']",
+        "c_vs_onnx": "output names differ: OTSL=['z'] ONNX=['log_prob', 'z']",
         "status": "failing"
       },
       "kind": "node",
@@ -12381,8 +12381,8 @@
     },
     "node::test_sce_NCd1d2d3d4d5_none_no_weight": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['z']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_sce_NCd1d2d3d4d5_none_no_weight",
@@ -12390,7 +12390,7 @@
     },
     "node::test_sce_NCd1d2d3d4d5_none_no_weight_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['z']",
+        "c_vs_onnx": "output 'z' mismatch: OTSL={\"elem_type\": \"UNDEFINED\", \"kind\": \"tensor\", \"shape\": [3, 6, 6, 5, 3, 4]} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [3, 6, 6, 5, 3, 4]}",
         "status": "failing"
       },
       "kind": "node",
@@ -12399,8 +12399,8 @@
     },
     "node::test_sce_NCd1d2d3d4d5_none_no_weight_log_prob": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['log_prob', 'z']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_sce_NCd1d2d3d4d5_none_no_weight_log_prob",
@@ -12408,7 +12408,7 @@
     },
     "node::test_sce_NCd1d2d3d4d5_none_no_weight_log_prob_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['log_prob', 'z']",
+        "c_vs_onnx": "output names differ: OTSL=['z'] ONNX=['log_prob', 'z']",
         "status": "failing"
       },
       "kind": "node",
@@ -12417,8 +12417,8 @@
     },
     "node::test_sce_mean": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['z']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_sce_mean",
@@ -12426,8 +12426,8 @@
     },
     "node::test_sce_mean_3d": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['z']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_sce_mean_3d",
@@ -12435,7 +12435,7 @@
     },
     "node::test_sce_mean_3d_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['z']",
+        "c_vs_onnx": "output 'z' mismatch: OTSL={\"elem_type\": \"UNDEFINED\", \"kind\": \"tensor\", \"shape\": []} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": []}",
         "status": "failing"
       },
       "kind": "node",
@@ -12444,8 +12444,8 @@
     },
     "node::test_sce_mean_3d_log_prob": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['log_prob', 'z']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_sce_mean_3d_log_prob",
@@ -12453,7 +12453,7 @@
     },
     "node::test_sce_mean_3d_log_prob_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['log_prob', 'z']",
+        "c_vs_onnx": "output names differ: OTSL=['z'] ONNX=['log_prob', 'z']",
         "status": "failing"
       },
       "kind": "node",
@@ -12462,7 +12462,7 @@
     },
     "node::test_sce_mean_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['z']",
+        "c_vs_onnx": "output 'z' mismatch: OTSL={\"elem_type\": \"UNDEFINED\", \"kind\": \"tensor\", \"shape\": []} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": []}",
         "status": "failing"
       },
       "kind": "node",
@@ -12471,8 +12471,8 @@
     },
     "node::test_sce_mean_log_prob": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['log_prob', 'z']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_sce_mean_log_prob",
@@ -12480,7 +12480,7 @@
     },
     "node::test_sce_mean_log_prob_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['log_prob', 'z']",
+        "c_vs_onnx": "output names differ: OTSL=['z'] ONNX=['log_prob', 'z']",
         "status": "failing"
       },
       "kind": "node",
@@ -12489,8 +12489,8 @@
     },
     "node::test_sce_mean_no_weight_ii": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['z']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_sce_mean_no_weight_ii",
@@ -12498,8 +12498,8 @@
     },
     "node::test_sce_mean_no_weight_ii_3d": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['z']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_sce_mean_no_weight_ii_3d",
@@ -12507,7 +12507,7 @@
     },
     "node::test_sce_mean_no_weight_ii_3d_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['z']",
+        "c_vs_onnx": "output 'z' mismatch: OTSL={\"elem_type\": \"UNDEFINED\", \"kind\": \"tensor\", \"shape\": []} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": []}",
         "status": "failing"
       },
       "kind": "node",
@@ -12516,8 +12516,8 @@
     },
     "node::test_sce_mean_no_weight_ii_3d_log_prob": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['log_prob', 'z']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_sce_mean_no_weight_ii_3d_log_prob",
@@ -12525,7 +12525,7 @@
     },
     "node::test_sce_mean_no_weight_ii_3d_log_prob_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['log_prob', 'z']",
+        "c_vs_onnx": "output names differ: OTSL=['z'] ONNX=['log_prob', 'z']",
         "status": "failing"
       },
       "kind": "node",
@@ -12534,8 +12534,8 @@
     },
     "node::test_sce_mean_no_weight_ii_4d": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['z']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_sce_mean_no_weight_ii_4d",
@@ -12543,7 +12543,7 @@
     },
     "node::test_sce_mean_no_weight_ii_4d_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['z']",
+        "c_vs_onnx": "output 'z' mismatch: OTSL={\"elem_type\": \"UNDEFINED\", \"kind\": \"tensor\", \"shape\": []} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": []}",
         "status": "failing"
       },
       "kind": "node",
@@ -12552,8 +12552,8 @@
     },
     "node::test_sce_mean_no_weight_ii_4d_log_prob": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['log_prob', 'z']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_sce_mean_no_weight_ii_4d_log_prob",
@@ -12561,7 +12561,7 @@
     },
     "node::test_sce_mean_no_weight_ii_4d_log_prob_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['log_prob', 'z']",
+        "c_vs_onnx": "output names differ: OTSL=['z'] ONNX=['log_prob', 'z']",
         "status": "failing"
       },
       "kind": "node",
@@ -12570,7 +12570,7 @@
     },
     "node::test_sce_mean_no_weight_ii_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['z']",
+        "c_vs_onnx": "output 'z' mismatch: OTSL={\"elem_type\": \"UNDEFINED\", \"kind\": \"tensor\", \"shape\": []} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": []}",
         "status": "failing"
       },
       "kind": "node",
@@ -12579,8 +12579,8 @@
     },
     "node::test_sce_mean_no_weight_ii_log_prob": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['log_prob', 'z']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_sce_mean_no_weight_ii_log_prob",
@@ -12588,7 +12588,7 @@
     },
     "node::test_sce_mean_no_weight_ii_log_prob_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['log_prob', 'z']",
+        "c_vs_onnx": "output names differ: OTSL=['z'] ONNX=['log_prob', 'z']",
         "status": "failing"
       },
       "kind": "node",
@@ -12597,8 +12597,8 @@
     },
     "node::test_sce_mean_weight": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['z']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_sce_mean_weight",
@@ -12606,7 +12606,7 @@
     },
     "node::test_sce_mean_weight_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['z']",
+        "c_vs_onnx": "output 'z' mismatch: OTSL={\"elem_type\": \"UNDEFINED\", \"kind\": \"tensor\", \"shape\": []} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": []}",
         "status": "failing"
       },
       "kind": "node",
@@ -12615,8 +12615,8 @@
     },
     "node::test_sce_mean_weight_ii": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['z']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_sce_mean_weight_ii",
@@ -12624,8 +12624,8 @@
     },
     "node::test_sce_mean_weight_ii_3d": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['z']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_sce_mean_weight_ii_3d",
@@ -12633,7 +12633,7 @@
     },
     "node::test_sce_mean_weight_ii_3d_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['z']",
+        "c_vs_onnx": "output 'z' mismatch: OTSL={\"elem_type\": \"UNDEFINED\", \"kind\": \"tensor\", \"shape\": []} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": []}",
         "status": "failing"
       },
       "kind": "node",
@@ -12642,8 +12642,8 @@
     },
     "node::test_sce_mean_weight_ii_3d_log_prob": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['log_prob', 'z']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_sce_mean_weight_ii_3d_log_prob",
@@ -12651,7 +12651,7 @@
     },
     "node::test_sce_mean_weight_ii_3d_log_prob_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['log_prob', 'z']",
+        "c_vs_onnx": "output names differ: OTSL=['z'] ONNX=['log_prob', 'z']",
         "status": "failing"
       },
       "kind": "node",
@@ -12660,8 +12660,8 @@
     },
     "node::test_sce_mean_weight_ii_4d": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['z']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_sce_mean_weight_ii_4d",
@@ -12669,7 +12669,7 @@
     },
     "node::test_sce_mean_weight_ii_4d_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['z']",
+        "c_vs_onnx": "output 'z' mismatch: OTSL={\"elem_type\": \"UNDEFINED\", \"kind\": \"tensor\", \"shape\": []} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": []}",
         "status": "failing"
       },
       "kind": "node",
@@ -12678,8 +12678,8 @@
     },
     "node::test_sce_mean_weight_ii_4d_log_prob": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['log_prob', 'z']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_sce_mean_weight_ii_4d_log_prob",
@@ -12687,7 +12687,7 @@
     },
     "node::test_sce_mean_weight_ii_4d_log_prob_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['log_prob', 'z']",
+        "c_vs_onnx": "output names differ: OTSL=['z'] ONNX=['log_prob', 'z']",
         "status": "failing"
       },
       "kind": "node",
@@ -12696,7 +12696,7 @@
     },
     "node::test_sce_mean_weight_ii_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['z']",
+        "c_vs_onnx": "output 'z' mismatch: OTSL={\"elem_type\": \"UNDEFINED\", \"kind\": \"tensor\", \"shape\": []} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": []}",
         "status": "failing"
       },
       "kind": "node",
@@ -12705,8 +12705,8 @@
     },
     "node::test_sce_mean_weight_ii_log_prob": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['log_prob', 'z']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_sce_mean_weight_ii_log_prob",
@@ -12714,7 +12714,7 @@
     },
     "node::test_sce_mean_weight_ii_log_prob_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['log_prob', 'z']",
+        "c_vs_onnx": "output names differ: OTSL=['z'] ONNX=['log_prob', 'z']",
         "status": "failing"
       },
       "kind": "node",
@@ -12723,8 +12723,8 @@
     },
     "node::test_sce_mean_weight_log_prob": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['log_prob', 'z']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_sce_mean_weight_log_prob",
@@ -12732,7 +12732,7 @@
     },
     "node::test_sce_mean_weight_log_prob_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['log_prob', 'z']",
+        "c_vs_onnx": "output names differ: OTSL=['z'] ONNX=['log_prob', 'z']",
         "status": "failing"
       },
       "kind": "node",
@@ -12741,8 +12741,8 @@
     },
     "node::test_sce_none": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['z']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_sce_none",
@@ -12750,7 +12750,7 @@
     },
     "node::test_sce_none_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['z']",
+        "c_vs_onnx": "output 'z' mismatch: OTSL={\"elem_type\": \"UNDEFINED\", \"kind\": \"tensor\", \"shape\": [3]} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [3]}",
         "status": "failing"
       },
       "kind": "node",
@@ -12759,8 +12759,8 @@
     },
     "node::test_sce_none_log_prob": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['log_prob', 'z']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_sce_none_log_prob",
@@ -12768,7 +12768,7 @@
     },
     "node::test_sce_none_log_prob_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['log_prob', 'z']",
+        "c_vs_onnx": "output names differ: OTSL=['z'] ONNX=['log_prob', 'z']",
         "status": "failing"
       },
       "kind": "node",
@@ -12777,8 +12777,8 @@
     },
     "node::test_sce_none_weights": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['z']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_sce_none_weights",
@@ -12786,7 +12786,7 @@
     },
     "node::test_sce_none_weights_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['z']",
+        "c_vs_onnx": "output 'z' mismatch: OTSL={\"elem_type\": \"UNDEFINED\", \"kind\": \"tensor\", \"shape\": [3]} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [3]}",
         "status": "failing"
       },
       "kind": "node",
@@ -12795,8 +12795,8 @@
     },
     "node::test_sce_none_weights_log_prob": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['log_prob', 'z']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_sce_none_weights_log_prob",
@@ -12804,7 +12804,7 @@
     },
     "node::test_sce_none_weights_log_prob_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['log_prob', 'z']",
+        "c_vs_onnx": "output names differ: OTSL=['z'] ONNX=['log_prob', 'z']",
         "status": "failing"
       },
       "kind": "node",
@@ -12813,8 +12813,8 @@
     },
     "node::test_sce_sum": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['z']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_sce_sum",
@@ -12822,7 +12822,7 @@
     },
     "node::test_sce_sum_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['z']",
+        "c_vs_onnx": "output 'z' mismatch: OTSL={\"elem_type\": \"UNDEFINED\", \"kind\": \"tensor\", \"shape\": []} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": []}",
         "status": "failing"
       },
       "kind": "node",
@@ -12831,8 +12831,8 @@
     },
     "node::test_sce_sum_log_prob": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['log_prob', 'z']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_sce_sum_log_prob",
@@ -12840,7 +12840,7 @@
     },
     "node::test_sce_sum_log_prob_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['log_prob', 'z']",
+        "c_vs_onnx": "output names differ: OTSL=['z'] ONNX=['log_prob', 'z']",
         "status": "failing"
       },
       "kind": "node",
