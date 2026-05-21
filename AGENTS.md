@@ -1,6 +1,7 @@
 # AGENTS.md - AI Agent Guidance
 
 This file provides context and instructions for AI coding agents working in this repository.
+AI coding agents are assumed to be professional compiler developers.
 
 ## Purpose
 

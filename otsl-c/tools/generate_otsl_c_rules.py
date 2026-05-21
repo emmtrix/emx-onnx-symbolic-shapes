@@ -207,18 +207,35 @@ def _compile_result_stmt(
             and stmt.expr.name == "concat_shape"
             and len(stmt.expr.args) == 2
             and isinstance(stmt.expr.args[0], Identifier)
-            and isinstance(stmt.expr.args[1], Identifier)
         ):
             input_start = variadic_starts.get(stmt.expr.args[0].name)
             if input_start is not None:
-                axis_attr = stmt.expr.args[1].name
+                axis = _compile_int_arg(
+                    stmt.expr.args[1], "expr", 0, 0, let_bindings, attribute_names
+                )
+                if axis is None:
+                    raise NotImplementedError(f"unsupported result {stmt.target}.{stmt.field}")
+                axis_lines, axis_value, axis_inputs, _, axis_cleanup = axis
+                code_lines = ["    {"]
+                code_lines.extend(f"        {line}" for line in axis_lines)
+                code_lines.extend(
+                    [
+                        "        if (!otsl_shape_from_concat_variadic(value_map, "
+                        f"{_output_var(stmt.target)}, node, {input_start}, {axis_value})) {{",
+                    ]
+                )
+                code_lines.extend(f"            {line}" for line in axis_cleanup)
+                code_lines.extend(
+                    [
+                        "            return 0;",
+                        "        }",
+                    ]
+                )
+                code_lines.extend(f"        {line}" for line in axis_cleanup)
+                code_lines.append("    }")
                 return GeneratedStatement(
-                    "    if (!otsl_shape_from_concat_variadic(value_map, "
-                    f"{_output_var(stmt.target)}, node, {input_start}, "
-                    f"{_c_string(axis_attr)})) {{\n"
-                    "        return 0;\n"
-                    "    }",
-                    input_names=(),
+                    "\n".join(code_lines),
+                    input_names=axis_inputs,
                     output_names=(stmt.target,),
                 )
         shape_expr = _compile_shape_value_expr(stmt.expr, "expr", 0, let_bindings, attribute_names)
@@ -421,6 +438,12 @@ def _attribute_int_expr(expr: object) -> tuple[str, int] | None:
         and isinstance(expr.args[1], NumberLit)
     ):
         return expr.args[0].value, expr.args[1].value
+    return None
+
+
+def _attribute_identifier_name(expr: object, attribute_names: set[str]) -> str | None:
+    if isinstance(expr, Identifier) and expr.name in attribute_names:
+        return expr.name
     return None
 
 
@@ -833,6 +856,37 @@ def _compile_dimension_binary(
     )
     input_names = tuple(dict.fromkeys((*left_inputs, *right_inputs)))
     return lines, var_name, input_names, next_index
+
+
+def _compile_int_arg(
+    expr: object,
+    prefix: str,
+    index: int,
+    default_value: int,
+    let_bindings: dict[str, LetBinding],
+    attribute_names: set[str],
+) -> tuple[list[str], str, tuple[str, ...], int, list[str]] | None:
+    if isinstance(expr, NumberLit):
+        return [], str(expr.value), (), index, []
+    attr_name = _attribute_identifier_name(expr, attribute_names)
+    if attr_name is not None:
+        return (
+            [],
+            f"otsl_generated_int_attribute_or_default(node, {_c_string(attr_name)}, {default_value})",
+            (),
+            index,
+            [],
+        )
+    compiled = _compile_dimension_expr(expr, prefix, index, let_bindings, attribute_names)
+    if compiled is None:
+        return None
+    lines, var_name, input_names, next_index = compiled
+    value = (
+        f"({var_name}.kind == OTSL_DIMENSION_VALUE ? "
+        f"{var_name}.value : {default_value})"
+    )
+    cleanup = [f"otsl_dimension_destroy_contents(&{var_name}, value_map->allocator);"]
+    return lines, value, input_names, next_index, cleanup
 
 
 def _compile_condition_expr(
@@ -1460,110 +1514,135 @@ def _compile_shape_value_expr(
         isinstance(expr, FuncCall)
         and expr.name in ("depthtospace_shape", "spacetodepth_shape")
         and len(expr.args) == 2
-        and isinstance(expr.args[1], Identifier)
     ):
         c_function = {
             "depthtospace_shape": "otsl_expression_shape_from_depthtospace_shape",
             "spacetodepth_shape": "otsl_expression_shape_from_spacetodepth_shape",
         }[expr.name]
         arg_expr = expr.args[0]
-        blocksize_attr = expr.args[1].name
         arg = _compile_shape_value_expr(arg_expr, prefix, index + 1, let_bindings, attribute_names)
         if arg is None:
             return None
         arg_lines, arg_var, input_names, next_index = arg
+        blocksize = _compile_int_arg(
+            expr.args[1], prefix, next_index, 1, let_bindings, attribute_names
+        )
+        if blocksize is None:
+            return None
+        blocksize_lines, blocksize_value, blocksize_inputs, next_index, blocksize_cleanup = blocksize
         lines = list(arg_lines)
+        lines.extend(blocksize_lines)
         lines.extend(
             [
                 f"OtslInferredShape {var_name} = {{0}};",
                 f"if (!{c_function}(",
                 f"    &{var_name}, &{arg_var},",
-                "    otsl_generated_int_attribute_or_default("
-                f"node, {_c_string(blocksize_attr)}, 1),",
+                f"    {blocksize_value},",
                 "    value_map->allocator)) {",
+                *(f"    {line}" for line in blocksize_cleanup),
                 f"    otsl_shape_destroy_contents(&{arg_var}, value_map->allocator);",
                 "    return 0;",
                 "}",
+                *blocksize_cleanup,
                 f"otsl_shape_destroy_contents(&{arg_var}, value_map->allocator);",
             ]
         )
-        return lines, var_name, input_names, next_index
+        all_inputs = tuple(dict.fromkeys((*input_names, *blocksize_inputs)))
+        return lines, var_name, all_inputs, next_index
     if isinstance(expr, FuncCall) and expr.name == "reduce_shape" and len(expr.args) == 3:
         axes = expr.args[1]
         keepdims = expr.args[2]
         if not (
             isinstance(axes, ShapeLiteral)
             and len(axes.dims) == 1
-            and isinstance(axes.dims[0], Identifier)
-            and isinstance(keepdims, Identifier)
         ):
             return None
         arg_expr = expr.args[0]
-        axis_attr = axes.dims[0].name
-        keepdims_attr = keepdims.name
         arg = _compile_shape_value_expr(arg_expr, prefix, index + 1, let_bindings, attribute_names)
         if arg is None:
             return None
         arg_lines, arg_var, input_names, next_index = arg
+        axis = _compile_int_arg(axes.dims[0], prefix, next_index, 0, let_bindings, attribute_names)
+        if axis is None:
+            return None
+        axis_lines, axis_value, axis_inputs, next_index, axis_cleanup = axis
+        keepdims_arg = _compile_int_arg(
+            keepdims, prefix, next_index, 1, let_bindings, attribute_names
+        )
+        if keepdims_arg is None:
+            return None
+        keepdims_lines, keepdims_value, keepdims_inputs, next_index, keepdims_cleanup = keepdims_arg
+        cleanup = [*keepdims_cleanup, *axis_cleanup]
         lines = list(arg_lines)
+        lines.extend(axis_lines)
+        lines.extend(keepdims_lines)
         lines.extend(
             [
                 f"OtslInferredShape {var_name} = {{0}};",
                 "if (!otsl_expression_shape_from_reduce_shape(",
                 f"    &{var_name}, &{arg_var},",
-                "    otsl_generated_int_attribute_or_default("
-                f"node, {_c_string(axis_attr)}, 0),",
-                "    otsl_generated_int_attribute_or_default("
-                f"node, {_c_string(keepdims_attr)}, 1),",
+                f"    {axis_value},",
+                f"    {keepdims_value},",
                 "    value_map->allocator)) {",
+                *(f"    {line}" for line in cleanup),
                 f"    otsl_shape_destroy_contents(&{arg_var}, value_map->allocator);",
                 "    return 0;",
                 "}",
+                *cleanup,
                 f"otsl_shape_destroy_contents(&{arg_var}, value_map->allocator);",
             ]
         )
-        return lines, var_name, input_names, next_index
+        all_inputs = tuple(dict.fromkeys((*input_names, *axis_inputs, *keepdims_inputs)))
+        return lines, var_name, all_inputs, next_index
     if (
         isinstance(expr, FuncCall)
         and expr.name == "dft_shape"
         and len(expr.args) == 3
-        and isinstance(expr.args[1], Identifier)
-        and isinstance(expr.args[2], Identifier)
     ):
         arg_expr = expr.args[0]
-        axis_attr = expr.args[1].name
-        onesided_attr = expr.args[2].name
         arg = _compile_shape_value_expr(arg_expr, prefix, index + 1, let_bindings, attribute_names)
         if arg is None:
             return None
         arg_lines, arg_var, input_names, next_index = arg
+        axis = _compile_int_arg(expr.args[1], prefix, next_index, 1, let_bindings, attribute_names)
+        if axis is None:
+            return None
+        axis_lines, axis_value, axis_inputs, next_index, axis_cleanup = axis
+        onesided = _compile_int_arg(
+            expr.args[2], prefix, next_index, 0, let_bindings, attribute_names
+        )
+        if onesided is None:
+            return None
+        onesided_lines, onesided_value, onesided_inputs, next_index, onesided_cleanup = onesided
+        cleanup = [*onesided_cleanup, *axis_cleanup]
         lines = list(arg_lines)
+        lines.extend(axis_lines)
+        lines.extend(onesided_lines)
         lines.extend(
             [
                 f"OtslInferredShape {var_name} = {{0}};",
                 "if (!otsl_expression_shape_from_dft_shape(",
                 f"    &{var_name}, &{arg_var},",
-                "    otsl_generated_int_attribute_or_default("
-                f"node, {_c_string(axis_attr)}, 1),",
-                "    otsl_generated_int_attribute_or_default("
-                f"node, {_c_string(onesided_attr)}, 0),",
+                f"    {axis_value},",
+                f"    {onesided_value},",
                 "    value_map->allocator)) {",
+                *(f"    {line}" for line in cleanup),
                 f"    otsl_shape_destroy_contents(&{arg_var}, value_map->allocator);",
                 "    return 0;",
                 "}",
+                *cleanup,
                 f"otsl_shape_destroy_contents(&{arg_var}, value_map->allocator);",
             ]
         )
-        return lines, var_name, input_names, next_index
+        all_inputs = tuple(dict.fromkeys((*input_names, *axis_inputs, *onesided_inputs)))
+        return lines, var_name, all_inputs, next_index
     if (
         isinstance(expr, FuncCall)
         and expr.name == "gathernd_shape"
         and len(expr.args) == 3
-        and isinstance(expr.args[2], Identifier)
     ):
         data_expr = expr.args[0]
         indices_expr = expr.args[1]
-        batch_dims_attr = expr.args[2].name
         data = _compile_shape_value_expr(data_expr, prefix, index + 1, let_bindings, attribute_names)
         if data is None:
             return None
@@ -1572,35 +1651,44 @@ def _compile_shape_value_expr(
         if indices is None:
             return None
         indices_lines, indices_var, indices_inputs, next_index = indices
+        batch_dims = _compile_int_arg(
+            expr.args[2], prefix, next_index, 0, let_bindings, attribute_names
+        )
+        if batch_dims is None:
+            return None
+        batch_dims_lines, batch_dims_value, batch_dims_inputs, next_index, batch_dims_cleanup = batch_dims
         lines = list(data_lines)
         lines.extend(indices_lines)
+        lines.extend(batch_dims_lines)
         lines.extend(
             [
                 f"OtslInferredShape {var_name} = {{0}};",
                 "if (!otsl_expression_shape_from_gathernd_shape(",
                 f"    &{var_name}, &{data_var}, &{indices_var},",
-                "    otsl_generated_int_attribute_or_default("
-                f"node, {_c_string(batch_dims_attr)}, 0),",
+                f"    {batch_dims_value},",
                 "    value_map->allocator)) {",
+                *(f"    {line}" for line in batch_dims_cleanup),
                 f"    otsl_shape_destroy_contents(&{indices_var}, value_map->allocator);",
                 f"    otsl_shape_destroy_contents(&{data_var}, value_map->allocator);",
                 "    return 0;",
                 "}",
+                *batch_dims_cleanup,
                 f"otsl_shape_destroy_contents(&{indices_var}, value_map->allocator);",
                 f"otsl_shape_destroy_contents(&{data_var}, value_map->allocator);",
             ]
         )
-        input_names = tuple(dict.fromkeys((*data_inputs, *indices_inputs)))
+        input_names = tuple(dict.fromkeys((*data_inputs, *indices_inputs, *batch_dims_inputs)))
         return lines, var_name, input_names, next_index
     if (
         isinstance(expr, FuncCall)
         and expr.name == "nll_loss_shape"
         and len(expr.args) == 3
-        and isinstance(expr.args[2], Identifier)
     ):
+        reduction_attr = _attribute_identifier_name(expr.args[2], attribute_names)
+        if reduction_attr is None:
+            return None
         input_expr = expr.args[0]
         target_expr = expr.args[1]
-        reduction_attr = expr.args[2].name
         input_shape = _compile_shape_value_expr(input_expr, prefix, index + 1, let_bindings, attribute_names)
         if input_shape is None:
             return None
@@ -1629,7 +1717,7 @@ def _compile_shape_value_expr(
         return lines, var_name, input_names, next_index
     if isinstance(expr, FuncCall) and expr.name == "pool_shape" and len(expr.args) == 7:
         attrs = _identifier_names(expr.args[1:])
-        if attrs is None:
+        if attrs is None or any(attr not in attribute_names for attr in attrs):
             return None
         arg_expr = expr.args[0]
         arg = _compile_shape_value_expr(arg_expr, prefix, index + 1, let_bindings, attribute_names)
@@ -1655,7 +1743,7 @@ def _compile_shape_value_expr(
         return lines, var_name, input_names, next_index
     if isinstance(expr, FuncCall) and expr.name == "conv_shape" and len(expr.args) == 8:
         attrs = _identifier_names(expr.args[2:])
-        if attrs is None:
+        if attrs is None or any(attr not in attribute_names for attr in attrs):
             return None
         input_expr = expr.args[0]
         weight_expr = expr.args[1]
@@ -1694,7 +1782,7 @@ def _compile_shape_value_expr(
         and len(expr.args) == 10
     ):
         attrs = _identifier_names(expr.args[2:])
-        if attrs is None:
+        if attrs is None or any(attr not in attribute_names for attr in attrs):
             return None
         input_expr = expr.args[0]
         weight_expr = expr.args[1]
@@ -1760,13 +1848,9 @@ def _compile_shape_value_expr(
         isinstance(expr, FuncCall)
         and expr.name == "roialign_shape"
         and len(expr.args) == 4
-        and isinstance(expr.args[2], Identifier)
-        and isinstance(expr.args[3], Identifier)
     ):
         input_expr = expr.args[0]
         rois_expr = expr.args[1]
-        output_height_attr = expr.args[2].name
-        output_width_attr = expr.args[3].name
         input_shape = _compile_shape_value_expr(input_expr, prefix, index + 1, let_bindings, attribute_names)
         if input_shape is None:
             return None
@@ -1775,24 +1859,43 @@ def _compile_shape_value_expr(
         if rois_shape is None:
             return None
         rois_lines, rois_var, rois_inputs, next_index = rois_shape
+        output_height = _compile_int_arg(
+            expr.args[2], prefix, next_index, 1, let_bindings, attribute_names
+        )
+        if output_height is None:
+            return None
+        height_lines, height_value, height_inputs, next_index, height_cleanup = output_height
+        output_width = _compile_int_arg(
+            expr.args[3], prefix, next_index, 1, let_bindings, attribute_names
+        )
+        if output_width is None:
+            return None
+        width_lines, width_value, width_inputs, next_index, width_cleanup = output_width
+        cleanup = [*width_cleanup, *height_cleanup]
         lines = list(input_lines)
         lines.extend(rois_lines)
+        lines.extend(height_lines)
+        lines.extend(width_lines)
         lines.extend(
             [
                 f"OtslInferredShape {var_name} = {{0}};",
                 "if (!otsl_expression_shape_from_roialign_shape(",
-                f"    &{var_name}, &{input_var}, &{rois_var}, node,",
-                f"    {_c_string(output_height_attr)}, {_c_string(output_width_attr)},",
+                f"    &{var_name}, &{input_var}, &{rois_var},",
+                f"    {height_value}, {width_value},",
                 "    value_map->allocator)) {",
+                *(f"    {line}" for line in cleanup),
                 f"    otsl_shape_destroy_contents(&{rois_var}, value_map->allocator);",
                 f"    otsl_shape_destroy_contents(&{input_var}, value_map->allocator);",
                 "    return 0;",
                 "}",
+                *cleanup,
                 f"otsl_shape_destroy_contents(&{rois_var}, value_map->allocator);",
                 f"otsl_shape_destroy_contents(&{input_var}, value_map->allocator);",
             ]
         )
-        input_names = tuple(dict.fromkeys((*input_names, *rois_inputs)))
+        input_names = tuple(
+            dict.fromkeys((*input_names, *rois_inputs, *height_inputs, *width_inputs))
+        )
         return lines, var_name, input_names, next_index
     return None
 

@@ -1133,9 +1133,8 @@ static int otsl_expression_shape_from_gridsample_shape(OtslInferredShape *output
 static int otsl_expression_shape_from_roialign_shape(OtslInferredShape *output,
                                                      const OtslInferredShape *input,
                                                      const OtslInferredShape *rois,
-                                                     const Onnx__NodeProto *node,
-                                                     const char *output_height_attr,
-                                                     const char *output_width_attr,
+                                                     int64_t output_height,
+                                                     int64_t output_width,
                                                      OtslAllocator *allocator) {
     if (output == 0 || input == 0 || rois == 0) {
         return 1;
@@ -1164,10 +1163,10 @@ static int otsl_expression_shape_from_roialign_shape(OtslInferredShape *output,
     }
     otsl_dimension_set_value(
         &output->dims[2],
-        otsl_generated_int_attribute_or_default(node, output_height_attr, 1));
+        output_height);
     otsl_dimension_set_value(
         &output->dims[3],
-        otsl_generated_int_attribute_or_default(node, output_width_attr, 1));
+        output_width);
     return 1;
 }
 
@@ -1682,11 +1681,10 @@ static int otsl_shape_from_concat_variadic(OtslValueMap *values,
                                            OtslString output_name,
                                            const Onnx__NodeProto *node,
                                            size_t input_start,
-                                           const char *axis_attr) {
+                                           int64_t axis) {
     OtslValueShape *first_value;
     OtslValueShape *output;
     const OtslInferredShape *first_shape;
-    int64_t axis;
     int64_t axis_total = 0;
     int axis_known = 1;
     size_t axis_index;
@@ -1705,7 +1703,6 @@ static int otsl_shape_from_concat_variadic(OtslValueMap *values,
     }
     first_shape = &first_value->shape;
 
-    axis = otsl_generated_int_attribute_or_default(node, axis_attr, 0);
     if (axis < 0) {
         axis += (int64_t)first_shape->rank;
     }
