@@ -381,6 +381,8 @@ static int64_t otsl_generated_ints_attribute_value_or_default(const Onnx__NodePr
                                                               const char *attribute_name,
                                                               size_t index,
                                                               int64_t default_value);
+static const Onnx__AttributeProto *otsl_generated_node_attribute(
+    const Onnx__NodeProto *node, OtslString name);
 
 static void otsl_shape_destroy_dims(OtslInferredShape *shape, OtslAllocator *allocator) {
     size_t i;
@@ -538,6 +540,54 @@ static int otsl_expression_shape_from_concat(OtslInferredShape *output,
     }
     for (i = 0; i < right->rank; ++i) {
         if (!otsl_dimension_copy(&output->dims[left->rank + i], &right->dims[i], allocator)) {
+            otsl_shape_destroy_dims(output, allocator);
+            return 0;
+        }
+    }
+    return 1;
+}
+
+static int otsl_expression_shape_from_permute_attribute(
+    OtslInferredShape *output, const OtslInferredShape *input,
+    const Onnx__NodeProto *node, const char *perm_attr,
+    OtslAllocator *allocator) {
+    const Onnx__AttributeProto *attribute;
+    size_t i;
+
+    if (output == 0 || input == 0) {
+        return 1;
+    }
+    if (!input->has_shape) {
+        return 1;
+    }
+    if (!otsl_shape_prepare_dims(output, input->rank, allocator)) {
+        return 0;
+    }
+
+    attribute = otsl_generated_node_attribute(node, otsl_string_from_cstring(perm_attr));
+    if (attribute != 0 && attribute->ints != 0 && attribute->n_ints == input->rank) {
+        for (i = 0; i < input->rank; ++i) {
+            int64_t src_index = attribute->ints[i];
+            if (src_index < 0) {
+                src_index += (int64_t)input->rank;
+            }
+            if (src_index < 0 || src_index >= (int64_t)input->rank) {
+                otsl_dimension_set_unknown(&output->dims[i]);
+                continue;
+            }
+            if (!otsl_dimension_copy(&output->dims[i], &input->dims[src_index],
+                                     allocator)) {
+                otsl_shape_destroy_dims(output, allocator);
+                return 0;
+            }
+        }
+        return 1;
+    }
+
+    for (i = 0; i < input->rank; ++i) {
+        size_t src_index = input->rank - i - 1;
+        if (!otsl_dimension_copy(&output->dims[i], &input->dims[src_index],
+                                 allocator)) {
             otsl_shape_destroy_dims(output, allocator);
             return 0;
         }

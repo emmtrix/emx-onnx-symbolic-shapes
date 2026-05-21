@@ -14442,8 +14442,8 @@
     },
     "node::test_transpose_all_permutations_0": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['transposed']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_transpose_all_permutations_0",
@@ -14451,8 +14451,8 @@
     },
     "node::test_transpose_all_permutations_1": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['transposed']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_transpose_all_permutations_1",
@@ -14460,8 +14460,8 @@
     },
     "node::test_transpose_all_permutations_2": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['transposed']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_transpose_all_permutations_2",
@@ -14469,8 +14469,8 @@
     },
     "node::test_transpose_all_permutations_3": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['transposed']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_transpose_all_permutations_3",
@@ -14478,8 +14478,8 @@
     },
     "node::test_transpose_all_permutations_4": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['transposed']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_transpose_all_permutations_4",
@@ -14487,8 +14487,8 @@
     },
     "node::test_transpose_all_permutations_5": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['transposed']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_transpose_all_permutations_5",
@@ -14496,8 +14496,8 @@
     },
     "node::test_transpose_default": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['transposed']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_transpose_default",
@@ -15828,8 +15828,8 @@
     },
     "pytorch-operator::test_operator_permute2": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['1']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "pytorch-operator",
       "model_name": "test_operator_permute2",

@@ -28,7 +28,9 @@ from otsl.ast import (
     Identifier,
     IfExpr,
     IndexExpr,
+    LetStmt,
     NumberLit,
+    RequireStmt,
     ResultStmt,
     ShapeLiteral,
     ShapeSpec,
@@ -93,15 +95,58 @@ def _compile_statements(spec: ShapeSpec) -> list[GeneratedStatement]:
     }
     output_names = set(spec.outputs)
     statements: list[GeneratedStatement] = []
+    let_bindings: dict[str, object] = {}
 
     for stmt in spec.statements:
+        if isinstance(stmt, LetStmt):
+            let_bindings[stmt.name] = _substitute_let_expr(stmt.expr, let_bindings)
+            continue
+        if isinstance(stmt, RequireStmt):
+            continue
         if not isinstance(stmt, ResultStmt):
             raise NotImplementedError(f"unsupported statement {type(stmt).__name__}")
         if stmt.target not in output_names:
             raise NotImplementedError(f"unknown output {stmt.target!r}")
-        statements.append(_compile_result_stmt(stmt, input_names, variadic_starts))
+        statements.append(
+            _compile_result_stmt(
+                ResultStmt(
+                    stmt.target,
+                    stmt.field,
+                    _substitute_let_expr(stmt.expr, let_bindings),
+                ),
+                input_names,
+                variadic_starts,
+            )
+        )
 
     return statements
+
+
+def _substitute_let_expr(expr: object, bindings: dict[str, object]) -> object:
+    if isinstance(expr, Identifier):
+        return bindings.get(expr.name, expr)
+    if isinstance(expr, FuncCall):
+        return FuncCall(expr.name, [_substitute_let_expr(arg, bindings) for arg in expr.args])
+    if isinstance(expr, ShapeLiteral):
+        return ShapeLiteral([_substitute_let_expr(dim, bindings) for dim in expr.dims])
+    if isinstance(expr, IndexExpr):
+        return IndexExpr(
+            _substitute_let_expr(expr.obj, bindings),
+            _substitute_let_expr(expr.index, bindings),
+        )
+    if isinstance(expr, BinOp):
+        return BinOp(
+            expr.op,
+            _substitute_let_expr(expr.left, bindings),
+            _substitute_let_expr(expr.right, bindings),
+        )
+    if isinstance(expr, IfExpr):
+        return IfExpr(
+            _substitute_let_expr(expr.condition, bindings),
+            _substitute_let_expr(expr.then_expr, bindings),
+            _substitute_let_expr(expr.else_expr, bindings),
+        )
+    return expr
 
 
 def _compile_result_stmt(
@@ -508,6 +553,27 @@ def _compile_shape_value_expr(
         )
         input_names = tuple(dict.fromkeys((*left_inputs, *right_inputs)))
         return lines, var_name, input_names, next_index
+    permute_call = _permute_shape_call(expr)
+    if permute_call is not None:
+        arg_expr, perm_attr = permute_call
+        arg = _compile_shape_value_expr(arg_expr, prefix, index + 1)
+        if arg is None:
+            return None
+        arg_lines, arg_var, input_names, next_index = arg
+        lines = list(arg_lines)
+        lines.extend(
+            [
+                f"OtslInferredShape {var_name} = {{0}};",
+                "if (!otsl_expression_shape_from_permute_attribute(",
+                f"    &{var_name}, &{arg_var}, node, {_c_string(perm_attr)},",
+                "    value_map->allocator)) {",
+                f"    otsl_shape_destroy_contents(&{arg_var}, value_map->allocator);",
+                "    return 0;",
+                "}",
+                f"otsl_shape_destroy_contents(&{arg_var}, value_map->allocator);",
+            ]
+        )
+        return lines, var_name, input_names, next_index
     if (
         isinstance(expr, FuncCall)
         and expr.name == "prefix"
@@ -823,6 +889,22 @@ def _spatial_relayout_shape_call(expr: object) -> tuple[str, object, str] | None
         return "otsl_expression_shape_from_depthtospace_shape", expr.args[0], expr.args[1].name
     if expr.name == "spacetodepth_shape":
         return "otsl_expression_shape_from_spacetodepth_shape", expr.args[0], expr.args[1].name
+    return None
+
+
+def _permute_shape_call(expr: object) -> tuple[object, str] | None:
+    if not isinstance(expr, FuncCall) or expr.name != "permute" or len(expr.args) != 2:
+        return None
+    perm = expr.args[1]
+    if (
+        isinstance(perm, FuncCall)
+        and perm.name == "attribute"
+        and len(perm.args) == 2
+        and isinstance(perm.args[0], StringLit)
+    ):
+        return expr.args[0], perm.args[0].value
+    if isinstance(perm, Identifier):
+        return expr.args[0], perm.name
     return None
 
 
