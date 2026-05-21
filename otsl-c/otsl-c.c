@@ -869,6 +869,196 @@ static int otsl_expression_shape_from_unsqueeze_shape(OtslInferredShape *output,
     return 1;
 }
 
+static int otsl_expression_shape_from_tile_shape(OtslInferredShape *output,
+                                                 const OtslInferredShape *input,
+                                                 const OtslInferredShape *repeats,
+                                                 OtslAllocator *allocator) {
+    size_t i;
+    size_t output_rank;
+    size_t input_offset;
+    size_t repeats_offset;
+
+    if (output == 0 || input == 0 || repeats == 0) {
+        return 1;
+    }
+    if (!input->has_shape || !otsl_axes_shape_has_only_values(repeats)) {
+        return 1;
+    }
+    output_rank = input->rank > repeats->rank ? input->rank : repeats->rank;
+    input_offset = output_rank - input->rank;
+    repeats_offset = output_rank - repeats->rank;
+    if (!otsl_shape_prepare_dims(output, output_rank, allocator)) {
+        return 0;
+    }
+    for (i = 0; i < output_rank; ++i) {
+        const OtslDimension *input_dim = 0;
+        int64_t repeat = 1;
+
+        if (i >= input_offset) {
+            input_dim = &input->dims[i - input_offset];
+        }
+        if (i >= repeats_offset) {
+            repeat = repeats->dims[i - repeats_offset].value;
+        }
+        if (input_dim == 0) {
+            otsl_dimension_set_value(&output->dims[i], repeat);
+        } else if (input_dim->kind == OTSL_DIMENSION_VALUE) {
+            otsl_dimension_set_value(&output->dims[i], input_dim->value * repeat);
+        } else {
+            otsl_dimension_set_unknown(&output->dims[i]);
+        }
+    }
+    return 1;
+}
+
+static int otsl_expression_shape_from_pad_shape(OtslInferredShape *output,
+                                                const OtslInferredShape *input,
+                                                const OtslInferredShape *pads,
+                                                const OtslInferredShape *axes,
+                                                int axes_missing,
+                                                OtslAllocator *allocator) {
+    size_t i;
+
+    if (output == 0 || input == 0 || pads == 0 || axes == 0) {
+        return 1;
+    }
+    if (!input->has_shape || !otsl_axes_shape_has_only_values(pads)) {
+        return 1;
+    }
+    if (!axes_missing && !otsl_axes_shape_has_only_values(axes)) {
+        return 1;
+    }
+    if (!otsl_shape_copy_dims(output, input, allocator)) {
+        return 0;
+    }
+    if (!output->has_shape) {
+        return 1;
+    }
+    if (axes_missing) {
+        for (i = 0; i < output->rank; ++i) {
+            int64_t begin = i < pads->rank ? pads->dims[i].value : 0;
+            int64_t end = i + output->rank < pads->rank ?
+                pads->dims[i + output->rank].value : 0;
+
+            if (output->dims[i].kind == OTSL_DIMENSION_VALUE) {
+                output->dims[i].value += begin + end;
+            } else {
+                otsl_dimension_set_unknown(&output->dims[i]);
+            }
+        }
+        return 1;
+    }
+    for (i = 0; i < axes->rank; ++i) {
+        int64_t axis = axes->dims[i].value;
+        int64_t begin = i < pads->rank ? pads->dims[i].value : 0;
+        int64_t end = i + axes->rank < pads->rank ?
+            pads->dims[i + axes->rank].value : 0;
+
+        if (axis < 0) {
+            axis += (int64_t)output->rank;
+        }
+        if (axis < 0 || axis >= (int64_t)output->rank) {
+            continue;
+        }
+        if (output->dims[axis].kind == OTSL_DIMENSION_VALUE) {
+            output->dims[axis].value += begin + end;
+        } else {
+            otsl_dimension_set_unknown(&output->dims[axis]);
+        }
+    }
+    return 1;
+}
+
+static int64_t otsl_ceil_div_positive(int64_t numerator, int64_t denominator) {
+    if (denominator <= 0 || numerator <= 0) {
+        return 0;
+    }
+    return (numerator + denominator - 1) / denominator;
+}
+
+static int64_t otsl_clamp_int64(int64_t value, int64_t min_value,
+                                int64_t max_value) {
+    if (value < min_value) {
+        return min_value;
+    }
+    if (value > max_value) {
+        return max_value;
+    }
+    return value;
+}
+
+static int otsl_expression_shape_from_slice_shape(OtslInferredShape *output,
+                                                  const OtslInferredShape *input,
+                                                  const OtslInferredShape *starts,
+                                                  const OtslInferredShape *ends,
+                                                  const OtslInferredShape *axes,
+                                                  const OtslInferredShape *steps,
+                                                  OtslAllocator *allocator) {
+    size_t i;
+
+    if (output == 0 || input == 0 || starts == 0 || ends == 0 ||
+        axes == 0 || steps == 0) {
+        return 1;
+    }
+    if (!input->has_shape || !otsl_axes_shape_has_only_values(starts) ||
+        !otsl_axes_shape_has_only_values(ends) ||
+        !otsl_axes_shape_has_only_values(axes) ||
+        !otsl_axes_shape_has_only_values(steps)) {
+        return 1;
+    }
+    if (!otsl_shape_copy_dims(output, input, allocator)) {
+        return 0;
+    }
+    if (!output->has_shape) {
+        return 1;
+    }
+    for (i = 0; i < axes->rank && i < starts->rank && i < ends->rank; ++i) {
+        int64_t axis = axes->dims[i].value;
+        int64_t start = starts->dims[i].value;
+        int64_t end = ends->dims[i].value;
+        int64_t step = i < steps->rank ? steps->dims[i].value : 1;
+        int64_t dim_size;
+
+        if (axis < 0) {
+            axis += (int64_t)output->rank;
+        }
+        if (axis < 0 || axis >= (int64_t)output->rank || step == 0) {
+            if (axis >= 0 && axis < (int64_t)output->rank) {
+                otsl_dimension_set_unknown(&output->dims[axis]);
+            }
+            continue;
+        }
+        if (output->dims[axis].kind != OTSL_DIMENSION_VALUE) {
+            otsl_dimension_set_unknown(&output->dims[axis]);
+            continue;
+        }
+        dim_size = output->dims[axis].value;
+        if (step > 0) {
+            start = start < 0 ? start + dim_size : start;
+            end = end < 0 ? end + dim_size : end;
+            start = otsl_clamp_int64(start, 0, dim_size);
+            end = otsl_clamp_int64(end, 0, dim_size);
+            otsl_dimension_set_value(&output->dims[axis],
+                                     otsl_ceil_div_positive(end - start, step));
+        } else {
+            int64_t negative_step = -step;
+
+            start = start < 0 ? start + dim_size : start;
+            end = end < 0 ? end + dim_size : end;
+            start = otsl_clamp_int64(start, -1, dim_size - 1);
+            end = otsl_clamp_int64(end, -1, dim_size - 1);
+            if (start > end) {
+                otsl_dimension_set_value(
+                    &output->dims[axis],
+                    otsl_ceil_div_positive(start - end, negative_step));
+            } else {
+                otsl_dimension_set_value(&output->dims[axis], 0);
+            }
+        }
+    }
+    return 1;
+}
+
 static int otsl_expression_shape_from_dft_shape(OtslInferredShape *output,
                                                 const OtslInferredShape *input,
                                                 int64_t axis,
@@ -1479,6 +1669,57 @@ static int otsl_value_map_put_type(OtslValueMap *map, OtslString name,
     return ok;
 }
 
+static int64_t otsl_read_raw_int32_le(const uint8_t *data) {
+    uint32_t value = ((uint32_t)data[0]) |
+                     ((uint32_t)data[1] << 8) |
+                     ((uint32_t)data[2] << 16) |
+                     ((uint32_t)data[3] << 24);
+
+    return (int64_t)(int32_t)value;
+}
+
+static int64_t otsl_read_raw_int64_le(const uint8_t *data) {
+    uint64_t value = ((uint64_t)data[0]) |
+                     ((uint64_t)data[1] << 8) |
+                     ((uint64_t)data[2] << 16) |
+                     ((uint64_t)data[3] << 24) |
+                     ((uint64_t)data[4] << 32) |
+                     ((uint64_t)data[5] << 40) |
+                     ((uint64_t)data[6] << 48) |
+                     ((uint64_t)data[7] << 56);
+
+    return (int64_t)value;
+}
+
+static int otsl_value_map_put_raw_integer_tensor_value(OtslValueMap *map,
+                                                       OtslValueShape *entry,
+                                                       const Onnx__TensorProto *tensor,
+                                                       size_t elem_size) {
+    const uint8_t *data;
+    size_t count;
+    size_t i;
+
+    if (!tensor->has_raw_data || tensor->raw_data.data == 0 || elem_size == 0) {
+        return 1;
+    }
+    count = tensor->raw_data.len / elem_size;
+    if (count == 0 || tensor->raw_data.len % elem_size != 0) {
+        return 1;
+    }
+    if (!otsl_shape_prepare_dims(&entry->value, count, map->allocator)) {
+        return 0;
+    }
+    data = (const uint8_t *)tensor->raw_data.data;
+    for (i = 0; i < count; ++i) {
+        int64_t value = elem_size == 8 ?
+            otsl_read_raw_int64_le(data + i * elem_size) :
+            otsl_read_raw_int32_le(data + i * elem_size);
+
+        otsl_dimension_set_value(&entry->value.dims[i], value);
+    }
+    return 1;
+}
+
 static OtslValueShape *otsl_value_map_get_or_add_empty(OtslValueMap *map, OtslString name,
                                                        int inferred) {
     OtslValueShape *entry;
@@ -1547,6 +1788,14 @@ static int otsl_value_map_put_tensor_value(OtslValueMap *map,
             otsl_dimension_set_value(&entry->value.dims[i], tensor->int32_data[i]);
         }
         return 1;
+    }
+    if (tensor->has_data_type &&
+        tensor->data_type == ONNX__TENSOR_PROTO__DATA_TYPE__INT64) {
+        return otsl_value_map_put_raw_integer_tensor_value(map, entry, tensor, 8);
+    }
+    if (tensor->has_data_type &&
+        tensor->data_type == ONNX__TENSOR_PROTO__DATA_TYPE__INT32) {
+        return otsl_value_map_put_raw_integer_tensor_value(map, entry, tensor, 4);
     }
     return 1;
 }
