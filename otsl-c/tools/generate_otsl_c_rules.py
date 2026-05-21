@@ -719,6 +719,34 @@ def _compile_shape_value_expr(
         )
         input_names = tuple(dict.fromkeys((*input_names, *weight_inputs)))
         return lines, var_name, input_names, next_index
+    gridsample_call = _binary_shape_call(expr, "gridsample_shape")
+    if gridsample_call is not None:
+        left_expr, right_expr = gridsample_call
+        left = _compile_shape_value_expr(left_expr, prefix, index + 1)
+        if left is None:
+            return None
+        left_lines, left_var, left_inputs, next_index = left
+        right = _compile_shape_value_expr(right_expr, prefix, next_index)
+        if right is None:
+            return None
+        right_lines, right_var, right_inputs, next_index = right
+        lines = list(left_lines)
+        lines.extend(right_lines)
+        lines.extend(
+            [
+                f"OtslInferredShape {var_name} = {{0}};",
+                "if (!otsl_expression_shape_from_gridsample_shape(",
+                f"    &{var_name}, &{left_var}, &{right_var}, value_map->allocator)) {{",
+                f"    otsl_shape_destroy_contents(&{right_var}, value_map->allocator);",
+                f"    otsl_shape_destroy_contents(&{left_var}, value_map->allocator);",
+                "    return 0;",
+                "}",
+                f"otsl_shape_destroy_contents(&{right_var}, value_map->allocator);",
+                f"otsl_shape_destroy_contents(&{left_var}, value_map->allocator);",
+            ]
+        )
+        input_names = tuple(dict.fromkeys((*left_inputs, *right_inputs)))
+        return lines, var_name, input_names, next_index
     return None
 
 
@@ -808,6 +836,12 @@ def _convtranspose_shape_call(
             return None
         attrs.append(arg.name)
     return expr.args[0], expr.args[1], tuple(attrs)  # type: ignore[return-value]
+
+
+def _binary_shape_call(expr: object, name: str) -> tuple[object, object] | None:
+    if isinstance(expr, FuncCall) and expr.name == name and len(expr.args) == 2:
+        return expr.args[0], expr.args[1]
+    return None
 
 
 def _literal_shape_dims(expr: object) -> tuple[tuple[str, int, str | None], ...] | None:

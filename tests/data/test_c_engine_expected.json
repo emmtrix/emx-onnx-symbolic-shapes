@@ -6153,8 +6153,8 @@
     },
     "node::test_gridsample": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_gridsample",
@@ -6162,8 +6162,8 @@
     },
     "node::test_gridsample_aligncorners_true": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_gridsample_aligncorners_true",
@@ -6171,8 +6171,8 @@
     },
     "node::test_gridsample_bicubic": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_gridsample_bicubic",
@@ -6180,8 +6180,8 @@
     },
     "node::test_gridsample_bicubic_align_corners_0_additional_1": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_gridsample_bicubic_align_corners_0_additional_1",
@@ -6189,8 +6189,8 @@
     },
     "node::test_gridsample_bicubic_align_corners_1_additional_1": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_gridsample_bicubic_align_corners_1_additional_1",
@@ -6198,8 +6198,8 @@
     },
     "node::test_gridsample_bilinear": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_gridsample_bilinear",
@@ -6207,8 +6207,8 @@
     },
     "node::test_gridsample_bilinear_align_corners_0_additional_1": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_gridsample_bilinear_align_corners_0_additional_1",
@@ -6216,8 +6216,8 @@
     },
     "node::test_gridsample_bilinear_align_corners_1_additional_1": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_gridsample_bilinear_align_corners_1_additional_1",
@@ -6225,8 +6225,8 @@
     },
     "node::test_gridsample_border_padding": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_gridsample_border_padding",
@@ -6234,8 +6234,8 @@
     },
     "node::test_gridsample_nearest": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_gridsample_nearest",
@@ -6243,8 +6243,8 @@
     },
     "node::test_gridsample_nearest_align_corners_0_additional_1": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_gridsample_nearest_align_corners_0_additional_1",
@@ -6252,8 +6252,8 @@
     },
     "node::test_gridsample_nearest_align_corners_1_additional_1": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_gridsample_nearest_align_corners_1_additional_1",
@@ -6261,8 +6261,8 @@
     },
     "node::test_gridsample_reflection_padding": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_gridsample_reflection_padding",
@@ -6270,8 +6270,8 @@
     },
     "node::test_gridsample_volumetric_bilinear_align_corners_0": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_gridsample_volumetric_bilinear_align_corners_0",
@@ -6279,8 +6279,8 @@
     },
     "node::test_gridsample_volumetric_bilinear_align_corners_1": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_gridsample_volumetric_bilinear_align_corners_1",
@@ -6288,8 +6288,8 @@
     },
     "node::test_gridsample_volumetric_nearest_align_corners_0": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_gridsample_volumetric_nearest_align_corners_0",
@@ -6297,8 +6297,8 @@
     },
     "node::test_gridsample_volumetric_nearest_align_corners_1": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_gridsample_volumetric_nearest_align_corners_1",
@@ -6306,8 +6306,8 @@
     },
     "node::test_gridsample_zeros_padding": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_gridsample_zeros_padding",

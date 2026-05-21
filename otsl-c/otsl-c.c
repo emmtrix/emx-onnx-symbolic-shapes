@@ -1070,6 +1070,51 @@ static int otsl_expression_shape_from_convtranspose_shape(OtslInferredShape *out
     return 1;
 }
 
+static int otsl_expression_shape_from_gridsample_shape(OtslInferredShape *output,
+                                                       const OtslInferredShape *input,
+                                                       const OtslInferredShape *grid,
+                                                       OtslAllocator *allocator) {
+    size_t i;
+    size_t out_rank;
+
+    if (output == 0 || input == 0 || grid == 0) {
+        return 1;
+    }
+    if (!input->has_shape || !grid->has_shape) {
+        return 1;
+    }
+    out_rank = grid->rank > 0 ? grid->rank : 2;
+    if (out_rank < 2) {
+        out_rank = 2;
+    }
+    if (!otsl_shape_prepare_dims(output, out_rank, allocator)) {
+        return 0;
+    }
+    if (input->rank > 0) {
+        if (!otsl_dimension_copy(&output->dims[0], &input->dims[0], allocator)) {
+            otsl_shape_destroy_dims(output, allocator);
+            return 0;
+        }
+    } else {
+        otsl_dimension_set_unknown(&output->dims[0]);
+    }
+    if (input->rank > 1) {
+        if (!otsl_dimension_copy(&output->dims[1], &input->dims[1], allocator)) {
+            otsl_shape_destroy_dims(output, allocator);
+            return 0;
+        }
+    } else {
+        otsl_dimension_set_unknown(&output->dims[1]);
+    }
+    for (i = 1; i + 1 < grid->rank; ++i) {
+        if (!otsl_dimension_copy(&output->dims[i + 1], &grid->dims[i], allocator)) {
+            otsl_shape_destroy_dims(output, allocator);
+            return 0;
+        }
+    }
+    return 1;
+}
+
 /* Value map */
 
 static void otsl_value_map_destroy(OtslValueMap *map) {
