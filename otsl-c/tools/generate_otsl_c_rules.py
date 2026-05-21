@@ -1542,49 +1542,80 @@ def _compile_shape_value_expr(
         all_inputs = tuple(dict.fromkeys((*input_names, *blocksize_inputs)))
         return lines, var_name, all_inputs, next_index
     if _is_func_call(expr, "reduce_shape", 3):
-        axes = expr.args[1]
-        keepdims = expr.args[2]
-        if not (
-            isinstance(axes, ShapeLiteral)
-            and len(axes.dims) == 1
-        ):
-            return None
         arg_expr = expr.args[0]
         arg = _compile_shape_value_expr(arg_expr, prefix, index + 1, let_bindings, attribute_names)
         if arg is None:
             return None
         arg_lines, arg_var, input_names, next_index = arg
-        axis = _compile_int_arg(axes.dims[0], prefix, next_index, 0, let_bindings, attribute_names)
-        if axis is None:
+        axes = _compile_shape_value_expr(
+            expr.args[1], prefix, next_index, let_bindings, attribute_names
+        )
+        if axes is None:
             return None
-        axis_lines, axis_value, axis_inputs, next_index, axis_cleanup = axis
+        axes_lines, axes_var, axes_inputs, next_index = axes
         keepdims_arg = _compile_int_arg(
-            keepdims, prefix, next_index, 1, let_bindings, attribute_names
+            expr.args[2], prefix, next_index, 1, let_bindings, attribute_names
         )
         if keepdims_arg is None:
             return None
         keepdims_lines, keepdims_value, keepdims_inputs, next_index, keepdims_cleanup = keepdims_arg
-        cleanup = [*keepdims_cleanup, *axis_cleanup]
+        cleanup = [*keepdims_cleanup]
         lines = list(arg_lines)
-        lines.extend(axis_lines)
+        lines.extend(axes_lines)
         lines.extend(keepdims_lines)
         lines.extend(
             [
                 f"OtslInferredShape {var_name} = {{0}};",
-                "if (!otsl_expression_shape_from_reduce_shape(",
-                f"    &{var_name}, &{arg_var},",
-                f"    {axis_value},",
+                "if (!otsl_expression_shape_from_reduce_axes_shape(",
+                f"    &{var_name}, &{arg_var}, &{axes_var},",
                 f"    {keepdims_value},",
                 "    value_map->allocator)) {",
                 *(f"    {line}" for line in cleanup),
+                f"    otsl_shape_destroy(&{axes_var}, value_map->allocator);",
                 f"    otsl_shape_destroy(&{arg_var}, value_map->allocator);",
                 "    return 0;",
                 "}",
                 *cleanup,
+                f"otsl_shape_destroy(&{axes_var}, value_map->allocator);",
                 f"otsl_shape_destroy(&{arg_var}, value_map->allocator);",
             ]
         )
-        all_inputs = tuple(dict.fromkeys((*input_names, *axis_inputs, *keepdims_inputs)))
+        all_inputs = tuple(dict.fromkeys((*input_names, *axes_inputs, *keepdims_inputs)))
+        return lines, var_name, all_inputs, next_index
+    if _is_func_call(expr, "squeeze_shape", 2) or _is_func_call(expr, "unsqueeze_shape", 2):
+        c_function = {
+            "squeeze_shape": "otsl_expression_shape_from_squeeze_shape",
+            "unsqueeze_shape": "otsl_expression_shape_from_unsqueeze_shape",
+        }[expr.name]
+        arg = _compile_shape_value_expr(
+            expr.args[0], prefix, index + 1, let_bindings, attribute_names
+        )
+        if arg is None:
+            return None
+        arg_lines, arg_var, input_names, next_index = arg
+        axes = _compile_shape_value_expr(
+            expr.args[1], prefix, next_index, let_bindings, attribute_names
+        )
+        if axes is None:
+            return None
+        axes_lines, axes_var, axes_inputs, next_index = axes
+        lines = list(arg_lines)
+        lines.extend(axes_lines)
+        lines.extend(
+            [
+                f"OtslInferredShape {var_name} = {{0}};",
+                f"if (!{c_function}(",
+                f"    &{var_name}, &{arg_var}, &{axes_var},",
+                "    value_map->allocator)) {",
+                f"    otsl_shape_destroy(&{axes_var}, value_map->allocator);",
+                f"    otsl_shape_destroy(&{arg_var}, value_map->allocator);",
+                "    return 0;",
+                "}",
+                f"otsl_shape_destroy(&{axes_var}, value_map->allocator);",
+                f"otsl_shape_destroy(&{arg_var}, value_map->allocator);",
+            ]
+        )
+        all_inputs = tuple(dict.fromkeys((*input_names, *axes_inputs)))
         return lines, var_name, all_inputs, next_index
     if (
         _is_func_call(expr, "dft_shape", 3)
