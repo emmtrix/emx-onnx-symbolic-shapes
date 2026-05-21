@@ -244,14 +244,11 @@ static void otsl_shape_init(OtslInferredShape *shape) {
     shape->dim_capacity = 0;
 }
 
-static void otsl_shape_destroy_contents(OtslInferredShape *shape, OtslAllocator *allocator) {
+static void otsl_shape_destroy_dims(OtslInferredShape *shape, OtslAllocator *allocator) {
     size_t i;
 
     if (shape == 0 || allocator == 0 || allocator->free == 0) {
         return;
-    }
-    if (shape->name.data != 0) {
-        allocator->free(allocator->allocator_data, (void *)shape->name.data);
     }
     if (shape->dims != 0) {
         for (i = 0; i < shape->rank; ++i) {
@@ -263,6 +260,20 @@ static void otsl_shape_destroy_contents(OtslInferredShape *shape, OtslAllocator 
         }
         allocator->free(allocator->allocator_data, shape->dims);
     }
+    shape->dims = 0;
+    shape->rank = 0;
+    shape->dim_capacity = 0;
+    shape->has_shape = 0;
+}
+
+static void otsl_shape_destroy_contents(OtslInferredShape *shape, OtslAllocator *allocator) {
+    if (shape == 0 || allocator == 0 || allocator->free == 0) {
+        return;
+    }
+    if (shape->name.data != 0) {
+        allocator->free(allocator->allocator_data, (void *)shape->name.data);
+    }
+    otsl_shape_destroy_dims(shape, allocator);
     otsl_shape_init(shape);
 }
 
@@ -392,25 +403,6 @@ static int64_t otsl_generated_ints_attribute_value_or_default(const Onnx__NodePr
                                                               int64_t default_value);
 static const Onnx__AttributeProto *otsl_generated_node_attribute(
     const Onnx__NodeProto *node, OtslString name);
-
-static void otsl_shape_destroy_dims(OtslInferredShape *shape, OtslAllocator *allocator) {
-    size_t i;
-
-    if (shape == 0 || allocator == 0 || allocator->free == 0 || shape->dims == 0) {
-        return;
-    }
-    for (i = 0; i < shape->rank; ++i) {
-        if (shape->dims[i].kind == OTSL_DIMENSION_PARAM &&
-            shape->dims[i].param.data != 0) {
-            allocator->free(allocator->allocator_data, (void *)shape->dims[i].param.data);
-        }
-    }
-    allocator->free(allocator->allocator_data, shape->dims);
-    shape->dims = 0;
-    shape->rank = 0;
-    shape->dim_capacity = 0;
-    shape->has_shape = 0;
-}
 
 static int otsl_shape_prepare_dims(OtslInferredShape *shape, size_t rank,
                                    OtslAllocator *allocator) {
