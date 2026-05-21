@@ -464,6 +464,8 @@ def _compile_dimension_expr(
                 (),
                 index + 1,
             )
+        if expr.name not in attribute_names:
+            return None
         return (
             [
                 f"OtslDimension {var_name};",
