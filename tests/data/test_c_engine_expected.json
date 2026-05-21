@@ -1860,8 +1860,8 @@
     },
     "node::test_averagepool_1d_default": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_averagepool_1d_default",
@@ -1869,8 +1869,8 @@
     },
     "node::test_averagepool_2d_ceil": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_averagepool_2d_ceil",
@@ -1878,8 +1878,8 @@
     },
     "node::test_averagepool_2d_ceil_last_window_starts_on_pad": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_averagepool_2d_ceil_last_window_starts_on_pad",
@@ -1887,8 +1887,8 @@
     },
     "node::test_averagepool_2d_default": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_averagepool_2d_default",
@@ -1896,8 +1896,8 @@
     },
     "node::test_averagepool_2d_dilations": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_averagepool_2d_dilations",
@@ -1905,8 +1905,8 @@
     },
     "node::test_averagepool_2d_pads": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_averagepool_2d_pads",
@@ -1914,8 +1914,8 @@
     },
     "node::test_averagepool_2d_pads_count_include_pad": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_averagepool_2d_pads_count_include_pad",
@@ -1923,8 +1923,8 @@
     },
     "node::test_averagepool_2d_precomputed_pads": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_averagepool_2d_precomputed_pads",
@@ -1932,8 +1932,8 @@
     },
     "node::test_averagepool_2d_precomputed_pads_count_include_pad": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_averagepool_2d_precomputed_pads_count_include_pad",
@@ -1941,8 +1941,8 @@
     },
     "node::test_averagepool_2d_precomputed_same_upper": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_averagepool_2d_precomputed_same_upper",
@@ -1950,8 +1950,8 @@
     },
     "node::test_averagepool_2d_precomputed_strides": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_averagepool_2d_precomputed_strides",
@@ -1959,8 +1959,8 @@
     },
     "node::test_averagepool_2d_same_lower": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_averagepool_2d_same_lower",
@@ -1968,8 +1968,8 @@
     },
     "node::test_averagepool_2d_same_upper": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_averagepool_2d_same_upper",
@@ -1977,8 +1977,8 @@
     },
     "node::test_averagepool_2d_strides": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_averagepool_2d_strides",
@@ -1986,8 +1986,8 @@
     },
     "node::test_averagepool_3d_default": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_averagepool_3d_default",
@@ -1995,8 +1995,8 @@
     },
     "node::test_averagepool_3d_dilations_large_count_include_pad_is_0_ceil_mode_is_False": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_averagepool_3d_dilations_large_count_include_pad_is_0_ceil_mode_is_False",
@@ -2004,8 +2004,8 @@
     },
     "node::test_averagepool_3d_dilations_large_count_include_pad_is_0_ceil_mode_is_True": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_averagepool_3d_dilations_large_count_include_pad_is_0_ceil_mode_is_True",
@@ -2013,8 +2013,8 @@
     },
     "node::test_averagepool_3d_dilations_large_count_include_pad_is_1_ceil_mode_is_False": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_averagepool_3d_dilations_large_count_include_pad_is_1_ceil_mode_is_False",
@@ -2022,8 +2022,8 @@
     },
     "node::test_averagepool_3d_dilations_large_count_include_pad_is_1_ceil_mode_is_True": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_averagepool_3d_dilations_large_count_include_pad_is_1_ceil_mode_is_True",
@@ -2031,8 +2031,8 @@
     },
     "node::test_averagepool_3d_dilations_small": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_averagepool_3d_dilations_small",
@@ -7872,8 +7872,8 @@
     },
     "node::test_lppool_1d_default": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_lppool_1d_default",
@@ -7881,8 +7881,8 @@
     },
     "node::test_lppool_2d_default": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_lppool_2d_default",
@@ -7890,8 +7890,8 @@
     },
     "node::test_lppool_2d_dilations": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_lppool_2d_dilations",
@@ -7899,8 +7899,8 @@
     },
     "node::test_lppool_2d_pads": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_lppool_2d_pads",
@@ -7908,8 +7908,8 @@
     },
     "node::test_lppool_2d_same_lower": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_lppool_2d_same_lower",
@@ -7917,8 +7917,8 @@
     },
     "node::test_lppool_2d_same_upper": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_lppool_2d_same_upper",
@@ -7926,8 +7926,8 @@
     },
     "node::test_lppool_2d_strides": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_lppool_2d_strides",
@@ -7935,8 +7935,8 @@
     },
     "node::test_lppool_3d_default": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_lppool_3d_default",
@@ -8196,8 +8196,8 @@
     },
     "node::test_maxpool_1d_default": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_maxpool_1d_default",
@@ -8205,8 +8205,8 @@
     },
     "node::test_maxpool_2d_ceil": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_maxpool_2d_ceil",
@@ -8214,8 +8214,8 @@
     },
     "node::test_maxpool_2d_ceil_output_size_reduce_by_one": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_maxpool_2d_ceil_output_size_reduce_by_one",
@@ -8223,8 +8223,8 @@
     },
     "node::test_maxpool_2d_default": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_maxpool_2d_default",
@@ -8232,8 +8232,8 @@
     },
     "node::test_maxpool_2d_dilations": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_maxpool_2d_dilations",
@@ -8241,8 +8241,8 @@
     },
     "node::test_maxpool_2d_pads": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_maxpool_2d_pads",
@@ -8250,8 +8250,8 @@
     },
     "node::test_maxpool_2d_precomputed_pads": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_maxpool_2d_precomputed_pads",
@@ -8259,8 +8259,8 @@
     },
     "node::test_maxpool_2d_precomputed_same_upper": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_maxpool_2d_precomputed_same_upper",
@@ -8268,8 +8268,8 @@
     },
     "node::test_maxpool_2d_precomputed_strides": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_maxpool_2d_precomputed_strides",
@@ -8277,8 +8277,8 @@
     },
     "node::test_maxpool_2d_same_lower": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_maxpool_2d_same_lower",
@@ -8286,8 +8286,8 @@
     },
     "node::test_maxpool_2d_same_upper": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_maxpool_2d_same_upper",
@@ -8295,8 +8295,8 @@
     },
     "node::test_maxpool_2d_strides": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_maxpool_2d_strides",
@@ -8304,8 +8304,8 @@
     },
     "node::test_maxpool_2d_uint8": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_maxpool_2d_uint8",
@@ -8313,8 +8313,8 @@
     },
     "node::test_maxpool_3d_default": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_maxpool_3d_default",
@@ -8322,8 +8322,8 @@
     },
     "node::test_maxpool_3d_dilations": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_maxpool_3d_dilations",
@@ -8331,8 +8331,8 @@
     },
     "node::test_maxpool_3d_dilations_use_ref_impl": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_maxpool_3d_dilations_use_ref_impl",
@@ -8340,8 +8340,8 @@
     },
     "node::test_maxpool_3d_dilations_use_ref_impl_large": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_maxpool_3d_dilations_use_ref_impl_large",
@@ -8349,8 +8349,8 @@
     },
     "node::test_maxpool_with_argmax_2d_precomputed_pads": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y', 'z']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_maxpool_with_argmax_2d_precomputed_pads",
@@ -8358,8 +8358,8 @@
     },
     "node::test_maxpool_with_argmax_2d_precomputed_strides": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y', 'z']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_maxpool_with_argmax_2d_precomputed_strides",
@@ -14910,8 +14910,8 @@
     },
     "pytorch-converted::test_AvgPool2d": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['1']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "pytorch-converted",
       "model_name": "test_AvgPool2d",
@@ -14919,8 +14919,8 @@
     },
     "pytorch-converted::test_AvgPool2d_stride": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['1']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "pytorch-converted",
       "model_name": "test_AvgPool2d_stride",
@@ -14928,8 +14928,8 @@
     },
     "pytorch-converted::test_AvgPool3d": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['1']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "pytorch-converted",
       "model_name": "test_AvgPool3d",
@@ -14937,8 +14937,8 @@
     },
     "pytorch-converted::test_AvgPool3d_stride": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['1']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "pytorch-converted",
       "model_name": "test_AvgPool3d_stride",
@@ -14946,8 +14946,8 @@
     },
     "pytorch-converted::test_AvgPool3d_stride1_pad0_gpu_input": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['1']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "pytorch-converted",
       "model_name": "test_AvgPool3d_stride1_pad0_gpu_input",
@@ -15351,8 +15351,8 @@
     },
     "pytorch-converted::test_MaxPool1d": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['1']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "pytorch-converted",
       "model_name": "test_MaxPool1d",
@@ -15360,8 +15360,8 @@
     },
     "pytorch-converted::test_MaxPool1d_stride": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['1']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "pytorch-converted",
       "model_name": "test_MaxPool1d_stride",
@@ -15369,8 +15369,8 @@
     },
     "pytorch-converted::test_MaxPool1d_stride_padding_dilation": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "pytorch-converted",
       "model_name": "test_MaxPool1d_stride_padding_dilation",
@@ -15378,8 +15378,8 @@
     },
     "pytorch-converted::test_MaxPool2d": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['1']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "pytorch-converted",
       "model_name": "test_MaxPool2d",
@@ -15387,8 +15387,8 @@
     },
     "pytorch-converted::test_MaxPool2d_stride_padding_dilation": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "pytorch-converted",
       "model_name": "test_MaxPool2d_stride_padding_dilation",
@@ -15396,8 +15396,8 @@
     },
     "pytorch-converted::test_MaxPool3d": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['1']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "pytorch-converted",
       "model_name": "test_MaxPool3d",
@@ -15405,8 +15405,8 @@
     },
     "pytorch-converted::test_MaxPool3d_stride": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['1']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "pytorch-converted",
       "model_name": "test_MaxPool3d_stride",
@@ -15414,8 +15414,8 @@
     },
     "pytorch-converted::test_MaxPool3d_stride_padding": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['1']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "pytorch-converted",
       "model_name": "test_MaxPool3d_stride_padding",
@@ -15774,8 +15774,8 @@
     },
     "pytorch-operator::test_operator_maxpool": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['1']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "pytorch-operator",
       "model_name": "test_operator_maxpool",

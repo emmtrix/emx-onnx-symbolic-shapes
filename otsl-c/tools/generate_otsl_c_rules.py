@@ -630,6 +630,30 @@ def _compile_shape_value_expr(
         )
         input_names = tuple(dict.fromkeys((*input_names, *target_inputs)))
         return lines, var_name, input_names, next_index
+    pool_call = _pool_shape_call(expr)
+    if pool_call is not None:
+        arg_expr, attrs = pool_call
+        arg = _compile_shape_value_expr(arg_expr, prefix, index + 1)
+        if arg is None:
+            return None
+        arg_lines, arg_var, input_names, next_index = arg
+        lines = list(arg_lines)
+        lines.extend(
+            [
+                f"OtslInferredShape {var_name} = {{0}};",
+                "if (!otsl_expression_shape_from_pool_shape(",
+                f"    &{var_name}, &{arg_var}, node,",
+                f"    {_c_string(attrs[0])}, {_c_string(attrs[1])},",
+                f"    {_c_string(attrs[2])}, {_c_string(attrs[3])},",
+                f"    {_c_string(attrs[4])}, {_c_string(attrs[5])},",
+                "    value_map->allocator)) {",
+                f"    otsl_shape_destroy_contents(&{arg_var}, value_map->allocator);",
+                "    return 0;",
+                "}",
+                f"otsl_shape_destroy_contents(&{arg_var}, value_map->allocator);",
+            ]
+        )
+        return lines, var_name, input_names, next_index
     return None
 
 
@@ -682,6 +706,17 @@ def _nll_loss_shape_call(expr: object) -> tuple[object, object, str] | None:
     if isinstance(expr.args[2], Identifier):
         return expr.args[0], expr.args[1], expr.args[2].name
     return None
+
+
+def _pool_shape_call(expr: object) -> tuple[object, tuple[str, str, str, str, str, str]] | None:
+    if not isinstance(expr, FuncCall) or expr.name != "pool_shape" or len(expr.args) != 7:
+        return None
+    attrs: list[str] = []
+    for arg in expr.args[1:]:
+        if not isinstance(arg, Identifier):
+            return None
+        attrs.append(arg.name)
+    return expr.args[0], tuple(attrs)  # type: ignore[return-value]
 
 
 def _literal_shape_dims(expr: object) -> tuple[tuple[str, int, str | None], ...] | None:

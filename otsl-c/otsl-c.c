@@ -370,6 +370,18 @@ static int otsl_shape_from_type(OtslInferredShape *dst, OtslString name,
     return 1;
 }
 
+static int64_t otsl_generated_int_attribute_or_default(const Onnx__NodeProto *node,
+                                                       const char *attribute_name,
+                                                       int64_t default_value);
+static int otsl_generated_string_attribute_equals_or_default(const Onnx__NodeProto *node,
+                                                             const char *attribute_name,
+                                                             const char *default_value,
+                                                             const char *expected);
+static int64_t otsl_generated_ints_attribute_value_or_default(const Onnx__NodeProto *node,
+                                                              const char *attribute_name,
+                                                              size_t index,
+                                                              int64_t default_value);
+
 static void otsl_shape_destroy_dims(OtslInferredShape *shape, OtslAllocator *allocator) {
     size_t i;
 
@@ -784,6 +796,100 @@ static int otsl_expression_shape_from_nll_loss_shape(OtslInferredShape *output,
     return otsl_shape_copy_dims(output, target, allocator);
 }
 
+static int64_t otsl_floor_div_i64(int64_t numerator, int64_t denominator) {
+    int64_t quotient;
+    int64_t remainder;
+
+    if (denominator == 0) {
+        return 0;
+    }
+    quotient = numerator / denominator;
+    remainder = numerator % denominator;
+    if (remainder != 0 && ((remainder < 0) != (denominator < 0))) {
+        quotient -= 1;
+    }
+    return quotient;
+}
+
+static int64_t otsl_ceil_div_i64(int64_t numerator, int64_t denominator) {
+    return -otsl_floor_div_i64(-numerator, denominator);
+}
+
+static int otsl_expression_shape_from_pool_shape(OtslInferredShape *output,
+                                                 const OtslInferredShape *input,
+                                                 const Onnx__NodeProto *node,
+                                                 const char *kernel_shape_attr,
+                                                 const char *strides_attr,
+                                                 const char *pads_attr,
+                                                 const char *dilations_attr,
+                                                 const char *ceil_mode_attr,
+                                                 const char *auto_pad_attr,
+                                                 OtslAllocator *allocator) {
+    int ok;
+    size_t spatial_rank;
+    size_t i;
+    int64_t ceil_mode;
+
+    if (output == 0 || input == 0) {
+        return 1;
+    }
+    ok = otsl_shape_copy_dims(output, input, allocator);
+    if (!ok || !output->has_shape || output->rank < 2) {
+        return ok;
+    }
+    spatial_rank = output->rank - 2;
+    ceil_mode = otsl_generated_int_attribute_or_default(node, ceil_mode_attr, 0);
+    for (i = 0; i < spatial_rank; ++i) {
+        OtslDimension *dim = &output->dims[i + 2];
+        int64_t d;
+        int64_t k;
+        int64_t stride;
+        int64_t dilation;
+        int64_t pad_begin;
+        int64_t pad_end;
+        int64_t effective_kernel;
+        int64_t out;
+
+        if (dim->kind != OTSL_DIMENSION_VALUE) {
+            otsl_dimension_set_unknown(dim);
+            continue;
+        }
+        d = dim->value;
+        k = otsl_generated_ints_attribute_value_or_default(node, kernel_shape_attr, i, 1);
+        stride = otsl_generated_ints_attribute_value_or_default(node, strides_attr, i, 1);
+        dilation = otsl_generated_ints_attribute_value_or_default(node, dilations_attr, i, 1);
+        pad_begin = otsl_generated_ints_attribute_value_or_default(node, pads_attr, i, 0);
+        pad_end = otsl_generated_ints_attribute_value_or_default(
+            node, pads_attr, i + spatial_rank, 0);
+        if (stride == 0) {
+            otsl_dimension_set_unknown(dim);
+            continue;
+        }
+        effective_kernel = (k - 1) * dilation + 1;
+        if (otsl_generated_string_attribute_equals_or_default(
+                node, auto_pad_attr, "NOTSET", "SAME_UPPER") ||
+            otsl_generated_string_attribute_equals_or_default(
+                node, auto_pad_attr, "NOTSET", "SAME_LOWER")) {
+            out = otsl_ceil_div_i64(d, stride);
+        } else if (otsl_generated_string_attribute_equals_or_default(
+                       node, auto_pad_attr, "NOTSET", "VALID")) {
+            out = otsl_ceil_div_i64(d - effective_kernel + 1, stride);
+        } else if (ceil_mode) {
+            out = otsl_ceil_div_i64(d + pad_begin + pad_end - effective_kernel, stride) + 1;
+            if ((out - 1) * stride >= d + pad_begin) {
+                out -= 1;
+            }
+        } else {
+            out = otsl_floor_div_i64(d + pad_begin + pad_end - effective_kernel, stride) + 1;
+        }
+        if (out < 0) {
+            out = 0;
+        }
+        otsl_dimension_set_value(dim, out);
+    }
+    return 1;
+}
+
 /* Value map */
 
 static void otsl_value_map_destroy(OtslValueMap *map) {
@@ -1006,6 +1112,20 @@ static int otsl_generated_string_attribute_equals_or_default(const Onnx__NodePro
     value.data = (const char *)attribute->s.data;
     value.length = attribute->s.len;
     return otsl_string_equals(value, otsl_string_from_cstring(expected));
+}
+
+static int64_t otsl_generated_ints_attribute_value_or_default(const Onnx__NodeProto *node,
+                                                              const char *attribute_name,
+                                                              size_t index,
+                                                              int64_t default_value) {
+    const Onnx__AttributeProto *attribute;
+
+    attribute = otsl_generated_node_attribute(
+        node, otsl_string_from_cstring(attribute_name));
+    if (attribute == 0 || index >= attribute->n_ints || attribute->ints == 0) {
+        return default_value;
+    }
+    return attribute->ints[index];
 }
 
 /* OTSL result and expression adapters */
