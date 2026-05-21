@@ -338,6 +338,18 @@ def _compile_type_result_code(
             ],
             (input_name,),
         )
+    tensor_attribute_type = _tensor_attribute_type_expr(expr)
+    if tensor_attribute_type is not None:
+        attr_name, default_elem_type = tensor_attribute_type
+        return (
+            [
+                "if (!otsl_result_type_from_tensor_attribute_or_element_type("
+                f"value_map, {output}, node, {_c_string(attr_name)}, {default_elem_type})) {{",
+                "    return 0;",
+                "}",
+            ],
+            (),
+        )
     if isinstance(expr, IfExpr):
         condition = _compile_type_condition(expr.condition, attribute_names)
         then_branch = _compile_type_result_code(target, expr.then_expr, attribute_names)
@@ -405,6 +417,20 @@ def _input_type_expr(expr: object) -> tuple[str, str] | None:
     if (
         isinstance(expr, FuncCall)
         and expr.name == "input_type"
+        and len(expr.args) == 2
+        and isinstance(expr.args[0], StringLit)
+        and isinstance(expr.args[1], Identifier)
+    ):
+        default_elem_type = _builtin_type_identifier(expr.args[1].name)
+        if default_elem_type is not None:
+            return expr.args[0].value, default_elem_type
+    return None
+
+
+def _tensor_attribute_type_expr(expr: object) -> tuple[str, str] | None:
+    if (
+        isinstance(expr, FuncCall)
+        and expr.name == "tensor_attribute_type"
         and len(expr.args) == 2
         and isinstance(expr.args[0], StringLit)
         and isinstance(expr.args[1], Identifier)

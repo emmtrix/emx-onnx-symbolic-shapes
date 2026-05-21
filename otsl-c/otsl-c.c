@@ -1812,6 +1812,20 @@ static int otsl_result_type_from_int_attribute(OtslValueMap *values, OtslString 
     return otsl_result_type_from_element_type(values, output_name, (int32_t)attribute->i);
 }
 
+static int otsl_result_type_from_tensor_attribute_or_element_type(
+    OtslValueMap *values, OtslString output_name, const Onnx__NodeProto *node,
+    const char *attribute_name, int32_t default_elem_type) {
+    const Onnx__AttributeProto *attribute;
+
+    attribute = otsl_generated_node_attribute(
+        node, otsl_string_from_cstring(attribute_name));
+    if (attribute == 0 || attribute->t == 0 || !attribute->t->has_data_type) {
+        return otsl_result_type_from_element_type(values, output_name, default_elem_type);
+    }
+    return otsl_result_type_from_element_type(values, output_name,
+                                             attribute->t->data_type);
+}
+
 static int otsl_result_type_from_input_type_or_element_type(OtslValueMap *values,
                                                             OtslString output_name,
                                                             OtslString input_name,
