@@ -29,6 +29,8 @@ ROOT = Path(__file__).resolve().parent.parent
 OTSL_C_DIR = ROOT / "otsl-c"
 OTSL_C_BUILD_DIR = OTSL_C_DIR / "build"
 OTSL_C_BUILD_LOCK_DIR = OTSL_C_BUILD_DIR / ".build.lock"
+OTSL_C_GENERATED_RULES_H = OTSL_C_BUILD_DIR / "generated" / "otsl-generated-rules.h"
+OTSL_C_BUILD_STAMP_PREFIX = ".build"
 
 
 @dataclass(frozen=True)
@@ -51,19 +53,17 @@ def _find_c_engine_executable() -> Path:
     return candidates[0]
 
 
-def build_c_engine(*, force: bool = False) -> Path:
+def build_c_engine() -> Path:
     """Configure and build the C engine, returning the executable path."""
     if shutil.which("cmake") is None:
         raise RuntimeError("cmake is not available")
 
-    executable = _find_c_engine_executable()
-    if executable.exists() and not force:
-        return executable
-
     with _c_engine_build_lock():
         executable = _find_c_engine_executable()
-        if executable.exists() and not force:
+        build_stamp = _build_stamp_path()
+        if build_stamp is not None and executable.exists() and build_stamp.exists():
             return executable
+        OTSL_C_GENERATED_RULES_H.unlink(missing_ok=True)
 
         subprocess.run(
             ["cmake", "-S", str(OTSL_C_DIR), "-B", str(OTSL_C_BUILD_DIR)],
@@ -77,9 +77,23 @@ def build_c_engine(*, force: bool = False) -> Path:
         )
 
         executable = _find_c_engine_executable()
+        if build_stamp is not None:
+            build_stamp.touch()
     if not executable.exists():
         raise FileNotFoundError(f"C engine executable not found at {executable}")
     return executable
+
+
+def _build_stamp_path() -> Path | None:
+    """Return a per-pytest-run stamp path for xdist workers, if available."""
+    testrun_uid = os.environ.get("PYTEST_XDIST_TESTRUNUID")
+    if not testrun_uid:
+        return None
+    safe_uid = "".join(
+        char if char.isalnum() or char in ("-", "_") else "_"
+        for char in testrun_uid
+    )
+    return OTSL_C_BUILD_DIR / f"{OTSL_C_BUILD_STAMP_PREFIX}.{safe_uid}.stamp"
 
 
 @contextmanager

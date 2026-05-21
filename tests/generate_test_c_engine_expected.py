@@ -22,7 +22,7 @@ from tests.official_numerical_engine_suite import (
 
 def build_expected_results_document() -> dict[str, object]:
     """Build an extensible JSON document for the current C engine state."""
-    executable = build_c_engine(force=True)
+    executable = build_c_engine()
     cases = collect_official_test_cases()
     tests: dict[str, object] = {}
 
