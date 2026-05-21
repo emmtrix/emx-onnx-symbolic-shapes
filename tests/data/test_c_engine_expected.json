@@ -2040,8 +2040,8 @@
     },
     "node::test_basic_conv_with_padding": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_basic_conv_with_padding",
@@ -2049,8 +2049,8 @@
     },
     "node::test_basic_conv_without_padding": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_basic_conv_without_padding",
@@ -2058,8 +2058,8 @@
     },
     "node::test_basic_deform_conv_with_padding": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y_with_padding']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_basic_deform_conv_with_padding",
@@ -2067,8 +2067,8 @@
     },
     "node::test_basic_deform_conv_without_padding": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y_without_padding']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_basic_deform_conv_without_padding",
@@ -4569,8 +4569,8 @@
     },
     "node::test_conv_with_autopad_same": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_conv_with_autopad_same",
@@ -4578,8 +4578,8 @@
     },
     "node::test_conv_with_strides_and_asymmetric_padding": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_conv_with_strides_and_asymmetric_padding",
@@ -4587,8 +4587,8 @@
     },
     "node::test_conv_with_strides_no_padding": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_conv_with_strides_no_padding",
@@ -4596,8 +4596,8 @@
     },
     "node::test_conv_with_strides_padding": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_conv_with_strides_padding",
@@ -4605,8 +4605,8 @@
     },
     "node::test_convinteger_with_padding": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_convinteger_with_padding",
@@ -4614,8 +4614,8 @@
     },
     "node::test_convinteger_without_padding": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_convinteger_without_padding",
@@ -4839,8 +4839,8 @@
     },
     "node::test_deform_conv_with_mask_bias": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_deform_conv_with_mask_bias",
@@ -4848,8 +4848,8 @@
     },
     "node::test_deform_conv_with_multiple_offset_groups": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_deform_conv_with_multiple_offset_groups",
@@ -9627,8 +9627,8 @@
     },
     "node::test_qlinearconv": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_qlinearconv",
@@ -15009,8 +15009,8 @@
     },
     "pytorch-converted::test_Conv1d": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['3']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "pytorch-converted",
       "model_name": "test_Conv1d",
@@ -15018,8 +15018,8 @@
     },
     "pytorch-converted::test_Conv1d_dilated": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['3']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "pytorch-converted",
       "model_name": "test_Conv1d_dilated",
@@ -15027,8 +15027,8 @@
     },
     "pytorch-converted::test_Conv1d_groups": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['3']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "pytorch-converted",
       "model_name": "test_Conv1d_groups",
@@ -15036,8 +15036,8 @@
     },
     "pytorch-converted::test_Conv1d_pad1": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['3']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "pytorch-converted",
       "model_name": "test_Conv1d_pad1",
@@ -15045,8 +15045,8 @@
     },
     "pytorch-converted::test_Conv1d_pad1size1": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['3']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "pytorch-converted",
       "model_name": "test_Conv1d_pad1size1",
@@ -15054,8 +15054,8 @@
     },
     "pytorch-converted::test_Conv1d_pad2": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['3']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "pytorch-converted",
       "model_name": "test_Conv1d_pad2",
@@ -15063,8 +15063,8 @@
     },
     "pytorch-converted::test_Conv1d_pad2size1": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['3']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "pytorch-converted",
       "model_name": "test_Conv1d_pad2size1",
@@ -15072,8 +15072,8 @@
     },
     "pytorch-converted::test_Conv1d_stride": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['3']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "pytorch-converted",
       "model_name": "test_Conv1d_stride",
@@ -15081,8 +15081,8 @@
     },
     "pytorch-converted::test_Conv2d": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['3']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "pytorch-converted",
       "model_name": "test_Conv2d",
@@ -15090,8 +15090,8 @@
     },
     "pytorch-converted::test_Conv2d_depthwise": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['3']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "pytorch-converted",
       "model_name": "test_Conv2d_depthwise",
@@ -15099,8 +15099,8 @@
     },
     "pytorch-converted::test_Conv2d_depthwise_padded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['3']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "pytorch-converted",
       "model_name": "test_Conv2d_depthwise_padded",
@@ -15108,8 +15108,8 @@
     },
     "pytorch-converted::test_Conv2d_depthwise_strided": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['3']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "pytorch-converted",
       "model_name": "test_Conv2d_depthwise_strided",
@@ -15117,8 +15117,8 @@
     },
     "pytorch-converted::test_Conv2d_depthwise_with_multiplier": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['3']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "pytorch-converted",
       "model_name": "test_Conv2d_depthwise_with_multiplier",
@@ -15126,8 +15126,8 @@
     },
     "pytorch-converted::test_Conv2d_dilated": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['3']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "pytorch-converted",
       "model_name": "test_Conv2d_dilated",
@@ -15135,8 +15135,8 @@
     },
     "pytorch-converted::test_Conv2d_groups": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['3']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "pytorch-converted",
       "model_name": "test_Conv2d_groups",
@@ -15144,8 +15144,8 @@
     },
     "pytorch-converted::test_Conv2d_groups_thnn": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['3']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "pytorch-converted",
       "model_name": "test_Conv2d_groups_thnn",
@@ -15153,8 +15153,8 @@
     },
     "pytorch-converted::test_Conv2d_no_bias": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['2']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "pytorch-converted",
       "model_name": "test_Conv2d_no_bias",
@@ -15162,8 +15162,8 @@
     },
     "pytorch-converted::test_Conv2d_padding": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['3']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "pytorch-converted",
       "model_name": "test_Conv2d_padding",
@@ -15171,8 +15171,8 @@
     },
     "pytorch-converted::test_Conv2d_strided": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['3']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "pytorch-converted",
       "model_name": "test_Conv2d_strided",
@@ -15180,8 +15180,8 @@
     },
     "pytorch-converted::test_Conv3d": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['3']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "pytorch-converted",
       "model_name": "test_Conv3d",
@@ -15189,8 +15189,8 @@
     },
     "pytorch-converted::test_Conv3d_dilated": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['3']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "pytorch-converted",
       "model_name": "test_Conv3d_dilated",
@@ -15198,8 +15198,8 @@
     },
     "pytorch-converted::test_Conv3d_dilated_strided": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['3']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "pytorch-converted",
       "model_name": "test_Conv3d_dilated_strided",
@@ -15207,8 +15207,8 @@
     },
     "pytorch-converted::test_Conv3d_groups": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['3']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "pytorch-converted",
       "model_name": "test_Conv3d_groups",
@@ -15216,8 +15216,8 @@
     },
     "pytorch-converted::test_Conv3d_no_bias": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['2']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "pytorch-converted",
       "model_name": "test_Conv3d_no_bias",
@@ -15225,8 +15225,8 @@
     },
     "pytorch-converted::test_Conv3d_stride": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['3']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "pytorch-converted",
       "model_name": "test_Conv3d_stride",
@@ -15234,8 +15234,8 @@
     },
     "pytorch-converted::test_Conv3d_stride_padding": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['3']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "pytorch-converted",
       "model_name": "test_Conv3d_stride_padding",
@@ -15720,8 +15720,8 @@
     },
     "pytorch-operator::test_operator_conv": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['2']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "pytorch-operator",
       "model_name": "test_operator_conv",

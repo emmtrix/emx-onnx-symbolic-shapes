@@ -654,6 +654,38 @@ def _compile_shape_value_expr(
             ]
         )
         return lines, var_name, input_names, next_index
+    conv_call = _conv_shape_call(expr)
+    if conv_call is not None:
+        input_expr, weight_expr, attrs = conv_call
+        input_shape = _compile_shape_value_expr(input_expr, prefix, index + 1)
+        if input_shape is None:
+            return None
+        input_lines, input_var, input_names, next_index = input_shape
+        weight_shape = _compile_shape_value_expr(weight_expr, prefix, next_index)
+        if weight_shape is None:
+            return None
+        weight_lines, weight_var, weight_inputs, next_index = weight_shape
+        lines = list(input_lines)
+        lines.extend(weight_lines)
+        lines.extend(
+            [
+                f"OtslInferredShape {var_name} = {{0}};",
+                "if (!otsl_expression_shape_from_conv_shape(",
+                f"    &{var_name}, &{input_var}, &{weight_var}, node,",
+                f"    {_c_string(attrs[0])}, {_c_string(attrs[1])},",
+                f"    {_c_string(attrs[2])}, {_c_string(attrs[3])},",
+                f"    {_c_string(attrs[4])}, {_c_string(attrs[5])},",
+                "    value_map->allocator)) {",
+                f"    otsl_shape_destroy_contents(&{weight_var}, value_map->allocator);",
+                f"    otsl_shape_destroy_contents(&{input_var}, value_map->allocator);",
+                "    return 0;",
+                "}",
+                f"otsl_shape_destroy_contents(&{weight_var}, value_map->allocator);",
+                f"otsl_shape_destroy_contents(&{input_var}, value_map->allocator);",
+            ]
+        )
+        input_names = tuple(dict.fromkeys((*input_names, *weight_inputs)))
+        return lines, var_name, input_names, next_index
     return None
 
 
@@ -717,6 +749,19 @@ def _pool_shape_call(expr: object) -> tuple[object, tuple[str, str, str, str, st
             return None
         attrs.append(arg.name)
     return expr.args[0], tuple(attrs)  # type: ignore[return-value]
+
+
+def _conv_shape_call(
+    expr: object,
+) -> tuple[object, object, tuple[str, str, str, str, str, str]] | None:
+    if not isinstance(expr, FuncCall) or expr.name != "conv_shape" or len(expr.args) != 8:
+        return None
+    attrs: list[str] = []
+    for arg in expr.args[2:]:
+        if not isinstance(arg, Identifier):
+            return None
+        attrs.append(arg.name)
+    return expr.args[0], expr.args[1], tuple(attrs)  # type: ignore[return-value]
 
 
 def _literal_shape_dims(expr: object) -> tuple[tuple[str, int, str | None], ...] | None:
