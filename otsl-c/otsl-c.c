@@ -415,11 +415,10 @@ static int otsl_shape_prepare_dims(OtslInferredShape *shape, size_t rank,
     return 1;
 }
 
-/* OTSL primitive implementations */
+/* Shape expression implementations */
 
-static int otsl_primitive_result_shape_from_input_shape(OtslInferredShape *output,
-                                                        const OtslInferredShape *input,
-                                                        OtslAllocator *allocator) {
+static int otsl_shape_copy_dims(OtslInferredShape *output, const OtslInferredShape *input,
+                                OtslAllocator *allocator) {
     size_t i;
 
     if (!input->has_shape) {
@@ -438,13 +437,16 @@ static int otsl_primitive_result_shape_from_input_shape(OtslInferredShape *outpu
     return 1;
 }
 
-static int otsl_primitive_result_shape_from_broadcast(OtslInferredShape *output,
-                                                      const OtslInferredShape *left,
-                                                      const OtslInferredShape *right,
-                                                      OtslAllocator *allocator) {
+static int otsl_expression_shape_from_broadcast(OtslInferredShape *output,
+                                                const OtslInferredShape *left,
+                                                const OtslInferredShape *right,
+                                                OtslAllocator *allocator) {
     size_t rank;
     size_t i;
 
+    if (output == 0 || left == 0 || right == 0) {
+        return 1;
+    }
     if (!left->has_shape || !right->has_shape) {
         return 1;
     }
@@ -473,11 +475,14 @@ static int otsl_primitive_result_shape_from_broadcast(OtslInferredShape *output,
     return 1;
 }
 
-static int otsl_primitive_result_shape_from_global_pool_shape(OtslInferredShape *output,
-                                                              const OtslInferredShape *input,
-                                                              OtslAllocator *allocator) {
+static int otsl_expression_shape_from_global_pool_shape(OtslInferredShape *output,
+                                                        const OtslInferredShape *input,
+                                                        OtslAllocator *allocator) {
     size_t i;
 
+    if (output == 0 || input == 0) {
+        return 1;
+    }
     if (!input->has_shape) {
         return 1;
     }
@@ -496,12 +501,15 @@ static int otsl_primitive_result_shape_from_global_pool_shape(OtslInferredShape 
     return 1;
 }
 
-static int otsl_primitive_result_shape_from_concat(OtslInferredShape *output,
-                                                   const OtslInferredShape *left,
-                                                   const OtslInferredShape *right,
-                                                   OtslAllocator *allocator) {
+static int otsl_expression_shape_from_concat(OtslInferredShape *output,
+                                             const OtslInferredShape *left,
+                                             const OtslInferredShape *right,
+                                             OtslAllocator *allocator) {
     size_t i;
 
+    if (output == 0 || left == 0 || right == 0) {
+        return 1;
+    }
     if (!left->has_shape || !right->has_shape) {
         return 1;
     }
@@ -525,13 +533,16 @@ static int otsl_primitive_result_shape_from_concat(OtslInferredShape *output,
     return 1;
 }
 
-static int otsl_primitive_result_shape_from_prefix(OtslInferredShape *output,
-                                                   const OtslInferredShape *input,
-                                                   int64_t count,
-                                                   OtslAllocator *allocator) {
+static int otsl_expression_shape_from_prefix(OtslInferredShape *output,
+                                             const OtslInferredShape *input,
+                                             int64_t count,
+                                             OtslAllocator *allocator) {
     size_t i;
     size_t end;
 
+    if (output == 0 || input == 0) {
+        return 1;
+    }
     if (!input->has_shape) {
         return 1;
     }
@@ -557,14 +568,17 @@ static int otsl_primitive_result_shape_from_prefix(OtslInferredShape *output,
     return 1;
 }
 
-static int otsl_primitive_result_shape_from_depth_to_space(OtslInferredShape *output,
-                                                           const OtslInferredShape *input,
-                                                           int64_t blocksize,
-                                                           OtslAllocator *allocator) {
+static int otsl_expression_shape_from_depthtospace_shape(OtslInferredShape *output,
+                                                         const OtslInferredShape *input,
+                                                         int64_t blocksize,
+                                                         OtslAllocator *allocator) {
     int ok;
     int64_t spatial_factor;
 
-    ok = otsl_primitive_result_shape_from_input_shape(output, input, allocator);
+    if (output == 0 || input == 0) {
+        return 1;
+    }
+    ok = otsl_shape_copy_dims(output, input, allocator);
     if (!ok || !output->has_shape || output->rank < 4) {
         return ok;
     }
@@ -578,14 +592,17 @@ static int otsl_primitive_result_shape_from_depth_to_space(OtslInferredShape *ou
     return 1;
 }
 
-static int otsl_primitive_result_shape_from_space_to_depth(OtslInferredShape *output,
-                                                           const OtslInferredShape *input,
-                                                           int64_t blocksize,
-                                                           OtslAllocator *allocator) {
+static int otsl_expression_shape_from_spacetodepth_shape(OtslInferredShape *output,
+                                                         const OtslInferredShape *input,
+                                                         int64_t blocksize,
+                                                         OtslAllocator *allocator) {
     int ok;
     int64_t spatial_factor;
 
-    ok = otsl_primitive_result_shape_from_input_shape(output, input, allocator);
+    if (output == 0 || input == 0) {
+        return 1;
+    }
+    ok = otsl_shape_copy_dims(output, input, allocator);
     if (!ok || !output->has_shape || output->rank < 4) {
         return ok;
     }
@@ -599,7 +616,7 @@ static int otsl_primitive_result_shape_from_space_to_depth(OtslInferredShape *ou
     return 1;
 }
 
-static int otsl_primitive_result_shape_from_reduce(OtslInferredShape *output,
+static int otsl_expression_shape_from_reduce_shape(OtslInferredShape *output,
                                                    const OtslInferredShape *input,
                                                    int64_t axis,
                                                    int64_t keepdims,
@@ -608,17 +625,20 @@ static int otsl_primitive_result_shape_from_reduce(OtslInferredShape *output,
     size_t out_i;
     size_t normal_axis;
 
+    if (output == 0 || input == 0) {
+        return 1;
+    }
     if (!input->has_shape) {
         return 1;
     }
     if (input->rank == 0) {
-        return otsl_primitive_result_shape_from_input_shape(output, input, allocator);
+        return otsl_shape_copy_dims(output, input, allocator);
     }
     if (axis < 0) {
         axis += (int64_t)input->rank;
     }
     if (axis < 0 || axis >= (int64_t)input->rank) {
-        return otsl_primitive_result_shape_from_input_shape(output, input, allocator);
+        return otsl_shape_copy_dims(output, input, allocator);
     }
     normal_axis = (size_t)axis;
 
@@ -645,14 +665,17 @@ static int otsl_primitive_result_shape_from_reduce(OtslInferredShape *output,
     return 1;
 }
 
-static int otsl_primitive_result_shape_from_dft(OtslInferredShape *output,
+static int otsl_expression_shape_from_dft_shape(OtslInferredShape *output,
                                                 const OtslInferredShape *input,
                                                 int64_t axis,
                                                 int64_t onesided,
                                                 OtslAllocator *allocator) {
     int ok;
 
-    ok = otsl_primitive_result_shape_from_input_shape(output, input, allocator);
+    if (output == 0 || input == 0) {
+        return 1;
+    }
+    ok = otsl_shape_copy_dims(output, input, allocator);
     if (!ok || !output->has_shape || output->rank == 0 || !onesided) {
         return ok;
     }
@@ -908,8 +931,7 @@ static int otsl_shape_from_shape(OtslValueMap *values, OtslString output_name,
     if (output == 0) {
         return 0;
     }
-    (void)otsl_primitive_result_shape_from_input_shape(
-        &output->shape, &input->shape, values->allocator);
+    (void)otsl_shape_copy_dims(&output->shape, &input->shape, values->allocator);
     return 1;
 }
 
@@ -977,92 +999,7 @@ static int otsl_expression_shape_from_shape(OtslValueMap *values, OtslString inp
     if (input == 0) {
         return 1;
     }
-    return otsl_primitive_result_shape_from_input_shape(
-        result, &input->shape, values->allocator);
-}
-
-static int otsl_expression_shape_from_broadcast(OtslInferredShape *result,
-                                                const OtslInferredShape *left,
-                                                const OtslInferredShape *right,
-                                                OtslAllocator *allocator) {
-    if (result == 0 || left == 0 || right == 0) {
-        return 1;
-    }
-    return otsl_primitive_result_shape_from_broadcast(result, left, right, allocator);
-}
-
-static int otsl_expression_shape_from_global_pool_shape(OtslInferredShape *result,
-                                                        const OtslInferredShape *input,
-                                                        OtslAllocator *allocator) {
-    if (result == 0 || input == 0) {
-        return 1;
-    }
-    return otsl_primitive_result_shape_from_global_pool_shape(result, input, allocator);
-}
-
-static int otsl_expression_shape_from_concat(OtslInferredShape *result,
-                                             const OtslInferredShape *left,
-                                             const OtslInferredShape *right,
-                                             OtslAllocator *allocator) {
-    if (result == 0 || left == 0 || right == 0) {
-        return 1;
-    }
-    return otsl_primitive_result_shape_from_concat(result, left, right, allocator);
-}
-
-static int otsl_expression_shape_from_prefix(OtslInferredShape *result,
-                                             const OtslInferredShape *input,
-                                             int64_t count,
-                                             OtslAllocator *allocator) {
-    if (result == 0 || input == 0) {
-        return 1;
-    }
-    return otsl_primitive_result_shape_from_prefix(result, input, count, allocator);
-}
-
-static int otsl_expression_shape_from_depthtospace_shape(OtslInferredShape *result,
-                                                         const OtslInferredShape *input,
-                                                         int64_t blocksize,
-                                                         OtslAllocator *allocator) {
-    if (result == 0 || input == 0) {
-        return 1;
-    }
-    return otsl_primitive_result_shape_from_depth_to_space(
-        result, input, blocksize, allocator);
-}
-
-static int otsl_expression_shape_from_spacetodepth_shape(OtslInferredShape *result,
-                                                         const OtslInferredShape *input,
-                                                         int64_t blocksize,
-                                                         OtslAllocator *allocator) {
-    if (result == 0 || input == 0) {
-        return 1;
-    }
-    return otsl_primitive_result_shape_from_space_to_depth(
-        result, input, blocksize, allocator);
-}
-
-static int otsl_expression_shape_from_reduce_shape(OtslInferredShape *result,
-                                                   const OtslInferredShape *input,
-                                                   int64_t axis,
-                                                   int64_t keepdims,
-                                                   OtslAllocator *allocator) {
-    if (result == 0 || input == 0) {
-        return 1;
-    }
-    return otsl_primitive_result_shape_from_reduce(
-        result, input, axis, keepdims, allocator);
-}
-
-static int otsl_expression_shape_from_dft_shape(OtslInferredShape *result,
-                                                const OtslInferredShape *input,
-                                                int64_t axis,
-                                                int64_t onesided,
-                                                OtslAllocator *allocator) {
-    if (result == 0 || input == 0) {
-        return 1;
-    }
-    return otsl_primitive_result_shape_from_dft(result, input, axis, onesided, allocator);
+    return otsl_shape_copy_dims(result, &input->shape, values->allocator);
 }
 
 static int otsl_expression_shape_from_literal(OtslValueMap *values,
@@ -1102,8 +1039,7 @@ static int otsl_shape_from_expression(OtslValueMap *values, OtslString output_na
     if (output == 0) {
         return 0;
     }
-    return otsl_primitive_result_shape_from_input_shape(
-        &output->shape, expr, values->allocator);
+    return otsl_shape_copy_dims(&output->shape, expr, values->allocator);
 }
 
 static int otsl_result_type_from_element_type(OtslValueMap *values, OtslString output_name,
