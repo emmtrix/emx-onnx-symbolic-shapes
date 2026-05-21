@@ -762,7 +762,7 @@
     },
     "node::test_attention_3d_attn_mask_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
+        "c_vs_onnx": "CalledProcessError: returned non-zero exit status 3",
         "status": "failing"
       },
       "kind": "node",
@@ -780,7 +780,7 @@
     },
     "node::test_attention_3d_causal_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
+        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 4, 24]}",
         "status": "failing"
       },
       "kind": "node",
@@ -807,7 +807,7 @@
     },
     "node::test_attention_3d_diff_heads_sizes_attn_mask_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
+        "c_vs_onnx": "CalledProcessError: returned non-zero exit status 3",
         "status": "failing"
       },
       "kind": "node",
@@ -825,7 +825,7 @@
     },
     "node::test_attention_3d_diff_heads_sizes_causal_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
+        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 4, 30]}",
         "status": "failing"
       },
       "kind": "node",
@@ -834,7 +834,7 @@
     },
     "node::test_attention_3d_diff_heads_sizes_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
+        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 4, 30]}",
         "status": "failing"
       },
       "kind": "node",
@@ -852,7 +852,7 @@
     },
     "node::test_attention_3d_diff_heads_sizes_scaled_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
+        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 4, 30]}",
         "status": "failing"
       },
       "kind": "node",
@@ -870,7 +870,7 @@
     },
     "node::test_attention_3d_diff_heads_sizes_softcap_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
+        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 4, 30]}",
         "status": "failing"
       },
       "kind": "node",
@@ -888,7 +888,7 @@
     },
     "node::test_attention_3d_diff_heads_with_past_and_present_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=['present_key', 'present_value'] ONNX=['Y', 'present_key', 'present_value']",
+        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"UNKNOWN\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 4, 30]}",
         "status": "failing"
       },
       "kind": "node",
@@ -897,7 +897,7 @@
     },
     "node::test_attention_3d_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
+        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 4, 24]}",
         "status": "failing"
       },
       "kind": "node",
@@ -924,7 +924,7 @@
     },
     "node::test_attention_3d_gqa_attn_mask_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
+        "c_vs_onnx": "CalledProcessError: returned non-zero exit status 3",
         "status": "failing"
       },
       "kind": "node",
@@ -942,7 +942,7 @@
     },
     "node::test_attention_3d_gqa_causal_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
+        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 4, 72]}",
         "status": "failing"
       },
       "kind": "node",
@@ -951,7 +951,7 @@
     },
     "node::test_attention_3d_gqa_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
+        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 4, 72]}",
         "status": "failing"
       },
       "kind": "node",
@@ -969,7 +969,7 @@
     },
     "node::test_attention_3d_gqa_scaled_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
+        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 4, 72]}",
         "status": "failing"
       },
       "kind": "node",
@@ -987,7 +987,7 @@
     },
     "node::test_attention_3d_gqa_softcap_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
+        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 4, 72]}",
         "status": "failing"
       },
       "kind": "node",
@@ -1005,7 +1005,7 @@
     },
     "node::test_attention_3d_gqa_with_past_and_present_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=['present_key', 'present_value'] ONNX=['Y', 'present_key', 'present_value']",
+        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"UNKNOWN\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 4, 72]}",
         "status": "failing"
       },
       "kind": "node",
@@ -1023,7 +1023,7 @@
     },
     "node::test_attention_3d_scaled_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
+        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 4, 24]}",
         "status": "failing"
       },
       "kind": "node",
@@ -1041,7 +1041,7 @@
     },
     "node::test_attention_3d_softcap_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
+        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 4, 24]}",
         "status": "failing"
       },
       "kind": "node",
@@ -1059,7 +1059,7 @@
     },
     "node::test_attention_3d_transpose_verification_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
+        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [1, 2, 12]}",
         "status": "failing"
       },
       "kind": "node",
@@ -1077,7 +1077,7 @@
     },
     "node::test_attention_3d_with_past_and_present_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=['present_key', 'present_value'] ONNX=['Y', 'present_key', 'present_value']",
+        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"UNKNOWN\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 4, 24]}",
         "status": "failing"
       },
       "kind": "node",
@@ -1104,7 +1104,7 @@
     },
     "node::test_attention_3d_with_past_and_present_qk_matmul_bias_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=['present_key', 'present_value', 'qk_matmul_output'] ONNX=['Y', 'present_key', 'present_value', 'qk_matmul_output']",
+        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"UNKNOWN\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 4, 24]}",
         "status": "failing"
       },
       "kind": "node",
@@ -1113,7 +1113,7 @@
     },
     "node::test_attention_3d_with_past_and_present_qk_matmul_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=['present_key', 'present_value'] ONNX=['Y', 'present_key', 'present_value', 'qk_matmul_output']",
+        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"UNKNOWN\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 4, 24]}",
         "status": "failing"
       },
       "kind": "node",
@@ -1131,7 +1131,7 @@
     },
     "node::test_attention_3d_with_past_and_present_qk_matmul_softcap_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=['present_key', 'present_value', 'qk_matmul_output'] ONNX=['Y', 'present_key', 'present_value', 'qk_matmul_output']",
+        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 4, 24]}",
         "status": "failing"
       },
       "kind": "node",
@@ -1149,7 +1149,7 @@
     },
     "node::test_attention_3d_with_past_and_present_qk_matmul_softmax_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=['present_key', 'present_value', 'qk_matmul_output'] ONNX=['Y', 'present_key', 'present_value', 'qk_matmul_output']",
+        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"UNKNOWN\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 4, 24]}",
         "status": "failing"
       },
       "kind": "node",
@@ -1266,7 +1266,7 @@
     },
     "node::test_attention_4d_attn_mask_bool_4d_expanded": {
       "expected": {
-        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"UNKNOWN\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 3, 4, 8]}",
+        "c_vs_onnx": "CalledProcessError: returned non-zero exit status 3",
         "status": "failing"
       },
       "kind": "node",
@@ -1275,7 +1275,7 @@
     },
     "node::test_attention_4d_attn_mask_bool_expanded": {
       "expected": {
-        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"UNKNOWN\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 3, 4, 8]}",
+        "c_vs_onnx": "CalledProcessError: returned non-zero exit status 3",
         "status": "failing"
       },
       "kind": "node",
@@ -1374,7 +1374,7 @@
     },
     "node::test_attention_4d_diff_heads_sizes_expanded": {
       "expected": {
-        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"UNKNOWN\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 3, 4, 10]}",
+        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 3, 4, 10]}",
         "status": "failing"
       },
       "kind": "node",
@@ -1392,7 +1392,7 @@
     },
     "node::test_attention_4d_diff_heads_sizes_scaled_expanded": {
       "expected": {
-        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"UNKNOWN\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 3, 4, 10]}",
+        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 3, 4, 10]}",
         "status": "failing"
       },
       "kind": "node",
@@ -1473,7 +1473,7 @@
     },
     "node::test_attention_4d_expanded": {
       "expected": {
-        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"UNKNOWN\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 3, 4, 8]}",
+        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 3, 4, 8]}",
         "status": "failing"
       },
       "kind": "node",
@@ -1491,7 +1491,7 @@
     },
     "node::test_attention_4d_fp16_expanded": {
       "expected": {
-        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"UNKNOWN\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT16\", \"kind\": \"tensor\", \"shape\": [2, 3, 4, 8]}",
+        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"FLOAT16\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT16\", \"kind\": \"tensor\", \"shape\": [2, 3, 4, 8]}",
         "status": "failing"
       },
       "kind": "node",
@@ -1545,7 +1545,7 @@
     },
     "node::test_attention_4d_gqa_expanded": {
       "expected": {
-        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"UNKNOWN\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 9, 4, 8]}",
+        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 9, 4, 8]}",
         "status": "failing"
       },
       "kind": "node",
@@ -1563,7 +1563,7 @@
     },
     "node::test_attention_4d_gqa_scaled_expanded": {
       "expected": {
-        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"UNKNOWN\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 9, 4, 8]}",
+        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 9, 4, 8]}",
         "status": "failing"
       },
       "kind": "node",
@@ -1635,7 +1635,7 @@
     },
     "node::test_attention_4d_scaled_expanded": {
       "expected": {
-        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"UNKNOWN\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 3, 4, 8]}",
+        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 3, 4, 8]}",
         "status": "failing"
       },
       "kind": "node",
@@ -4011,7 +4011,7 @@
     },
     "node::test_center_crop_pad_crop_and_pad_expanded": {
       "expected": {
-        "c_vs_onnx": "output 'y' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [10, 10, 3]}",
+        "c_vs_onnx": "output 'y' mismatch: OTSL={\"elem_type\": \"UNKNOWN\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [10, 10, 3]}",
         "status": "failing"
       },
       "kind": "node",
@@ -4056,7 +4056,7 @@
     },
     "node::test_center_crop_pad_crop_expanded": {
       "expected": {
-        "c_vs_onnx": "output 'y' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [10, 7, 3]}",
+        "c_vs_onnx": "output 'y' mismatch: OTSL={\"elem_type\": \"UNKNOWN\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [10, 7, 3]}",
         "status": "failing"
       },
       "kind": "node",
@@ -4092,7 +4092,7 @@
     },
     "node::test_center_crop_pad_pad_expanded": {
       "expected": {
-        "c_vs_onnx": "output 'y' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [20, 10, 3]}",
+        "c_vs_onnx": "output 'y' mismatch: OTSL={\"elem_type\": \"UNKNOWN\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [20, 10, 3]}",
         "status": "failing"
       },
       "kind": "node",
@@ -6324,7 +6324,7 @@
     },
     "node::test_group_normalization_epsilon_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
+        "c_vs_onnx": "output 'y' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [3, 4, 2, 2]}",
         "status": "failing"
       },
       "kind": "node",
@@ -6342,7 +6342,7 @@
     },
     "node::test_group_normalization_example_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
+        "c_vs_onnx": "output 'y' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [3, 4, 2, 2]}",
         "status": "failing"
       },
       "kind": "node",
@@ -6855,7 +6855,7 @@
     },
     "node::test_layer_normalization_2d_axis0_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['InvStdDev', 'Mean', 'Y']",
+        "c_vs_onnx": "output 'InvStdDev' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [1, 1]}",
         "status": "failing"
       },
       "kind": "node",
@@ -6864,7 +6864,7 @@
     },
     "node::test_layer_normalization_2d_axis0_expanded_ver18": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['InvStdDev', 'Mean', 'Y']",
+        "c_vs_onnx": "output 'InvStdDev' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [1, 1]}",
         "status": "failing"
       },
       "kind": "node",
@@ -6882,7 +6882,7 @@
     },
     "node::test_layer_normalization_2d_axis1_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['InvStdDev', 'Mean', 'Y']",
+        "c_vs_onnx": "output 'InvStdDev' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [3, 1]}",
         "status": "failing"
       },
       "kind": "node",
@@ -6891,7 +6891,7 @@
     },
     "node::test_layer_normalization_2d_axis1_expanded_ver18": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['InvStdDev', 'Mean', 'Y']",
+        "c_vs_onnx": "output 'InvStdDev' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [3, 1]}",
         "status": "failing"
       },
       "kind": "node",
@@ -6909,7 +6909,7 @@
     },
     "node::test_layer_normalization_2d_axis_negative_1_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['InvStdDev', 'Mean', 'Y']",
+        "c_vs_onnx": "output 'InvStdDev' mismatch: OTSL={\"elem_type\": \"UNKNOWN\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [3, 1]}",
         "status": "failing"
       },
       "kind": "node",
@@ -6918,7 +6918,7 @@
     },
     "node::test_layer_normalization_2d_axis_negative_1_expanded_ver18": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['InvStdDev', 'Mean', 'Y']",
+        "c_vs_onnx": "output 'InvStdDev' mismatch: OTSL={\"elem_type\": \"UNKNOWN\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [3, 1]}",
         "status": "failing"
       },
       "kind": "node",
@@ -6936,7 +6936,7 @@
     },
     "node::test_layer_normalization_2d_axis_negative_2_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['InvStdDev', 'Mean', 'Y']",
+        "c_vs_onnx": "output 'InvStdDev' mismatch: OTSL={\"elem_type\": \"UNKNOWN\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [1, 1]}",
         "status": "failing"
       },
       "kind": "node",
@@ -6945,7 +6945,7 @@
     },
     "node::test_layer_normalization_2d_axis_negative_2_expanded_ver18": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['InvStdDev', 'Mean', 'Y']",
+        "c_vs_onnx": "output 'InvStdDev' mismatch: OTSL={\"elem_type\": \"UNKNOWN\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [1, 1]}",
         "status": "failing"
       },
       "kind": "node",
@@ -6963,7 +6963,7 @@
     },
     "node::test_layer_normalization_3d_axis0_epsilon_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['InvStdDev', 'Mean', 'Y']",
+        "c_vs_onnx": "output 'InvStdDev' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [1, 1, 1]}",
         "status": "failing"
       },
       "kind": "node",
@@ -6972,7 +6972,7 @@
     },
     "node::test_layer_normalization_3d_axis0_epsilon_expanded_ver18": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['InvStdDev', 'Mean', 'Y']",
+        "c_vs_onnx": "output 'InvStdDev' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [1, 1, 1]}",
         "status": "failing"
       },
       "kind": "node",
@@ -6990,7 +6990,7 @@
     },
     "node::test_layer_normalization_3d_axis1_epsilon_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['InvStdDev', 'Mean', 'Y']",
+        "c_vs_onnx": "output 'InvStdDev' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 1, 1]}",
         "status": "failing"
       },
       "kind": "node",
@@ -6999,7 +6999,7 @@
     },
     "node::test_layer_normalization_3d_axis1_epsilon_expanded_ver18": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['InvStdDev', 'Mean', 'Y']",
+        "c_vs_onnx": "output 'InvStdDev' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 1, 1]}",
         "status": "failing"
       },
       "kind": "node",
@@ -7017,7 +7017,7 @@
     },
     "node::test_layer_normalization_3d_axis2_epsilon_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['InvStdDev', 'Mean', 'Y']",
+        "c_vs_onnx": "output 'InvStdDev' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 3, 1]}",
         "status": "failing"
       },
       "kind": "node",
@@ -7026,7 +7026,7 @@
     },
     "node::test_layer_normalization_3d_axis2_epsilon_expanded_ver18": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['InvStdDev', 'Mean', 'Y']",
+        "c_vs_onnx": "output 'InvStdDev' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 3, 1]}",
         "status": "failing"
       },
       "kind": "node",
@@ -7044,7 +7044,7 @@
     },
     "node::test_layer_normalization_3d_axis_negative_1_epsilon_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['InvStdDev', 'Mean', 'Y']",
+        "c_vs_onnx": "output 'InvStdDev' mismatch: OTSL={\"elem_type\": \"UNKNOWN\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 3, 1]}",
         "status": "failing"
       },
       "kind": "node",
@@ -7053,7 +7053,7 @@
     },
     "node::test_layer_normalization_3d_axis_negative_1_epsilon_expanded_ver18": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['InvStdDev', 'Mean', 'Y']",
+        "c_vs_onnx": "output 'InvStdDev' mismatch: OTSL={\"elem_type\": \"UNKNOWN\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 3, 1]}",
         "status": "failing"
       },
       "kind": "node",
@@ -7071,7 +7071,7 @@
     },
     "node::test_layer_normalization_3d_axis_negative_2_epsilon_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['InvStdDev', 'Mean', 'Y']",
+        "c_vs_onnx": "output 'InvStdDev' mismatch: OTSL={\"elem_type\": \"UNKNOWN\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 1, 1]}",
         "status": "failing"
       },
       "kind": "node",
@@ -7080,7 +7080,7 @@
     },
     "node::test_layer_normalization_3d_axis_negative_2_epsilon_expanded_ver18": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['InvStdDev', 'Mean', 'Y']",
+        "c_vs_onnx": "output 'InvStdDev' mismatch: OTSL={\"elem_type\": \"UNKNOWN\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 1, 1]}",
         "status": "failing"
       },
       "kind": "node",
@@ -7098,7 +7098,7 @@
     },
     "node::test_layer_normalization_3d_axis_negative_3_epsilon_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['InvStdDev', 'Mean', 'Y']",
+        "c_vs_onnx": "output 'InvStdDev' mismatch: OTSL={\"elem_type\": \"UNKNOWN\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [1, 1, 1]}",
         "status": "failing"
       },
       "kind": "node",
@@ -7107,7 +7107,7 @@
     },
     "node::test_layer_normalization_3d_axis_negative_3_epsilon_expanded_ver18": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['InvStdDev', 'Mean', 'Y']",
+        "c_vs_onnx": "output 'InvStdDev' mismatch: OTSL={\"elem_type\": \"UNKNOWN\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [1, 1, 1]}",
         "status": "failing"
       },
       "kind": "node",
@@ -7125,7 +7125,7 @@
     },
     "node::test_layer_normalization_4d_axis0_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['InvStdDev', 'Mean', 'Y']",
+        "c_vs_onnx": "output 'InvStdDev' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [1, 1, 1, 1]}",
         "status": "failing"
       },
       "kind": "node",
@@ -7134,7 +7134,7 @@
     },
     "node::test_layer_normalization_4d_axis0_expanded_ver18": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['InvStdDev', 'Mean', 'Y']",
+        "c_vs_onnx": "output 'InvStdDev' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [1, 1, 1, 1]}",
         "status": "failing"
       },
       "kind": "node",
@@ -7152,7 +7152,7 @@
     },
     "node::test_layer_normalization_4d_axis1_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['InvStdDev', 'Mean', 'Y']",
+        "c_vs_onnx": "output 'InvStdDev' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 1, 1, 1]}",
         "status": "failing"
       },
       "kind": "node",
@@ -7161,7 +7161,7 @@
     },
     "node::test_layer_normalization_4d_axis1_expanded_ver18": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['InvStdDev', 'Mean', 'Y']",
+        "c_vs_onnx": "output 'InvStdDev' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 1, 1, 1]}",
         "status": "failing"
       },
       "kind": "node",
@@ -7179,7 +7179,7 @@
     },
     "node::test_layer_normalization_4d_axis2_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['InvStdDev', 'Mean', 'Y']",
+        "c_vs_onnx": "output 'InvStdDev' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 3, 1, 1]}",
         "status": "failing"
       },
       "kind": "node",
@@ -7188,7 +7188,7 @@
     },
     "node::test_layer_normalization_4d_axis2_expanded_ver18": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['InvStdDev', 'Mean', 'Y']",
+        "c_vs_onnx": "output 'InvStdDev' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 3, 1, 1]}",
         "status": "failing"
       },
       "kind": "node",
@@ -7206,7 +7206,7 @@
     },
     "node::test_layer_normalization_4d_axis3_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['InvStdDev', 'Mean', 'Y']",
+        "c_vs_onnx": "output 'InvStdDev' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 3, 4, 1]}",
         "status": "failing"
       },
       "kind": "node",
@@ -7215,7 +7215,7 @@
     },
     "node::test_layer_normalization_4d_axis3_expanded_ver18": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['InvStdDev', 'Mean', 'Y']",
+        "c_vs_onnx": "output 'InvStdDev' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 3, 4, 1]}",
         "status": "failing"
       },
       "kind": "node",
@@ -7233,7 +7233,7 @@
     },
     "node::test_layer_normalization_4d_axis_negative_1_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['InvStdDev', 'Mean', 'Y']",
+        "c_vs_onnx": "output 'InvStdDev' mismatch: OTSL={\"elem_type\": \"UNKNOWN\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 3, 4, 1]}",
         "status": "failing"
       },
       "kind": "node",
@@ -7242,7 +7242,7 @@
     },
     "node::test_layer_normalization_4d_axis_negative_1_expanded_ver18": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['InvStdDev', 'Mean', 'Y']",
+        "c_vs_onnx": "output 'InvStdDev' mismatch: OTSL={\"elem_type\": \"UNKNOWN\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 3, 4, 1]}",
         "status": "failing"
       },
       "kind": "node",
@@ -7260,7 +7260,7 @@
     },
     "node::test_layer_normalization_4d_axis_negative_2_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['InvStdDev', 'Mean', 'Y']",
+        "c_vs_onnx": "output 'InvStdDev' mismatch: OTSL={\"elem_type\": \"UNKNOWN\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 3, 1, 1]}",
         "status": "failing"
       },
       "kind": "node",
@@ -7269,7 +7269,7 @@
     },
     "node::test_layer_normalization_4d_axis_negative_2_expanded_ver18": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['InvStdDev', 'Mean', 'Y']",
+        "c_vs_onnx": "output 'InvStdDev' mismatch: OTSL={\"elem_type\": \"UNKNOWN\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 3, 1, 1]}",
         "status": "failing"
       },
       "kind": "node",
@@ -7287,7 +7287,7 @@
     },
     "node::test_layer_normalization_4d_axis_negative_3_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['InvStdDev', 'Mean', 'Y']",
+        "c_vs_onnx": "output 'InvStdDev' mismatch: OTSL={\"elem_type\": \"UNKNOWN\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 1, 1, 1]}",
         "status": "failing"
       },
       "kind": "node",
@@ -7296,7 +7296,7 @@
     },
     "node::test_layer_normalization_4d_axis_negative_3_expanded_ver18": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['InvStdDev', 'Mean', 'Y']",
+        "c_vs_onnx": "output 'InvStdDev' mismatch: OTSL={\"elem_type\": \"UNKNOWN\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 1, 1, 1]}",
         "status": "failing"
       },
       "kind": "node",
@@ -7314,7 +7314,7 @@
     },
     "node::test_layer_normalization_4d_axis_negative_4_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['InvStdDev', 'Mean', 'Y']",
+        "c_vs_onnx": "output 'InvStdDev' mismatch: OTSL={\"elem_type\": \"UNKNOWN\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [1, 1, 1, 1]}",
         "status": "failing"
       },
       "kind": "node",
@@ -7323,7 +7323,7 @@
     },
     "node::test_layer_normalization_4d_axis_negative_4_expanded_ver18": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['InvStdDev', 'Mean', 'Y']",
+        "c_vs_onnx": "output 'InvStdDev' mismatch: OTSL={\"elem_type\": \"UNKNOWN\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [1, 1, 1, 1]}",
         "status": "failing"
       },
       "kind": "node",
@@ -7341,7 +7341,7 @@
     },
     "node::test_layer_normalization_default_axis_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['InvStdDev', 'Mean', 'Y']",
+        "c_vs_onnx": "output 'InvStdDev' mismatch: OTSL={\"elem_type\": \"UNKNOWN\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 3, 4, 1]}",
         "status": "failing"
       },
       "kind": "node",
@@ -7350,7 +7350,7 @@
     },
     "node::test_layer_normalization_default_axis_expanded_ver18": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['InvStdDev', 'Mean', 'Y']",
+        "c_vs_onnx": "output 'InvStdDev' mismatch: OTSL={\"elem_type\": \"UNKNOWN\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 3, 4, 1]}",
         "status": "failing"
       },
       "kind": "node",
@@ -11112,8 +11112,8 @@
     },
     "node::test_reshape_allowzero_reordered": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['reshaped']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_reshape_allowzero_reordered",
@@ -11121,8 +11121,8 @@
     },
     "node::test_reshape_extended_dims": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['reshaped']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_reshape_extended_dims",
@@ -11130,8 +11130,8 @@
     },
     "node::test_reshape_negative_dim": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['reshaped']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_reshape_negative_dim",
@@ -11139,8 +11139,8 @@
     },
     "node::test_reshape_negative_extended_dims": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['reshaped']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_reshape_negative_extended_dims",
@@ -11148,8 +11148,8 @@
     },
     "node::test_reshape_one_dim": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['reshaped']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_reshape_one_dim",
@@ -11157,8 +11157,8 @@
     },
     "node::test_reshape_reduced_dims": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['reshaped']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_reshape_reduced_dims",
@@ -11166,8 +11166,8 @@
     },
     "node::test_reshape_reordered_all_dims": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['reshaped']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_reshape_reordered_all_dims",
@@ -11175,8 +11175,8 @@
     },
     "node::test_reshape_reordered_last_dims": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['reshaped']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_reshape_reordered_last_dims",
@@ -11184,8 +11184,8 @@
     },
     "node::test_reshape_zero_and_negative_dim": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['reshaped']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_reshape_zero_and_negative_dim",
@@ -11193,8 +11193,8 @@
     },
     "node::test_reshape_zero_dim": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['reshaped']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_reshape_zero_dim",
@@ -11967,7 +11967,7 @@
     },
     "node::test_rotary_embedding_3d_input_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['output']",
+        "c_vs_onnx": "CalledProcessError: returned non-zero exit status 3",
         "status": "failing"
       },
       "kind": "node",
@@ -11976,7 +11976,7 @@
     },
     "node::test_rotary_embedding_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['output']",
+        "c_vs_onnx": "CalledProcessError: returned non-zero exit status 3",
         "status": "failing"
       },
       "kind": "node",
@@ -11994,7 +11994,7 @@
     },
     "node::test_rotary_embedding_interleaved_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['output']",
+        "c_vs_onnx": "CalledProcessError: returned non-zero exit status 3",
         "status": "failing"
       },
       "kind": "node",
@@ -12012,7 +12012,7 @@
     },
     "node::test_rotary_embedding_no_position_ids_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['output']",
+        "c_vs_onnx": "output 'output' mismatch: OTSL={\"elem_type\": \"UNKNOWN\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 4, 3, 8]}",
         "status": "failing"
       },
       "kind": "node",
@@ -12030,7 +12030,7 @@
     },
     "node::test_rotary_embedding_no_position_ids_interleaved_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['output']",
+        "c_vs_onnx": "output 'output' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 4, 3, 8]}",
         "status": "failing"
       },
       "kind": "node",
@@ -12048,7 +12048,7 @@
     },
     "node::test_rotary_embedding_no_position_ids_rotary_dim_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['output']",
+        "c_vs_onnx": "output 'output' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 4, 3, 8]}",
         "status": "failing"
       },
       "kind": "node",
@@ -12066,7 +12066,7 @@
     },
     "node::test_rotary_embedding_with_interleaved_rotary_dim_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['output']",
+        "c_vs_onnx": "output 'output' mismatch: OTSL={\"elem_type\": \"UNKNOWN\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 4, 3, 8]}",
         "status": "failing"
       },
       "kind": "node",
@@ -12084,7 +12084,7 @@
     },
     "node::test_rotary_embedding_with_rotary_dim_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['output']",
+        "c_vs_onnx": "output 'output' mismatch: OTSL={\"elem_type\": \"UNKNOWN\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 4, 3, 8]}",
         "status": "failing"
       },
       "kind": "node",
@@ -12246,7 +12246,7 @@
     },
     "node::test_sce_NCd1_mean_weight_negative_ii_expanded": {
       "expected": {
-        "c_vs_onnx": "output 'z' mismatch: OTSL={\"elem_type\": \"UNDEFINED\", \"kind\": \"tensor\", \"shape\": []} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": []}",
+        "c_vs_onnx": "output 'z' mismatch: OTSL={\"elem_type\": \"UNKNOWN\", \"kind\": \"tensor\", \"shape\": []} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": []}",
         "status": "failing"
       },
       "kind": "node",
@@ -12264,7 +12264,7 @@
     },
     "node::test_sce_NCd1_mean_weight_negative_ii_log_prob_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=['z'] ONNX=['log_prob', 'z']",
+        "c_vs_onnx": "output 'log_prob' mismatch: OTSL={\"elem_type\": \"UNKNOWN\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [3, 5, 6]}",
         "status": "failing"
       },
       "kind": "node",
@@ -12282,8 +12282,8 @@
     },
     "node::test_sce_NCd1d2d3_none_no_weight_negative_ii_expanded": {
       "expected": {
-        "c_vs_onnx": "output 'z' mismatch: OTSL={\"elem_type\": \"UNDEFINED\", \"kind\": \"tensor\", \"shape\": [3, 6, 6, 5]} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [3, 6, 6, 5]}",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_sce_NCd1d2d3_none_no_weight_negative_ii_expanded",
@@ -12300,7 +12300,7 @@
     },
     "node::test_sce_NCd1d2d3_none_no_weight_negative_ii_log_prob_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=['z'] ONNX=['log_prob', 'z']",
+        "c_vs_onnx": "output 'log_prob' mismatch: OTSL={\"elem_type\": \"UNKNOWN\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [3, 5, 6, 6, 5]}",
         "status": "failing"
       },
       "kind": "node",
@@ -12318,7 +12318,7 @@
     },
     "node::test_sce_NCd1d2d3_sum_weight_high_ii_expanded": {
       "expected": {
-        "c_vs_onnx": "output 'z' mismatch: OTSL={\"elem_type\": \"UNDEFINED\", \"kind\": \"tensor\", \"shape\": []} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": []}",
+        "c_vs_onnx": "output 'z' mismatch: OTSL={\"elem_type\": \"UNKNOWN\", \"kind\": \"tensor\", \"shape\": []} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": []}",
         "status": "failing"
       },
       "kind": "node",
@@ -12336,7 +12336,7 @@
     },
     "node::test_sce_NCd1d2d3_sum_weight_high_ii_log_prob_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=['z'] ONNX=['log_prob', 'z']",
+        "c_vs_onnx": "output 'log_prob' mismatch: OTSL={\"elem_type\": \"UNKNOWN\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [3, 5]}",
         "status": "failing"
       },
       "kind": "node",
@@ -12354,7 +12354,7 @@
     },
     "node::test_sce_NCd1d2d3d4d5_mean_weight_expanded": {
       "expected": {
-        "c_vs_onnx": "output 'z' mismatch: OTSL={\"elem_type\": \"UNDEFINED\", \"kind\": \"tensor\", \"shape\": []} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": []}",
+        "c_vs_onnx": "output 'z' mismatch: OTSL={\"elem_type\": \"UNKNOWN\", \"kind\": \"tensor\", \"shape\": []} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": []}",
         "status": "failing"
       },
       "kind": "node",
@@ -12372,7 +12372,7 @@
     },
     "node::test_sce_NCd1d2d3d4d5_mean_weight_log_prob_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=['z'] ONNX=['log_prob', 'z']",
+        "c_vs_onnx": "output 'log_prob' mismatch: OTSL={\"elem_type\": \"UNKNOWN\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [3, 5, 6, 6, 5, 3, 4]}",
         "status": "failing"
       },
       "kind": "node",
@@ -12390,8 +12390,8 @@
     },
     "node::test_sce_NCd1d2d3d4d5_none_no_weight_expanded": {
       "expected": {
-        "c_vs_onnx": "output 'z' mismatch: OTSL={\"elem_type\": \"UNDEFINED\", \"kind\": \"tensor\", \"shape\": [3, 6, 6, 5, 3, 4]} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [3, 6, 6, 5, 3, 4]}",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_sce_NCd1d2d3d4d5_none_no_weight_expanded",
@@ -12408,7 +12408,7 @@
     },
     "node::test_sce_NCd1d2d3d4d5_none_no_weight_log_prob_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=['z'] ONNX=['log_prob', 'z']",
+        "c_vs_onnx": "output 'log_prob' mismatch: OTSL={\"elem_type\": \"UNKNOWN\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [3, 5, 6, 6, 5, 3, 4]}",
         "status": "failing"
       },
       "kind": "node",
@@ -12435,8 +12435,8 @@
     },
     "node::test_sce_mean_3d_expanded": {
       "expected": {
-        "c_vs_onnx": "output 'z' mismatch: OTSL={\"elem_type\": \"UNDEFINED\", \"kind\": \"tensor\", \"shape\": []} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": []}",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_sce_mean_3d_expanded",
@@ -12453,7 +12453,7 @@
     },
     "node::test_sce_mean_3d_log_prob_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=['z'] ONNX=['log_prob', 'z']",
+        "c_vs_onnx": "output 'log_prob' mismatch: OTSL={\"elem_type\": \"UNKNOWN\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [3, 5, 2]}",
         "status": "failing"
       },
       "kind": "node",
@@ -12462,8 +12462,8 @@
     },
     "node::test_sce_mean_expanded": {
       "expected": {
-        "c_vs_onnx": "output 'z' mismatch: OTSL={\"elem_type\": \"UNDEFINED\", \"kind\": \"tensor\", \"shape\": []} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": []}",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_sce_mean_expanded",
@@ -12480,7 +12480,7 @@
     },
     "node::test_sce_mean_log_prob_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=['z'] ONNX=['log_prob', 'z']",
+        "c_vs_onnx": "output 'log_prob' mismatch: OTSL={\"elem_type\": \"UNKNOWN\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [3, 5]}",
         "status": "failing"
       },
       "kind": "node",
@@ -12507,8 +12507,8 @@
     },
     "node::test_sce_mean_no_weight_ii_3d_expanded": {
       "expected": {
-        "c_vs_onnx": "output 'z' mismatch: OTSL={\"elem_type\": \"UNDEFINED\", \"kind\": \"tensor\", \"shape\": []} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": []}",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_sce_mean_no_weight_ii_3d_expanded",
@@ -12525,7 +12525,7 @@
     },
     "node::test_sce_mean_no_weight_ii_3d_log_prob_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=['z'] ONNX=['log_prob', 'z']",
+        "c_vs_onnx": "output 'log_prob' mismatch: OTSL={\"elem_type\": \"UNKNOWN\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [3, 5, 2]}",
         "status": "failing"
       },
       "kind": "node",
@@ -12543,8 +12543,8 @@
     },
     "node::test_sce_mean_no_weight_ii_4d_expanded": {
       "expected": {
-        "c_vs_onnx": "output 'z' mismatch: OTSL={\"elem_type\": \"UNDEFINED\", \"kind\": \"tensor\", \"shape\": []} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": []}",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_sce_mean_no_weight_ii_4d_expanded",
@@ -12561,7 +12561,7 @@
     },
     "node::test_sce_mean_no_weight_ii_4d_log_prob_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=['z'] ONNX=['log_prob', 'z']",
+        "c_vs_onnx": "output 'log_prob' mismatch: OTSL={\"elem_type\": \"UNKNOWN\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [3, 5, 2, 7]}",
         "status": "failing"
       },
       "kind": "node",
@@ -12570,8 +12570,8 @@
     },
     "node::test_sce_mean_no_weight_ii_expanded": {
       "expected": {
-        "c_vs_onnx": "output 'z' mismatch: OTSL={\"elem_type\": \"UNDEFINED\", \"kind\": \"tensor\", \"shape\": []} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": []}",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_sce_mean_no_weight_ii_expanded",
@@ -12588,7 +12588,7 @@
     },
     "node::test_sce_mean_no_weight_ii_log_prob_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=['z'] ONNX=['log_prob', 'z']",
+        "c_vs_onnx": "output 'log_prob' mismatch: OTSL={\"elem_type\": \"UNKNOWN\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [3, 5]}",
         "status": "failing"
       },
       "kind": "node",
@@ -12606,7 +12606,7 @@
     },
     "node::test_sce_mean_weight_expanded": {
       "expected": {
-        "c_vs_onnx": "output 'z' mismatch: OTSL={\"elem_type\": \"UNDEFINED\", \"kind\": \"tensor\", \"shape\": []} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": []}",
+        "c_vs_onnx": "output 'z' mismatch: OTSL={\"elem_type\": \"UNKNOWN\", \"kind\": \"tensor\", \"shape\": []} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": []}",
         "status": "failing"
       },
       "kind": "node",
@@ -12633,7 +12633,7 @@
     },
     "node::test_sce_mean_weight_ii_3d_expanded": {
       "expected": {
-        "c_vs_onnx": "output 'z' mismatch: OTSL={\"elem_type\": \"UNDEFINED\", \"kind\": \"tensor\", \"shape\": []} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": []}",
+        "c_vs_onnx": "output 'z' mismatch: OTSL={\"elem_type\": \"UNKNOWN\", \"kind\": \"tensor\", \"shape\": []} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": []}",
         "status": "failing"
       },
       "kind": "node",
@@ -12651,7 +12651,7 @@
     },
     "node::test_sce_mean_weight_ii_3d_log_prob_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=['z'] ONNX=['log_prob', 'z']",
+        "c_vs_onnx": "output 'log_prob' mismatch: OTSL={\"elem_type\": \"UNKNOWN\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [3, 5, 2]}",
         "status": "failing"
       },
       "kind": "node",
@@ -12669,7 +12669,7 @@
     },
     "node::test_sce_mean_weight_ii_4d_expanded": {
       "expected": {
-        "c_vs_onnx": "output 'z' mismatch: OTSL={\"elem_type\": \"UNDEFINED\", \"kind\": \"tensor\", \"shape\": []} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": []}",
+        "c_vs_onnx": "output 'z' mismatch: OTSL={\"elem_type\": \"UNKNOWN\", \"kind\": \"tensor\", \"shape\": []} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": []}",
         "status": "failing"
       },
       "kind": "node",
@@ -12687,7 +12687,7 @@
     },
     "node::test_sce_mean_weight_ii_4d_log_prob_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=['z'] ONNX=['log_prob', 'z']",
+        "c_vs_onnx": "output 'log_prob' mismatch: OTSL={\"elem_type\": \"UNKNOWN\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [3, 5, 2, 7]}",
         "status": "failing"
       },
       "kind": "node",
@@ -12696,7 +12696,7 @@
     },
     "node::test_sce_mean_weight_ii_expanded": {
       "expected": {
-        "c_vs_onnx": "output 'z' mismatch: OTSL={\"elem_type\": \"UNDEFINED\", \"kind\": \"tensor\", \"shape\": []} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": []}",
+        "c_vs_onnx": "output 'z' mismatch: OTSL={\"elem_type\": \"UNKNOWN\", \"kind\": \"tensor\", \"shape\": []} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": []}",
         "status": "failing"
       },
       "kind": "node",
@@ -12714,7 +12714,7 @@
     },
     "node::test_sce_mean_weight_ii_log_prob_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=['z'] ONNX=['log_prob', 'z']",
+        "c_vs_onnx": "output 'log_prob' mismatch: OTSL={\"elem_type\": \"UNKNOWN\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [3, 5]}",
         "status": "failing"
       },
       "kind": "node",
@@ -12732,7 +12732,7 @@
     },
     "node::test_sce_mean_weight_log_prob_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=['z'] ONNX=['log_prob', 'z']",
+        "c_vs_onnx": "output 'log_prob' mismatch: OTSL={\"elem_type\": \"UNKNOWN\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [3, 5]}",
         "status": "failing"
       },
       "kind": "node",
@@ -12750,8 +12750,8 @@
     },
     "node::test_sce_none_expanded": {
       "expected": {
-        "c_vs_onnx": "output 'z' mismatch: OTSL={\"elem_type\": \"UNDEFINED\", \"kind\": \"tensor\", \"shape\": [3]} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [3]}",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_sce_none_expanded",
@@ -12768,7 +12768,7 @@
     },
     "node::test_sce_none_log_prob_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=['z'] ONNX=['log_prob', 'z']",
+        "c_vs_onnx": "output 'log_prob' mismatch: OTSL={\"elem_type\": \"UNKNOWN\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [3, 5]}",
         "status": "failing"
       },
       "kind": "node",
@@ -12786,7 +12786,7 @@
     },
     "node::test_sce_none_weights_expanded": {
       "expected": {
-        "c_vs_onnx": "output 'z' mismatch: OTSL={\"elem_type\": \"UNDEFINED\", \"kind\": \"tensor\", \"shape\": [3]} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [3]}",
+        "c_vs_onnx": "output 'z' mismatch: OTSL={\"elem_type\": \"UNKNOWN\", \"kind\": \"tensor\", \"shape\": [3]} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [3]}",
         "status": "failing"
       },
       "kind": "node",
@@ -12804,7 +12804,7 @@
     },
     "node::test_sce_none_weights_log_prob_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=['z'] ONNX=['log_prob', 'z']",
+        "c_vs_onnx": "output 'log_prob' mismatch: OTSL={\"elem_type\": \"UNKNOWN\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [3, 5]}",
         "status": "failing"
       },
       "kind": "node",
@@ -12822,8 +12822,8 @@
     },
     "node::test_sce_sum_expanded": {
       "expected": {
-        "c_vs_onnx": "output 'z' mismatch: OTSL={\"elem_type\": \"UNDEFINED\", \"kind\": \"tensor\", \"shape\": []} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": []}",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_sce_sum_expanded",
@@ -12840,7 +12840,7 @@
     },
     "node::test_sce_sum_log_prob_expanded": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=['z'] ONNX=['log_prob', 'z']",
+        "c_vs_onnx": "output 'log_prob' mismatch: OTSL={\"elem_type\": \"UNKNOWN\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [3, 5]}",
         "status": "failing"
       },
       "kind": "node",
@@ -13029,8 +13029,8 @@
     },
     "node::test_shape": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_shape",
@@ -13038,8 +13038,8 @@
     },
     "node::test_shape_clip_end": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_shape_clip_end",
@@ -13047,8 +13047,8 @@
     },
     "node::test_shape_clip_start": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_shape_clip_start",
@@ -13056,8 +13056,8 @@
     },
     "node::test_shape_end_1": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_shape_end_1",
@@ -13065,8 +13065,8 @@
     },
     "node::test_shape_end_negative_1": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_shape_end_negative_1",
@@ -13074,8 +13074,8 @@
     },
     "node::test_shape_example": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_shape_example",
@@ -13083,8 +13083,8 @@
     },
     "node::test_shape_start_1": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_shape_start_1",
@@ -13092,8 +13092,8 @@
     },
     "node::test_shape_start_1_end_2": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_shape_start_1_end_2",
@@ -13101,8 +13101,8 @@
     },
     "node::test_shape_start_1_end_negative_1": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_shape_start_1_end_negative_1",
@@ -13110,8 +13110,8 @@
     },
     "node::test_shape_start_greater_than_end": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_shape_start_greater_than_end",
@@ -13119,8 +13119,8 @@
     },
     "node::test_shape_start_negative_1": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_shape_start_negative_1",
@@ -13254,8 +13254,8 @@
     },
     "node::test_size": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_size",
@@ -13263,8 +13263,8 @@
     },
     "node::test_size_example": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_size_example",
@@ -14325,8 +14325,8 @@
     },
     "node::test_top_k": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['indices', 'values']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_top_k",
@@ -14334,8 +14334,8 @@
     },
     "node::test_top_k_negative_axis": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['indices', 'values']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_top_k_negative_axis",
@@ -14343,8 +14343,8 @@
     },
     "node::test_top_k_same_values": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['indices', 'values']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_top_k_same_values",
@@ -14352,8 +14352,8 @@
     },
     "node::test_top_k_same_values_2d": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['indices', 'values']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_top_k_same_values_2d",
@@ -14361,8 +14361,8 @@
     },
     "node::test_top_k_same_values_largest": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['indices', 'values']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_top_k_same_values_largest",
@@ -14370,8 +14370,8 @@
     },
     "node::test_top_k_smallest": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['indices', 'values']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_top_k_smallest",
@@ -14379,8 +14379,8 @@
     },
     "node::test_top_k_uint64": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['indices', 'values']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_top_k_uint64",
@@ -15477,7 +15477,7 @@
     },
     "pytorch-converted::test_PixelShuffle": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['5']",
+        "c_vs_onnx": "output '5' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [1, 1, 12, 12]}",
         "status": "failing"
       },
       "kind": "pytorch-converted",
@@ -15891,7 +15891,7 @@
     },
     "pytorch-operator::test_operator_repeat_dim_overflow": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['4']",
+        "c_vs_onnx": "output '4' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [1, 2, 3, 8]}",
         "status": "failing"
       },
       "kind": "pytorch-operator",
@@ -15945,8 +15945,8 @@
     },
     "real::test_bvlc_alexnet": {
       "expected": {
-        "c_vs_onnx": "output 'prob_1' mismatch: OTSL={\"elem_type\": \"UNDEFINED\", \"kind\": \"tensor\", \"shape\": [\"?\", 1000]} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [1, 1000]}",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "real",
       "model_name": "bvlc_alexnet",
@@ -15963,8 +15963,8 @@
     },
     "real::test_inception_v1": {
       "expected": {
-        "c_vs_onnx": "output 'prob_1' mismatch: OTSL={\"elem_type\": \"UNDEFINED\", \"kind\": \"tensor\", \"shape\": [\"?\", \"?\"]} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [1, 1000]}",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "real",
       "model_name": "inception_v1",
@@ -15972,7 +15972,7 @@
     },
     "real::test_inception_v2": {
       "expected": {
-        "c_vs_onnx": "output 'prob_1' mismatch: OTSL={\"elem_type\": \"UNDEFINED\", \"kind\": \"tensor\", \"shape\": [\"?\", 1000]} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [1, 1000]}",
+        "c_vs_onnx": "output 'prob_1' mismatch: OTSL={\"elem_type\": \"UNKNOWN\", \"kind\": \"tensor\", \"shape\": [\"?\", 1000]} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [1, 1000]}",
         "status": "failing"
       },
       "kind": "real",
@@ -15981,8 +15981,8 @@
     },
     "real::test_resnet50": {
       "expected": {
-        "c_vs_onnx": "output 'gpu_0/softmax_1' mismatch: OTSL={\"elem_type\": \"UNDEFINED\", \"kind\": \"tensor\", \"shape\": [\"?\", 1000]} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [1, 1000]}",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "real",
       "model_name": "resnet50",
@@ -15990,8 +15990,8 @@
     },
     "real::test_shufflenet": {
       "expected": {
-        "c_vs_onnx": "output 'gpu_0/softmax_1' mismatch: OTSL={\"elem_type\": \"UNDEFINED\", \"kind\": \"tensor\", \"shape\": [\"?\", 1000]} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [1, 1000]}",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "real",
       "model_name": "shufflenet",
@@ -16008,8 +16008,8 @@
     },
     "real::test_vgg19": {
       "expected": {
-        "c_vs_onnx": "output 'prob_1' mismatch: OTSL={\"elem_type\": \"UNDEFINED\", \"kind\": \"tensor\", \"shape\": [\"?\", 1000]} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [1, 1000]}",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "real",
       "model_name": "vgg19",
@@ -16017,8 +16017,8 @@
     },
     "real::test_zfnet512": {
       "expected": {
-        "c_vs_onnx": "output 'gpu_0/softmax_1' mismatch: OTSL={\"elem_type\": \"UNDEFINED\", \"kind\": \"tensor\", \"shape\": [\"?\", 1000]} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [1, 1000]}",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "real",
       "model_name": "zfnet512",

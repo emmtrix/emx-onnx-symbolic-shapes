@@ -278,6 +278,27 @@ def _compile_result_stmt(
                 input_names=type_input_names,
                 output_names=(stmt.target,),
             )
+    if stmt.field == "value":
+        shape_expr = _compile_shape_value_expr(stmt.expr, "expr", 0, let_bindings, attribute_names)
+        if shape_expr is not None:
+            lines, var_name, expr_inputs, _ = shape_expr
+            code_lines = ["    {"]
+            code_lines.extend(f"        {line}" for line in lines)
+            code_lines.extend(
+                [
+                    "        if (!otsl_value_from_expression(value_map, "
+                    f"{_output_var(stmt.target)}, &{var_name})) {{",
+                    "            return 0;",
+                    "        }",
+                    f"        otsl_shape_destroy(&{var_name}, value_map->allocator);",
+                    "    }",
+                ]
+            )
+            return GeneratedStatement(
+                "\n".join(code_lines),
+                input_names=expr_inputs,
+                output_names=(stmt.target,),
+            )
     raise NotImplementedError(f"unsupported result {stmt.target}.{stmt.field}")
 
 
@@ -1761,6 +1782,86 @@ def _compile_shape_value_expr(
                 (*input_names, *starts_inputs, *ends_inputs, *axes_inputs, *steps_inputs)
             )
         )
+        return lines, var_name, all_inputs, next_index
+    if _is_func_call(expr, "resolve_reshape", 3):
+        arg = _compile_shape_value_expr(
+            expr.args[0], prefix, index + 1, let_bindings, attribute_names
+        )
+        if arg is None:
+            return None
+        arg_lines, arg_var, input_names, next_index = arg
+        target = _compile_shape_value_expr(
+            expr.args[1], prefix, next_index, let_bindings, attribute_names
+        )
+        if target is None:
+            return None
+        target_lines, target_var, target_inputs, next_index = target
+        allowzero = _compile_int_arg(
+            expr.args[2], prefix, next_index, 0, let_bindings, attribute_names
+        )
+        if allowzero is None:
+            return None
+        allowzero_lines, allowzero_value, allowzero_inputs, next_index, allowzero_cleanup = allowzero
+        lines = list(arg_lines)
+        lines.extend(target_lines)
+        lines.extend(allowzero_lines)
+        lines.extend(
+            [
+                f"OtslInferredShape {var_name} = {{0}};",
+                "if (!otsl_expression_shape_from_resolve_reshape(",
+                f"    &{var_name}, &{arg_var}, &{target_var},",
+                f"    {allowzero_value}, value_map->allocator)) {{",
+                *(f"    {line}" for line in allowzero_cleanup),
+                f"    otsl_shape_destroy(&{target_var}, value_map->allocator);",
+                f"    otsl_shape_destroy(&{arg_var}, value_map->allocator);",
+                "    return 0;",
+                "}",
+                *allowzero_cleanup,
+                f"otsl_shape_destroy(&{target_var}, value_map->allocator);",
+                f"otsl_shape_destroy(&{arg_var}, value_map->allocator);",
+            ]
+        )
+        all_inputs = tuple(dict.fromkeys((*input_names, *target_inputs, *allowzero_inputs)))
+        return lines, var_name, all_inputs, next_index
+    if _is_func_call(expr, "topk_shape", 3):
+        arg = _compile_shape_value_expr(
+            expr.args[0], prefix, index + 1, let_bindings, attribute_names
+        )
+        if arg is None:
+            return None
+        arg_lines, arg_var, input_names, next_index = arg
+        axis = _compile_int_arg(
+            expr.args[1], prefix, next_index, 0, let_bindings, attribute_names
+        )
+        if axis is None:
+            return None
+        axis_lines, axis_value, axis_inputs, next_index, axis_cleanup = axis
+        k_value = _compile_shape_value_expr(
+            expr.args[2], prefix, next_index, let_bindings, attribute_names
+        )
+        if k_value is None:
+            return None
+        k_lines, k_var, k_inputs, next_index = k_value
+        lines = list(arg_lines)
+        lines.extend(axis_lines)
+        lines.extend(k_lines)
+        lines.extend(
+            [
+                f"OtslInferredShape {var_name} = {{0}};",
+                "if (!otsl_expression_shape_from_topk_shape(",
+                f"    &{var_name}, &{arg_var}, {axis_value}, &{k_var},",
+                "    value_map->allocator)) {",
+                f"    otsl_shape_destroy(&{k_var}, value_map->allocator);",
+                *(f"    {line}" for line in axis_cleanup),
+                f"    otsl_shape_destroy(&{arg_var}, value_map->allocator);",
+                "    return 0;",
+                "}",
+                f"otsl_shape_destroy(&{k_var}, value_map->allocator);",
+                *axis_cleanup,
+                f"otsl_shape_destroy(&{arg_var}, value_map->allocator);",
+            ]
+        )
+        all_inputs = tuple(dict.fromkeys((*input_names, *axis_inputs, *k_inputs)))
         return lines, var_name, all_inputs, next_index
     if (
         _is_func_call(expr, "dft_shape", 3)
