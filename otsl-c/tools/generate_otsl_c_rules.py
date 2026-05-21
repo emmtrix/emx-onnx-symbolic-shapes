@@ -160,7 +160,7 @@ def _compile_let_stmt(
         binding = LetBinding(stmt.name, "shape", var_name)
         code = "\n".join(f"    {line}" for line in lines)
         cleanup = GeneratedStatement(
-            f"    otsl_shape_destroy_contents(&{var_name}, value_map->allocator);",
+            f"    otsl_shape_destroy(&{var_name}, value_map->allocator);",
             input_names=(),
             output_names=(),
         )
@@ -251,7 +251,7 @@ def _compile_result_stmt(
                     f"{_output_var(stmt.target)}, &{var_name})) {{",
                     "            return 0;",
                     "        }",
-                    f"        otsl_shape_destroy_contents(&{var_name}, value_map->allocator);",
+                    f"        otsl_shape_destroy(&{var_name}, value_map->allocator);",
                     "    }",
                 ]
             )
@@ -525,11 +525,11 @@ def _compile_dimension_expr(
                 f"    if (dim_index >= 0 && dim_index < (int64_t){shape_var}.rank &&",
                 f"        !otsl_dimension_copy(&{var_name}, "
                 f"&{shape_var}.dims[dim_index], value_map->allocator)) {{",
-                f"        otsl_shape_destroy_contents(&{shape_var}, value_map->allocator);",
+                f"        otsl_shape_destroy(&{shape_var}, value_map->allocator);",
                 "        return 0;",
                 "    }",
                 "}",
-                f"otsl_shape_destroy_contents(&{shape_var}, value_map->allocator);",
+                f"otsl_shape_destroy(&{shape_var}, value_map->allocator);",
             ]
         )
         return lines, var_name, shape_inputs, next_index
@@ -569,12 +569,12 @@ def _compile_dimension_expr(
                 f"        !otsl_dimension_copy(&{var_name}, "
                 f"&{shape_var}.dims[dim_index], value_map->allocator)) {{",
                 f"        otsl_dimension_destroy_contents(&{idx_var}, value_map->allocator);",
-                f"        otsl_shape_destroy_contents(&{shape_var}, value_map->allocator);",
+                f"        otsl_shape_destroy(&{shape_var}, value_map->allocator);",
                 "        return 0;",
                 "    }",
                 "}",
                 f"otsl_dimension_destroy_contents(&{idx_var}, value_map->allocator);",
-                f"otsl_shape_destroy_contents(&{shape_var}, value_map->allocator);",
+                f"otsl_shape_destroy(&{shape_var}, value_map->allocator);",
             ]
         )
         input_names = tuple(dict.fromkeys((*shape_inputs, *idx_inputs)))
@@ -599,7 +599,7 @@ def _compile_dimension_expr(
                 "} else {",
                 f"    otsl_dimension_set_unknown(&{var_name});",
                 "}",
-                f"otsl_shape_destroy_contents(&{shape_var}, value_map->allocator);",
+                f"otsl_shape_destroy(&{shape_var}, value_map->allocator);",
             ]
         )
         return lines, var_name, shape_inputs, next_index
@@ -678,7 +678,7 @@ def _compile_dimension_expr(
                 "} else {",
                 f"    otsl_dimension_set_unknown(&{var_name});",
                 "}",
-                f"otsl_shape_destroy_contents(&{shape_var}, value_map->allocator);",
+                f"otsl_shape_destroy(&{shape_var}, value_map->allocator);",
             ]
         )
         return lines, var_name, shape_inputs, next_index
@@ -1020,7 +1020,7 @@ def _compile_shape_value_expr(
                 )
             lines.extend(
                 [
-                    f"    otsl_shape_destroy_contents(&{var_name}, value_map->allocator);",
+                    f"    otsl_shape_destroy(&{var_name}, value_map->allocator);",
                     "    return 0;",
                     "}",
                 ]
@@ -1095,10 +1095,10 @@ def _compile_shape_value_expr(
                 "if (!otsl_expression_shape_from_ints_attribute_or_default(",
                 f"    node, {_c_string(expr.args[0].value)}, &{default_var}, "
                 f"&{var_name}, value_map->allocator)) {{",
-                f"    otsl_shape_destroy_contents(&{default_var}, value_map->allocator);",
+                f"    otsl_shape_destroy(&{default_var}, value_map->allocator);",
                 "    return 0;",
                 "}",
-                f"otsl_shape_destroy_contents(&{default_var}, value_map->allocator);",
+                f"otsl_shape_destroy(&{default_var}, value_map->allocator);",
             ]
         )
         return lines, var_name, default_inputs, next_index
@@ -1129,20 +1129,20 @@ def _compile_shape_value_expr(
             f"    if (!otsl_shape_copy_dims(&{var_name}, &{then_var}, "
             "value_map->allocator)) {"
         )
-        lines.append(f"        otsl_shape_destroy_contents(&{then_var}, value_map->allocator);")
+        lines.append(f"        otsl_shape_destroy(&{then_var}, value_map->allocator);")
         lines.append("        return 0;")
         lines.append("    }")
-        lines.append(f"    otsl_shape_destroy_contents(&{then_var}, value_map->allocator);")
+        lines.append(f"    otsl_shape_destroy(&{then_var}, value_map->allocator);")
         lines.append("} else {")
         lines.extend(f"    {line}" for line in else_lines)
         lines.append(
             f"    if (!otsl_shape_copy_dims(&{var_name}, &{else_var}, "
             "value_map->allocator)) {"
         )
-        lines.append(f"        otsl_shape_destroy_contents(&{else_var}, value_map->allocator);")
+        lines.append(f"        otsl_shape_destroy(&{else_var}, value_map->allocator);")
         lines.append("        return 0;")
         lines.append("    }")
-        lines.append(f"    otsl_shape_destroy_contents(&{else_var}, value_map->allocator);")
+        lines.append(f"    otsl_shape_destroy(&{else_var}, value_map->allocator);")
         lines.append("}")
         input_names = tuple(dict.fromkeys((*then_inputs, *else_inputs)))
         return lines, var_name, input_names, next_index
@@ -1228,7 +1228,7 @@ def _compile_shape_value_expr(
                 f"&{value_var}, value_map->allocator)) {{",
                 f"                otsl_dimension_destroy_contents(&{count_var}, value_map->allocator);",
                 f"                otsl_dimension_destroy_contents(&{value_var}, value_map->allocator);",
-                f"                otsl_shape_destroy_contents(&{var_name}, value_map->allocator);",
+                f"                otsl_shape_destroy(&{var_name}, value_map->allocator);",
                 "                return 0;",
                 "            }",
                 "        }",
@@ -1272,12 +1272,12 @@ def _compile_shape_value_expr(
                 f"OtslInferredShape {var_name} = {{0}};",
                 "if (!otsl_expression_shape_from_broadcast("
                 f"&{var_name}, &{left_var}, &{right_var}, value_map->allocator)) {{",
-                f"    otsl_shape_destroy_contents(&{right_var}, value_map->allocator);",
-                f"    otsl_shape_destroy_contents(&{left_var}, value_map->allocator);",
+                f"    otsl_shape_destroy(&{right_var}, value_map->allocator);",
+                f"    otsl_shape_destroy(&{left_var}, value_map->allocator);",
                 "    return 0;",
                 "}",
-                f"otsl_shape_destroy_contents(&{right_var}, value_map->allocator);",
-                f"otsl_shape_destroy_contents(&{left_var}, value_map->allocator);",
+                f"otsl_shape_destroy(&{right_var}, value_map->allocator);",
+                f"otsl_shape_destroy(&{left_var}, value_map->allocator);",
             ]
         )
         input_names = tuple(dict.fromkeys((*left_inputs, *right_inputs)))
@@ -1299,10 +1299,10 @@ def _compile_shape_value_expr(
                 f"OtslInferredShape {var_name} = {{0}};",
                 "if (!otsl_expression_shape_from_global_pool_shape("
                 f"&{var_name}, &{arg_var}, value_map->allocator)) {{",
-                f"    otsl_shape_destroy_contents(&{arg_var}, value_map->allocator);",
+                f"    otsl_shape_destroy(&{arg_var}, value_map->allocator);",
                 "    return 0;",
                 "}",
-                f"otsl_shape_destroy_contents(&{arg_var}, value_map->allocator);",
+                f"otsl_shape_destroy(&{arg_var}, value_map->allocator);",
             ]
         )
         return lines, var_name, input_names, next_index
@@ -1334,12 +1334,12 @@ def _compile_shape_value_expr(
                 f"OtslInferredShape {var_name} = {{0}};",
                 "if (!otsl_expression_shape_from_concat("
                 f"&{var_name}, &{left_var}, &{right_var}, value_map->allocator)) {{",
-                f"    otsl_shape_destroy_contents(&{right_var}, value_map->allocator);",
-                f"    otsl_shape_destroy_contents(&{left_var}, value_map->allocator);",
+                f"    otsl_shape_destroy(&{right_var}, value_map->allocator);",
+                f"    otsl_shape_destroy(&{left_var}, value_map->allocator);",
                 "    return 0;",
                 "}",
-                f"otsl_shape_destroy_contents(&{right_var}, value_map->allocator);",
-                f"otsl_shape_destroy_contents(&{left_var}, value_map->allocator);",
+                f"otsl_shape_destroy(&{right_var}, value_map->allocator);",
+                f"otsl_shape_destroy(&{left_var}, value_map->allocator);",
             ]
         )
         input_names = tuple(dict.fromkeys((*left_inputs, *right_inputs)))
@@ -1373,8 +1373,8 @@ def _compile_shape_value_expr(
                 f"if ({source_var}.has_shape && {perm_var}.has_shape) {{",
                 f"    if (!otsl_shape_prepare_dims(&{var_name}, {perm_var}.rank, "
                 "value_map->allocator)) {",
-                f"        otsl_shape_destroy_contents(&{perm_var}, value_map->allocator);",
-                f"        otsl_shape_destroy_contents(&{source_var}, value_map->allocator);",
+                f"        otsl_shape_destroy(&{perm_var}, value_map->allocator);",
+                f"        otsl_shape_destroy(&{source_var}, value_map->allocator);",
                 "        return 0;",
                 "    }",
                 "    {",
@@ -1385,17 +1385,17 @@ def _compile_shape_value_expr(
                 f"                if (src_index >= 0 && src_index < (int64_t){source_var}.rank &&",
                 f"                    !otsl_dimension_copy(&{var_name}.dims[perm_i], "
                 f"&{source_var}.dims[src_index], value_map->allocator)) {{",
-                f"                    otsl_shape_destroy_contents(&{perm_var}, value_map->allocator);",
-                f"                    otsl_shape_destroy_contents(&{source_var}, value_map->allocator);",
-                f"                    otsl_shape_destroy_contents(&{var_name}, value_map->allocator);",
+                f"                    otsl_shape_destroy(&{perm_var}, value_map->allocator);",
+                f"                    otsl_shape_destroy(&{source_var}, value_map->allocator);",
+                f"                    otsl_shape_destroy(&{var_name}, value_map->allocator);",
                 "                    return 0;",
                 "                }",
                 "            }",
                 "        }",
                 "    }",
                 "}",
-                f"otsl_shape_destroy_contents(&{perm_var}, value_map->allocator);",
-                f"otsl_shape_destroy_contents(&{source_var}, value_map->allocator);",
+                f"otsl_shape_destroy(&{perm_var}, value_map->allocator);",
+                f"otsl_shape_destroy(&{source_var}, value_map->allocator);",
             ]
         )
         input_names = tuple(dict.fromkeys((*source_inputs, *perm_inputs)))
@@ -1432,11 +1432,11 @@ def _compile_shape_value_expr(
                 "!otsl_expression_shape_from_prefix("
                 f"&{var_name}, &{arg_var}, {limit_var}.value, value_map->allocator)) {{",
                 f"    otsl_dimension_destroy_contents(&{limit_var}, value_map->allocator);",
-                f"    otsl_shape_destroy_contents(&{arg_var}, value_map->allocator);",
+                f"    otsl_shape_destroy(&{arg_var}, value_map->allocator);",
                 "    return 0;",
                 "}",
                 f"otsl_dimension_destroy_contents(&{limit_var}, value_map->allocator);",
-                f"otsl_shape_destroy_contents(&{arg_var}, value_map->allocator);",
+                f"otsl_shape_destroy(&{arg_var}, value_map->allocator);",
             ]
         )
         all_inputs = tuple(dict.fromkeys((*input_names, *limit_inputs)))
@@ -1481,7 +1481,7 @@ def _compile_shape_value_expr(
                 f"    if (!otsl_shape_prepare_dims(&{var_name}, "
                 f"{arg_var}.rank - (size_t)start_index, value_map->allocator)) {{",
                 f"        otsl_dimension_destroy_contents(&{start_var}, value_map->allocator);",
-                f"        otsl_shape_destroy_contents(&{arg_var}, value_map->allocator);",
+                f"        otsl_shape_destroy(&{arg_var}, value_map->allocator);",
                 "        return 0;",
                 "    }",
                 "    {",
@@ -1491,15 +1491,15 @@ def _compile_shape_value_expr(
                 f"&{arg_var}.dims[(size_t)start_index + suffix_i], "
                 "value_map->allocator)) {",
                 f"                otsl_dimension_destroy_contents(&{start_var}, value_map->allocator);",
-                f"                otsl_shape_destroy_contents(&{arg_var}, value_map->allocator);",
-                f"                otsl_shape_destroy_contents(&{var_name}, value_map->allocator);",
+                f"                otsl_shape_destroy(&{arg_var}, value_map->allocator);",
+                f"                otsl_shape_destroy(&{var_name}, value_map->allocator);",
                 "                return 0;",
                 "            }",
                 "        }",
                 "    }",
                 "}",
                 f"otsl_dimension_destroy_contents(&{start_var}, value_map->allocator);",
-                f"otsl_shape_destroy_contents(&{arg_var}, value_map->allocator);",
+                f"otsl_shape_destroy(&{arg_var}, value_map->allocator);",
             ]
         )
         all_inputs = tuple(dict.fromkeys((*input_names, *start_inputs)))
@@ -1532,11 +1532,11 @@ def _compile_shape_value_expr(
                 f"    {blocksize_value},",
                 "    value_map->allocator)) {",
                 *(f"    {line}" for line in blocksize_cleanup),
-                f"    otsl_shape_destroy_contents(&{arg_var}, value_map->allocator);",
+                f"    otsl_shape_destroy(&{arg_var}, value_map->allocator);",
                 "    return 0;",
                 "}",
                 *blocksize_cleanup,
-                f"otsl_shape_destroy_contents(&{arg_var}, value_map->allocator);",
+                f"otsl_shape_destroy(&{arg_var}, value_map->allocator);",
             ]
         )
         all_inputs = tuple(dict.fromkeys((*input_names, *blocksize_inputs)))
@@ -1577,11 +1577,11 @@ def _compile_shape_value_expr(
                 f"    {keepdims_value},",
                 "    value_map->allocator)) {",
                 *(f"    {line}" for line in cleanup),
-                f"    otsl_shape_destroy_contents(&{arg_var}, value_map->allocator);",
+                f"    otsl_shape_destroy(&{arg_var}, value_map->allocator);",
                 "    return 0;",
                 "}",
                 *cleanup,
-                f"otsl_shape_destroy_contents(&{arg_var}, value_map->allocator);",
+                f"otsl_shape_destroy(&{arg_var}, value_map->allocator);",
             ]
         )
         all_inputs = tuple(dict.fromkeys((*input_names, *axis_inputs, *keepdims_inputs)))
@@ -1617,11 +1617,11 @@ def _compile_shape_value_expr(
                 f"    {onesided_value},",
                 "    value_map->allocator)) {",
                 *(f"    {line}" for line in cleanup),
-                f"    otsl_shape_destroy_contents(&{arg_var}, value_map->allocator);",
+                f"    otsl_shape_destroy(&{arg_var}, value_map->allocator);",
                 "    return 0;",
                 "}",
                 *cleanup,
-                f"otsl_shape_destroy_contents(&{arg_var}, value_map->allocator);",
+                f"otsl_shape_destroy(&{arg_var}, value_map->allocator);",
             ]
         )
         all_inputs = tuple(dict.fromkeys((*input_names, *axis_inputs, *onesided_inputs)))
@@ -1656,13 +1656,13 @@ def _compile_shape_value_expr(
                 f"    {batch_dims_value},",
                 "    value_map->allocator)) {",
                 *(f"    {line}" for line in batch_dims_cleanup),
-                f"    otsl_shape_destroy_contents(&{indices_var}, value_map->allocator);",
-                f"    otsl_shape_destroy_contents(&{data_var}, value_map->allocator);",
+                f"    otsl_shape_destroy(&{indices_var}, value_map->allocator);",
+                f"    otsl_shape_destroy(&{data_var}, value_map->allocator);",
                 "    return 0;",
                 "}",
                 *batch_dims_cleanup,
-                f"otsl_shape_destroy_contents(&{indices_var}, value_map->allocator);",
-                f"otsl_shape_destroy_contents(&{data_var}, value_map->allocator);",
+                f"otsl_shape_destroy(&{indices_var}, value_map->allocator);",
+                f"otsl_shape_destroy(&{data_var}, value_map->allocator);",
             ]
         )
         input_names = tuple(dict.fromkeys((*data_inputs, *indices_inputs, *batch_dims_inputs)))
@@ -1691,12 +1691,12 @@ def _compile_shape_value_expr(
                 "if (!otsl_expression_shape_from_nll_loss_shape(",
                 f"    &{var_name}, &{input_var}, &{target_var},",
                 f"    node, {_c_string(reduction_attr)}, value_map->allocator)) {{",
-                f"    otsl_shape_destroy_contents(&{target_var}, value_map->allocator);",
-                f"    otsl_shape_destroy_contents(&{input_var}, value_map->allocator);",
+                f"    otsl_shape_destroy(&{target_var}, value_map->allocator);",
+                f"    otsl_shape_destroy(&{input_var}, value_map->allocator);",
                 "    return 0;",
                 "}",
-                f"otsl_shape_destroy_contents(&{target_var}, value_map->allocator);",
-                f"otsl_shape_destroy_contents(&{input_var}, value_map->allocator);",
+                f"otsl_shape_destroy(&{target_var}, value_map->allocator);",
+                f"otsl_shape_destroy(&{input_var}, value_map->allocator);",
             ]
         )
         input_names = tuple(dict.fromkeys((*input_names, *target_inputs)))
@@ -1720,10 +1720,10 @@ def _compile_shape_value_expr(
                 f"    {_c_string(attrs[2])}, {_c_string(attrs[3])},",
                 f"    {_c_string(attrs[4])}, {_c_string(attrs[5])},",
                 "    value_map->allocator)) {",
-                f"    otsl_shape_destroy_contents(&{arg_var}, value_map->allocator);",
+                f"    otsl_shape_destroy(&{arg_var}, value_map->allocator);",
                 "    return 0;",
                 "}",
-                f"otsl_shape_destroy_contents(&{arg_var}, value_map->allocator);",
+                f"otsl_shape_destroy(&{arg_var}, value_map->allocator);",
             ]
         )
         return lines, var_name, input_names, next_index
@@ -1752,12 +1752,12 @@ def _compile_shape_value_expr(
                 f"    {_c_string(attrs[2])}, {_c_string(attrs[3])},",
                 f"    {_c_string(attrs[4])}, {_c_string(attrs[5])},",
                 "    value_map->allocator)) {",
-                f"    otsl_shape_destroy_contents(&{weight_var}, value_map->allocator);",
-                f"    otsl_shape_destroy_contents(&{input_var}, value_map->allocator);",
+                f"    otsl_shape_destroy(&{weight_var}, value_map->allocator);",
+                f"    otsl_shape_destroy(&{input_var}, value_map->allocator);",
                 "    return 0;",
                 "}",
-                f"otsl_shape_destroy_contents(&{weight_var}, value_map->allocator);",
-                f"otsl_shape_destroy_contents(&{input_var}, value_map->allocator);",
+                f"otsl_shape_destroy(&{weight_var}, value_map->allocator);",
+                f"otsl_shape_destroy(&{input_var}, value_map->allocator);",
             ]
         )
         input_names = tuple(dict.fromkeys((*input_names, *weight_inputs)))
@@ -1790,12 +1790,12 @@ def _compile_shape_value_expr(
                 f"    {_c_string(attrs[4])}, {_c_string(attrs[5])},",
                 f"    {_c_string(attrs[6])}, {_c_string(attrs[7])},",
                 "    value_map->allocator)) {",
-                f"    otsl_shape_destroy_contents(&{weight_var}, value_map->allocator);",
-                f"    otsl_shape_destroy_contents(&{input_var}, value_map->allocator);",
+                f"    otsl_shape_destroy(&{weight_var}, value_map->allocator);",
+                f"    otsl_shape_destroy(&{input_var}, value_map->allocator);",
                 "    return 0;",
                 "}",
-                f"otsl_shape_destroy_contents(&{weight_var}, value_map->allocator);",
-                f"otsl_shape_destroy_contents(&{input_var}, value_map->allocator);",
+                f"otsl_shape_destroy(&{weight_var}, value_map->allocator);",
+                f"otsl_shape_destroy(&{input_var}, value_map->allocator);",
             ]
         )
         input_names = tuple(dict.fromkeys((*input_names, *weight_inputs)))
@@ -1818,12 +1818,12 @@ def _compile_shape_value_expr(
                 f"OtslInferredShape {var_name} = {{0}};",
                 "if (!otsl_expression_shape_from_gridsample_shape(",
                 f"    &{var_name}, &{left_var}, &{right_var}, value_map->allocator)) {{",
-                f"    otsl_shape_destroy_contents(&{right_var}, value_map->allocator);",
-                f"    otsl_shape_destroy_contents(&{left_var}, value_map->allocator);",
+                f"    otsl_shape_destroy(&{right_var}, value_map->allocator);",
+                f"    otsl_shape_destroy(&{left_var}, value_map->allocator);",
                 "    return 0;",
                 "}",
-                f"otsl_shape_destroy_contents(&{right_var}, value_map->allocator);",
-                f"otsl_shape_destroy_contents(&{left_var}, value_map->allocator);",
+                f"otsl_shape_destroy(&{right_var}, value_map->allocator);",
+                f"otsl_shape_destroy(&{left_var}, value_map->allocator);",
             ]
         )
         input_names = tuple(dict.fromkeys((*left_inputs, *right_inputs)))
@@ -1866,13 +1866,13 @@ def _compile_shape_value_expr(
                 f"    {height_value}, {width_value},",
                 "    value_map->allocator)) {",
                 *(f"    {line}" for line in cleanup),
-                f"    otsl_shape_destroy_contents(&{rois_var}, value_map->allocator);",
-                f"    otsl_shape_destroy_contents(&{input_var}, value_map->allocator);",
+                f"    otsl_shape_destroy(&{rois_var}, value_map->allocator);",
+                f"    otsl_shape_destroy(&{input_var}, value_map->allocator);",
                 "    return 0;",
                 "}",
                 *cleanup,
-                f"otsl_shape_destroy_contents(&{rois_var}, value_map->allocator);",
-                f"otsl_shape_destroy_contents(&{input_var}, value_map->allocator);",
+                f"otsl_shape_destroy(&{rois_var}, value_map->allocator);",
+                f"otsl_shape_destroy(&{input_var}, value_map->allocator);",
             ]
         )
         input_names = tuple(
@@ -1955,7 +1955,7 @@ def _compile_subshape_expr(
             "(size_t)(end_index - start_index), value_map->allocator)) {",
             f"        otsl_dimension_destroy_contents(&{end_var}, value_map->allocator);",
             f"        otsl_dimension_destroy_contents(&{start_var}, value_map->allocator);",
-            f"        otsl_shape_destroy_contents(&{source_var}, value_map->allocator);",
+            f"        otsl_shape_destroy(&{source_var}, value_map->allocator);",
             "        return 0;",
             "    }",
             "    {",
@@ -1965,8 +1965,8 @@ def _compile_subshape_expr(
             f"&{source_var}.dims[(size_t)start_index + sub_i], value_map->allocator)) {{",
             f"                otsl_dimension_destroy_contents(&{end_var}, value_map->allocator);",
             f"                otsl_dimension_destroy_contents(&{start_var}, value_map->allocator);",
-            f"                otsl_shape_destroy_contents(&{source_var}, value_map->allocator);",
-            f"                otsl_shape_destroy_contents(&{var_name}, value_map->allocator);",
+            f"                otsl_shape_destroy(&{source_var}, value_map->allocator);",
+            f"                otsl_shape_destroy(&{var_name}, value_map->allocator);",
             "                return 0;",
             "            }",
             "        }",
@@ -1974,7 +1974,7 @@ def _compile_subshape_expr(
             "}",
             f"otsl_dimension_destroy_contents(&{end_var}, value_map->allocator);",
             f"otsl_dimension_destroy_contents(&{start_var}, value_map->allocator);",
-            f"otsl_shape_destroy_contents(&{source_var}, value_map->allocator);",
+            f"otsl_shape_destroy(&{source_var}, value_map->allocator);",
         ]
     )
     input_names = tuple(dict.fromkeys((*source_inputs, *start_inputs, *end_inputs)))
@@ -2015,17 +2015,17 @@ def _compile_overlay_expr(
             f"OtslInferredShape {var_name} = {{0}};",
             f"if ({values_var}.has_shape && {base_var}.has_shape && {axes_var}.has_shape) {{",
             f"    if (!otsl_shape_copy_dims(&{var_name}, &{base_var}, value_map->allocator)) {{",
-            f"        otsl_shape_destroy_contents(&{axes_var}, value_map->allocator);",
-            f"        otsl_shape_destroy_contents(&{base_var}, value_map->allocator);",
-            f"        otsl_shape_destroy_contents(&{values_var}, value_map->allocator);",
+            f"        otsl_shape_destroy(&{axes_var}, value_map->allocator);",
+            f"        otsl_shape_destroy(&{base_var}, value_map->allocator);",
+            f"        otsl_shape_destroy(&{values_var}, value_map->allocator);",
             "        return 0;",
             "    }",
             f"    if ({axes_var}.rank == 0) {{",
-            f"        otsl_shape_destroy_contents(&{var_name}, value_map->allocator);",
+            f"        otsl_shape_destroy(&{var_name}, value_map->allocator);",
             f"        if (!otsl_shape_copy_dims(&{var_name}, &{values_var}, value_map->allocator)) {{",
-            f"            otsl_shape_destroy_contents(&{axes_var}, value_map->allocator);",
-            f"            otsl_shape_destroy_contents(&{base_var}, value_map->allocator);",
-            f"            otsl_shape_destroy_contents(&{values_var}, value_map->allocator);",
+            f"            otsl_shape_destroy(&{axes_var}, value_map->allocator);",
+            f"            otsl_shape_destroy(&{base_var}, value_map->allocator);",
+            f"            otsl_shape_destroy(&{values_var}, value_map->allocator);",
             "            return 0;",
             "        }",
             "    } else {",
@@ -2039,10 +2039,10 @@ def _compile_overlay_expr(
             f"                    otsl_dimension_destroy_contents(&{var_name}.dims[axis], value_map->allocator);",
             f"                    if (!otsl_dimension_copy(&{var_name}.dims[axis], "
             f"&{values_var}.dims[overlay_i], value_map->allocator)) {{",
-            f"                        otsl_shape_destroy_contents(&{axes_var}, value_map->allocator);",
-            f"                        otsl_shape_destroy_contents(&{base_var}, value_map->allocator);",
-            f"                        otsl_shape_destroy_contents(&{values_var}, value_map->allocator);",
-            f"                        otsl_shape_destroy_contents(&{var_name}, value_map->allocator);",
+            f"                        otsl_shape_destroy(&{axes_var}, value_map->allocator);",
+            f"                        otsl_shape_destroy(&{base_var}, value_map->allocator);",
+            f"                        otsl_shape_destroy(&{values_var}, value_map->allocator);",
+            f"                        otsl_shape_destroy(&{var_name}, value_map->allocator);",
             "                        return 0;",
             "                    }",
             "                }",
@@ -2050,9 +2050,9 @@ def _compile_overlay_expr(
             "        }",
             "    }",
             "}",
-            f"otsl_shape_destroy_contents(&{axes_var}, value_map->allocator);",
-            f"otsl_shape_destroy_contents(&{base_var}, value_map->allocator);",
-            f"otsl_shape_destroy_contents(&{values_var}, value_map->allocator);",
+            f"otsl_shape_destroy(&{axes_var}, value_map->allocator);",
+            f"otsl_shape_destroy(&{base_var}, value_map->allocator);",
+            f"otsl_shape_destroy(&{values_var}, value_map->allocator);",
         ]
     )
     input_names = tuple(dict.fromkeys((*values_inputs, *base_inputs, *axes_inputs)))

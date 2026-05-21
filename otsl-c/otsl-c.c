@@ -137,6 +137,15 @@ static OtslString otsl_string_copy(OtslString text, OtslAllocator *allocator) {
     return result;
 }
 
+static void otsl_string_destroy(OtslString *string, OtslAllocator *allocator) {
+    if (string != 0 && string->data != 0 && allocator != 0 && allocator->free != 0) {
+        allocator->free(allocator->allocator_data, (void *)string->data);
+    }
+    if (string != 0) {
+        *string = OTSL_STRING_NULL;
+    }
+}
+
 /* Dimension helpers */
 
 static int otsl_dimension_copy(OtslDimension *dst, const OtslDimension *src,
@@ -212,9 +221,8 @@ static void otsl_dimension_set_value(OtslDimension *dim, int64_t value) {
 
 static void otsl_dimension_destroy_contents(OtslDimension *dim,
                                             OtslAllocator *allocator) {
-    if (dim != 0 && dim->kind == OTSL_DIMENSION_PARAM && dim->param.data != 0 &&
-        allocator != 0 && allocator->free != 0) {
-        allocator->free(allocator->allocator_data, (void *)dim->param.data);
+    if (dim != 0 && dim->kind == OTSL_DIMENSION_PARAM) {
+        otsl_string_destroy(&dim->param, allocator);
     }
     if (dim != 0) {
         otsl_dimension_set_unknown(dim);
@@ -252,10 +260,8 @@ static void otsl_shape_destroy_dims(OtslInferredShape *shape, OtslAllocator *all
     }
     if (shape->dims != 0) {
         for (i = 0; i < shape->rank; ++i) {
-            if (shape->dims[i].kind == OTSL_DIMENSION_PARAM &&
-                shape->dims[i].param.data != 0) {
-                allocator->free(allocator->allocator_data,
-                                (void *)shape->dims[i].param.data);
+            if (shape->dims[i].kind == OTSL_DIMENSION_PARAM) {
+                otsl_string_destroy(&shape->dims[i].param, allocator);
             }
         }
         allocator->free(allocator->allocator_data, shape->dims);
@@ -266,13 +272,11 @@ static void otsl_shape_destroy_dims(OtslInferredShape *shape, OtslAllocator *all
     shape->has_shape = 0;
 }
 
-static void otsl_shape_destroy_contents(OtslInferredShape *shape, OtslAllocator *allocator) {
+static void otsl_shape_destroy(OtslInferredShape *shape, OtslAllocator *allocator) {
     if (shape == 0 || allocator == 0 || allocator->free == 0) {
         return;
     }
-    if (shape->name.data != 0) {
-        allocator->free(allocator->allocator_data, (void *)shape->name.data);
-    }
+    otsl_string_destroy(&shape->name, allocator);
     otsl_shape_destroy_dims(shape, allocator);
     otsl_shape_init(shape);
 }
@@ -300,7 +304,7 @@ static int otsl_shape_copy(OtslInferredShape *dst, const OtslInferredShape *src,
     dst->dims = (OtslDimension *)allocator->alloc(allocator->allocator_data,
                                                   src->rank * sizeof(OtslDimension));
     if (dst->dims == 0) {
-        otsl_shape_destroy_contents(dst, allocator);
+        otsl_shape_destroy(dst, allocator);
         return 0;
     }
 
@@ -312,7 +316,7 @@ static int otsl_shape_copy(OtslInferredShape *dst, const OtslInferredShape *src,
             src->dims[i].param.data != 0) {
             dst->dims[i].param = otsl_string_copy(src->dims[i].param, allocator);
             if (dst->dims[i].param.data == 0) {
-                otsl_shape_destroy_contents(dst, allocator);
+                otsl_shape_destroy(dst, allocator);
                 return 0;
             }
         } else if (src->dims[i].kind == OTSL_DIMENSION_PARAM) {
@@ -358,7 +362,7 @@ static int otsl_shape_from_type(OtslInferredShape *dst, OtslString name,
     dst->dims = (OtslDimension *)allocator->alloc(allocator->allocator_data,
                                                   shape->n_dim * sizeof(OtslDimension));
     if (dst->dims == 0) {
-        otsl_shape_destroy_contents(dst, allocator);
+        otsl_shape_destroy(dst, allocator);
         return 0;
     }
 
@@ -381,7 +385,7 @@ static int otsl_shape_from_type(OtslInferredShape *dst, OtslString name,
                 dst->dims[i].kind = OTSL_DIMENSION_PARAM;
                 dst->dims[i].param = param;
                 if (dst->dims[i].param.data == 0) {
-                    otsl_shape_destroy_contents(dst, allocator);
+                    otsl_shape_destroy(dst, allocator);
                     return 0;
                 }
             }
@@ -1168,7 +1172,7 @@ static void otsl_value_map_destroy(OtslValueMap *map) {
         return;
     }
     for (i = 0; i < map->count; ++i) {
-        otsl_shape_destroy_contents(&map->values[i].shape, map->allocator);
+        otsl_shape_destroy(&map->values[i].shape, map->allocator);
     }
     if (map->entries != 0) {
         map->allocator->free(map->allocator->allocator_data, map->entries);
@@ -1176,8 +1180,8 @@ static void otsl_value_map_destroy(OtslValueMap *map) {
     if (map->values != 0) {
         size_t i;
         for (i = 0; i < map->count; ++i) {
-            otsl_shape_destroy_contents(&map->values[i].shape, map->allocator);
-            otsl_shape_destroy_contents(&map->values[i].value, map->allocator);
+            otsl_shape_destroy(&map->values[i].shape, map->allocator);
+            otsl_shape_destroy(&map->values[i].value, map->allocator);
         }
         map->allocator->free(map->allocator->allocator_data, map->values);
     }
@@ -1255,7 +1259,7 @@ static int otsl_value_map_put(OtslValueMap *map, OtslString name,
     map_entry = otsl_value_map_find_entry(map, name);
     if (map_entry != 0) {
         entry = &map->values[map_entry->value_index];
-        otsl_shape_destroy_contents(&entry->shape, map->allocator);
+        otsl_shape_destroy(&entry->shape, map->allocator);
     } else {
         if (map->count == map->capacity) {
             size_t capacity = map->capacity == 0 ? 8 : map->capacity * 2;
@@ -1287,7 +1291,7 @@ static int otsl_value_map_put_type(OtslValueMap *map, OtslString name,
         return 1;
     }
     ok = otsl_value_map_put(map, name, &shape, inferred);
-    otsl_shape_destroy_contents(&shape, map->allocator);
+    otsl_shape_destroy(&shape, map->allocator);
     return ok;
 }
 
@@ -1339,7 +1343,7 @@ static int otsl_value_map_put_tensor_value(OtslValueMap *map,
     if (entry == 0) {
         return 0;
     }
-    otsl_shape_destroy_contents(&entry->value, map->allocator);
+    otsl_shape_destroy(&entry->value, map->allocator);
     otsl_shape_init(&entry->value);
 
     if (tensor->n_int64_data > 0 && tensor->int64_data != 0) {
@@ -1980,7 +1984,7 @@ void otsl_inference_result_destroy(OtslInferenceResult *result, OtslAllocator *a
     if (result != 0 && allocator != 0 && allocator->free != 0) {
         size_t i;
         for (i = 0; i < result->output_count; ++i) {
-            otsl_shape_destroy_contents(&result->outputs[i], allocator);
+            otsl_shape_destroy(&result->outputs[i], allocator);
         }
         if (result->outputs != 0) {
             allocator->free(allocator->allocator_data, result->outputs);
