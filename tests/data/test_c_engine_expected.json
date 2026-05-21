@@ -11922,8 +11922,8 @@
     },
     "node::test_roialign_aligned_false": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_roialign_aligned_false",
@@ -11931,8 +11931,8 @@
     },
     "node::test_roialign_aligned_true": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_roialign_aligned_true",
@@ -11940,8 +11940,8 @@
     },
     "node::test_roialign_mode_max": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['Y']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_roialign_mode_max",

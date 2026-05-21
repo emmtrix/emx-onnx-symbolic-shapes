@@ -1115,6 +1115,47 @@ static int otsl_expression_shape_from_gridsample_shape(OtslInferredShape *output
     return 1;
 }
 
+static int otsl_expression_shape_from_roialign_shape(OtslInferredShape *output,
+                                                     const OtslInferredShape *input,
+                                                     const OtslInferredShape *rois,
+                                                     const Onnx__NodeProto *node,
+                                                     const char *output_height_attr,
+                                                     const char *output_width_attr,
+                                                     OtslAllocator *allocator) {
+    if (output == 0 || input == 0 || rois == 0) {
+        return 1;
+    }
+    if (!input->has_shape || !rois->has_shape) {
+        return 1;
+    }
+    if (!otsl_shape_prepare_dims(output, 4, allocator)) {
+        return 0;
+    }
+    if (rois->rank > 0) {
+        if (!otsl_dimension_copy(&output->dims[0], &rois->dims[0], allocator)) {
+            otsl_shape_destroy_dims(output, allocator);
+            return 0;
+        }
+    } else {
+        otsl_dimension_set_unknown(&output->dims[0]);
+    }
+    if (input->rank > 1) {
+        if (!otsl_dimension_copy(&output->dims[1], &input->dims[1], allocator)) {
+            otsl_shape_destroy_dims(output, allocator);
+            return 0;
+        }
+    } else {
+        otsl_dimension_set_unknown(&output->dims[1]);
+    }
+    otsl_dimension_set_value(
+        &output->dims[2],
+        otsl_generated_int_attribute_or_default(node, output_height_attr, 1));
+    otsl_dimension_set_value(
+        &output->dims[3],
+        otsl_generated_int_attribute_or_default(node, output_width_attr, 1));
+    return 1;
+}
+
 /* Value map */
 
 static void otsl_value_map_destroy(OtslValueMap *map) {

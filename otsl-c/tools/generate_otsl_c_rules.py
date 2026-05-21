@@ -747,6 +747,36 @@ def _compile_shape_value_expr(
         )
         input_names = tuple(dict.fromkeys((*left_inputs, *right_inputs)))
         return lines, var_name, input_names, next_index
+    roialign_call = _roialign_shape_call(expr)
+    if roialign_call is not None:
+        input_expr, rois_expr, output_height_attr, output_width_attr = roialign_call
+        input_shape = _compile_shape_value_expr(input_expr, prefix, index + 1)
+        if input_shape is None:
+            return None
+        input_lines, input_var, input_names, next_index = input_shape
+        rois_shape = _compile_shape_value_expr(rois_expr, prefix, next_index)
+        if rois_shape is None:
+            return None
+        rois_lines, rois_var, rois_inputs, next_index = rois_shape
+        lines = list(input_lines)
+        lines.extend(rois_lines)
+        lines.extend(
+            [
+                f"OtslInferredShape {var_name} = {{0}};",
+                "if (!otsl_expression_shape_from_roialign_shape(",
+                f"    &{var_name}, &{input_var}, &{rois_var}, node,",
+                f"    {_c_string(output_height_attr)}, {_c_string(output_width_attr)},",
+                "    value_map->allocator)) {",
+                f"    otsl_shape_destroy_contents(&{rois_var}, value_map->allocator);",
+                f"    otsl_shape_destroy_contents(&{input_var}, value_map->allocator);",
+                "    return 0;",
+                "}",
+                f"otsl_shape_destroy_contents(&{rois_var}, value_map->allocator);",
+                f"otsl_shape_destroy_contents(&{input_var}, value_map->allocator);",
+            ]
+        )
+        input_names = tuple(dict.fromkeys((*input_names, *rois_inputs)))
+        return lines, var_name, input_names, next_index
     return None
 
 
@@ -841,6 +871,14 @@ def _convtranspose_shape_call(
 def _binary_shape_call(expr: object, name: str) -> tuple[object, object] | None:
     if isinstance(expr, FuncCall) and expr.name == name and len(expr.args) == 2:
         return expr.args[0], expr.args[1]
+    return None
+
+
+def _roialign_shape_call(expr: object) -> tuple[object, object, str, str] | None:
+    if not isinstance(expr, FuncCall) or expr.name != "roialign_shape" or len(expr.args) != 4:
+        return None
+    if isinstance(expr.args[2], Identifier) and isinstance(expr.args[3], Identifier):
+        return expr.args[0], expr.args[1], expr.args[2].name, expr.args[3].name
     return None
 
 
