@@ -1863,6 +1863,46 @@ def _compile_shape_value_expr(
         )
         all_inputs = tuple(dict.fromkeys((*input_names, *axis_inputs, *k_inputs)))
         return lines, var_name, all_inputs, next_index
+    if _is_func_call(expr, "range_output_shape", 3):
+        start = _compile_shape_value_expr(
+            expr.args[0], prefix, index + 1, let_bindings, attribute_names
+        )
+        if start is None:
+            return None
+        start_lines, start_var, start_inputs, next_index = start
+        limit = _compile_shape_value_expr(
+            expr.args[1], prefix, next_index, let_bindings, attribute_names
+        )
+        if limit is None:
+            return None
+        limit_lines, limit_var, limit_inputs, next_index = limit
+        delta = _compile_shape_value_expr(
+            expr.args[2], prefix, next_index, let_bindings, attribute_names
+        )
+        if delta is None:
+            return None
+        delta_lines, delta_var, delta_inputs, next_index = delta
+        lines = list(start_lines)
+        lines.extend(limit_lines)
+        lines.extend(delta_lines)
+        lines.extend(
+            [
+                f"OtslInferredShape {var_name} = {{0}};",
+                "if (!otsl_expression_shape_from_range_output_shape(",
+                f"    &{var_name}, &{start_var}, &{limit_var}, &{delta_var},",
+                "    value_map->allocator)) {",
+                f"    otsl_shape_destroy(&{delta_var}, value_map->allocator);",
+                f"    otsl_shape_destroy(&{limit_var}, value_map->allocator);",
+                f"    otsl_shape_destroy(&{start_var}, value_map->allocator);",
+                "    return 0;",
+                "}",
+                f"otsl_shape_destroy(&{delta_var}, value_map->allocator);",
+                f"otsl_shape_destroy(&{limit_var}, value_map->allocator);",
+                f"otsl_shape_destroy(&{start_var}, value_map->allocator);",
+            ]
+        )
+        all_inputs = tuple(dict.fromkeys((*start_inputs, *limit_inputs, *delta_inputs)))
+        return lines, var_name, all_inputs, next_index
     if (
         _is_func_call(expr, "dft_shape", 3)
     ):

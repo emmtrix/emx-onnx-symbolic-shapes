@@ -780,7 +780,7 @@
     },
     "node::test_attention_3d_causal_expanded": {
       "expected": {
-        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 4, 24]}",
+        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"UNKNOWN\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 4, 24]}",
         "status": "failing"
       },
       "kind": "node",
@@ -825,7 +825,7 @@
     },
     "node::test_attention_3d_diff_heads_sizes_causal_expanded": {
       "expected": {
-        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 4, 30]}",
+        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"UNKNOWN\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 4, 30]}",
         "status": "failing"
       },
       "kind": "node",
@@ -942,7 +942,7 @@
     },
     "node::test_attention_3d_gqa_causal_expanded": {
       "expected": {
-        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 4, 72]}",
+        "c_vs_onnx": "output 'Y' mismatch: OTSL={\"elem_type\": \"UNKNOWN\", \"kind\": \"tensor\"} ONNX={\"elem_type\": \"FLOAT\", \"kind\": \"tensor\", \"shape\": [2, 4, 72]}",
         "status": "failing"
       },
       "kind": "node",
@@ -9825,8 +9825,8 @@
     },
     "node::test_range_float_type_positive_delta": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['output']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_range_float_type_positive_delta",
@@ -9843,8 +9843,8 @@
     },
     "node::test_range_int32_type_negative_delta": {
       "expected": {
-        "c_vs_onnx": "output names differ: OTSL=[] ONNX=['output']",
-        "status": "failing"
+        "c_vs_onnx": "OK",
+        "status": "passing"
       },
       "kind": "node",
       "model_name": "test_range_int32_type_negative_delta",

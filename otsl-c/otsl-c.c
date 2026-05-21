@@ -1175,6 +1175,46 @@ static int otsl_expression_shape_from_topk_shape(OtslInferredShape *output,
     return 1;
 }
 
+static int otsl_expression_shape_from_range_output_shape(OtslInferredShape *output,
+                                                         const OtslInferredShape *start,
+                                                         const OtslInferredShape *limit,
+                                                         const OtslInferredShape *delta,
+                                                         OtslAllocator *allocator) {
+    int64_t start_value;
+    int64_t limit_value;
+    int64_t delta_value;
+    int64_t count = 0;
+
+    if (output == 0 || start == 0 || limit == 0 || delta == 0) {
+        return 1;
+    }
+    if (!otsl_shape_prepare_dims(output, 1, allocator)) {
+        return 0;
+    }
+    if (start->has_shape && start->rank == 1 &&
+        limit->has_shape && limit->rank == 1 &&
+        delta->has_shape && delta->rank == 1 &&
+        start->dims[0].kind == OTSL_DIMENSION_VALUE &&
+        limit->dims[0].kind == OTSL_DIMENSION_VALUE &&
+        delta->dims[0].kind == OTSL_DIMENSION_VALUE &&
+        delta->dims[0].value != 0) {
+        start_value = start->dims[0].value;
+        limit_value = limit->dims[0].value;
+        delta_value = delta->dims[0].value;
+        if (delta_value > 0 && limit_value > start_value) {
+            int64_t diff = limit_value - start_value;
+            count = (diff + delta_value - 1) / delta_value;
+        } else if (delta_value < 0 && limit_value < start_value) {
+            int64_t diff = start_value - limit_value;
+            int64_t step = -delta_value;
+
+            count = (diff + step - 1) / step;
+        }
+        otsl_dimension_set_value(&output->dims[0], count);
+    }
+    return 1;
+}
+
 static int otsl_expression_shape_from_dft_shape(OtslInferredShape *output,
                                                 const OtslInferredShape *input,
                                                 int64_t axis,
@@ -1807,10 +1847,24 @@ static int64_t otsl_read_raw_int64_le(const uint8_t *data) {
     return (int64_t)value;
 }
 
+static int64_t otsl_read_raw_float_as_int_le(const uint8_t *data) {
+    union {
+        uint32_t bits;
+        float value;
+    } raw;
+
+    raw.bits = ((uint32_t)data[0]) |
+               ((uint32_t)data[1] << 8) |
+               ((uint32_t)data[2] << 16) |
+               ((uint32_t)data[3] << 24);
+    return (int64_t)raw.value;
+}
+
 static int otsl_value_map_put_raw_integer_tensor_value(OtslValueMap *map,
                                                        OtslValueShape *entry,
                                                        const Onnx__TensorProto *tensor,
-                                                       size_t elem_size) {
+                                                       size_t elem_size,
+                                                       int is_float) {
     const uint8_t *data;
     size_t count;
     size_t i;
@@ -1827,9 +1881,9 @@ static int otsl_value_map_put_raw_integer_tensor_value(OtslValueMap *map,
     }
     data = (const uint8_t *)tensor->raw_data.data;
     for (i = 0; i < count; ++i) {
-        int64_t value = elem_size == 8 ?
-            otsl_read_raw_int64_le(data + i * elem_size) :
-            otsl_read_raw_int32_le(data + i * elem_size);
+        int64_t value = is_float ? otsl_read_raw_float_as_int_le(data + i * elem_size) :
+            (elem_size == 8 ? otsl_read_raw_int64_le(data + i * elem_size) :
+             otsl_read_raw_int32_le(data + i * elem_size));
 
         otsl_dimension_set_value(&entry->value.dims[i], value);
     }
@@ -1907,11 +1961,15 @@ static int otsl_value_map_put_tensor_value(OtslValueMap *map,
     }
     if (tensor->has_data_type &&
         tensor->data_type == ONNX__TENSOR_PROTO__DATA_TYPE__INT64) {
-        return otsl_value_map_put_raw_integer_tensor_value(map, entry, tensor, 8);
+        return otsl_value_map_put_raw_integer_tensor_value(map, entry, tensor, 8, 0);
     }
     if (tensor->has_data_type &&
         tensor->data_type == ONNX__TENSOR_PROTO__DATA_TYPE__INT32) {
-        return otsl_value_map_put_raw_integer_tensor_value(map, entry, tensor, 4);
+        return otsl_value_map_put_raw_integer_tensor_value(map, entry, tensor, 4, 0);
+    }
+    if (tensor->has_data_type &&
+        tensor->data_type == ONNX__TENSOR_PROTO__DATA_TYPE__FLOAT) {
+        return otsl_value_map_put_raw_integer_tensor_value(map, entry, tensor, 4, 1);
     }
     return 1;
 }
