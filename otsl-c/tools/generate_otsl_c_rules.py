@@ -200,16 +200,6 @@ def _compile_result_stmt(
     let_bindings: dict[str, LetBinding],
     attribute_names: set[str],
 ) -> GeneratedStatement:
-    for input_name in sorted(input_names):
-        if stmt.field == "shape" and _is_func_of_input(stmt.expr, "shape", input_name):
-            return GeneratedStatement(
-                "    if (!otsl_shape_from_shape(value_map, "
-                f"{_output_var(stmt.target)}, {_input_var(input_name)})) {{\n"
-                "        return 0;\n"
-                "    }",
-                input_names=(input_name,),
-                output_names=(stmt.target,),
-            )
     if stmt.field == "shape":
         concat_shape = _concat_shape_result_call(stmt.expr, variadic_starts)
         if concat_shape is not None:
@@ -281,15 +271,6 @@ def _input_reference_name(expr: object) -> str | None:
     ):
         return expr.obj.name
     return None
-
-
-def _is_func_of_input(expr: object, func_name: str, identifier: str) -> bool:
-    return (
-        isinstance(expr, FuncCall)
-        and expr.name == func_name
-        and len(expr.args) == 1
-        and _is_input_reference(expr.args[0], identifier)
-    )
 
 
 def _compile_type_result_code(
