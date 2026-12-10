@@ -14,7 +14,7 @@ The RFC documents the behavior the reference implementation actually ships (RFC 
 ## Key Concepts (summary from RFC)
 
 - **OTSL** defines type and shape rules for ONNX operators using expressions over shapes, dimensions, types, and attributes.
-- The language core has exactly **three statement forms**: `require <predicate>;`, `let <name> = <expr>;`, `result <output>.<field> = <expr>;`. There is no `when` statement; conditionals are `if <cond> then <a> else <b>` expressions (RFC sections 6-8).
+- The language core has exactly **three statement forms**: `require <predicate>;`, `let <name> = <expr>;`, `result <output>.<field> = <expr>;`, where `<field>` is `shape`, `type`, `value` (flattened tensor values, e.g. for `Shape`) or `onnx_type` (a full ONNX type, e.g. sequences and optionals). There is no `when` statement; conditionals are `if <cond> then <a> else <b>` expressions (RFC sections 6-8).
 - Rules are declarative and non-Turing-complete: no loops, recursion, or user-defined functions. Complex algorithms live in **built-in functions** with fixed names and signatures (RFC sections 9, 10, 20).
 - The textual syntax is the authoring format. The authoritative in-memory representation is the Python AST in `otsl/ast.py` (RFC section 16). A serialized/JSON AST embedded in ONNX schemas is future work.
 - Dimensions are evaluated eagerly to Python values (RFC sections 5, 8, 12):
@@ -22,7 +22,7 @@ The RFC documents the behavior the reference implementation actually ships (RFC 
   - symbolic name `str` (a `dim_param` such as `"N"`, or a fresh `"unk__N"` produced by `?`),
   - anonymous unknown `None` (e.g. from `unknown_nonnegative()` or unresolved arithmetic).
 - Arithmetic with a symbolic or unknown operand only applies exact identities (`d + 0`, `d * 1`, `d * 0`, `N - N`, `floordiv(d, 1)`); everything else yields `None`. No symbolic expression terms are built.
-- `?` names are unique per model and never equal to another value, so `x == ?` is always false. Use `attribute(name, default)` to handle absent attributes.
+- Each evaluation of the `?` literal yields a new `unk__N` name that is unique within the model, so comparing a value against a `?` literal is always false (a name bound once via `let u = ?;` still equals itself). Use `attribute(name, default)` to handle absent attributes.
 - `require` is checked immediately; a falsy predicate raises `ConstraintViolation` (RFC sections 13, 17).
 - Partial inference is conservative: missing information yields unknown dimensions or omitted output fields. At model level, node-local evaluation failures are caught and that node is simply left less inferred (RFC sections 12, 18). There is **no** public `exact` / `symbolic` / `partial` / `unknown` / `invalid` status lattice.
 
@@ -87,7 +87,7 @@ docs/
 7. **Built-ins.** Prefer reusing existing built-ins. New built-ins need a fixed signature, deterministic semantics, and documented error conditions; operator-specific built-ins use descriptive names tied to the operator (RFC sections 9, 10). Register them in the engine's dispatch tables and document them in the RFC.
 8. **Backward compatibility.** Changes must not invalidate existing ONNX models (RFC section 22).
 9. **No operator-specific engine semantics.** Do not implement ONNX operator behavior via `if node.op_type == ...` or similar special cases in the engine, evaluator, parser, or tests. Operator semantics must live in OTSL specs or in generic, operator-agnostic language/runtime primitives. The only acceptable use of `op_type` is spec lookup, diagnostics, or other purely generic dispatch that does not encode operator-specific inference logic. Default values for optional attributes belong in the spec via `attribute(name, default)`.
-   - Known legacy exceptions that must not be extended: `_DEFAULT_ATTRS` and `_infer_tensor_value_output` in `numerical_engine.py`. Moving their logic into specs or generic primitives is welcome.
+   - Known legacy exceptions in `numerical_engine.py` that must not be extended or copied: `_DEFAULT_ATTRS`, `_infer_tensor_value_output`, the `resolve_reshape` special case in `_eval_func` (injects the Reshape `allowzero` attribute), and the unused `_handle_constant` / `_handle_split` / `_handle_resize_inputs` / `_handle_upsample_inputs` methods. Moving their logic into specs or generic primitives, or removing dead code, is welcome.
 
 ## Change Workflow (Mandatory)
 
@@ -95,9 +95,10 @@ Every change goes through a pull request and an agentic code review. There are n
 
 1. **No direct commits to `main`.** Create a dedicated branch for each change, commit there, push it, and open a pull request against `main`.
 2. **Agentic review is mandatory.** Every pull request must get an agentic code review of its diff before it is merged (for example `/code-review <PR number>` in Claude Code). Run it again after non-trivial follow-up commits.
-3. **Every finding is resolved.** Fix it in the same pull request, or state in the pull request why no change is needed. Unresolved findings block the merge.
-4. **Pull request description.** Summarize the change, name the affected RFC sections, and include a test plan with the actual test results.
-5. **Merge requirements.** CI is green, the review is complete, and all findings are resolved. Agents do not merge pull requests; a maintainer does.
+3. **Review results are visible on the pull request.** Post the findings to the pull request (for example `/code-review --comment <PR number>`, or one comment listing every finding), including when there are none.
+4. **Every finding is resolved.** Fix it in the same pull request, or state on the pull request why no change is needed, and record each finding's outcome there. Unresolved findings block the merge.
+5. **Pull request description.** Summarize the change, name the affected RFC sections, and include a test plan with the actual test results.
+6. **Merge requirements.** CI is green, the review is complete, and all findings are resolved. Agents do not merge pull requests; a maintainer does.
 
 ## Testing
 
@@ -117,3 +118,4 @@ The following are explicitly **not** in scope (RFC section 3):
 - Evaluation of arbitrary runtime tensor values
 - Replacing ONNX operator definitions or schema metadata
 - Loops, recursion, or user-defined functions inside shape rules
+- Immediate translation of every existing ONNX helper into primitive DSL syntax (wrapping it as a built-in is the intended migration path, RFC section 20)
