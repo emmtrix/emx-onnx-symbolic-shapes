@@ -35,7 +35,8 @@ from collections.abc import Callable, Iterable
 from pathlib import Path
 from typing import Any
 
-from onnx import ModelProto, TensorProto, TypeProto
+import numpy as np
+from onnx import ModelProto, TensorProto, TypeProto, numpy_helper
 
 from tests.official_numerical_engine_suite import OfficialTestCase
 
@@ -62,6 +63,14 @@ MISMATCH_CATEGORIES = (
 )
 
 Tensors = dict[str, dict[str, Any]]
+# ``"OK"`` or ``{category: [tensor names]}``; ``{"error": [exception type]}``
+# when the comparison itself failed.
+Result = str | dict[str, list[str]]
+
+# Shape-relevant test inputs injected into the probe model: integer tensors
+# and float tensors with at most this many elements.  Changing the rule
+# changes what every reference describes; regenerate them if you do.
+PROBE_MAX_FLOAT_ELEMENTS = 16
 
 
 # ---------------------------------------------------------------------------
@@ -78,18 +87,31 @@ def build_probe_model(case: OfficialTestCase) -> ModelProto:
     """Return the model the reference describes (see module docstring)."""
     # Imported lazily: tests.test_numerical_engine collects the official
     # suite at import time.
-    from tests.test_numerical_engine import (
-        _inject_constant_inputs,
-        _load_first_input_data_set,
-        _load_model,
-    )
+    from tests.test_numerical_engine import _load_first_input_data_set, _load_model
 
     model = _load_model(case)
-    model = _inject_constant_inputs(model, _load_first_input_data_set(model, case))
+    _inject_probe_inputs(model, _load_first_input_data_set(model, case))
     del model.graph.value_info[:]
     for output in model.graph.output:
         output.type.Clear()
     return model
+
+
+def _inject_probe_inputs(model: ModelProto, values: list[Any]) -> None:
+    """Add shape-relevant test input values to *model* as initializers."""
+    graph = model.graph
+    existing = {init.name for init in graph.initializer}
+    for value_info, value in zip(graph.input, values):
+        if value_info.type.HasField("optional_type") or value_info.name in existing:
+            continue
+        if isinstance(value, np.generic):
+            value = np.array(value)
+        if not isinstance(value, np.ndarray):
+            continue
+        if value.dtype.kind in ("i", "u") or (
+            value.dtype.kind == "f" and value.size <= PROBE_MAX_FLOAT_ELEMENTS
+        ):
+            graph.initializer.append(numpy_helper.from_array(value, name=value_info.name))
 
 
 def fixed_dim_params(probe: ModelProto) -> frozenset[str]:
@@ -199,8 +221,12 @@ def engine_infer(engine: str) -> Callable[[ModelProto], ModelProto]:
     return infer_shapes
 
 
-def compare_case_with_reference(case: OfficialTestCase, engine: str) -> str:
-    """Return ``OK`` or a deterministic mismatch summary for one test case."""
+def compare_case_with_reference(case: OfficialTestCase, engine: str) -> Result:
+    """Return ``OK`` or the mismatching tensors per category for one case.
+
+    A failing comparison is reported by exception type only, so the frozen
+    result does not depend on paths or other run-specific message text.
+    """
     try:
         reference = load_reference(reference_path(case))
         probe = build_probe_model(case)
@@ -208,7 +234,7 @@ def compare_case_with_reference(case: OfficialTestCase, engine: str) -> str:
         actual = build_report(probe, inferred)
         return compare_reports(reference, actual, fixed_dim_params(probe))
     except Exception as exc:  # noqa: BLE001
-        return f"ERROR {type(exc).__name__}: {exc}"
+        return {"error": [type(exc).__name__]}
 
 
 # ---------------------------------------------------------------------------
@@ -235,8 +261,8 @@ def compare_reports(
     reference: Tensors,
     actual: Tensors,
     fixed: Iterable[str],
-) -> str:
-    """Compare two reports; return ``OK`` or ``category: names; ...``."""
+) -> Result:
+    """Compare two reports; return ``OK`` or ``{category: [names]}``."""
     fixed = frozenset(fixed)
     renaming = _Renaming()
     found: dict[str, list[str]] = {category: [] for category in MISMATCH_CATEGORIES}
@@ -248,12 +274,8 @@ def compare_reports(
         if category is not None:
             found[category].append(name)
 
-    parts = [
-        f"{category}: {', '.join(names)}"
-        for category, names in found.items()
-        if names
-    ]
-    return "; ".join(parts) if parts else "OK"
+    mismatches = {category: names for category, names in found.items() if names}
+    return mismatches or "OK"
 
 
 def _compare_tensor(

@@ -20,7 +20,7 @@
 
 ## Shape References
 
-Every named tensor compared against `tests/reference` (see `tests/shape_reference.py`); columns other than *Cases OK* count mismatching tensors.
+Every named tensor compared against `tests/reference` (see `tests/reference/README.md`). The category columns count mismatching tensors; *error* counts cases whose comparison failed.
 
 | Engine | Cases OK | missing | extra | type | dtype | rank | conflict | less_precise | more_precise | naming | error |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |

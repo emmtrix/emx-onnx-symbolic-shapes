@@ -47,6 +47,10 @@ The reference describes the *probe model* of a test case
     engine's numbering;
   - `null`: an anonymous unknown.
 
+  A hand-written name for a shared unknown (such as `unique_count`) must not
+  be the name of a `dim_param` on the model's graph inputs, otherwise it is
+  treated as that fixed dimension.
+
 A tensor entry with only `kind` means that nothing is expected to be inferred.
 
 The format does not depend on OTSL: any engine that writes a report in this
@@ -55,8 +59,9 @@ format for the probe model can be compared with `compare_reports` in
 
 ## Comparison categories
 
-`tests/data/shape_reference_status.json` freezes, per case and engine, `OK` or
-the mismatching tensors per category:
+`tests/data/shape_reference_status.json` freezes, per case and engine, `"OK"`
+or the mismatching tensor names per category (`{"less_precise": ["y"]}`); a
+comparison that raised is frozen as `{"error": ["<exception type>"]}`:
 
 | Category | Meaning |
 | --- | --- |

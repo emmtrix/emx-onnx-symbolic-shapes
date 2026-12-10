@@ -217,17 +217,11 @@ _REFERENCE_CATEGORIES = (
 )
 
 
-def _reference_counts(result: str) -> dict[str, int]:
-    """Count mismatching tensors per category in one reference result."""
+def _reference_counts(result: Any) -> dict[str, int]:
+    """Count mismatches per category in one frozen reference result."""
     if result == "OK":
         return {}
-    if result.startswith("ERROR"):
-        return {"error": 1}
-    counts: dict[str, int] = {}
-    for part in result.split("; "):
-        category, names = part.split(": ", 1)
-        counts[category] = len(names.split(", "))
-    return counts
+    return {category: len(names) for category, names in result.items()}
 
 
 def _format_counts(counts: dict[str, int]) -> str:
@@ -246,8 +240,8 @@ def _render_reference_section(reference_status: dict[str, Any]) -> list[str]:
         "## Shape References",
         "",
         "Every named tensor compared against `tests/reference` "
-        "(see `tests/shape_reference.py`); columns other than *Cases OK* "
-        "count mismatching tensors.",
+        "(see `tests/reference/README.md`). The category columns count "
+        "mismatching tensors; *error* counts cases whose comparison failed.",
         "",
         "| " + " | ".join(header) + " |",
         "| --- | " + " | ".join("---:" for _ in header[1:]) + " |",

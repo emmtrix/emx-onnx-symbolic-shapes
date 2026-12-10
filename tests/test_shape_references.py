@@ -18,7 +18,10 @@ from __future__ import annotations
 
 import pytest
 
-from tests.official_numerical_engine_suite import collect_official_test_cases
+from tests.official_numerical_engine_suite import (
+    OfficialTestCase,
+    collect_official_test_cases,
+)
 from tests.shape_reference import (
     ENGINE_NAMES,
     REFERENCE_DIR,
@@ -52,7 +55,7 @@ def test_status_covers_every_official_case() -> None:
 
 
 @pytest.mark.parametrize(("case", "engine"), _PARAMS)
-def test_engine_matches_reference(case, engine) -> None:
+def test_engine_matches_reference(case: OfficialTestCase, engine: str) -> None:
     expected = _STATUS[case.case_id][engine]
     actual = compare_case_with_reference(case, engine)
     assert actual == expected, (

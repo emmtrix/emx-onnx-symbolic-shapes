@@ -53,7 +53,7 @@ def main(argv: list[str] | None = None) -> int:
     if not args.patterns and not args.missing_only:
         parser.error("give a case pattern or --missing-only")
 
-    written = 0
+    written = failed = 0
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", RuntimeWarning)
         for case in collect_official_test_cases():
@@ -68,13 +68,14 @@ def main(argv: list[str] | None = None) -> int:
                 inferred = _infer(args.source, probe)
             except Exception as exc:  # noqa: BLE001
                 print(f"{case.case_id}: {args.source} failed ({exc}); "
-                      "writing the probe model's own types", file=sys.stderr)
-                inferred = probe
+                      "reference left unchanged", file=sys.stderr)
+                failed += 1
+                continue
             path = write_reference(case, build_report(probe, inferred))
             print(path)
             written += 1
-    print(f"{written} reference file(s) written", file=sys.stderr)
-    return 0
+    print(f"{written} reference file(s) written, {failed} failed", file=sys.stderr)
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":
