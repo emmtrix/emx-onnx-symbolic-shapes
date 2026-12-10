@@ -7,6 +7,11 @@ rules {
   let q_heads = attribute("q_num_heads", 0);
   let kv_heads = attribute("kv_num_heads", 0);
   require q_heads > 0 and kv_heads > 0;
+  # GQA/MQA: query heads are grouped onto the key/value heads.
+  require floordiv(q_heads, kv_heads) * kv_heads == q_heads;
+  # Hidden sizes divisible by the head counts are not checked here: an
+  # equality on a symbolic dimension is always false and would drop the
+  # node's inference for valid models with symbolic hidden sizes.
 
   let d_k = floordiv(dim(key, -1), kv_heads);
   let d_v = floordiv(dim(value, -1), kv_heads);

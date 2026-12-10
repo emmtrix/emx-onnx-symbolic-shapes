@@ -58,8 +58,13 @@ def collect_official_test_cases() -> list[OfficialTestCase]:
         with warnings.catch_warnings():
             # onnx >= 1.23 builds the ``node`` cases in memory with numpy;
             # that generation emits overflow/deprecation warnings unrelated
-            # to the engines under test.
-            warnings.simplefilter("ignore")
+            # to the engines under test.  Only those are silenced.
+            for category in (RuntimeWarning, DeprecationWarning):
+                warnings.filterwarnings(
+                    "ignore",
+                    category=category,
+                    module=r"onnx\.backend\.test\.case\.",
+                )
             kind_cases = load_model_tests(kind=kind)
         for case in sorted(kind_cases, key=lambda c: c.name):
             cases.append(

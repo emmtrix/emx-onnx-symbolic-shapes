@@ -610,7 +610,7 @@ Evaluation of an OTSL rule block is deterministic and proceeds as follows:
 4. For each `let`, evaluate the right-hand side eagerly and bind the resulting Python value to the given name.
 5. For each `require`, evaluate the predicate eagerly. If the result is falsy, spec execution is `invalid`.
 6. Successful `require` statements do not create a later normalization or equality-propagation phase.
-7. For each `result`, evaluate the right-hand side in the current environment and assign it to the target output field.
+7. For each `result`, evaluate the right-hand side in the current environment and assign it to the target output field. If the node does not produce the target output (an absent optional output of a multi-output rule block), the statement is skipped without evaluating its right-hand side.
 8. Multiple assignments to the same output field are permitted only if the assigned runtime values are identical; otherwise spec execution is `invalid`.
 9. Built-in calls are evaluated according to their normative specifications. A built-in may:
    - return an exact value

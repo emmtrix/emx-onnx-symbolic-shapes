@@ -362,3 +362,92 @@ def test_conv_family_without_optional_attributes(
         [("y", F if op_type == "Conv" else TensorProto.INT32)],
     )
     assert _output_shapes(infer_shapes(model)) == {"y": [1, 8, 8, 8]}
+
+
+# ---------------------------------------------------------------------------
+# Absent optional outputs and operators added with onnx 1.23
+# ---------------------------------------------------------------------------
+
+
+@ENGINES
+def test_absent_optional_outputs_do_not_consume_unknown_names(
+    infer_shapes: Callable,
+) -> None:
+    S = TensorProto.STRING
+    model = _model(
+        [
+            helper.make_node("Unique", ["x"], ["u"]),
+            helper.make_node("StringSplit", ["a"], ["s", "sn"]),
+        ],
+        [("x", F, [6]), ("a", S, [2])],
+        [("u", F), ("s", S)],
+    )
+    assert _output_shapes(infer_shapes(model)) == {
+        "u": ["unk__0"],
+        "s": [2, "unk__1"],
+    }
+
+
+@ENGINES
+def test_unique_with_axis_keeps_other_dims(infer_shapes: Callable) -> None:
+    model = _model(
+        [helper.make_node("Unique", ["x"], ["u", "i", "inv", "c"], axis=-1)],
+        [("x", F, ["N", 3])],
+        [("u", F), ("i", TensorProto.INT64), ("inv", TensorProto.INT64), ("c", TensorProto.INT64)],
+    )
+    assert _output_shapes(infer_shapes(model)) == {
+        "u": ["N", "unk__0"],
+        "i": ["unk__1"],
+        "inv": ["unk__2"],
+        "c": ["unk__3"],
+    }
+
+
+@ENGINES
+def test_flex_attention_does_not_need_key_shape(infer_shapes: Callable) -> None:
+    model = _model(
+        [helper.make_node("FlexAttention", ["q", "k", "v"], ["y"], domain="ai.onnx.preview")],
+        [("q", F, ["B", 4, 8, 16]), ("k", F, None), ("v", F, ["B", 4, 6, 32])],
+        [("y", F)],
+    )
+    model.opset_import.append(helper.make_opsetid("ai.onnx.preview", 1))
+    assert _output_shapes(infer_shapes(model)) == {"y": ["B", 4, 8, 32]}
+
+
+@ENGINES
+def test_linear_attention_symbolic_batch(infer_shapes: Callable) -> None:
+    model = _model(
+        [helper.make_node("LinearAttention", ["q", "k", "v"], ["o", "st"], q_num_heads=8, kv_num_heads=2)],
+        [("q", F, ["B", "T", 64]), ("k", F, ["B", "T", 32]), ("v", F, ["B", "T", 16])],
+        [("o", F), ("st", F)],
+        opset=27,
+    )
+    assert _output_shapes(infer_shapes(model)) == {
+        "o": ["B", "T", 64],
+        "st": ["B", 2, 16, 8],
+    }
+
+
+@ENGINES
+def test_causal_conv_with_state_symbolic_length(infer_shapes: Callable) -> None:
+    model = _model(
+        [helper.make_node("CausalConvWithState", ["x", "w"], ["y", "st"])],
+        [("x", F, ["B", 4, "L"]), ("w", F, [4, 1, 3])],
+        [("y", F), ("st", F)],
+        opset=27,
+    )
+    assert _output_shapes(infer_shapes(model)) == {
+        "y": ["B", 4, "L"],
+        "st": ["B", 4, 2],
+    }
+
+
+@ENGINES
+def test_linear_attention_rejects_ungrouped_heads(infer_shapes: Callable) -> None:
+    model = _model(
+        [helper.make_node("LinearAttention", ["q", "k", "v"], ["o", "st"], q_num_heads=6, kv_num_heads=4)],
+        [("q", F, [2, 4, 48]), ("k", F, [2, 4, 32]), ("v", F, [2, 4, 32])],
+        [("o", F), ("st", F)],
+        opset=27,
+    )
+    assert _output_shapes(infer_shapes(model)) == {"o": None, "st": None}
