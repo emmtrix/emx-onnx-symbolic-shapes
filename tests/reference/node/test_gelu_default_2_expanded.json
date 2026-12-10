@@ -1,0 +1,20 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_gelu_default_2_expanded",
+  "tensors": {
+    "x": {"kind": "input", "dtype": "float", "dims": [3, 4, 5]},
+    "Gelu_test_gelu_default_2_expanded_function_Half": {"kind": "internal", "dtype": "float", "dims": []},
+    "Gelu_test_gelu_default_2_expanded_function_HalfCast": {"kind": "internal", "dtype": "float", "dims": []},
+    "Gelu_test_gelu_default_2_expanded_function_One": {"kind": "internal", "dtype": "float", "dims": []},
+    "Gelu_test_gelu_default_2_expanded_function_OneCast": {"kind": "internal", "dtype": "float", "dims": []},
+    "Gelu_test_gelu_default_2_expanded_function_Two": {"kind": "internal", "dtype": "float", "dims": []},
+    "Gelu_test_gelu_default_2_expanded_function_TwoCast": {"kind": "internal", "dtype": "float", "dims": []},
+    "Gelu_test_gelu_default_2_expanded_function_SqrtTwo": {"kind": "internal", "dtype": "float", "dims": []},
+    "Gelu_test_gelu_default_2_expanded_function_XSqrt": {"kind": "internal", "dtype": "float", "dims": [3, 4, 5]},
+    "Gelu_test_gelu_default_2_expanded_function_ErfXSqrt": {"kind": "internal", "dtype": "float", "dims": [3, 4, 5]},
+    "Gelu_test_gelu_default_2_expanded_function_Phi": {"kind": "internal", "dtype": "float", "dims": [3, 4, 5]},
+    "Gelu_test_gelu_default_2_expanded_function_MultX": {"kind": "internal", "dtype": "float", "dims": [3, 4, 5]},
+    "y": {"kind": "output", "dtype": "float", "dims": [3, 4, 5]}
+  }
+}

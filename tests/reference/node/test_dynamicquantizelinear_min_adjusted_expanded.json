@@ -1,0 +1,23 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_dynamicquantizelinear_min_adjusted_expanded",
+  "tensors": {
+    "DynamicQuantizeLinear_test_dynamicquantizelinear_min_adjusted_expanded_function_Q_Min": {"kind": "internal", "dtype": "float", "dims": []},
+    "DynamicQuantizeLinear_test_dynamicquantizelinear_min_adjusted_expanded_function_Q_Max": {"kind": "internal", "dtype": "float", "dims": []},
+    "DynamicQuantizeLinear_test_dynamicquantizelinear_min_adjusted_expanded_function_X_Min": {"kind": "internal", "dtype": "float", "dims": []},
+    "DynamicQuantizeLinear_test_dynamicquantizelinear_min_adjusted_expanded_function_X_Min_Adjusted": {"kind": "internal", "dtype": "float", "dims": []},
+    "DynamicQuantizeLinear_test_dynamicquantizelinear_min_adjusted_expanded_function_X_Max": {"kind": "internal", "dtype": "float", "dims": []},
+    "DynamicQuantizeLinear_test_dynamicquantizelinear_min_adjusted_expanded_function_X_Max_Adjusted": {"kind": "internal", "dtype": "float", "dims": []},
+    "DynamicQuantizeLinear_test_dynamicquantizelinear_min_adjusted_expanded_function_X_Range": {"kind": "internal", "dtype": "float", "dims": []},
+    "DynamicQuantizeLinear_test_dynamicquantizelinear_min_adjusted_expanded_function_Scale": {"kind": "internal", "dtype": "float", "dims": []},
+    "DynamicQuantizeLinear_test_dynamicquantizelinear_min_adjusted_expanded_function_Min_Scaled": {"kind": "internal", "dtype": "float", "dims": []},
+    "DynamicQuantizeLinear_test_dynamicquantizelinear_min_adjusted_expanded_function_Initial_ZeroPoint_FP": {"kind": "internal", "dtype": "float", "dims": []},
+    "DynamicQuantizeLinear_test_dynamicquantizelinear_min_adjusted_expanded_function_Clipped_ZeroPoint_FP": {"kind": "internal", "dtype": "float", "dims": []},
+    "DynamicQuantizeLinear_test_dynamicquantizelinear_min_adjusted_expanded_function_Rounded_ZeroPoint_FP": {"kind": "internal", "dtype": "float", "dims": []},
+    "DynamicQuantizeLinear_test_dynamicquantizelinear_min_adjusted_expanded_function_Zeropoint": {"kind": "internal", "dtype": "uint8", "dims": []},
+    "y_scale": {"kind": "output", "dtype": "float", "dims": []},
+    "y_zero_point": {"kind": "output", "dtype": "uint8", "dims": []},
+    "y": {"kind": "output", "dtype": "uint8", "dims": [3, 4]}
+  }
+}

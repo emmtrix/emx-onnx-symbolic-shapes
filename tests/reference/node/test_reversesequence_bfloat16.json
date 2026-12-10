@@ -1,0 +1,9 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_reversesequence_bfloat16",
+  "tensors": {
+    "x": {"kind": "input", "dtype": "bfloat16", "dims": [2, 4]},
+    "y": {"kind": "output", "dtype": "bfloat16", "dims": [2, 4]}
+  }
+}

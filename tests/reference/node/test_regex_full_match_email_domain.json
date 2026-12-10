@@ -1,0 +1,9 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_regex_full_match_email_domain",
+  "tensors": {
+    "X": {"kind": "input", "dtype": "string", "dims": [2, 2]},
+    "Y": {"kind": "output", "dtype": "bool", "dims": [2, 2]}
+  }
+}

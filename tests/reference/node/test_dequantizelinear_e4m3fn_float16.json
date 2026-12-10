@@ -1,0 +1,9 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_dequantizelinear_e4m3fn_float16",
+  "tensors": {
+    "x": {"kind": "input", "dtype": "float8e4m3fn", "dims": [5]},
+    "y": {"kind": "output", "dtype": "float16", "dims": [5]}
+  }
+}

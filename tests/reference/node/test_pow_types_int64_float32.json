@@ -1,0 +1,8 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_pow_types_int64_float32",
+  "tensors": {
+    "z": {"kind": "output", "dtype": "int64", "dims": [3]}
+  }
+}

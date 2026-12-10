@@ -1,0 +1,8 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_add_int16",
+  "tensors": {
+    "sum": {"kind": "output", "dtype": "int16", "dims": [3, 4, 5]}
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_elu_expanded_ver18",
+  "tensors": {
+    "x": {"kind": "input", "dtype": "float", "dims": [3, 4, 5]},
+    "Elu_test_elu_expanded_function_Alpha": {"kind": "internal", "dtype": "float", "dims": []},
+    "Elu_test_elu_expanded_function_AlphaCast": {"kind": "internal", "dtype": "float", "dims": []},
+    "Elu_test_elu_expanded_function_Zero": {"kind": "internal", "dtype": "float", "dims": []},
+    "Elu_test_elu_expanded_function_ZeroCast": {"kind": "internal", "dtype": "float", "dims": []},
+    "Elu_test_elu_expanded_function_One": {"kind": "internal", "dtype": "float", "dims": []},
+    "Elu_test_elu_expanded_function_OneCast": {"kind": "internal", "dtype": "float", "dims": []},
+    "Elu_test_elu_expanded_function_XLessThanZero": {"kind": "internal", "dtype": "bool", "dims": [3, 4, 5]},
+    "Elu_test_elu_expanded_function_ExpX": {"kind": "internal", "dtype": "float", "dims": [3, 4, 5]},
+    "Elu_test_elu_expanded_function_ExpXSubOne": {"kind": "internal", "dtype": "float", "dims": [3, 4, 5]},
+    "Elu_test_elu_expanded_function_AlphaMulExpXSubOne": {"kind": "internal", "dtype": "float", "dims": [3, 4, 5]},
+    "y": {"kind": "output", "dtype": "float", "dims": [3, 4, 5]}
+  }
+}

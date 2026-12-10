@@ -1,0 +1,9 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_maxpool_3d_default",
+  "tensors": {
+    "x": {"kind": "input", "dtype": "float", "dims": [1, 3, 32, 32, 32]},
+    "y": {"kind": "output", "dtype": "float", "dims": [1, 3, 31, 31, 31]}
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_lstm_with_peepholes",
+  "tensors": {
+    "W": {"kind": "input", "dtype": "float", "dims": [1, 12, 4]},
+    "R": {"kind": "input", "dtype": "float", "dims": [1, 12, 3]},
+    "B": {"kind": "input", "dtype": "float", "dims": [1, 24]},
+    "Y_h": {"kind": "output", "dtype": "float", "dims": [1, 2, 3]}
+  }
+}

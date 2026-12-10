@@ -1,0 +1,10 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_less_equal_uint16_expanded",
+  "tensors": {
+    "LessOrEqual_test_less_equal_uint16_expanded_function_O1": {"kind": "internal", "dtype": "bool", "dims": [3, 4, 5]},
+    "LessOrEqual_test_less_equal_uint16_expanded_function_O2": {"kind": "internal", "dtype": "bool", "dims": [3, 4, 5]},
+    "less_equal": {"kind": "output", "dtype": "bool", "dims": [3, 4, 5]}
+  }
+}

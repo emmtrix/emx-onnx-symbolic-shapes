@@ -1,0 +1,16 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_nllloss_NCd1d2_expanded",
+  "tensors": {
+    "input": {"kind": "input", "dtype": "float", "dims": [3, 5, 6, 6]},
+    "NegativeLogLikelihoodLoss_test_nllloss_NCd1d2_expanded_function_const_zero": {"kind": "internal", "dtype": "int64", "dims": [1]},
+    "NegativeLogLikelihoodLoss_test_nllloss_NCd1d2_expanded_function_const_one": {"kind": "internal", "dtype": "int64", "dims": [1]},
+    "NegativeLogLikelihoodLoss_test_nllloss_NCd1d2_expanded_function_axes": {"kind": "internal", "dtype": "int64", "dims": [1]},
+    "NegativeLogLikelihoodLoss_test_nllloss_NCd1d2_expanded_function_expanded_target": {"kind": "internal", "dtype": "int64", "dims": [3, 1, 6, 6]},
+    "NegativeLogLikelihoodLoss_test_nllloss_NCd1d2_expanded_function_input_gather_element": {"kind": "internal", "dtype": "float", "dims": [3, 1, 6, 6]},
+    "NegativeLogLikelihoodLoss_test_nllloss_NCd1d2_expanded_function_loss_NCdd": {"kind": "internal", "dtype": "float", "dims": [3, 1, 6, 6]},
+    "NegativeLogLikelihoodLoss_test_nllloss_NCd1d2_expanded_function_loss_N1dd": {"kind": "internal", "dtype": "float", "dims": [3, 1, 6, 6]},
+    "loss": {"kind": "output", "dtype": "float", "dims": [3, 6, 6]}
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "pytorch-operator::test_operator_pow",
+  "tensors": {
+    "0": {"kind": "input", "dtype": "float", "dims": [1, 2, 3, 4]},
+    "1": {"kind": "input", "dtype": "float", "dims": [1, 2, 3, 4]},
+    "2": {"kind": "output", "dtype": "float", "dims": [1, 2, 3, 4]}
+  }
+}

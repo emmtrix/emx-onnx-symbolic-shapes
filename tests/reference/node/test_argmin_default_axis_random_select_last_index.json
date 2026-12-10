@@ -1,0 +1,9 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_argmin_default_axis_random_select_last_index",
+  "tensors": {
+    "data": {"kind": "input", "dtype": "float", "dims": [2, 3, 4]},
+    "result": {"kind": "output", "dtype": "int64", "dims": [1, 3, 4]}
+  }
+}

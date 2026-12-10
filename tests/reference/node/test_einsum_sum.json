@@ -1,0 +1,8 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_einsum_sum",
+  "tensors": {
+    "y": {"kind": "output", "dtype": "double", "dims": [3]}
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_maxpool_2d_ceil",
+  "tensors": {
+    "y": {"kind": "output", "dtype": "float", "dims": [1, 1, 2, 2]}
+  }
+}

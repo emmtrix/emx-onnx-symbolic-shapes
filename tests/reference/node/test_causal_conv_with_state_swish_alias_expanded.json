@@ -1,0 +1,26 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_causal_conv_with_state_swish_alias_expanded",
+  "tensors": {
+    "input": {"kind": "input", "dtype": "float", "dims": [2, 4, 8]},
+    "CausalConvWithState_test_causal_conv_with_state_swish_alias_expanded_function_One1D": {"kind": "internal", "dtype": "int64", "dims": [1]},
+    "CausalConvWithState_test_causal_conv_with_state_swish_alias_expanded_function_KernelSize": {"kind": "internal", "dtype": "int64", "dims": [1]},
+    "CausalConvWithState_test_causal_conv_with_state_swish_alias_expanded_function_Km1": {"kind": "internal", "dtype": "int64", "dims": [1]},
+    "CausalConvWithState_test_causal_conv_with_state_swish_alias_expanded_function_BatchDim": {"kind": "internal", "dtype": "int64", "dims": [1]},
+    "CausalConvWithState_test_causal_conv_with_state_swish_alias_expanded_function_ChannelDim": {"kind": "internal", "dtype": "int64", "dims": [1]},
+    "CausalConvWithState_test_causal_conv_with_state_swish_alias_expanded_function_ZeroPadShape": {"kind": "internal", "dtype": "int64", "dims": [3]},
+    "CausalConvWithState_test_causal_conv_with_state_swish_alias_expanded_function_ZeroPad": {"kind": "internal", "dtype": "float", "dims": [2, 4, 3]},
+    "CausalConvWithState_test_causal_conv_with_state_swish_alias_expanded_function_ZeroPadCast": {"kind": "internal", "dtype": "float", "dims": [2, 4, 3]},
+    "CausalConvWithState_test_causal_conv_with_state_swish_alias_expanded_function_PaddedInput": {"kind": "internal", "dtype": "float", "dims": [2, 4, 11]},
+    "CausalConvWithState_test_causal_conv_with_state_swish_alias_expanded_function_ConvOut": {"kind": "internal", "dtype": "float", "dims": [2, 4, 8]},
+    "CausalConvWithState_test_causal_conv_with_state_swish_alias_expanded_function_ConvOutFloat": {"kind": "internal", "dtype": "float", "dims": [2, 4, 8]},
+    "CausalConvWithState_test_causal_conv_with_state_swish_alias_expanded_function_ConvSigmoid": {"kind": "internal", "dtype": "float", "dims": [2, 4, 8]},
+    "CausalConvWithState_test_causal_conv_with_state_swish_alias_expanded_function_MulOutFloat": {"kind": "internal", "dtype": "float", "dims": [2, 4, 8]},
+    "output": {"kind": "output", "dtype": "float", "dims": [2, 4, 8]},
+    "CausalConvWithState_test_causal_conv_with_state_swish_alias_expanded_function_PadLen": {"kind": "internal", "dtype": "int64", "dims": [1]},
+    "CausalConvWithState_test_causal_conv_with_state_swish_alias_expanded_function_StartIdx": {"kind": "internal", "dtype": "int64", "dims": [1]},
+    "CausalConvWithState_test_causal_conv_with_state_swish_alias_expanded_function_SliceAxes": {"kind": "internal", "dtype": "int64", "dims": [1]},
+    "present_state": {"kind": "output", "dtype": "float", "dims": [2, 4, 3]}
+  }
+}

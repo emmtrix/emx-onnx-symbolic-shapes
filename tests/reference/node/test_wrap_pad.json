@@ -1,0 +1,8 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_wrap_pad",
+  "tensors": {
+    "y": {"kind": "output", "dtype": "int32", "dims": [1, 3, 6, 7]}
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_center_crop_pad_crop_expanded",
+  "tensors": {
+    "x": {"kind": "input", "dtype": "float", "dims": [20, 10, 3]},
+    "CenterCropPad_test_center_crop_pad_crop_expanded_function_k2": {"kind": "internal", "dtype": "int64", "dims": [1]},
+    "CenterCropPad_test_center_crop_pad_crop_expanded_function_x_shape": {"kind": "internal", "dtype": "int64", "dims": [3]},
+    "CenterCropPad_test_center_crop_pad_crop_expanded_function_padded_sh": {"kind": "internal", "dtype": "int64", "dims": [3]},
+    "CenterCropPad_test_center_crop_pad_crop_expanded_function_pad_amount": {"kind": "internal", "dtype": "int64", "dims": [3]},
+    "CenterCropPad_test_center_crop_pad_crop_expanded_function_pad_amount_left": {"kind": "internal", "dtype": "int64", "dims": [3]},
+    "CenterCropPad_test_center_crop_pad_crop_expanded_function_pad_amount_right": {"kind": "internal", "dtype": "int64", "dims": [3]},
+    "CenterCropPad_test_center_crop_pad_crop_expanded_function_pads": {"kind": "internal", "dtype": "int64", "dims": [6]},
+    "CenterCropPad_test_center_crop_pad_crop_expanded_function_padded_input": {"kind": "internal", "dtype": "float", "dims": [20, 10, 3]},
+    "CenterCropPad_test_center_crop_pad_crop_expanded_function_x_shape2": {"kind": "internal", "dtype": "int64", "dims": [3]},
+    "CenterCropPad_test_center_crop_pad_crop_expanded_function_sh_diff": {"kind": "internal", "dtype": "int64", "dims": [3]},
+    "CenterCropPad_test_center_crop_pad_crop_expanded_function_start_dims": {"kind": "internal", "dtype": "int64", "dims": [3]},
+    "CenterCropPad_test_center_crop_pad_crop_expanded_function_end_dims": {"kind": "internal", "dtype": "int64", "dims": [3]},
+    "y": {"kind": "output", "dtype": "float", "dims": [10, 7, 3]}
+  }
+}

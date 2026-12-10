@@ -1,0 +1,8 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_simple_rnn_reverse",
+  "tensors": {
+    "Y_h": {"kind": "output", "dtype": "float", "dims": [1, 1, 4]}
+  }
+}

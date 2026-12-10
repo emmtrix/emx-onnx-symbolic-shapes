@@ -1,0 +1,8 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_matmul_2d",
+  "tensors": {
+    "c": {"kind": "output", "dtype": "float", "dims": [3, 3]}
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_attention_local_window_ext_cache_rank2_mask",
+  "tensors": {
+    "Q": {"kind": "input", "dtype": "float", "dims": [2, 3, 4, 8]},
+    "K": {"kind": "input", "dtype": "float", "dims": [2, 3, 8, 8]},
+    "V": {"kind": "input", "dtype": "float", "dims": [2, 3, 8, 8]},
+    "Y": {"kind": "output", "dtype": "float", "dims": [2, 3, 4, 8]}
+  }
+}

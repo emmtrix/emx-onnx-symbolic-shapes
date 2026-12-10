@@ -1,0 +1,13 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_thresholdedrelu_example_expanded_ver18",
+  "tensors": {
+    "ThresholdedRelu_test_thresholdedrelu_example_expanded_function_Alpha": {"kind": "internal", "dtype": "float", "dims": []},
+    "ThresholdedRelu_test_thresholdedrelu_example_expanded_function_AlphaCast": {"kind": "internal", "dtype": "float", "dims": []},
+    "ThresholdedRelu_test_thresholdedrelu_example_expanded_function_Zero": {"kind": "internal", "dtype": "float", "dims": []},
+    "ThresholdedRelu_test_thresholdedrelu_example_expanded_function_ZeroCast": {"kind": "internal", "dtype": "float", "dims": []},
+    "ThresholdedRelu_test_thresholdedrelu_example_expanded_function_AlphaLessThanX": {"kind": "internal", "dtype": "bool", "dims": [5]},
+    "y": {"kind": "output", "dtype": "float", "dims": [5]}
+  }
+}

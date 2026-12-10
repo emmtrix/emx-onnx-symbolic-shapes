@@ -1,0 +1,20 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_shrink_hard_expanded_ver18",
+  "tensors": {
+    "Shrink_test_shrink_hard_expanded_function_Lambd": {"kind": "internal", "dtype": "float", "dims": []},
+    "Shrink_test_shrink_hard_expanded_function_LambdCast": {"kind": "internal", "dtype": "float", "dims": []},
+    "Shrink_test_shrink_hard_expanded_function_Bias": {"kind": "internal", "dtype": "float", "dims": []},
+    "Shrink_test_shrink_hard_expanded_function_BiasCast": {"kind": "internal", "dtype": "float", "dims": []},
+    "Shrink_test_shrink_hard_expanded_function_Zero": {"kind": "internal", "dtype": "float", "dims": []},
+    "Shrink_test_shrink_hard_expanded_function_ZeroCast": {"kind": "internal", "dtype": "float", "dims": []},
+    "Shrink_test_shrink_hard_expanded_function_NegLmbda": {"kind": "internal", "dtype": "float", "dims": []},
+    "Shrink_test_shrink_hard_expanded_function_InputLessThanNegLambda": {"kind": "internal", "dtype": "bool", "dims": [5]},
+    "Shrink_test_shrink_hard_expanded_function_InputAddBias": {"kind": "internal", "dtype": "float", "dims": [5]},
+    "Shrink_test_shrink_hard_expanded_function_InputSubBias": {"kind": "internal", "dtype": "float", "dims": [5]},
+    "Shrink_test_shrink_hard_expanded_function_LambdaLessThanInput": {"kind": "internal", "dtype": "bool", "dims": [5]},
+    "Shrink_test_shrink_hard_expanded_function_InputSubBiasOrZero": {"kind": "internal", "dtype": "float", "dims": [5]},
+    "y": {"kind": "output", "dtype": "float", "dims": [5]}
+  }
+}

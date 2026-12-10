@@ -1,0 +1,11 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_relu_expanded_ver18",
+  "tensors": {
+    "x": {"kind": "input", "dtype": "float", "dims": [3, 4, 5]},
+    "Relu_test_relu_expanded_function_Zero": {"kind": "internal", "dtype": "float", "dims": []},
+    "Relu_test_relu_expanded_function_ZeroCast": {"kind": "internal", "dtype": "float", "dims": []},
+    "y": {"kind": "output", "dtype": "float", "dims": [3, 4, 5]}
+  }
+}

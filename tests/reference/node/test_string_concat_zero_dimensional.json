@@ -1,0 +1,10 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_string_concat_zero_dimensional",
+  "tensors": {
+    "x": {"kind": "input", "dtype": "string", "dims": []},
+    "y": {"kind": "input", "dtype": "string", "dims": []},
+    "result": {"kind": "output", "dtype": "string", "dims": []}
+  }
+}

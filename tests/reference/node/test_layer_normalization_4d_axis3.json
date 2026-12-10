@@ -1,0 +1,11 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_layer_normalization_4d_axis3",
+  "tensors": {
+    "X": {"kind": "input", "dtype": "float", "dims": [2, 3, 4, 5]},
+    "Y": {"kind": "output", "dtype": "float", "dims": [2, 3, 4, 5]},
+    "Mean": {"kind": "output", "dtype": "float", "dims": [2, 3, 4, 1]},
+    "InvStdDev": {"kind": "output", "dtype": "float", "dims": [2, 3, 4, 1]}
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_max_int64",
+  "tensors": {
+    "result": {"kind": "output", "dtype": "int64", "dims": [3]}
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_unique_bfloat16_sorted_without_axis",
+  "tensors": {
+    "X": {"kind": "input", "dtype": "bfloat16", "dims": [6]},
+    "Y": {"kind": "output", "dtype": "bfloat16", "dims": ["unique_count"]},
+    "indices": {"kind": "output", "dtype": "int64", "dims": ["unique_count"]},
+    "inverse_indices": {"kind": "output", "dtype": "int64", "dims": [6]},
+    "counts": {"kind": "output", "dtype": "int64", "dims": ["unique_count"]}
+  }
+}

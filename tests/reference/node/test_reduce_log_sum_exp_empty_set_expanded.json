@@ -1,0 +1,12 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_reduce_log_sum_exp_empty_set_expanded",
+  "tensors": {
+    "ReduceLogSumExp_test_reduce_log_sum_exp_empty_set_expanded_function_data_double": {"kind": "internal", "dtype": "double", "dims": [2, 0, 4]},
+    "ReduceLogSumExp_test_reduce_log_sum_exp_empty_set_expanded_function_data_exp": {"kind": "internal", "dtype": "double", "dims": [2, 0, 4]},
+    "ReduceLogSumExp_test_reduce_log_sum_exp_empty_set_expanded_function_reduced_sum": {"kind": "internal", "dtype": "double", "dims": [2, 1, 4]},
+    "ReduceLogSumExp_test_reduce_log_sum_exp_empty_set_expanded_function_reduced_double": {"kind": "internal", "dtype": "double", "dims": [2, 1, 4]},
+    "reduced": {"kind": "output", "dtype": "float", "dims": [2, 1, 4]}
+  }
+}

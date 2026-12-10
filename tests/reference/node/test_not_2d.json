@@ -1,0 +1,9 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_not_2d",
+  "tensors": {
+    "x": {"kind": "input", "dtype": "bool", "dims": [3, 4]},
+    "not": {"kind": "output", "dtype": "bool", "dims": [3, 4]}
+  }
+}

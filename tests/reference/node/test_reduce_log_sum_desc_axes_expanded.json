@@ -1,0 +1,10 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_reduce_log_sum_desc_axes_expanded",
+  "tensors": {
+    "data": {"kind": "input", "dtype": "float", "dims": [3, 4, 5]},
+    "ReduceLogSum_test_reduce_log_sum_desc_axes_expanded_function_reduced_sum": {"kind": "internal", "dtype": "float", "dims": [3]},
+    "reduced": {"kind": "output", "dtype": "float", "dims": [3]}
+  }
+}

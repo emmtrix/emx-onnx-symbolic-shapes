@@ -40,6 +40,9 @@ from .numerical_engine import (
 __all__ = ["infer_shapes", "OtslNumpyShapeInferenceEngine"]
 
 
+_INT64_MIN = -(2**63)
+_INT64_MAX = 2**63 - 1
+
 def _to_numpy_shape(shape: list[DimValue]) -> list[Any]:
     """Convert a shape list so that concrete integer dims are ``np.int64``."""
     return [
@@ -144,7 +147,8 @@ class OtslNumpyShapeInferenceEngine:
                 if any(math.isnan(v) or math.isinf(v) for v in flat):
                     continue
                 initializer_values[init.name] = [
-                    np.int64(int(v)) if v == int(v) else v for v in flat
+                    np.int64(int(v)) if v == int(v) and _INT64_MIN <= v <= _INT64_MAX else v
+                    for v in flat
                 ]
             tensor_values = _get_tensor_values(init)
             if tensor_values is not None:

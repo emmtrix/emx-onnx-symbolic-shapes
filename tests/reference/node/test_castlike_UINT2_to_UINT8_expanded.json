@@ -1,0 +1,10 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_castlike_UINT2_to_UINT8_expanded",
+  "tensors": {
+    "input": {"kind": "input", "dtype": "uint2", "dims": [7, 1]},
+    "like": {"kind": "input", "dtype": "uint8", "dims": [0]},
+    "output": {"kind": "output", "dtype": "uint8", "dims": [7, 1]}
+  }
+}

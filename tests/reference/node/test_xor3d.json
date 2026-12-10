@@ -1,0 +1,10 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_xor3d",
+  "tensors": {
+    "x": {"kind": "input", "dtype": "bool", "dims": [3, 4, 5]},
+    "y": {"kind": "input", "dtype": "bool", "dims": [3, 4, 5]},
+    "xor": {"kind": "output", "dtype": "bool", "dims": [3, 4, 5]}
+  }
+}

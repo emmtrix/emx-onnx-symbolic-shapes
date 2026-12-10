@@ -1,0 +1,17 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_attention_4d_with_past_and_present_qk_matmul_bias_3d_mask",
+  "tensors": {
+    "Q": {"kind": "input", "dtype": "float", "dims": [2, 3, 4, 8]},
+    "K": {"kind": "input", "dtype": "float", "dims": [2, 3, 6, 8]},
+    "V": {"kind": "input", "dtype": "float", "dims": [2, 3, 6, 8]},
+    "attn_mask": {"kind": "input", "dtype": "float", "dims": [2, 1, 4, 18]},
+    "past_key": {"kind": "input", "dtype": "float", "dims": [2, 3, 12, 8]},
+    "past_value": {"kind": "input", "dtype": "float", "dims": [2, 3, 12, 8]},
+    "Y": {"kind": "output", "dtype": "float", "dims": [2, 3, 4, 8]},
+    "present_key": {"kind": "output", "dtype": "float", "dims": [2, 3, 18, 8]},
+    "present_value": {"kind": "output", "dtype": "float", "dims": [2, 3, 18, 8]},
+    "qk_matmul_output": {"kind": "output", "dtype": "float", "dims": [2, 3, 4, 18]}
+  }
+}

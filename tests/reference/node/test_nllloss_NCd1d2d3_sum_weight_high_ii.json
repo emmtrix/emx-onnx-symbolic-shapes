@@ -1,0 +1,8 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_nllloss_NCd1d2d3_sum_weight_high_ii",
+  "tensors": {
+    "loss": {"kind": "output", "dtype": "float", "dims": []}
+  }
+}

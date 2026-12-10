@@ -1,0 +1,9 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_quantizelinear_e4m3fn",
+  "tensors": {
+    "y_zero_point": {"kind": "input", "dtype": "float8e4m3fn", "dims": [1]},
+    "y": {"kind": "output", "dtype": "float8e4m3fn", "dims": [5]}
+  }
+}

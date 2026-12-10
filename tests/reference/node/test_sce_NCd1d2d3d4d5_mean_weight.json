@@ -1,0 +1,9 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_sce_NCd1d2d3d4d5_mean_weight",
+  "tensors": {
+    "x": {"kind": "input", "dtype": "float", "dims": [3, 5, 6, 6, 5, 3, 4]},
+    "z": {"kind": "output", "dtype": "float", "dims": []}
+  }
+}

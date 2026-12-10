@@ -1,0 +1,8 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_concat_1d_axis_negative_1",
+  "tensors": {
+    "output": {"kind": "output", "dtype": "float", "dims": [4]}
+  }
+}

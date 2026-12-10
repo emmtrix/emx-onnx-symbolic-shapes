@@ -1,0 +1,21 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_selu_expanded_ver18",
+  "tensors": {
+    "x": {"kind": "input", "dtype": "float", "dims": [3, 4, 5]},
+    "Selu_test_selu_expanded_function_Alpha": {"kind": "internal", "dtype": "float", "dims": []},
+    "Selu_test_selu_expanded_function_AlphaCast": {"kind": "internal", "dtype": "float", "dims": []},
+    "Selu_test_selu_expanded_function_Gamma": {"kind": "internal", "dtype": "float", "dims": []},
+    "Selu_test_selu_expanded_function_GammaCast": {"kind": "internal", "dtype": "float", "dims": []},
+    "Selu_test_selu_expanded_function_Zero": {"kind": "internal", "dtype": "float", "dims": []},
+    "Selu_test_selu_expanded_function_ZeroCast": {"kind": "internal", "dtype": "float", "dims": []},
+    "Selu_test_selu_expanded_function_ExpX": {"kind": "internal", "dtype": "float", "dims": [3, 4, 5]},
+    "Selu_test_selu_expanded_function_AlphaMulExpX": {"kind": "internal", "dtype": "float", "dims": [3, 4, 5]},
+    "Selu_test_selu_expanded_function_AlphaMulExpXSubAlpha": {"kind": "internal", "dtype": "float", "dims": [3, 4, 5]},
+    "Selu_test_selu_expanded_function_Neg": {"kind": "internal", "dtype": "float", "dims": [3, 4, 5]},
+    "Selu_test_selu_expanded_function_Pos": {"kind": "internal", "dtype": "float", "dims": [3, 4, 5]},
+    "Selu_test_selu_expanded_function_XLessThanZero": {"kind": "internal", "dtype": "bool", "dims": [3, 4, 5]},
+    "y": {"kind": "output", "dtype": "float", "dims": [3, 4, 5]}
+  }
+}

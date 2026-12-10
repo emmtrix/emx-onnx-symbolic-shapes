@@ -1,0 +1,12 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_reduce_l2_negative_axes_keep_dims_example_expanded",
+  "tensors": {
+    "ReduceL2_test_reduce_l2_negative_axes_keep_dims_example_expanded_function_data_square": {"kind": "internal", "dtype": "float", "dims": [3, 2, 2]},
+    "ReduceL2_test_reduce_l2_negative_axes_keep_dims_example_expanded_function_sum_square": {"kind": "internal", "dtype": "float", "dims": [3, 2, 1]},
+    "ReduceL2_test_reduce_l2_negative_axes_keep_dims_example_expanded_function_sum_square_dbl": {"kind": "internal", "dtype": "float", "dims": [3, 2, 1]},
+    "ReduceL2_test_reduce_l2_negative_axes_keep_dims_example_expanded_function_sqrt": {"kind": "internal", "dtype": "float", "dims": [3, 2, 1]},
+    "reduced": {"kind": "output", "dtype": "float", "dims": [3, 2, 1]}
+  }
+}

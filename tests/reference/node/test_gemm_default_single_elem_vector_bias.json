@@ -1,0 +1,10 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_gemm_default_single_elem_vector_bias",
+  "tensors": {
+    "a": {"kind": "input", "dtype": "float", "dims": [3, 7]},
+    "b": {"kind": "input", "dtype": "float", "dims": [7, 3]},
+    "y": {"kind": "output", "dtype": "float", "dims": [3, 3]}
+  }
+}

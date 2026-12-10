@@ -1,0 +1,10 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_causal_conv_with_state_silu_fp16",
+  "tensors": {
+    "input": {"kind": "input", "dtype": "float16", "dims": [2, 4, 8]},
+    "output": {"kind": "output", "dtype": "float16", "dims": [2, 4, 8]},
+    "present_state": {"kind": "output", "dtype": "float16", "dims": [2, 4, 3]}
+  }
+}

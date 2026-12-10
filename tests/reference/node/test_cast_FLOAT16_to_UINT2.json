@@ -1,0 +1,9 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_cast_FLOAT16_to_UINT2",
+  "tensors": {
+    "input": {"kind": "input", "dtype": "float16", "dims": [7, 1]},
+    "output": {"kind": "output", "dtype": "uint2", "dims": [7, 1]}
+  }
+}

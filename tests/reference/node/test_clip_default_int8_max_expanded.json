@@ -1,0 +1,9 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_clip_default_int8_max_expanded",
+  "tensors": {
+    "Clip_test_clip_default_int8_max_expanded_function_input_large_than_max": {"kind": "internal", "dtype": "bool", "dims": [3, 4, 5]},
+    "y": {"kind": "output", "dtype": "int8", "dims": [3, 4, 5]}
+  }
+}

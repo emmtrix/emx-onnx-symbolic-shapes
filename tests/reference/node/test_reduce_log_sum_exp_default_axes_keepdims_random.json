@@ -1,0 +1,8 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_reduce_log_sum_exp_default_axes_keepdims_random",
+  "tensors": {
+    "reduced": {"kind": "output", "dtype": "double", "dims": [1, 1, 1]}
+  }
+}

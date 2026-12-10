@@ -1,0 +1,8 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_qlinearmatmul_3D_int8_float32",
+  "tensors": {
+    "y": {"kind": "output", "dtype": "int8", "dims": [2, 2, 3]}
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_bitwise_xor_ui8_bcast_4v3d",
+  "tensors": {
+    "bitwisexor": {"kind": "output", "dtype": "uint8", "dims": [3, 4, 5, 6]}
+  }
+}

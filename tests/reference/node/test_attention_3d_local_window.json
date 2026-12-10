@@ -1,0 +1,11 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_attention_3d_local_window",
+  "tensors": {
+    "Q": {"kind": "input", "dtype": "float", "dims": [2, 4, 32]},
+    "K": {"kind": "input", "dtype": "float", "dims": [2, 6, 8]},
+    "V": {"kind": "input", "dtype": "float", "dims": [2, 6, 6]},
+    "Y": {"kind": "output", "dtype": "float", "dims": [2, 4, 24]}
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_bitshift_left_int8_shift_ge_width",
+  "tensors": {
+    "z": {"kind": "output", "dtype": "int8", "dims": [3]}
+  }
+}

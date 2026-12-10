@@ -1,0 +1,10 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_lstm_defaults",
+  "tensors": {
+    "W": {"kind": "input", "dtype": "float", "dims": [1, 12, 2]},
+    "R": {"kind": "input", "dtype": "float", "dims": [1, 12, 3]},
+    "Y_h": {"kind": "output", "dtype": "float", "dims": [1, 3, 3]}
+  }
+}

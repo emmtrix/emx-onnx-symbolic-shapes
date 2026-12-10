@@ -1,0 +1,8 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "pytorch-converted::test_Conv1d_pad2size1",
+  "tensors": {
+    "3": {"kind": "output", "dtype": "float", "dims": [1, 4, 1]}
+  }
+}

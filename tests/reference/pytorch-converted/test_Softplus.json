@@ -1,0 +1,9 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "pytorch-converted::test_Softplus",
+  "tensors": {
+    "0": {"kind": "input", "dtype": "float", "dims": [10, 20]},
+    "1": {"kind": "output", "dtype": "float", "dims": [10, 20]}
+  }
+}

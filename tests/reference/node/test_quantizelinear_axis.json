@@ -1,0 +1,9 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_quantizelinear_axis",
+  "tensors": {
+    "x": {"kind": "input", "dtype": "float", "dims": [1, 3, 3, 2]},
+    "y": {"kind": "output", "dtype": "uint8", "dims": [1, 3, 3, 2]}
+  }
+}

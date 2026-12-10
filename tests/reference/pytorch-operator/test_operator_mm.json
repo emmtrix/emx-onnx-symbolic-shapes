@@ -1,0 +1,9 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "pytorch-operator::test_operator_mm",
+  "tensors": {
+    "2": {"kind": "internal", "dtype": "float", "dims": [1]},
+    "3": {"kind": "output", "dtype": "float", "dims": [2, 4]}
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_sequence_insert_at_back",
+  "tensors": {
+    "sequence": {"kind": "input", "sequence": true, "dtype": "int64"},
+    "output_sequence": {"kind": "output"}
+  }
+}

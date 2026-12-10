@@ -1,0 +1,10 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_greater_equal_uint32_expanded",
+  "tensors": {
+    "GreaterOrEqual_test_greater_equal_uint32_expanded_function_O1": {"kind": "internal", "dtype": "bool", "dims": [3, 4, 5]},
+    "GreaterOrEqual_test_greater_equal_uint32_expanded_function_O2": {"kind": "internal", "dtype": "bool", "dims": [3, 4, 5]},
+    "greater_equal": {"kind": "output", "dtype": "bool", "dims": [3, 4, 5]}
+  }
+}

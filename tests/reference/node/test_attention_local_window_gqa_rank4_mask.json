@@ -1,0 +1,13 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_attention_local_window_gqa_rank4_mask",
+  "tensors": {
+    "Q": {"kind": "input", "dtype": "float", "dims": [2, 4, 4, 8]},
+    "K": {"kind": "input", "dtype": "float", "dims": [2, 2, 6, 8]},
+    "V": {"kind": "input", "dtype": "float", "dims": [2, 2, 6, 6]},
+    "attn_mask": {"kind": "input", "dtype": "bool", "dims": [2, 4, 4, 6]},
+    "Y": {"kind": "output", "dtype": "float", "dims": [2, 4, 4, 6]},
+    "qk_matmul_output": {"kind": "output", "dtype": "float", "dims": [2, 4, 4, 6]}
+  }
+}

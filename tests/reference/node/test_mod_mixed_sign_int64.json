@@ -1,0 +1,8 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_mod_mixed_sign_int64",
+  "tensors": {
+    "z": {"kind": "output", "dtype": "int64", "dims": [6]}
+  }
+}

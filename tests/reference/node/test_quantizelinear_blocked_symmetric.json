@@ -1,0 +1,8 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_quantizelinear_blocked_symmetric",
+  "tensors": {
+    "y": {"kind": "output", "dtype": "int16", "dims": [3, 4]}
+  }
+}

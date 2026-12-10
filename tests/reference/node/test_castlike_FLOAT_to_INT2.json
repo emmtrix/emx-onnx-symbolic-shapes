@@ -1,0 +1,10 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_castlike_FLOAT_to_INT2",
+  "tensors": {
+    "input": {"kind": "input", "dtype": "float", "dims": [7, 1]},
+    "like": {"kind": "input", "dtype": "int2", "dims": [0]},
+    "output": {"kind": "output", "dtype": "int2", "dims": [7, 1]}
+  }
+}

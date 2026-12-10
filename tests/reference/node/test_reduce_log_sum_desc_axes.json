@@ -1,0 +1,9 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_reduce_log_sum_desc_axes",
+  "tensors": {
+    "data": {"kind": "input", "dtype": "float", "dims": [3, 4, 5]},
+    "reduced": {"kind": "output", "dtype": "float", "dims": [3]}
+  }
+}

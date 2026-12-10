@@ -1,0 +1,10 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_dequantizelinear_uint4",
+  "tensors": {
+    "x": {"kind": "input", "dtype": "uint4", "dims": [5]},
+    "x_zero_point": {"kind": "input", "dtype": "uint4", "dims": [1]},
+    "y": {"kind": "output", "dtype": "float", "dims": [5]}
+  }
+}

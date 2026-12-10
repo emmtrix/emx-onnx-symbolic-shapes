@@ -1912,6 +1912,12 @@ def _merge_tensor_shapes(
 
 def _merge_type_protos(left: TypeProto, right: TypeProto) -> TypeProto:
     """Merge two ONNX TypeProto instances conservatively."""
+    # An empty type (e.g. a graph output declared without a type) carries no
+    # information, so the other side wins.
+    if left.WhichOneof("value") is None:
+        return copy.deepcopy(right)
+    if right.WhichOneof("value") is None:
+        return copy.deepcopy(left)
     if left.HasField("tensor_type") and right.HasField("tensor_type"):
         left_shape = _get_shape_from_type(left)
         right_shape = _get_shape_from_type(right)

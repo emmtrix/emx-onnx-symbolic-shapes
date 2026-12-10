@@ -1,0 +1,10 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_compress_bfloat16",
+  "tensors": {
+    "input": {"kind": "input", "dtype": "bfloat16", "dims": [3, 2]},
+    "condition": {"kind": "input", "dtype": "bool", "dims": [3]},
+    "output": {"kind": "output", "dtype": "bfloat16", "dims": [null, 2]}
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_mod_float_edge_cases_fmod_0_float64",
+  "tensors": {
+    "z": {"kind": "output", "dtype": "double", "dims": [14]}
+  }
+}
