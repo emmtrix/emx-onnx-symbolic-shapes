@@ -3,9 +3,12 @@ rules {
   outputs Y, present_key, present_value;
   attributes q_num_heads, kv_num_heads;
 
+  let q_heads = attribute("q_num_heads", 0);
+  let kv_heads = attribute("kv_num_heads", 0);
+
   let y_last =
-    if rank(Q) == 3 and q_num_heads != ? and kv_num_heads != ?
-    then q_num_heads * floordiv(dim(V, -1), kv_num_heads)
+    if rank(Q) == 3 and q_heads > 0 and kv_heads > 0
+    then q_heads * floordiv(dim(V, -1), kv_heads)
     else dim(V, -1);
 
   result Y.shape = concat(prefix(shape(Q), rank(Q) - 1), [y_last]);

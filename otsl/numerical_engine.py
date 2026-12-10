@@ -51,6 +51,91 @@ def _is_known_int(value: Any) -> bool:
     return isinstance(value, (int, np.integer)) and not isinstance(value, bool)
 
 
+# ---------------------------------------------------------------------------
+# Dimension arithmetic with symbolic / unknown operands
+# ---------------------------------------------------------------------------
+#
+# Symbolic dimensions are plain Python strings (``"N"``, ``"unk__0"``) and
+# anonymous unknown dimensions are ``None``.  Applying Python operators to them
+# directly is wrong: ``"H" * 3`` silently yields ``"HHH"``.  The helpers below
+# fall back to plain Python semantics when no operand is symbolic or unknown
+# and otherwise only apply exact algebraic identities (``x + 0``, ``x * 1``,
+# ``x * 0``, ...), returning ``None`` (unknown) for everything else.
+
+
+def _is_symbolic_or_unknown(value: Any) -> bool:
+    """Return ``True`` for a symbolic (``str``) or unknown (``None``) dim."""
+    return value is None or isinstance(value, str)
+
+
+def _is_const(value: Any, const: int) -> bool:
+    return _is_known_int(value) and value == const
+
+
+def _dim_add(a: Any, b: Any) -> Any:
+    if not (_is_symbolic_or_unknown(a) or _is_symbolic_or_unknown(b)):
+        return a + b
+    if _is_const(a, 0):
+        return b
+    if _is_const(b, 0):
+        return a
+    return None
+
+
+def _dim_sub(a: Any, b: Any) -> Any:
+    if not (_is_symbolic_or_unknown(a) or _is_symbolic_or_unknown(b)):
+        return a - b
+    if _is_const(b, 0):
+        return a
+    if isinstance(a, str) and a == b:
+        return 0
+    return None
+
+
+def _dim_mul(a: Any, b: Any) -> Any:
+    if not (_is_symbolic_or_unknown(a) or _is_symbolic_or_unknown(b)):
+        return a * b
+    if _is_const(a, 0) or _is_const(b, 0):
+        return 0
+    if _is_const(a, 1):
+        return b
+    if _is_const(b, 1):
+        return a
+    return None
+
+
+def _dim_floordiv(a: Any, b: Any) -> Any:
+    if not (_is_symbolic_or_unknown(a) or _is_symbolic_or_unknown(b)):
+        return a // b
+    if _is_const(b, 1):
+        return a
+    return None
+
+
+def _dim_ceildiv(a: Any, b: Any) -> Any:
+    if not (_is_symbolic_or_unknown(a) or _is_symbolic_or_unknown(b)):
+        return math.ceil(a / b)
+    if _is_const(b, 1):
+        return a
+    return None
+
+
+def _dim_max(a: Any, b: Any) -> Any:
+    if not (_is_symbolic_or_unknown(a) or _is_symbolic_or_unknown(b)):
+        return max(a, b)
+    if isinstance(a, str) and a == b:
+        return a
+    return None
+
+
+def _dim_min(a: Any, b: Any) -> Any:
+    if not (_is_symbolic_or_unknown(a) or _is_symbolic_or_unknown(b)):
+        return min(a, b)
+    if isinstance(a, str) and a == b:
+        return a
+    return None
+
+
 def _to_shape(val: Any) -> list[DimValue]:
     """Coerce *val* to a shape (list of dimension ints or None)."""
     if isinstance(val, (list, tuple)):
@@ -252,9 +337,9 @@ def _builtin_overlay(args: list[Any]) -> list[int | None]:
 def _builtin_floordiv(args: list[Any]) -> int | None:
     """``floordiv(a, b)`` - integer division with unknown propagation."""
     left, right = args
-    if left is None or right in (None, 0):
+    if _is_const(right, 0):
         return None
-    return left // right
+    return _dim_floordiv(left, right)
 
 
 def _builtin_resolve_reshape(args: list[Any]) -> list[int | None]:
@@ -296,7 +381,7 @@ def _builtin_resolve_reshape(args: list[Any]) -> list[int | None]:
     if neg_idx is not None:
         known_total = 1
         for d in input_shape:
-            if d is None:
+            if not _is_known_int(d):
                 known_total = None
                 break
             known_total *= d
@@ -306,7 +391,7 @@ def _builtin_resolve_reshape(args: list[Any]) -> list[int | None]:
             for i, d in enumerate(result):
                 if d == -1:
                     continue
-                elif d is None:
+                elif not _is_known_int(d):
                     known_output = None
                     break
                 else:
@@ -321,14 +406,14 @@ def _builtin_resolve_reshape(args: list[Any]) -> list[int | None]:
     else:
         known_total = 1
         for d in input_shape:
-            if d is None:
+            if not _is_known_int(d):
                 known_total = None
                 break
             known_total *= d
         if known_total is not None:
             output_total = 1
             for d in result:
-                if d is None:
+                if not _is_known_int(d):
                     output_total = None
                     break
                 output_total *= d
@@ -363,8 +448,10 @@ def _builtin_unsqueeze_shape(args: list[Any]) -> list[int | None]:
 
 def _builtin_prod(args: list[Any]) -> int | None:
     """``prod(shape)`` - product of dimension values."""
-    vals = _to_shape(args[0])
-    return None if any(v is None for v in vals) else math.prod(vals)
+    result: Any = 1
+    for v in _to_shape(args[0]):
+        result = _dim_mul(result, v)
+    return result
 
 
 def _builtin_subshape(args: list[Any]) -> list[int | None]:
@@ -431,10 +518,7 @@ def _builtin_tile_shape(args: list[Any]) -> list[int | None]:
         shape = [1] + shape
     while len(repeats) < len(shape):
         repeats = [1] + repeats
-    return [
-        (d * r if d is not None and r is not None else None)
-        for d, r in zip(shape, repeats)
-    ]
+    return [_dim_mul(d, r) for d, r in zip(shape, repeats)]
 
 
 def _builtin_slice_shape(args: list[Any]) -> list[int | None]:
@@ -676,7 +760,7 @@ def _builtin_convtranspose_shape(args: list[Any]) -> list[int | None]:
     if not output_padding:
         output_padding = [0] * spatial_rank
 
-    result = [x_shape[0], w_shape[1] * group]  # N, C_out
+    result = [x_shape[0], _dim_mul(w_shape[1], group)]  # N, C_out
 
     if output_shape_attr:
         # output_shape attribute overrides calculation
@@ -686,7 +770,7 @@ def _builtin_convtranspose_shape(args: list[Any]) -> list[int | None]:
 
     for i in range(spatial_rank):
         d = x_shape[i + 2]
-        if d is None:
+        if not _is_known_int(d):
             result.append(None)
             continue
         k = kernel_shape[i] if i < len(kernel_shape) else 1
@@ -716,9 +800,9 @@ def _builtin_depthtospace_shape(args: list[Any]) -> list[int | None]:
     if len(shape) < 4:
         return shape
     n, c = shape[0], shape[1]
-    result = [n, c // (bs * bs) if c is not None else None]
+    result = [n, _dim_floordiv(c, bs * bs)]
     for d in shape[2:]:
-        result.append(d * bs if d is not None else None)
+        result.append(_dim_mul(d, bs))
     return result
 
 
@@ -729,9 +813,9 @@ def _builtin_spacetodepth_shape(args: list[Any]) -> list[int | None]:
     if len(shape) < 4:
         return shape
     n, c = shape[0], shape[1]
-    result = [n, c * bs * bs if c is not None else None]
+    result = [n, _dim_mul(c, bs * bs)]
     for d in shape[2:]:
-        result.append(d // bs if d is not None else None)
+        result.append(_dim_floordiv(d, bs))
     return result
 
 
@@ -1083,6 +1167,51 @@ _TYPE_NAME_CONSTANTS: dict[str, int] = {
 # ---------------------------------------------------------------------------
 
 
+class UnknownDimNamer:
+    """Generator for fresh symbolic dimension names (``unk__0``, ``unk__1``, ...).
+
+    One instance must be shared across all nodes of a model so that two
+    independent ``?`` dimensions never receive the same name (which would make
+    downstream operators treat them as equal).  Names already used as
+    ``dim_param`` in the model are reserved and skipped, mirroring ONNX's own
+    shape inference.
+    """
+
+    def __init__(self, reserved: set[str] | None = None) -> None:
+        self._reserved: set[str] = set(reserved or ())
+        self._next_index = 0
+
+    def __call__(self) -> str:
+        while True:
+            name = f"unk__{self._next_index}"
+            self._next_index += 1
+            if name not in self._reserved:
+                self._reserved.add(name)
+                return name
+
+
+def _collect_dim_params(graph: onnx.GraphProto) -> set[str]:
+    """Return every ``dim_param`` used in the top-level value infos of *graph*."""
+    names: set[str] = set()
+
+    def visit(tp: TypeProto) -> None:
+        which = tp.WhichOneof("value")
+        if which == "tensor_type" or which == "sparse_tensor_type":
+            inner = getattr(tp, which)
+            if inner.HasField("shape"):
+                names.update(d.dim_param for d in inner.shape.dim if d.dim_param)
+        elif which == "sequence_type":
+            visit(tp.sequence_type.elem_type)
+        elif which == "optional_type":
+            visit(tp.optional_type.elem_type)
+        elif which == "map_type":
+            visit(tp.map_type.value_type)
+
+    for vi in (*graph.input, *graph.output, *graph.value_info):
+        visit(vi.type)
+    return names
+
+
 class _EvalEnv:
     """Evaluation environment for OTSL expressions."""
 
@@ -1096,6 +1225,7 @@ class _EvalEnv:
         full_types: dict[str, Any] | None = None,
         node_input_types: list[Any] | None = None,
         node_output_types: list[Any] | None = None,
+        unknown_namer: UnknownDimNamer | None = None,
     ) -> None:
         self.shapes = dict(shapes)
         self.attributes = dict(attributes)
@@ -1112,7 +1242,7 @@ class _EvalEnv:
         self.variables.update(self.shapes)
         # Attributes are also accessible as variables
         self.variables.update(self.attributes)
-        self._fresh_unknown_index = 0
+        self._unknown_namer = unknown_namer or UnknownDimNamer()
 
     def lookup(self, name: str) -> Any:
         if name in self.variables:
@@ -1120,9 +1250,7 @@ class _EvalEnv:
         raise NameError(f"Undefined variable: {name!r}")
 
     def fresh_unknown(self) -> str:
-        name = f"unk__{self._fresh_unknown_index}"
-        self._fresh_unknown_index += 1
-        return name
+        return self._unknown_namer()
 
 
 def _eval_expr(expr: Expr, env: _EvalEnv) -> Any:
@@ -1175,11 +1303,11 @@ def _eval_binop(op: str, left: Any, right: Any) -> Any:
 
 # Hoisted dispatch table for binary operations (avoids per-call dict creation).
 _BINOP_DISPATCH: dict[str, Any] = {
-    "+": operator.add,
-    "-": operator.sub,
-    "*": operator.mul,
-    "floordiv": operator.floordiv,
-    "ceildiv": lambda a, b: math.ceil(a / b),
+    "+": _dim_add,
+    "-": _dim_sub,
+    "*": _dim_mul,
+    "floordiv": _dim_floordiv,
+    "ceildiv": _dim_ceildiv,
     "==": operator.eq,
     "!=": operator.ne,
     "<": operator.lt,
@@ -1188,8 +1316,8 @@ _BINOP_DISPATCH: dict[str, Any] = {
     ">=": operator.ge,
     "and": lambda a, b: a and b,
     "or": lambda a, b: a or b,
-    "max": max,
-    "min": min,
+    "max": _dim_max,
+    "min": _dim_min,
 }
 
 
@@ -1477,6 +1605,7 @@ def _execute_spec(
     full_types: dict[str, Any] | None = None,
     node_input_types: list[Any] | None = None,
     node_output_types: list[Any] | None = None,
+    unknown_namer: UnknownDimNamer | None = None,
 ) -> tuple[dict[str, list[int | None]], dict[str, int], dict[str, list[Any]], dict[str, Any]]:
     """Execute an OTSL spec and return the output shapes and element types.
 
@@ -1495,6 +1624,10 @@ def _execute_spec(
         Optional mapping from input name to its ONNX element type
         (``TensorProto`` enum value).  For variadic inputs the value is a
         ``list[int]``.
+    unknown_namer:
+        Generator for the names of fresh ``?`` dimensions.  Model-level
+        inference passes one shared instance for all nodes so that names are
+        unique across the model; a private generator is used when omitted.
 
     Returns
     -------
@@ -1514,6 +1647,7 @@ def _execute_spec(
         full_types,
         node_input_types,
         node_output_types,
+        unknown_namer,
     )
     shape_results: dict[str, list[int | None]] = {}
     type_results: dict[str, int] = {}
@@ -2057,6 +2191,7 @@ class OtslNumericalShapeInferenceEngine:
         """
         model = copy.deepcopy(model)
         graph = model.graph
+        unknown_namer = UnknownDimNamer(_collect_dim_params(graph))
 
         # Collect known shapes -------------------------------------------------
         known_shapes: dict[str, list[int | None]] = {}
@@ -2210,6 +2345,7 @@ class OtslNumericalShapeInferenceEngine:
                     full_types=input_full_types,
                     node_input_types=node_input_types,
                     node_output_types=node_output_types,
+                    unknown_namer=unknown_namer,
                 )
             except (
                 ConstraintViolation,

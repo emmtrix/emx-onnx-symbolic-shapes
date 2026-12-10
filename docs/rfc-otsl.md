@@ -325,6 +325,8 @@ d1 * d2
 floordiv(d1,d2)
 ```
 
+When both operands are concrete, arithmetic uses ordinary integer semantics. When an operand is a symbolic dimension (for example `N`) or an anonymous unknown, the reference implementation only applies exact identities (`d + 0 = d`, `d - 0 = d`, `N - N = 0`, `d * 1 = d`, `d * 0 = 0`, `floordiv(d, 1) = d`; `max` / `min` of two equal symbols yield that symbol) and otherwise yields an anonymous unknown dimension. It does not build symbolic expression terms such as `N*3`.
+
 Conditional behavior is expressed with:
 
 ```
@@ -462,7 +464,7 @@ Possible dimension forms include:
 
 The implementation distinguishes two common cases:
 
-- `?` evaluates to a fresh symbolic dimension name such as `unk__0`
+- `?` evaluates to a fresh symbolic dimension name such as `unk__0`; names are unique across the whole model and skip any `dim_param` the model already uses, so two independent `?` dimensions are never treated as equal. Consequently, comparing a value against `?` is always false for `==` and always true for `!=`; specs test for absent attributes via `attribute(name, default)` instead
 - operator-specific built-ins may return anonymous unknown dimensions represented without a symbolic name
 
 Missing information is handled conservatively:
