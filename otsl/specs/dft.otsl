@@ -3,11 +3,20 @@ rules {
   outputs output;
   attributes axis, inverse, onesided;
 
-  # Opset 20 moved ``axis`` from an attribute to an optional input.
+  # Opset 20 moved ``axis`` from an attribute (default 1) to an optional
+  # input (default -2).  The spec cannot see the opset, so a node without
+  # either uses the attribute default 1.
   let axis_value = shape_value(axis_input);
-  let ax = if axis_value == [] then attribute("axis", 1) else axis_value[0];
+  let ax =
+    if value_known(axis_input) then axis_value[0]
+    else if input_present(axis_input) then unknown_nonnegative()
+    else attribute("axis", 1);
+  # A negative length tells dft_shape that ``dft_length`` is absent.
   let length_value = shape_value(dft_length);
-  let length = if length_value == [] then -1 else length_value[0];
+  let length =
+    if value_known(dft_length) then length_value[0]
+    else if input_present(dft_length) then unknown_nonnegative()
+    else -1;
 
   result output.shape = dft_shape(shape(input), ax, attribute("onesided", 0), attribute("inverse", 0), length);
   result output.type = type(input);

@@ -3,9 +3,10 @@ rules {
   outputs squeezed;
   attributes axes;
 
-  # Opset 13 moved ``axes`` from an attribute to an optional input.
-  let input_axes = shape_value(axes);
-  let target_axes = if input_axes == [] then attribute("axes", []) else input_axes;
+  # Opset 13 moved ``axes`` from an attribute to an optional input.  Only an
+  # absent input squeezes every 1-dimension; provided axes with unknown
+  # contents leave the node uninferred.
+  let target_axes = if input_present(axes) then known_value(axes) else attribute("axes", []);
 
   result squeezed.shape = squeeze_shape(shape(data), target_axes);
   result squeezed.type = type(data);

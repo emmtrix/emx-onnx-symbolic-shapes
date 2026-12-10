@@ -23,6 +23,7 @@ from .numerical_engine import (
     UnknownDimNamer,
     _DEFAULT_ATTRS,
     _collect_dim_params,
+    _present_spec_inputs,
     _present_spec_outputs,
     _execute_spec,
     _get_attribute_value,
@@ -187,10 +188,12 @@ class OtslNumpyShapeInferenceEngine:
                 var_shapes: list[Any] = []
                 var_types: list[int] = []
                 for onnx_in in node.input:
-                    if onnx_in and onnx_in in known_shapes:
-                        var_shapes.append(known_shapes[onnx_in])
-                    else:
-                        var_shapes.append([])
+                    # ``None`` marks an unknown shape (see numerical engine).
+                    var_shapes.append(
+                        known_shapes[onnx_in]
+                        if onnx_in and onnx_in in known_shapes
+                        else None
+                    )
                     if onnx_in:
                         var_types.append(
                             known_elem_types.get(onnx_in, TensorProto.UNDEFINED)
@@ -259,6 +262,7 @@ class OtslNumpyShapeInferenceEngine:
                         node_output_types=node_output_types,
                         unknown_namer=unknown_namer,
                         present_outputs=_present_spec_outputs(spec, node),
+                        present_inputs=_present_spec_inputs(spec, node),
                     )
                 )
             except (

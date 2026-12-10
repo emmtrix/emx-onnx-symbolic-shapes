@@ -914,11 +914,13 @@ def _builtin_resize_shape(args: list[Any]) -> list[int | None]:
     if isinstance(scales, list) and scales:
         result = []
         for i, d in enumerate(input_shape):
-            if d is None or i >= len(scales):
-                result.append(None)
-            else:
-                s = scales[i]
+            s = scales[i] if i < len(scales) else None
+            if _is_known_int(d) and s is not None:
                 result.append(int(math.floor(d * s)))
+            elif s == 1:
+                result.append(d)
+            else:
+                result.append(None)
         return result
 
     return input_shape
@@ -1017,8 +1019,16 @@ def _builtin_einsum_shape(args: list[Any]) -> list[int | None]:
             ellipsis = ell_dims if ellipsis is None else _broadcast_two(ellipsis, ell_dims)
         for label, d in zip(head + tail, shape[:len(head)] + shape[len(head) + n_ell:]):
             counts[label] = counts.get(label, 0) + 1
-            prev = dim_map.get(label)
-            if label not in dim_map or (not _is_known_int(prev) and _is_known_int(d)):
+            if label not in dim_map:
+                dim_map[label] = d
+                continue
+            prev = dim_map[label]
+            if _is_known_int(prev) and _is_known_int(d):
+                if prev != d and 1 not in (prev, d):
+                    raise ValueError(f"einsum label {label!r} has sizes {prev} and {d}")
+                dim_map[label] = max(prev, d) if 1 in (prev, d) else prev
+            elif prev == 1 or (not _is_known_int(prev) and _is_known_int(d) and d != 1):
+                # A size-1 label broadcasts; a known size beats an unknown one.
                 dim_map[label] = d
 
     if explicit:
@@ -1278,6 +1288,22 @@ class UnknownDimNamer:
         self._next_index = next_index
 
 
+def _present_spec_inputs(spec: ShapeSpec, node: Any) -> set[str] | None:
+    """Return the spec inputs that *node* actually provides.
+
+    Spec inputs map positionally onto ``node.input``; an optional input is
+    absent when the node has fewer inputs or an empty name at that position.
+    Variadic families are not tracked (``None``).
+    """
+    if spec.inputs and spec.inputs[0].variadic:
+        return None
+    return {
+        decl.name
+        for i, decl in enumerate(spec.inputs)
+        if i < len(node.input) and node.input[i]
+    }
+
+
 def _present_spec_outputs(spec: ShapeSpec, node: Any) -> set[str] | None:
     """Return the spec outputs that *node* actually produces.
 
@@ -1345,8 +1371,16 @@ class _EvalEnv:
         node_input_types: list[Any] | None = None,
         node_output_types: list[Any] | None = None,
         unknown_namer: UnknownDimNamer | None = None,
+        present_inputs: set[str] | None = None,
     ) -> None:
         self.shapes = dict(shapes)
+        # Without explicit information an input counts as present when
+        # anything about it is known.
+        self.present_inputs: set[str] = (
+            set(present_inputs)
+            if present_inputs is not None
+            else set(shapes) | set(tensor_values or {}) | set(full_types or {})
+        )
         self.attributes = dict(attributes)
         self.tensor_values = dict(tensor_values or {})
         self.elem_types: dict[str, Any] = dict(elem_types or {})
@@ -1534,6 +1568,40 @@ def _typeproto_equal(left: TypeProto, right: TypeProto) -> bool:
     )
 
 
+def _input_arg_name(call: FuncCall) -> str:
+    arg = call.args[0] if call.args else None
+    if not isinstance(arg, Identifier):
+        raise TypeError(f"{call.name}() expects an input name")
+    return arg.name
+
+
+def _eval_input_present_func(call: FuncCall, env: _EvalEnv) -> bool:
+    """``input_present(x)`` - whether the node provides optional input *x*."""
+    return _input_arg_name(call) in env.present_inputs
+
+
+def _eval_value_known_func(call: FuncCall, env: _EvalEnv) -> bool:
+    """``value_known(x)`` - whether the contents of input *x* are known.
+
+    ``False`` for an absent input, so specs can tell an absent optional
+    input from a provided one whose value is not available.
+    """
+    return _input_arg_name(call) in env.tensor_values
+
+
+def _eval_known_value_func(call: FuncCall, env: _EvalEnv) -> list[Any]:
+    """``known_value(x)`` - the contents of input *x*.
+
+    Unlike ``shape_value``, an unknown or absent value is not replaced by
+    ``[]``: the call fails (``ValueError``), so the node is left uninferred
+    instead of being inferred from a wrong value.
+    """
+    name = _input_arg_name(call)
+    if name not in env.tensor_values:
+        raise ValueError(f"value of input {name!r} is not known")
+    return list(env.tensor_values[name])
+
+
 def _eval_attribute_func(call: FuncCall, env: _EvalEnv) -> Any:
     """Evaluate ``attribute(name, default)`` against runtime attributes."""
     name = _eval_expr(call.args[0], env)
@@ -1688,6 +1756,9 @@ _SPECIAL_FUNC_DISPATCH: dict[str, Any] = {
     "loop_output_types": lambda call, env: _eval_loop_output_types_func(env),
     "output_count": lambda call, env: _eval_output_count_func(env),
     "attribute": _eval_attribute_func,
+    "input_present": _eval_input_present_func,
+    "value_known": _eval_value_known_func,
+    "known_value": _eval_known_value_func,
     "input_type": _eval_input_type_func,
     "tensor_attribute_type": _eval_tensor_attribute_type_func,
     "tensor_attribute_shape": _eval_tensor_attribute_shape_func,
@@ -1722,6 +1793,7 @@ def _execute_spec(
     node_output_types: list[Any] | None = None,
     unknown_namer: UnknownDimNamer | None = None,
     present_outputs: set[str] | None = None,
+    present_inputs: set[str] | None = None,
 ) -> tuple[dict[str, list[int | None]], dict[str, int], dict[str, list[Any]], dict[str, Any]]:
     """Execute an OTSL spec and return the output shapes and element types.
 
@@ -1768,6 +1840,7 @@ def _execute_spec(
         node_input_types,
         node_output_types,
         unknown_namer,
+        present_inputs,
     )
     shape_results: dict[str, list[int | None]] = {}
     type_results: dict[str, int] = {}
@@ -2409,10 +2482,13 @@ class OtslNumericalShapeInferenceEngine:
                 var_shapes = []
                 var_types: list[int] = []
                 for onnx_in in node.input:
-                    if onnx_in and onnx_in in known_shapes:
-                        var_shapes.append(known_shapes[onnx_in])
-                    else:
-                        var_shapes.append([])
+                    # ``None`` marks an unknown shape; shape built-ins reject
+                    # it instead of mistaking it for a scalar.
+                    var_shapes.append(
+                        known_shapes[onnx_in]
+                        if onnx_in and onnx_in in known_shapes
+                        else None
+                    )
                     if onnx_in:
                         var_types.append(
                             known_elem_types.get(onnx_in, TensorProto.UNDEFINED)
@@ -2475,6 +2551,7 @@ class OtslNumericalShapeInferenceEngine:
                     node_output_types=node_output_types,
                     unknown_namer=unknown_namer,
                     present_outputs=_present_spec_outputs(spec, node),
+                    present_inputs=_present_spec_inputs(spec, node),
                 )
             except (
                 ConstraintViolation,

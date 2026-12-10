@@ -614,3 +614,71 @@ def test_dft_axis_input_length_and_irfft(
         initializers=extra,
     )
     assert _output_shapes(infer_shapes(model)) == {"y": expected}
+
+
+@ENGINES
+def test_provided_inputs_with_unknown_values_are_not_treated_as_absent(
+    infer_shapes: Callable,
+) -> None:
+    # ``ax`` is computed at runtime: its contents are unknown to inference.
+    model = _model(
+        [
+            helper.make_node("Shape", ["x"], ["s"]),
+            helper.make_node("Slice", ["s", "st", "en"], ["ax"]),
+            helper.make_node("Squeeze", ["x", "ax"], ["sq"]),
+            helper.make_node("Unsqueeze", ["x", "ax"], ["usq"]),
+            helper.make_node("MaxUnpool", ["p", "pi", "ax"], ["up"], kernel_shape=[2, 2]),
+            helper.make_node("DFT", ["d", "", "ax"], ["dft"]),
+        ],
+        [
+            ("x", F, [1, 3, 1, 4]),
+            ("st", TensorProto.INT64, [1]),
+            ("en", TensorProto.INT64, [1]),
+            ("p", F, [1, 3, 1, 4]),
+            ("pi", TensorProto.INT64, [1, 3, 1, 4]),
+            ("d", F, ["B", 8, 2]),
+        ],
+        [("sq", F), ("usq", F), ("up", F), ("dft", F)],
+    )
+    assert _output_shapes(infer_shapes(model)) == {
+        "sq": None,
+        "usq": None,
+        "up": None,
+        "dft": ["?", "?", 2],
+    }
+
+
+@ENGINES
+def test_variadic_input_with_unknown_shape_is_not_a_scalar(infer_shapes: Callable) -> None:
+    model = _model(
+        [helper.make_node("Sum", ["a", "b"], ["y"])],
+        [("a", F, [1, 3]), ("b", F, None)],
+        [("y", F)],
+    )
+    assert _output_shapes(infer_shapes(model)) == {"y": None}
+
+
+@ENGINES
+def test_einsum_rejects_conflicting_label_sizes(infer_shapes: Callable) -> None:
+    model = _model(
+        [
+            helper.make_node("Einsum", ["a", "b"], ["y"], equation="ij,jk->ik"),
+            helper.make_node("Einsum", ["c", "b"], ["z"], equation="ij,jk->ik"),
+        ],
+        [("a", F, [2, 3]), ("b", F, [5, 4]), ("c", F, [2, 1])],
+        [("y", F), ("z", F)],
+    )
+    assert _output_shapes(infer_shapes(model)) == {"y": None, "z": [2, 4]}
+
+
+@ENGINES
+def test_resize_scales_keep_symbolic_dims_with_unit_scale(infer_shapes: Callable) -> None:
+    model = _model(
+        [helper.make_node("Resize", ["x", "", "scales"], ["y"])],
+        [("x", F, ["N", 3, 4, 4])],
+        [("y", F)],
+    )
+    model.graph.initializer.append(
+        numpy_helper.from_array(np.array([1.0, 1.0, 2.0, 0.5], dtype=np.float32), name="scales")
+    )
+    assert _output_shapes(infer_shapes(model)) == {"y": ["N", 3, 8, 2]}
