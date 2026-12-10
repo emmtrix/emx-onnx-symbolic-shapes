@@ -3,6 +3,8 @@ rules {
   outputs y;
   attributes kernel_shape, strides, pads, dilations, group, auto_pad;
 
-  result y.shape = conv_shape(shape(x), shape(w), kernel_shape, strides, pads, dilations, group, auto_pad);
+  result y.shape = conv_shape(shape(x), shape(w),
+    attribute("kernel_shape", []), attribute("strides", []), attribute("pads", []),
+    attribute("dilations", []), attribute("group", 1), attribute("auto_pad", "NOTSET"));
   result y.type = type(y_zero_point);
 }

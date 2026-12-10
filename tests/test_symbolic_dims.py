@@ -1,0 +1,364 @@
+"""Regression tests for symbolic (``dim_param``) and unknown dimensions.
+
+These cases are not covered by the official ONNX backend suite, which only
+uses concrete shapes.  Every test runs against both reference engines.
+"""
+
+from __future__ import annotations
+
+from typing import Any, Callable
+
+import numpy as np
+import pytest
+from onnx import ModelProto, TensorProto, helper, numpy_helper
+
+from otsl.numerical_engine import (
+    OtslNumericalShapeInferenceEngine,
+    UnknownDimNamer,
+    _collect_dim_params,
+    _execute_spec,
+)
+from otsl.numerical_engine import infer_shapes as numerical_infer_shapes
+from otsl.numpy_engine import OtslNumpyShapeInferenceEngine
+from otsl.numpy_engine import infer_shapes as numpy_infer_shapes
+from otsl.parser import parse
+
+ENGINES = pytest.mark.parametrize(
+    "infer_shapes",
+    [numerical_infer_shapes, numpy_infer_shapes],
+    ids=["numerical", "numpy"],
+)
+
+
+def _model(
+    nodes: list[Any],
+    inputs: list[tuple[str, int, list[int | str] | None]],
+    outputs: list[tuple[str, int]],
+    opset: int = 21,
+    initializers: dict[str, list[int]] | None = None,
+) -> ModelProto:
+    graph = helper.make_graph(
+        nodes,
+        "g",
+        [helper.make_tensor_value_info(n, t, s) for n, t, s in inputs],
+        [helper.make_tensor_value_info(n, t, None) for n, t in outputs],
+        initializer=[
+            numpy_helper.from_array(np.array(v, dtype=np.int64), name=n)
+            for n, v in (initializers or {}).items()
+        ],
+    )
+    return helper.make_model(graph, opset_imports=[helper.make_opsetid("", opset)])
+
+
+def _output_shapes(model: ModelProto) -> dict[str, list[int | str] | None]:
+    result: dict[str, list[int | str] | None] = {}
+    for out in model.graph.output:
+        tensor_type = out.type.tensor_type
+        if not tensor_type.HasField("shape"):
+            result[out.name] = None
+            continue
+        result[out.name] = [
+            int(d.dim_value) if d.HasField("dim_value")
+            else d.dim_param if d.HasField("dim_param")
+            else "?"
+            for d in tensor_type.shape.dim
+        ]
+    return result
+
+
+F = TensorProto.FLOAT
+
+
+# ---------------------------------------------------------------------------
+# Arithmetic on symbolic dimensions must never operate on Python strings
+# ---------------------------------------------------------------------------
+
+
+@ENGINES
+def test_flatten_symbolic_dims_are_not_string_repeated(infer_shapes: Callable) -> None:
+    model = _model(
+        [helper.make_node("Flatten", ["x"], ["y"], axis=1)],
+        [("x", F, ["N", 3, "H", 4])],
+        [("y", F)],
+    )
+    assert _output_shapes(infer_shapes(model)) == {"y": ["N", "?"]}
+
+
+@ENGINES
+def test_flatten_keeps_single_symbolic_factor(infer_shapes: Callable) -> None:
+    model = _model(
+        [helper.make_node("Flatten", ["x"], ["y"], axis=1)],
+        [("x", F, ["N", 1, "H", 1])],
+        [("y", F)],
+    )
+    assert _output_shapes(infer_shapes(model)) == {"y": ["N", "H"]}
+
+
+@ENGINES
+def test_flatten_zero_dim_dominates_symbolic(infer_shapes: Callable) -> None:
+    model = _model(
+        [helper.make_node("Flatten", ["x"], ["y"], axis=2)],
+        [("x", F, ["N", 0, "H", 4])],
+        [("y", F)],
+    )
+    assert _output_shapes(infer_shapes(model)) == {"y": [0, "?"]}
+
+
+@ENGINES
+def test_space_to_depth_symbolic_channels(infer_shapes: Callable) -> None:
+    model = _model(
+        [helper.make_node("SpaceToDepth", ["x"], ["y"], blocksize=2)],
+        [("x", F, ["N", "C", 4, 6])],
+        [("y", F)],
+    )
+    assert _output_shapes(infer_shapes(model)) == {"y": ["N", "?", 2, 3]}
+
+
+@ENGINES
+def test_depth_to_space_symbolic_spatial(infer_shapes: Callable) -> None:
+    model = _model(
+        [helper.make_node("DepthToSpace", ["x"], ["y"], blocksize=2)],
+        [("x", F, [1, 8, "H", 3])],
+        [("y", F)],
+    )
+    assert _output_shapes(infer_shapes(model)) == {"y": [1, 2, "?", 6]}
+
+
+@pytest.mark.parametrize(
+    ("expr", "expected"),
+    [
+        ("dim(X, 0) + 0", "N"),
+        ("0 + dim(X, 0)", "N"),
+        ("dim(X, 0) + 1", None),
+        ("dim(X, 0) - 0", "N"),
+        ("dim(X, 0) - dim(X, 0)", 0),
+        ("dim(X, 0) * 1", "N"),
+        ("dim(X, 0) * 0", 0),
+        ("dim(X, 0) * 2", None),
+        ("dim(X, 0) * dim(X, 1)", None),
+        ("floordiv(dim(X, 0), 1)", "N"),
+        ("floordiv(dim(X, 0), 2)", None),
+        ("dim(X, 1) * 3", None),
+        ("dim(X, 2) * 3", 12),
+    ],
+)
+def test_symbolic_dim_arithmetic(expr: str, expected: Any) -> None:
+    spec = parse(f"rules {{ inputs X; outputs Y; result Y.shape = [{expr}]; }}")
+    shapes, _, _, _ = _execute_spec(spec, {"X": ["N", None, 4]}, {})
+    assert shapes == {"Y": [expected]}
+
+
+# ---------------------------------------------------------------------------
+# Fresh ``?`` dimensions must be unique across the whole model
+# ---------------------------------------------------------------------------
+
+
+@ENGINES
+def test_fresh_unknown_names_are_unique_across_nodes(infer_shapes: Callable) -> None:
+    S = TensorProto.STRING
+    model = _model(
+        [
+            helper.make_node("StringSplit", ["a"], ["s", "sn"]),
+            helper.make_node("StringSplit", ["b"], ["t", "tn"]),
+        ],
+        [("a", S, [2]), ("b", S, [3])],
+        [("s", S), ("t", S)],
+    )
+    assert _output_shapes(infer_shapes(model)) == {
+        "s": [2, "unk__0"],
+        "t": [3, "unk__1"],
+    }
+
+
+@ENGINES
+def test_fresh_unknown_names_skip_existing_dim_params(infer_shapes: Callable) -> None:
+    S = TensorProto.STRING
+    model = _model(
+        [helper.make_node("StringSplit", ["a"], ["s", "sn"])],
+        [("a", S, ["unk__0"])],
+        [("s", S)],
+    )
+    assert _output_shapes(infer_shapes(model)) == {"s": ["unk__0", "unk__1"]}
+
+
+# ---------------------------------------------------------------------------
+# Attention: optional head-count attributes
+# ---------------------------------------------------------------------------
+
+
+@ENGINES
+def test_attention_4d_without_head_attributes(infer_shapes: Callable) -> None:
+    model = _model(
+        [helper.make_node("Attention", ["q", "k", "v"], ["y"])],
+        [("q", F, [2, 4, 8, 16]), ("k", F, [2, 4, 6, 16]), ("v", F, [2, 4, 6, 32])],
+        [("y", F)],
+        opset=23,
+    )
+    assert _output_shapes(infer_shapes(model)) == {"y": [2, 4, 8, 32]}
+
+
+@ENGINES
+def test_attention_3d_uses_head_attributes(infer_shapes: Callable) -> None:
+    model = _model(
+        [helper.make_node("Attention", ["q", "k", "v"], ["y"], q_num_heads=4, kv_num_heads=2)],
+        [("q", F, [2, 8, 64]), ("k", F, [2, 6, 64]), ("v", F, [2, 6, 96])],
+        [("y", F)],
+        opset=23,
+    )
+    assert _output_shapes(infer_shapes(model)) == {"y": [2, 8, 192]}
+
+
+# ---------------------------------------------------------------------------
+# Built-ins that compute dimensions from symbolic inputs
+# ---------------------------------------------------------------------------
+
+
+@ENGINES
+@pytest.mark.parametrize(
+    ("repeats", "expected"),
+    [([2, 1], ["?", 3]), ([1, 2], ["N", 6]), ([0, 1], [0, 3])],
+)
+def test_tile_symbolic_dim(
+    infer_shapes: Callable, repeats: list[int], expected: list[int | str]
+) -> None:
+    model = _model(
+        [helper.make_node("Tile", ["x", "r"], ["y"])],
+        [("x", F, ["N", 3])],
+        [("y", F)],
+        initializers={"r": repeats},
+    )
+    assert _output_shapes(infer_shapes(model)) == {"y": expected}
+
+
+@ENGINES
+def test_conv_symbolic_spatial_keeps_rank(infer_shapes: Callable) -> None:
+    model = _model(
+        [helper.make_node("Conv", ["x", "w"], ["y"], kernel_shape=[3, 3])],
+        [("x", F, ["N", 3, "H", 32]), ("w", F, [8, 3, 3, 3])],
+        [("y", F)],
+    )
+    assert _output_shapes(infer_shapes(model)) == {"y": ["N", 8, "?", 30]}
+
+
+@ENGINES
+def test_conv_symbolic_kernel_from_weight(infer_shapes: Callable) -> None:
+    model = _model(
+        [helper.make_node("Conv", ["x", "w"], ["y"])],
+        [("x", F, [1, 3, 16, 16]), ("w", F, [8, 3, "K", 3])],
+        [("y", F)],
+    )
+    assert _output_shapes(infer_shapes(model)) == {"y": [1, 8, "?", 14]}
+
+
+@ENGINES
+def test_max_pool_symbolic_spatial_keeps_rank(infer_shapes: Callable) -> None:
+    model = _model(
+        [helper.make_node("MaxPool", ["x"], ["y"], kernel_shape=[2, 2], strides=[2, 2])],
+        [("x", F, ["N", 3, "H", 8])],
+        [("y", F)],
+    )
+    assert _output_shapes(infer_shapes(model)) == {"y": ["N", 3, "?", 4]}
+
+
+@ENGINES
+@pytest.mark.parametrize(("group", "c_out"), [(1, "C"), (2, "?")])
+def test_conv_transpose_symbolic_dims(
+    infer_shapes: Callable, group: int, c_out: str
+) -> None:
+    model = _model(
+        [helper.make_node("ConvTranspose", ["x", "w"], ["y"], group=group)],
+        [("x", F, [1, 4, "H", 5]), ("w", F, [4, "C", 3, 3])],
+        [("y", F)],
+    )
+    assert _output_shapes(infer_shapes(model)) == {"y": [1, c_out, "?", 7]}
+
+
+@ENGINES
+@pytest.mark.parametrize(
+    ("in_shape", "target", "expected"),
+    [
+        (["N", 3], [0, 3], ["N", 3]),
+        (["N", 3, 4], [0, 12], ["N", 12]),
+        (["N", 3, 4], [0, -1], ["N", "?"]),
+    ],
+)
+def test_reshape_symbolic_input(
+    infer_shapes: Callable,
+    in_shape: list[int | str],
+    target: list[int],
+    expected: list[int | str],
+) -> None:
+    model = _model(
+        [helper.make_node("Reshape", ["x", "s"], ["y"])],
+        [("x", F, in_shape)],
+        [("y", F)],
+        initializers={"s": target},
+    )
+    assert _output_shapes(infer_shapes(model)) == {"y": expected}
+
+
+# ---------------------------------------------------------------------------
+# Naming of fresh ``?`` dimensions: subgraphs and failed evaluations
+# ---------------------------------------------------------------------------
+
+
+def test_collect_dim_params_includes_subgraphs() -> None:
+    branch = helper.make_graph(
+        [helper.make_node("Identity", ["a"], ["o"])],
+        "branch",
+        [],
+        [helper.make_tensor_value_info("o", F, ["unk__0"])],
+    )
+    model = _model(
+        [helper.make_node("If", ["c"], ["r"], then_branch=branch, else_branch=branch)],
+        [("c", TensorProto.BOOL, []), ("a", F, ["B"])],
+        [("r", F)],
+    )
+    assert _collect_dim_params(model.graph) == {"B", "unk__0"}
+
+
+def test_unknown_dim_namer_rollback_releases_names() -> None:
+    namer = UnknownDimNamer({"unk__1"})
+    assert namer() == "unk__0"
+    mark = namer.checkpoint()
+    assert namer() == "unk__2"
+    namer.rollback(mark)
+    assert namer() == "unk__2"
+    assert namer() == "unk__3"
+
+
+@pytest.mark.parametrize(
+    "engine_cls",
+    [OtslNumericalShapeInferenceEngine, OtslNumpyShapeInferenceEngine],
+    ids=["numerical", "numpy"],
+)
+def test_failed_spec_does_not_consume_unknown_names(engine_cls: type) -> None:
+    engine = engine_cls()
+    # A spec that draws a fresh ``?`` and then fails its constraint.
+    engine._specs["relu"] = parse(
+        "rules { inputs X; outputs Y; let u = [?]; require 0 == 1; result Y.shape = u; }"
+    )
+    S = TensorProto.STRING
+    model = _model(
+        [
+            helper.make_node("Relu", ["x"], ["xr"]),
+            helper.make_node("StringSplit", ["a"], ["s", "sn"]),
+        ],
+        [("x", F, [2]), ("a", S, [2])],
+        [("s", S)],
+    )
+    assert _output_shapes(engine.infer_shapes(model)) == {"s": [2, "unk__0"]}
+
+
+@ENGINES
+@pytest.mark.parametrize("op_type", ["Conv", "ConvInteger"])
+def test_conv_family_without_optional_attributes(
+    infer_shapes: Callable, op_type: str
+) -> None:
+    elem = F if op_type == "Conv" else TensorProto.UINT8
+    model = _model(
+        [helper.make_node(op_type, ["x", "w"], ["y"])],
+        [("x", elem, [1, 3, 10, 12]), ("w", elem, [8, 3, 3, 5])],
+        [("y", F if op_type == "Conv" else TensorProto.INT32)],
+    )
+    assert _output_shapes(infer_shapes(model)) == {"y": [1, 8, 8, 8]}

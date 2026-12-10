@@ -20,7 +20,9 @@ from .loader import load_all_specs
 from .numerical_engine import (
     ConstraintViolation,
     DimValue,
+    UnknownDimNamer,
     _DEFAULT_ATTRS,
+    _collect_dim_params,
     _execute_spec,
     _get_attribute_value,
     _get_elem_type,
@@ -88,6 +90,7 @@ class OtslNumpyShapeInferenceEngine:
         """
         model = copy.deepcopy(model)
         graph = model.graph
+        unknown_namer = UnknownDimNamer(_collect_dim_params(graph))
 
         # Collect known shapes ------------------------------------------------
         known_shapes: dict[str, list[Any]] = {}
@@ -225,6 +228,7 @@ class OtslNumpyShapeInferenceEngine:
                     attrs[attr_name] = _get_attribute_value(node_attr_map[attr_name])
 
             # Execute the spec -------------------------------------------------
+            namer_checkpoint = unknown_namer.checkpoint()
             try:
                 node_input_types = [
                     copy.deepcopy(known_types[name]) if name in known_types else None
@@ -245,6 +249,7 @@ class OtslNumpyShapeInferenceEngine:
                         full_types=input_full_types,
                         node_input_types=node_input_types,
                         node_output_types=node_output_types,
+                        unknown_namer=unknown_namer,
                     )
                 )
             except (
@@ -257,6 +262,7 @@ class OtslNumpyShapeInferenceEngine:
                 ZeroDivisionError,
                 AttributeError,
             ):
+                unknown_namer.rollback(namer_checkpoint)
                 continue  # graceful degradation
 
             # Store results back -----------------------------------------------

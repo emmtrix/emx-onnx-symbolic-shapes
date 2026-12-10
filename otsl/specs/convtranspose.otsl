@@ -3,6 +3,9 @@ rules {
   outputs Y;
   attributes kernel_shape, strides, pads, dilations, group, auto_pad, output_padding, output_shape;
 
-  result Y.shape = convtranspose_shape(shape(X), shape(W), kernel_shape, strides, pads, dilations, group, auto_pad, output_padding, output_shape);
+  result Y.shape = convtranspose_shape(shape(X), shape(W),
+    attribute("kernel_shape", []), attribute("strides", []), attribute("pads", []),
+    attribute("dilations", []), attribute("group", 1), attribute("auto_pad", "NOTSET"),
+    attribute("output_padding", []), attribute("output_shape", []));
   result Y.type = type(X);
 }
