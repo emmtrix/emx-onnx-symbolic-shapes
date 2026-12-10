@@ -1,0 +1,11 @@
+rules {
+  inputs input, weight;
+  outputs output, present_state;
+  attributes activation;
+
+  # The carry state keeps the last (kernel_size - 1) positions per channel.
+  result output.shape = shape(input);
+  result output.type = type(input);
+  result present_state.shape = [dim(input, 0), dim(input, 1), dim(weight, -1) - 1];
+  result present_state.type = type(input);
+}

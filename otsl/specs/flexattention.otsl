@@ -1,0 +1,11 @@
+rules {
+  inputs Q, K, V;
+  outputs Y;
+  attributes scale, score_mod, prob_mod, softmax_precision;
+
+  # Q: [B, Hq, Lq, D], V: [B, Hkv, Lkv, Dv] -> Y: [B, Hq, Lq, Dv]
+  require rank(Q) == 4 and rank(K) == 4 and rank(V) == 4;
+
+  result Y.shape = concat(prefix(shape(Q), 3), [dim(V, 3)]);
+  result Y.type = type(Q);
+}

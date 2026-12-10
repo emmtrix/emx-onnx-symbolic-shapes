@@ -1,0 +1,18 @@
+rules {
+  inputs query, key, value;
+  outputs output, present_state;
+  attributes q_num_heads, kv_num_heads, update_rule, scale, chunk_size;
+
+  # query/key/value use the packed 3D layout [B, T, H * D].
+  let q_heads = attribute("q_num_heads", 0);
+  let kv_heads = attribute("kv_num_heads", 0);
+  require q_heads > 0 and kv_heads > 0;
+
+  let d_k = floordiv(dim(key, -1), kv_heads);
+  let d_v = floordiv(dim(value, -1), kv_heads);
+
+  result output.shape = [dim(query, 0), dim(query, 1), q_heads * d_v];
+  result output.type = type(query);
+  result present_state.shape = [dim(query, 0), kv_heads, d_k, d_v];
+  result present_state.type = type(query);
+}

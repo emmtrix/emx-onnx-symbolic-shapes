@@ -1,0 +1,8 @@
+rules {
+  inputs A, B;
+  outputs Y;
+  attributes alpha;
+
+  result Y.shape = shape(A);
+  result Y.type = type(A);
+}

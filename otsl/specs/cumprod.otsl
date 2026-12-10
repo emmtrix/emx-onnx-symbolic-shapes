@@ -1,0 +1,7 @@
+rules {
+  inputs x, axis;
+  outputs y;
+
+  result y.shape = shape(x);
+  result y.type = type(x);
+}

@@ -1,7 +1,21 @@
 rules {
   inputs X;
-  outputs Y;
+  outputs Y, indices, inverse_indices, counts;
+  attributes axis, sorted;
 
-  result Y.shape = [unknown_nonnegative()];
+  # Output extents depend on the data; only the non-unique axes are known.
+  let has_axis = attribute("axis", "none") != "none";
+  let ax = if has_axis then normalize_axis(attribute("axis", 0), rank(X)) else 0;
+
+  result Y.shape =
+    if has_axis
+    then concat(prefix(shape(X), ax), concat([?], suffix(shape(X), ax + 1)))
+    else [?];
   result Y.type = type(X);
+  result indices.shape = [?];
+  result indices.type = int64;
+  result inverse_indices.shape = [?];
+  result inverse_indices.type = int64;
+  result counts.shape = [?];
+  result counts.type = int64;
 }

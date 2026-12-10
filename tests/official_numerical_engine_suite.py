@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
+import warnings
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -37,13 +38,30 @@ class OfficialTestCase:
     model_name: str
     model_dir: str | None
     url: str | None
+    # In-memory model and first input data set.  Since onnx 1.23 the ``node``
+    # tests are no longer shipped as files but generated from their Python
+    # case definitions, so ``model_dir`` and ``url`` are both ``None`` there.
+    model: Any = field(default=None, compare=False, repr=False)
+    input_values: tuple[Any, ...] | None = field(
+        default=None, compare=False, repr=False
+    )
 
 
 def collect_official_test_cases() -> list[OfficialTestCase]:
-    """Return the full official ONNX backend test suite from on-disk data."""
+    """Return the full official ONNX backend test suite.
+
+    File-based kinds are loaded from on-disk data; ``node`` tests may be
+    provided in memory (``model`` / ``data_sets``) by newer onnx releases.
+    """
     cases: list[OfficialTestCase] = []
     for kind in OFFICIAL_TEST_KINDS:
-        for case in sorted(load_model_tests(kind=kind), key=lambda c: c.name):
+        with warnings.catch_warnings():
+            # onnx >= 1.23 builds the ``node`` cases in memory with numpy;
+            # that generation emits overflow/deprecation warnings unrelated
+            # to the engines under test.
+            warnings.simplefilter("ignore")
+            kind_cases = load_model_tests(kind=kind)
+        for case in sorted(kind_cases, key=lambda c: c.name):
             cases.append(
                 OfficialTestCase(
                     case_id=f"{kind}::{case.name}",
@@ -56,9 +74,20 @@ def collect_official_test_cases() -> list[OfficialTestCase]:
                     ),
                     model_dir=case.model_dir,
                     url=case.url,
+                    model=getattr(case, "model", None),
+                    input_values=_first_input_values(case),
                 )
             )
     return cases
+
+
+def _first_input_values(case: Any) -> tuple[Any, ...] | None:
+    """Return the inputs of the first in-memory data set, if any."""
+    data_sets = getattr(case, "data_sets", None)
+    if not data_sets:
+        return None
+    inputs, _outputs = data_sets[0]
+    return tuple(inputs)
 
 
 def load_expected_results(path: Path = EXPECTED_RESULTS_PATH) -> dict[str, Any]:
