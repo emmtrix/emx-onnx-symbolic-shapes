@@ -48,9 +48,10 @@ def build_case_expectations(
     expectations: list[OfficialCaseExpectation] = []
     for case in cases:
         if case.case_id not in tests:
-            raise AssertionError(
-                f"Missing expected result entry for official test {case.case_id!r}"
-            )
+            # Reported by test_expected_results_cover_all_official_cases.
+            # Not raising here keeps the module importable, so the
+            # generate_*_expected scripts still work after an onnx upgrade.
+            continue
         expectations.append(
             OfficialCaseExpectation(
                 case=case,
@@ -124,6 +125,8 @@ def test_otsl_numerical_vs_onnx(expectation: OfficialCaseExpectation) -> None:
 
 
 def _load_model(case: OfficialTestCase) -> ModelProto:
+    if case.model is not None:
+        return copy.deepcopy(case.model)
     return onnx.load(_resolve_model_path(case))
 
 
@@ -142,6 +145,8 @@ def _load_first_input_data_set(
     model: ModelProto,
     case: OfficialTestCase,
 ) -> list[Any]:
+    if case.input_values is not None:
+        return list(case.input_values[: len(model.graph.input)])
     if case.model_dir is None:
         return []
 

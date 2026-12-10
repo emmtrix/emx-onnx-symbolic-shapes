@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "suite": {
-    "case_count": 1802,
+    "case_count": 2033,
     "kinds": [
       "node",
       "real",
@@ -9,7 +9,7 @@
       "pytorch-converted",
       "pytorch-operator"
     ],
-    "onnx_version": "1.20.1",
+    "onnx_version": "1.23.2",
     "source": "onnx.backend.test"
   },
   "tests": {
@@ -661,6 +661,70 @@
       "model_name": "test_atanh_example",
       "name": "test_atanh_example"
     },
+    "node::test_attention_23_boolmask_fullymasked_row_nan_robustness": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_attention_23_boolmask_fullymasked_row_nan_robustness",
+      "name": "test_attention_23_boolmask_fullymasked_row_nan_robustness"
+    },
+    "node::test_attention_23_boolmask_fullymasked_row_nan_robustness_expanded": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_attention_23_boolmask_fullymasked_row_nan_robustness_expanded",
+      "name": "test_attention_23_boolmask_fullymasked_row_nan_robustness_expanded"
+    },
+    "node::test_attention_23_fullymasked_qk_matmul_output_mode3_zero": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_attention_23_fullymasked_qk_matmul_output_mode3_zero",
+      "name": "test_attention_23_fullymasked_qk_matmul_output_mode3_zero"
+    },
+    "node::test_attention_23_fullymasked_qk_matmul_output_mode3_zero_expanded": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_attention_23_fullymasked_qk_matmul_output_mode3_zero_expanded",
+      "name": "test_attention_23_fullymasked_qk_matmul_output_mode3_zero_expanded"
+    },
+    "node::test_attention_24_fullymasked_qk_matmul_output_mode3_zero": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_attention_24_fullymasked_qk_matmul_output_mode3_zero",
+      "name": "test_attention_24_fullymasked_qk_matmul_output_mode3_zero"
+    },
+    "node::test_attention_24_fullymasked_qk_matmul_output_mode3_zero_expanded": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_attention_24_fullymasked_qk_matmul_output_mode3_zero_expanded",
+      "name": "test_attention_24_fullymasked_qk_matmul_output_mode3_zero_expanded"
+    },
+    "node::test_attention_24_qk_matmul_output_mode3_softmax_precision": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_attention_24_qk_matmul_output_mode3_softmax_precision",
+      "name": "test_attention_24_qk_matmul_output_mode3_softmax_precision"
+    },
+    "node::test_attention_24_qk_matmul_output_mode3_softmax_precision_expanded": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_attention_24_qk_matmul_output_mode3_softmax_precision_expanded",
+      "name": "test_attention_24_qk_matmul_output_mode3_softmax_precision_expanded"
+    },
     "node::test_attention_3d": {
       "expected": {
         "comparison_result": "OK"
@@ -692,6 +756,22 @@
       "kind": "node",
       "model_name": "test_attention_3d_causal",
       "name": "test_attention_3d_causal"
+    },
+    "node::test_attention_3d_causal_bf16": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_attention_3d_causal_bf16",
+      "name": "test_attention_3d_causal_bf16"
+    },
+    "node::test_attention_3d_causal_bf16_expanded": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_attention_3d_causal_bf16_expanded",
+      "name": "test_attention_3d_causal_bf16_expanded"
     },
     "node::test_attention_3d_causal_expanded": {
       "expected": {
@@ -900,6 +980,22 @@
       "kind": "node",
       "model_name": "test_attention_3d_gqa_with_past_and_present_expanded",
       "name": "test_attention_3d_gqa_with_past_and_present_expanded"
+    },
+    "node::test_attention_3d_local_window": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_attention_3d_local_window",
+      "name": "test_attention_3d_local_window"
+    },
+    "node::test_attention_3d_local_window_expanded": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_attention_3d_local_window_expanded",
+      "name": "test_attention_3d_local_window_expanded"
     },
     "node::test_attention_3d_scaled": {
       "expected": {
@@ -1141,6 +1237,22 @@
       "model_name": "test_attention_4d_attn_mask_bool_expanded",
       "name": "test_attention_4d_attn_mask_bool_expanded"
     },
+    "node::test_attention_4d_attn_mask_causal_bf16": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_attention_4d_attn_mask_causal_bf16",
+      "name": "test_attention_4d_attn_mask_causal_bf16"
+    },
+    "node::test_attention_4d_attn_mask_causal_bf16_expanded": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_attention_4d_attn_mask_causal_bf16_expanded",
+      "name": "test_attention_4d_attn_mask_causal_bf16_expanded"
+    },
     "node::test_attention_4d_attn_mask_expanded": {
       "expected": {
         "comparison_result": "OK"
@@ -1157,6 +1269,22 @@
       "model_name": "test_attention_4d_causal",
       "name": "test_attention_4d_causal"
     },
+    "node::test_attention_4d_causal_bf16": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_attention_4d_causal_bf16",
+      "name": "test_attention_4d_causal_bf16"
+    },
+    "node::test_attention_4d_causal_bf16_expanded": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_attention_4d_causal_bf16_expanded",
+      "name": "test_attention_4d_causal_bf16_expanded"
+    },
     "node::test_attention_4d_causal_expanded": {
       "expected": {
         "comparison_result": "OK"
@@ -1164,6 +1292,118 @@
       "kind": "node",
       "model_name": "test_attention_4d_causal_expanded",
       "name": "test_attention_4d_causal_expanded"
+    },
+    "node::test_attention_4d_causal_fp16": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_attention_4d_causal_fp16",
+      "name": "test_attention_4d_causal_fp16"
+    },
+    "node::test_attention_4d_causal_fp16_expanded": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_attention_4d_causal_fp16_expanded",
+      "name": "test_attention_4d_causal_fp16_expanded"
+    },
+    "node::test_attention_4d_causal_nonpad_attn_mask_composition": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_attention_4d_causal_nonpad_attn_mask_composition",
+      "name": "test_attention_4d_causal_nonpad_attn_mask_composition"
+    },
+    "node::test_attention_4d_causal_nonpad_attn_mask_composition_expanded": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_attention_4d_causal_nonpad_attn_mask_composition_expanded",
+      "name": "test_attention_4d_causal_nonpad_attn_mask_composition_expanded"
+    },
+    "node::test_attention_4d_causal_nonpad_batch_prefill": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_attention_4d_causal_nonpad_batch_prefill",
+      "name": "test_attention_4d_causal_nonpad_batch_prefill"
+    },
+    "node::test_attention_4d_causal_nonpad_batch_prefill_expanded": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_attention_4d_causal_nonpad_batch_prefill_expanded",
+      "name": "test_attention_4d_causal_nonpad_batch_prefill_expanded"
+    },
+    "node::test_attention_4d_causal_nonpad_continued_prefill": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_attention_4d_causal_nonpad_continued_prefill",
+      "name": "test_attention_4d_causal_nonpad_continued_prefill"
+    },
+    "node::test_attention_4d_causal_nonpad_continued_prefill_expanded": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_attention_4d_causal_nonpad_continued_prefill_expanded",
+      "name": "test_attention_4d_causal_nonpad_continued_prefill_expanded"
+    },
+    "node::test_attention_4d_causal_nonpad_negative_offset_structural_empty": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_attention_4d_causal_nonpad_negative_offset_structural_empty",
+      "name": "test_attention_4d_causal_nonpad_negative_offset_structural_empty"
+    },
+    "node::test_attention_4d_causal_nonpad_negative_offset_structural_empty_expanded": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_attention_4d_causal_nonpad_negative_offset_structural_empty_expanded",
+      "name": "test_attention_4d_causal_nonpad_negative_offset_structural_empty_expanded"
+    },
+    "node::test_attention_4d_causal_padded_kv_bf16": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_attention_4d_causal_padded_kv_bf16",
+      "name": "test_attention_4d_causal_padded_kv_bf16"
+    },
+    "node::test_attention_4d_causal_padded_kv_bf16_expanded": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_attention_4d_causal_padded_kv_bf16_expanded",
+      "name": "test_attention_4d_causal_padded_kv_bf16_expanded"
+    },
+    "node::test_attention_4d_causal_with_past_and_present": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_attention_4d_causal_with_past_and_present",
+      "name": "test_attention_4d_causal_with_past_and_present"
+    },
+    "node::test_attention_4d_causal_with_past_and_present_expanded": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_attention_4d_causal_with_past_and_present_expanded",
+      "name": "test_attention_4d_causal_with_past_and_present_expanded"
     },
     "node::test_attention_4d_diff_heads_mask4d_padded_kv": {
       "expected": {
@@ -1373,6 +1613,38 @@
       "model_name": "test_attention_4d_gqa_causal_expanded",
       "name": "test_attention_4d_gqa_causal_expanded"
     },
+    "node::test_attention_4d_gqa_causal_nonpad_decode": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_attention_4d_gqa_causal_nonpad_decode",
+      "name": "test_attention_4d_gqa_causal_nonpad_decode"
+    },
+    "node::test_attention_4d_gqa_causal_nonpad_decode_expanded": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_attention_4d_gqa_causal_nonpad_decode_expanded",
+      "name": "test_attention_4d_gqa_causal_nonpad_decode_expanded"
+    },
+    "node::test_attention_4d_gqa_causal_nonpad_decode_fp16": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_attention_4d_gqa_causal_nonpad_decode_fp16",
+      "name": "test_attention_4d_gqa_causal_nonpad_decode_fp16"
+    },
+    "node::test_attention_4d_gqa_causal_nonpad_decode_fp16_expanded": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_attention_4d_gqa_causal_nonpad_decode_fp16_expanded",
+      "name": "test_attention_4d_gqa_causal_nonpad_decode_fp16_expanded"
+    },
     "node::test_attention_4d_gqa_expanded": {
       "expected": {
         "comparison_result": "OK"
@@ -1445,6 +1717,22 @@
       "model_name": "test_attention_4d_gqa_with_past_and_present_fp16_expanded",
       "name": "test_attention_4d_gqa_with_past_and_present_fp16_expanded"
     },
+    "node::test_attention_4d_padded_kv_bf16": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_attention_4d_padded_kv_bf16",
+      "name": "test_attention_4d_padded_kv_bf16"
+    },
+    "node::test_attention_4d_padded_kv_bf16_expanded": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_attention_4d_padded_kv_bf16_expanded",
+      "name": "test_attention_4d_padded_kv_bf16_expanded"
+    },
     "node::test_attention_4d_scaled": {
       "expected": {
         "comparison_result": "OK"
@@ -1476,6 +1764,38 @@
       "kind": "node",
       "model_name": "test_attention_4d_softcap_expanded",
       "name": "test_attention_4d_softcap_expanded"
+    },
+    "node::test_attention_4d_softcap_neginf_mask": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_attention_4d_softcap_neginf_mask",
+      "name": "test_attention_4d_softcap_neginf_mask"
+    },
+    "node::test_attention_4d_softcap_neginf_mask_expanded": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_attention_4d_softcap_neginf_mask_expanded",
+      "name": "test_attention_4d_softcap_neginf_mask_expanded"
+    },
+    "node::test_attention_4d_softcap_neginf_mask_poison": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_attention_4d_softcap_neginf_mask_poison",
+      "name": "test_attention_4d_softcap_neginf_mask_poison"
+    },
+    "node::test_attention_4d_softcap_neginf_mask_poison_expanded": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_attention_4d_softcap_neginf_mask_poison_expanded",
+      "name": "test_attention_4d_softcap_neginf_mask_poison_expanded"
     },
     "node::test_attention_4d_with_past_and_present": {
       "expected": {
@@ -1652,6 +1972,182 @@
       "kind": "node",
       "model_name": "test_attention_4d_with_qk_matmul_softmax_expanded",
       "name": "test_attention_4d_with_qk_matmul_softmax_expanded"
+    },
+    "node::test_attention_bidirectional_window": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_attention_bidirectional_window",
+      "name": "test_attention_bidirectional_window"
+    },
+    "node::test_attention_bidirectional_window_expanded": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_attention_bidirectional_window_expanded",
+      "name": "test_attention_bidirectional_window_expanded"
+    },
+    "node::test_attention_causal_boolmask_nan_robustness": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_attention_causal_boolmask_nan_robustness",
+      "name": "test_attention_causal_boolmask_nan_robustness"
+    },
+    "node::test_attention_causal_boolmask_nan_robustness_expanded": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_attention_causal_boolmask_nan_robustness_expanded",
+      "name": "test_attention_causal_boolmask_nan_robustness_expanded"
+    },
+    "node::test_attention_local_window": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_attention_local_window",
+      "name": "test_attention_local_window"
+    },
+    "node::test_attention_local_window_default": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_attention_local_window_default",
+      "name": "test_attention_local_window_default"
+    },
+    "node::test_attention_local_window_default_expanded": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_attention_local_window_default_expanded",
+      "name": "test_attention_local_window_default_expanded"
+    },
+    "node::test_attention_local_window_expanded": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_attention_local_window_expanded",
+      "name": "test_attention_local_window_expanded"
+    },
+    "node::test_attention_local_window_ext_cache_float16_mask": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_attention_local_window_ext_cache_float16_mask",
+      "name": "test_attention_local_window_ext_cache_float16_mask"
+    },
+    "node::test_attention_local_window_ext_cache_float16_mask_expanded": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_attention_local_window_ext_cache_float16_mask_expanded",
+      "name": "test_attention_local_window_ext_cache_float16_mask_expanded"
+    },
+    "node::test_attention_local_window_ext_cache_rank2_mask": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_attention_local_window_ext_cache_rank2_mask",
+      "name": "test_attention_local_window_ext_cache_rank2_mask"
+    },
+    "node::test_attention_local_window_ext_cache_rank2_mask_expanded": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_attention_local_window_ext_cache_rank2_mask_expanded",
+      "name": "test_attention_local_window_ext_cache_rank2_mask_expanded"
+    },
+    "node::test_attention_local_window_ext_cache_rank3_head_mask": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_attention_local_window_ext_cache_rank3_head_mask",
+      "name": "test_attention_local_window_ext_cache_rank3_head_mask"
+    },
+    "node::test_attention_local_window_ext_cache_rank3_head_mask_expanded": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_attention_local_window_ext_cache_rank3_head_mask_expanded",
+      "name": "test_attention_local_window_ext_cache_rank3_head_mask_expanded"
+    },
+    "node::test_attention_local_window_ext_cache_rank4_batch_mask": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_attention_local_window_ext_cache_rank4_batch_mask",
+      "name": "test_attention_local_window_ext_cache_rank4_batch_mask"
+    },
+    "node::test_attention_local_window_ext_cache_rank4_batch_mask_expanded": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_attention_local_window_ext_cache_rank4_batch_mask_expanded",
+      "name": "test_attention_local_window_ext_cache_rank4_batch_mask_expanded"
+    },
+    "node::test_attention_local_window_gqa_rank4_mask": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_attention_local_window_gqa_rank4_mask",
+      "name": "test_attention_local_window_gqa_rank4_mask"
+    },
+    "node::test_attention_local_window_gqa_rank4_mask_expanded": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_attention_local_window_gqa_rank4_mask_expanded",
+      "name": "test_attention_local_window_gqa_rank4_mask_expanded"
+    },
+    "node::test_attention_local_window_rank1_boolean_mask": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_attention_local_window_rank1_boolean_mask",
+      "name": "test_attention_local_window_rank1_boolean_mask"
+    },
+    "node::test_attention_local_window_rank1_boolean_mask_expanded": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_attention_local_window_rank1_boolean_mask_expanded",
+      "name": "test_attention_local_window_rank1_boolean_mask_expanded"
+    },
+    "node::test_attention_local_window_with_past": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_attention_local_window_with_past",
+      "name": "test_attention_local_window_with_past"
+    },
+    "node::test_attention_local_window_with_past_expanded": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_attention_local_window_with_past_expanded",
+      "name": "test_attention_local_window_with_past_expanded"
     },
     "node::test_averagepool_1d_default": {
       "expected": {
@@ -1925,6 +2421,166 @@
       "model_name": "test_bernoulli_seed_expanded",
       "name": "test_bernoulli_seed_expanded"
     },
+    "node::test_bitcast_2d_float32_to_int32": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_bitcast_2d_float32_to_int32",
+      "name": "test_bitcast_2d_float32_to_int32"
+    },
+    "node::test_bitcast_bool_to_uint8": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_bitcast_bool_to_uint8",
+      "name": "test_bitcast_bool_to_uint8"
+    },
+    "node::test_bitcast_float32_to_int32": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_bitcast_float32_to_int32",
+      "name": "test_bitcast_float32_to_int32"
+    },
+    "node::test_bitcast_float64_to_int64": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_bitcast_float64_to_int64",
+      "name": "test_bitcast_float64_to_int64"
+    },
+    "node::test_bitcast_int32_to_float32": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_bitcast_int32_to_float32",
+      "name": "test_bitcast_int32_to_float32"
+    },
+    "node::test_bitcast_int64_to_float64": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_bitcast_int64_to_float64",
+      "name": "test_bitcast_int64_to_float64"
+    },
+    "node::test_bitcast_int8_to_uint8": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_bitcast_int8_to_uint8",
+      "name": "test_bitcast_int8_to_uint8"
+    },
+    "node::test_bitcast_scalar_float32_to_int32": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_bitcast_scalar_float32_to_int32",
+      "name": "test_bitcast_scalar_float32_to_int32"
+    },
+    "node::test_bitcast_uint16_to_int16": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_bitcast_uint16_to_int16",
+      "name": "test_bitcast_uint16_to_int16"
+    },
+    "node::test_bitcast_uint32_to_int32": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_bitcast_uint32_to_int32",
+      "name": "test_bitcast_uint32_to_int32"
+    },
+    "node::test_bitshift_left_int16": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_bitshift_left_int16",
+      "name": "test_bitshift_left_int16"
+    },
+    "node::test_bitshift_left_int32": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_bitshift_left_int32",
+      "name": "test_bitshift_left_int32"
+    },
+    "node::test_bitshift_left_int32_negative_shift": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_bitshift_left_int32_negative_shift",
+      "name": "test_bitshift_left_int32_negative_shift"
+    },
+    "node::test_bitshift_left_int32_overflow": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_bitshift_left_int32_overflow",
+      "name": "test_bitshift_left_int32_overflow"
+    },
+    "node::test_bitshift_left_int32_shift_ge_width": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_bitshift_left_int32_shift_ge_width",
+      "name": "test_bitshift_left_int32_shift_ge_width"
+    },
+    "node::test_bitshift_left_int64": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_bitshift_left_int64",
+      "name": "test_bitshift_left_int64"
+    },
+    "node::test_bitshift_left_int8": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_bitshift_left_int8",
+      "name": "test_bitshift_left_int8"
+    },
+    "node::test_bitshift_left_int8_negative_shift": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_bitshift_left_int8_negative_shift",
+      "name": "test_bitshift_left_int8_negative_shift"
+    },
+    "node::test_bitshift_left_int8_overflow": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_bitshift_left_int8_overflow",
+      "name": "test_bitshift_left_int8_overflow"
+    },
+    "node::test_bitshift_left_int8_shift_ge_width": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_bitshift_left_int8_shift_ge_width",
+      "name": "test_bitshift_left_int8_shift_ge_width"
+    },
     "node::test_bitshift_left_uint16": {
       "expected": {
         "comparison_result": "OK"
@@ -1956,6 +2612,86 @@
       "kind": "node",
       "model_name": "test_bitshift_left_uint8",
       "name": "test_bitshift_left_uint8"
+    },
+    "node::test_bitshift_right_int16": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_bitshift_right_int16",
+      "name": "test_bitshift_right_int16"
+    },
+    "node::test_bitshift_right_int32": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_bitshift_right_int32",
+      "name": "test_bitshift_right_int32"
+    },
+    "node::test_bitshift_right_int32_negative_input": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_bitshift_right_int32_negative_input",
+      "name": "test_bitshift_right_int32_negative_input"
+    },
+    "node::test_bitshift_right_int32_negative_shift": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_bitshift_right_int32_negative_shift",
+      "name": "test_bitshift_right_int32_negative_shift"
+    },
+    "node::test_bitshift_right_int32_shift_ge_width": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_bitshift_right_int32_shift_ge_width",
+      "name": "test_bitshift_right_int32_shift_ge_width"
+    },
+    "node::test_bitshift_right_int64": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_bitshift_right_int64",
+      "name": "test_bitshift_right_int64"
+    },
+    "node::test_bitshift_right_int8": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_bitshift_right_int8",
+      "name": "test_bitshift_right_int8"
+    },
+    "node::test_bitshift_right_int8_negative_input": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_bitshift_right_int8_negative_input",
+      "name": "test_bitshift_right_int8_negative_input"
+    },
+    "node::test_bitshift_right_int8_negative_shift": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_bitshift_right_int8_negative_shift",
+      "name": "test_bitshift_right_int8_negative_shift"
+    },
+    "node::test_bitshift_right_int8_shift_ge_width": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_bitshift_right_int8_shift_ge_width",
+      "name": "test_bitshift_right_int8_shift_ge_width"
     },
     "node::test_bitshift_right_uint16": {
       "expected": {
@@ -3517,6 +4253,214 @@
       "model_name": "test_castlike_no_saturate_FLOAT_to_FLOAT8E5M2_expanded",
       "name": "test_castlike_no_saturate_FLOAT_to_FLOAT8E5M2_expanded"
     },
+    "node::test_causal_conv_with_state_b1_c1_degenerate": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_causal_conv_with_state_b1_c1_degenerate",
+      "name": "test_causal_conv_with_state_b1_c1_degenerate"
+    },
+    "node::test_causal_conv_with_state_b1_c1_degenerate_expanded": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_causal_conv_with_state_b1_c1_degenerate_expanded",
+      "name": "test_causal_conv_with_state_b1_c1_degenerate_expanded"
+    },
+    "node::test_causal_conv_with_state_basic": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_causal_conv_with_state_basic",
+      "name": "test_causal_conv_with_state_basic"
+    },
+    "node::test_causal_conv_with_state_basic_expanded": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_causal_conv_with_state_basic_expanded",
+      "name": "test_causal_conv_with_state_basic_expanded"
+    },
+    "node::test_causal_conv_with_state_decode_step": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_causal_conv_with_state_decode_step",
+      "name": "test_causal_conv_with_state_decode_step"
+    },
+    "node::test_causal_conv_with_state_decode_step_expanded": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_causal_conv_with_state_decode_step_expanded",
+      "name": "test_causal_conv_with_state_decode_step_expanded"
+    },
+    "node::test_causal_conv_with_state_fp16": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_causal_conv_with_state_fp16",
+      "name": "test_causal_conv_with_state_fp16"
+    },
+    "node::test_causal_conv_with_state_fp16_expanded": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_causal_conv_with_state_fp16_expanded",
+      "name": "test_causal_conv_with_state_fp16_expanded"
+    },
+    "node::test_causal_conv_with_state_kernel_size_one": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_causal_conv_with_state_kernel_size_one",
+      "name": "test_causal_conv_with_state_kernel_size_one"
+    },
+    "node::test_causal_conv_with_state_kernel_size_one_expanded": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_causal_conv_with_state_kernel_size_one_expanded",
+      "name": "test_causal_conv_with_state_kernel_size_one_expanded"
+    },
+    "node::test_causal_conv_with_state_short_input_no_past_state": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_causal_conv_with_state_short_input_no_past_state",
+      "name": "test_causal_conv_with_state_short_input_no_past_state"
+    },
+    "node::test_causal_conv_with_state_short_input_no_past_state_expanded": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_causal_conv_with_state_short_input_no_past_state_expanded",
+      "name": "test_causal_conv_with_state_short_input_no_past_state_expanded"
+    },
+    "node::test_causal_conv_with_state_silu": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_causal_conv_with_state_silu",
+      "name": "test_causal_conv_with_state_silu"
+    },
+    "node::test_causal_conv_with_state_silu_expanded": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_causal_conv_with_state_silu_expanded",
+      "name": "test_causal_conv_with_state_silu_expanded"
+    },
+    "node::test_causal_conv_with_state_silu_fp16": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_causal_conv_with_state_silu_fp16",
+      "name": "test_causal_conv_with_state_silu_fp16"
+    },
+    "node::test_causal_conv_with_state_silu_fp16_expanded": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_causal_conv_with_state_silu_fp16_expanded",
+      "name": "test_causal_conv_with_state_silu_fp16_expanded"
+    },
+    "node::test_causal_conv_with_state_silu_with_past_state": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_causal_conv_with_state_silu_with_past_state",
+      "name": "test_causal_conv_with_state_silu_with_past_state"
+    },
+    "node::test_causal_conv_with_state_silu_with_past_state_expanded": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_causal_conv_with_state_silu_with_past_state_expanded",
+      "name": "test_causal_conv_with_state_silu_with_past_state_expanded"
+    },
+    "node::test_causal_conv_with_state_swish_alias": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_causal_conv_with_state_swish_alias",
+      "name": "test_causal_conv_with_state_swish_alias"
+    },
+    "node::test_causal_conv_with_state_swish_alias_expanded": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_causal_conv_with_state_swish_alias_expanded",
+      "name": "test_causal_conv_with_state_swish_alias_expanded"
+    },
+    "node::test_causal_conv_with_state_with_bias": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_causal_conv_with_state_with_bias",
+      "name": "test_causal_conv_with_state_with_bias"
+    },
+    "node::test_causal_conv_with_state_with_bias_and_past_state": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_causal_conv_with_state_with_bias_and_past_state",
+      "name": "test_causal_conv_with_state_with_bias_and_past_state"
+    },
+    "node::test_causal_conv_with_state_with_bias_and_past_state_expanded": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_causal_conv_with_state_with_bias_and_past_state_expanded",
+      "name": "test_causal_conv_with_state_with_bias_and_past_state_expanded"
+    },
+    "node::test_causal_conv_with_state_with_bias_expanded": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_causal_conv_with_state_with_bias_expanded",
+      "name": "test_causal_conv_with_state_with_bias_expanded"
+    },
+    "node::test_causal_conv_with_state_with_past_state": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_causal_conv_with_state_with_past_state",
+      "name": "test_causal_conv_with_state_with_past_state"
+    },
+    "node::test_causal_conv_with_state_with_past_state_expanded": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_causal_conv_with_state_with_past_state_expanded",
+      "name": "test_causal_conv_with_state_with_past_state_expanded"
+    },
     "node::test_ceil": {
       "expected": {
         "comparison_result": "OK"
@@ -3541,6 +4485,22 @@
       "model_name": "test_celu",
       "name": "test_celu"
     },
+    "node::test_celu_bfloat16": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_celu_bfloat16",
+      "name": "test_celu_bfloat16"
+    },
+    "node::test_celu_bfloat16_expanded": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_celu_bfloat16_expanded",
+      "name": "test_celu_bfloat16_expanded"
+    },
     "node::test_celu_expanded": {
       "expected": {
         "comparison_result": "OK"
@@ -3548,6 +4508,22 @@
       "kind": "node",
       "model_name": "test_celu_expanded",
       "name": "test_celu_expanded"
+    },
+    "node::test_celu_float16": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_celu_float16",
+      "name": "test_celu_float16"
+    },
+    "node::test_celu_float16_expanded": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_celu_float16_expanded",
+      "name": "test_celu_float16_expanded"
     },
     "node::test_center_crop_pad_crop": {
       "expected": {
@@ -3893,6 +4869,14 @@
       "model_name": "test_compress_1",
       "name": "test_compress_1"
     },
+    "node::test_compress_bfloat16": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_compress_bfloat16",
+      "name": "test_compress_bfloat16"
+    },
     "node::test_compress_default_axis": {
       "expected": {
         "comparison_result": "OK"
@@ -4229,6 +5213,78 @@
       "model_name": "test_cosh_example",
       "name": "test_cosh_example"
     },
+    "node::test_cumprod_1d": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_cumprod_1d",
+      "name": "test_cumprod_1d"
+    },
+    "node::test_cumprod_1d_exclusive": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_cumprod_1d_exclusive",
+      "name": "test_cumprod_1d_exclusive"
+    },
+    "node::test_cumprod_1d_int32_exclusive": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_cumprod_1d_int32_exclusive",
+      "name": "test_cumprod_1d_int32_exclusive"
+    },
+    "node::test_cumprod_1d_reverse": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_cumprod_1d_reverse",
+      "name": "test_cumprod_1d_reverse"
+    },
+    "node::test_cumprod_1d_reverse_exclusive": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_cumprod_1d_reverse_exclusive",
+      "name": "test_cumprod_1d_reverse_exclusive"
+    },
+    "node::test_cumprod_2d_axis_0": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_cumprod_2d_axis_0",
+      "name": "test_cumprod_2d_axis_0"
+    },
+    "node::test_cumprod_2d_axis_1": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_cumprod_2d_axis_1",
+      "name": "test_cumprod_2d_axis_1"
+    },
+    "node::test_cumprod_2d_int32": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_cumprod_2d_int32",
+      "name": "test_cumprod_2d_int32"
+    },
+    "node::test_cumprod_2d_negative_axis": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_cumprod_2d_negative_axis",
+      "name": "test_cumprod_2d_negative_axis"
+    },
     "node::test_cumsum_1d": {
       "expected": {
         "comparison_result": "OK"
@@ -4325,6 +5381,14 @@
       "model_name": "test_depthtospace_crd_mode_example",
       "name": "test_depthtospace_crd_mode_example"
     },
+    "node::test_depthtospace_crd_mode_example_expanded": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_depthtospace_crd_mode_example_expanded",
+      "name": "test_depthtospace_crd_mode_example_expanded"
+    },
     "node::test_depthtospace_example": {
       "expected": {
         "comparison_result": "OK"
@@ -4332,6 +5396,14 @@
       "kind": "node",
       "model_name": "test_depthtospace_example",
       "name": "test_depthtospace_example"
+    },
+    "node::test_depthtospace_example_expanded": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_depthtospace_example_expanded",
+      "name": "test_depthtospace_example_expanded"
     },
     "node::test_dequantizelinear": {
       "expected": {
@@ -4501,6 +5573,22 @@
       "model_name": "test_dft_inverse_opset19",
       "name": "test_dft_inverse_opset19"
     },
+    "node::test_dft_irfft": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_dft_irfft",
+      "name": "test_dft_irfft"
+    },
+    "node::test_dft_irfft_opset19": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_dft_irfft_opset19",
+      "name": "test_dft_irfft_opset19"
+    },
     "node::test_dft_opset19": {
       "expected": {
         "comparison_result": "OK"
@@ -4508,6 +5596,22 @@
       "kind": "node",
       "model_name": "test_dft_opset19",
       "name": "test_dft_opset19"
+    },
+    "node::test_dft_rfft": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_dft_rfft",
+      "name": "test_dft_rfft"
+    },
+    "node::test_dft_rfft_opset19": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_dft_rfft_opset19",
+      "name": "test_dft_rfft_opset19"
     },
     "node::test_div": {
       "expected": {
@@ -4540,6 +5644,14 @@
       "kind": "node",
       "model_name": "test_div_int16",
       "name": "test_div_int16"
+    },
+    "node::test_div_int32_trunc": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_div_int32_trunc",
+      "name": "test_div_int32_trunc"
     },
     "node::test_div_int8": {
       "expected": {
@@ -4701,6 +5813,14 @@
       "model_name": "test_einsum_batch_matmul",
       "name": "test_einsum_batch_matmul"
     },
+    "node::test_einsum_batch_matmul_bfloat16": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_einsum_batch_matmul_bfloat16",
+      "name": "test_einsum_batch_matmul_bfloat16"
+    },
     "node::test_einsum_inner_prod": {
       "expected": {
         "comparison_result": "OK"
@@ -4725,6 +5845,14 @@
       "model_name": "test_einsum_sum",
       "name": "test_einsum_sum"
     },
+    "node::test_einsum_sum_bfloat16": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_einsum_sum_bfloat16",
+      "name": "test_einsum_sum_bfloat16"
+    },
     "node::test_einsum_transpose": {
       "expected": {
         "comparison_result": "OK"
@@ -4732,6 +5860,14 @@
       "kind": "node",
       "model_name": "test_einsum_transpose",
       "name": "test_einsum_transpose"
+    },
+    "node::test_einsum_transpose_bfloat16": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_einsum_transpose_bfloat16",
+      "name": "test_einsum_transpose_bfloat16"
     },
     "node::test_elu": {
       "expected": {
@@ -4996,6 +6132,182 @@
       "kind": "node",
       "model_name": "test_flatten_negative_axis4",
       "name": "test_flatten_negative_axis4"
+    },
+    "node::test_flexattention": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_flexattention",
+      "name": "test_flexattention"
+    },
+    "node::test_flexattention_causal_mask": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_flexattention_causal_mask",
+      "name": "test_flexattention_causal_mask"
+    },
+    "node::test_flexattention_causal_mask_expanded_ver26": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_flexattention_causal_mask_expanded_ver26",
+      "name": "test_flexattention_causal_mask_expanded_ver26"
+    },
+    "node::test_flexattention_diff_head_sizes": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_flexattention_diff_head_sizes",
+      "name": "test_flexattention_diff_head_sizes"
+    },
+    "node::test_flexattention_diff_head_sizes_expanded_ver26": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_flexattention_diff_head_sizes_expanded_ver26",
+      "name": "test_flexattention_diff_head_sizes_expanded_ver26"
+    },
+    "node::test_flexattention_double": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_flexattention_double",
+      "name": "test_flexattention_double"
+    },
+    "node::test_flexattention_double_expanded_ver26": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_flexattention_double_expanded_ver26",
+      "name": "test_flexattention_double_expanded_ver26"
+    },
+    "node::test_flexattention_expanded_ver26": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_flexattention_expanded_ver26",
+      "name": "test_flexattention_expanded_ver26"
+    },
+    "node::test_flexattention_fp16": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_flexattention_fp16",
+      "name": "test_flexattention_fp16"
+    },
+    "node::test_flexattention_fp16_expanded_ver26": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_flexattention_fp16_expanded_ver26",
+      "name": "test_flexattention_fp16_expanded_ver26"
+    },
+    "node::test_flexattention_gqa": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_flexattention_gqa",
+      "name": "test_flexattention_gqa"
+    },
+    "node::test_flexattention_gqa_expanded_ver26": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_flexattention_gqa_expanded_ver26",
+      "name": "test_flexattention_gqa_expanded_ver26"
+    },
+    "node::test_flexattention_prob_mod": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_flexattention_prob_mod",
+      "name": "test_flexattention_prob_mod"
+    },
+    "node::test_flexattention_prob_mod_expanded_ver26": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_flexattention_prob_mod_expanded_ver26",
+      "name": "test_flexattention_prob_mod_expanded_ver26"
+    },
+    "node::test_flexattention_relative_positional": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_flexattention_relative_positional",
+      "name": "test_flexattention_relative_positional"
+    },
+    "node::test_flexattention_relative_positional_expanded_ver26": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_flexattention_relative_positional_expanded_ver26",
+      "name": "test_flexattention_relative_positional_expanded_ver26"
+    },
+    "node::test_flexattention_scaled": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_flexattention_scaled",
+      "name": "test_flexattention_scaled"
+    },
+    "node::test_flexattention_scaled_expanded_ver26": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_flexattention_scaled_expanded_ver26",
+      "name": "test_flexattention_scaled_expanded_ver26"
+    },
+    "node::test_flexattention_score_mod": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_flexattention_score_mod",
+      "name": "test_flexattention_score_mod"
+    },
+    "node::test_flexattention_score_mod_expanded_ver26": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_flexattention_score_mod_expanded_ver26",
+      "name": "test_flexattention_score_mod_expanded_ver26"
+    },
+    "node::test_flexattention_soft_cap": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_flexattention_soft_cap",
+      "name": "test_flexattention_soft_cap"
+    },
+    "node::test_flexattention_soft_cap_expanded_ver26": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_flexattention_soft_cap_expanded_ver26",
+      "name": "test_flexattention_soft_cap_expanded_ver26"
     },
     "node::test_floor": {
       "expected": {
@@ -5653,6 +6965,14 @@
       "model_name": "test_gru_batchwise",
       "name": "test_gru_batchwise"
     },
+    "node::test_gru_bidirectional": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_gru_bidirectional",
+      "name": "test_gru_bidirectional"
+    },
     "node::test_gru_defaults": {
       "expected": {
         "comparison_result": "OK"
@@ -5660,6 +6980,14 @@
       "kind": "node",
       "model_name": "test_gru_defaults",
       "name": "test_gru_defaults"
+    },
+    "node::test_gru_reverse": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_gru_reverse",
+      "name": "test_gru_reverse"
     },
     "node::test_gru_seq_length": {
       "expected": {
@@ -6781,6 +8109,230 @@
       "model_name": "test_less_uint8",
       "name": "test_less_uint8"
     },
+    "node::test_linear_attention_decode_step": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_linear_attention_decode_step",
+      "name": "test_linear_attention_decode_step"
+    },
+    "node::test_linear_attention_decode_step_expanded": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_linear_attention_decode_step_expanded",
+      "name": "test_linear_attention_decode_step_expanded"
+    },
+    "node::test_linear_attention_delta": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_linear_attention_delta",
+      "name": "test_linear_attention_delta"
+    },
+    "node::test_linear_attention_delta_expanded": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_linear_attention_delta_expanded",
+      "name": "test_linear_attention_delta_expanded"
+    },
+    "node::test_linear_attention_explicit_scale": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_linear_attention_explicit_scale",
+      "name": "test_linear_attention_explicit_scale"
+    },
+    "node::test_linear_attention_explicit_scale_expanded": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_linear_attention_explicit_scale_expanded",
+      "name": "test_linear_attention_explicit_scale_expanded"
+    },
+    "node::test_linear_attention_fp16": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_linear_attention_fp16",
+      "name": "test_linear_attention_fp16"
+    },
+    "node::test_linear_attention_fp16_expanded": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_linear_attention_fp16_expanded",
+      "name": "test_linear_attention_fp16_expanded"
+    },
+    "node::test_linear_attention_gated": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_linear_attention_gated",
+      "name": "test_linear_attention_gated"
+    },
+    "node::test_linear_attention_gated_delta": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_linear_attention_gated_delta",
+      "name": "test_linear_attention_gated_delta"
+    },
+    "node::test_linear_attention_gated_delta_beta_scalar": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_linear_attention_gated_delta_beta_scalar",
+      "name": "test_linear_attention_gated_delta_beta_scalar"
+    },
+    "node::test_linear_attention_gated_delta_beta_scalar_expanded": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_linear_attention_gated_delta_beta_scalar_expanded",
+      "name": "test_linear_attention_gated_delta_beta_scalar_expanded"
+    },
+    "node::test_linear_attention_gated_delta_expanded": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_linear_attention_gated_delta_expanded",
+      "name": "test_linear_attention_gated_delta_expanded"
+    },
+    "node::test_linear_attention_gated_delta_gqa": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_linear_attention_gated_delta_gqa",
+      "name": "test_linear_attention_gated_delta_gqa"
+    },
+    "node::test_linear_attention_gated_delta_gqa_expanded": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_linear_attention_gated_delta_gqa_expanded",
+      "name": "test_linear_attention_gated_delta_gqa_expanded"
+    },
+    "node::test_linear_attention_gated_delta_mqa": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_linear_attention_gated_delta_mqa",
+      "name": "test_linear_attention_gated_delta_mqa"
+    },
+    "node::test_linear_attention_gated_delta_mqa_expanded": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_linear_attention_gated_delta_mqa_expanded",
+      "name": "test_linear_attention_gated_delta_mqa_expanded"
+    },
+    "node::test_linear_attention_gated_expanded": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_linear_attention_gated_expanded",
+      "name": "test_linear_attention_gated_expanded"
+    },
+    "node::test_linear_attention_gated_per_head_decay": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_linear_attention_gated_per_head_decay",
+      "name": "test_linear_attention_gated_per_head_decay"
+    },
+    "node::test_linear_attention_gated_per_head_decay_expanded": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_linear_attention_gated_per_head_decay_expanded",
+      "name": "test_linear_attention_gated_per_head_decay_expanded"
+    },
+    "node::test_linear_attention_linear": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_linear_attention_linear",
+      "name": "test_linear_attention_linear"
+    },
+    "node::test_linear_attention_linear_expanded": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_linear_attention_linear_expanded",
+      "name": "test_linear_attention_linear_expanded"
+    },
+    "node::test_linear_attention_linear_t1_no_past": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_linear_attention_linear_t1_no_past",
+      "name": "test_linear_attention_linear_t1_no_past"
+    },
+    "node::test_linear_attention_linear_t1_no_past_expanded": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_linear_attention_linear_t1_no_past_expanded",
+      "name": "test_linear_attention_linear_t1_no_past_expanded"
+    },
+    "node::test_linear_attention_no_past_explicit_zeros": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_linear_attention_no_past_explicit_zeros",
+      "name": "test_linear_attention_no_past_explicit_zeros"
+    },
+    "node::test_linear_attention_no_past_explicit_zeros_expanded": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_linear_attention_no_past_explicit_zeros_expanded",
+      "name": "test_linear_attention_no_past_explicit_zeros_expanded"
+    },
+    "node::test_linear_attention_prefill_with_past": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_linear_attention_prefill_with_past",
+      "name": "test_linear_attention_prefill_with_past"
+    },
+    "node::test_linear_attention_prefill_with_past_expanded": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_linear_attention_prefill_with_past_expanded",
+      "name": "test_linear_attention_prefill_with_past_expanded"
+    },
     "node::test_log": {
       "expected": {
         "comparison_result": "OK"
@@ -7085,6 +8637,14 @@
       "model_name": "test_lstm_batchwise",
       "name": "test_lstm_batchwise"
     },
+    "node::test_lstm_bidirectional": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_lstm_bidirectional",
+      "name": "test_lstm_bidirectional"
+    },
     "node::test_lstm_defaults": {
       "expected": {
         "comparison_result": "OK"
@@ -7092,6 +8652,14 @@
       "kind": "node",
       "model_name": "test_lstm_defaults",
       "name": "test_lstm_defaults"
+    },
+    "node::test_lstm_reverse": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_lstm_reverse",
+      "name": "test_lstm_reverse"
     },
     "node::test_lstm_with_initial_bias": {
       "expected": {
@@ -7620,6 +9188,54 @@
       "kind": "node",
       "model_name": "test_mod_broadcast",
       "name": "test_mod_broadcast"
+    },
+    "node::test_mod_float16_mixed_sign_fmod_0": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_mod_float16_mixed_sign_fmod_0",
+      "name": "test_mod_float16_mixed_sign_fmod_0"
+    },
+    "node::test_mod_float32_mixed_sign_fmod_0": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_mod_float32_mixed_sign_fmod_0",
+      "name": "test_mod_float32_mixed_sign_fmod_0"
+    },
+    "node::test_mod_float64_mixed_sign_fmod_0": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_mod_float64_mixed_sign_fmod_0",
+      "name": "test_mod_float64_mixed_sign_fmod_0"
+    },
+    "node::test_mod_float_edge_cases_fmod_0_float16": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_mod_float_edge_cases_fmod_0_float16",
+      "name": "test_mod_float_edge_cases_fmod_0_float16"
+    },
+    "node::test_mod_float_edge_cases_fmod_0_float32": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_mod_float_edge_cases_fmod_0_float32",
+      "name": "test_mod_float_edge_cases_fmod_0_float32"
+    },
+    "node::test_mod_float_edge_cases_fmod_0_float64": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_mod_float_edge_cases_fmod_0_float64",
+      "name": "test_mod_float_edge_cases_fmod_0_float64"
     },
     "node::test_mod_int64_fmod": {
       "expected": {
@@ -8165,6 +9781,14 @@
       "model_name": "test_nonmaxsuppression_identical_boxes",
       "name": "test_nonmaxsuppression_identical_boxes"
     },
+    "node::test_nonmaxsuppression_iou_threshold_boundary": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_nonmaxsuppression_iou_threshold_boundary",
+      "name": "test_nonmaxsuppression_iou_threshold_boundary"
+    },
     "node::test_nonmaxsuppression_limit_output_size": {
       "expected": {
         "comparison_result": "OK"
@@ -8253,6 +9877,14 @@
       "model_name": "test_onehot_negative_indices",
       "name": "test_onehot_negative_indices"
     },
+    "node::test_onehot_out_of_range_indices": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_onehot_out_of_range_indices",
+      "name": "test_onehot_out_of_range_indices"
+    },
     "node::test_onehot_with_axis": {
       "expected": {
         "comparison_result": "OK"
@@ -8260,6 +9892,14 @@
       "kind": "node",
       "model_name": "test_onehot_with_axis",
       "name": "test_onehot_with_axis"
+    },
+    "node::test_onehot_with_bfloat16_values": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_onehot_with_bfloat16_values",
+      "name": "test_onehot_with_bfloat16_values"
     },
     "node::test_onehot_with_negative_axis": {
       "expected": {
@@ -8732,6 +10372,38 @@
       "kind": "node",
       "model_name": "test_quantizelinear_uint4",
       "name": "test_quantizelinear_uint4"
+    },
+    "node::test_range_bfloat16_type_positive_delta": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_range_bfloat16_type_positive_delta",
+      "name": "test_range_bfloat16_type_positive_delta"
+    },
+    "node::test_range_bfloat16_type_positive_delta_expanded": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_range_bfloat16_type_positive_delta_expanded",
+      "name": "test_range_bfloat16_type_positive_delta_expanded"
+    },
+    "node::test_range_float16_type_positive_delta": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_range_float16_type_positive_delta",
+      "name": "test_range_float16_type_positive_delta"
+    },
+    "node::test_range_float16_type_positive_delta_expanded": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_range_float16_type_positive_delta_expanded",
+      "name": "test_range_float16_type_positive_delta_expanded"
     },
     "node::test_range_float_type_positive_delta": {
       "expected": {
@@ -9340,6 +11012,14 @@
       "kind": "node",
       "model_name": "test_reduce_max_empty_set",
       "name": "test_reduce_max_empty_set"
+    },
+    "node::test_reduce_max_empty_set_bool": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_reduce_max_empty_set_bool",
+      "name": "test_reduce_max_empty_set_bool"
     },
     "node::test_reduce_max_keepdims_example": {
       "expected": {
@@ -10277,6 +11957,14 @@
       "model_name": "test_reversesequence_batch",
       "name": "test_reversesequence_batch"
     },
+    "node::test_reversesequence_bfloat16": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_reversesequence_bfloat16",
+      "name": "test_reversesequence_bfloat16"
+    },
     "node::test_reversesequence_time": {
       "expected": {
         "comparison_result": "OK"
@@ -10757,6 +12445,22 @@
       "model_name": "test_round",
       "name": "test_round"
     },
+    "node::test_scan9_multi_state": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_scan9_multi_state",
+      "name": "test_scan9_multi_state"
+    },
+    "node::test_scan9_scalar": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_scan9_scalar",
+      "name": "test_scan9_scalar"
+    },
     "node::test_scan9_sum": {
       "expected": {
         "comparison_result": "OK"
@@ -10813,6 +12517,14 @@
       "model_name": "test_scatter_elements_with_reduction_min",
       "name": "test_scatter_elements_with_reduction_min"
     },
+    "node::test_scatter_elements_with_reduction_mul": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_scatter_elements_with_reduction_mul",
+      "name": "test_scatter_elements_with_reduction_mul"
+    },
     "node::test_scatter_elements_without_axis": {
       "expected": {
         "comparison_result": "OK"
@@ -10861,6 +12573,14 @@
       "model_name": "test_scatternd_max",
       "name": "test_scatternd_max"
     },
+    "node::test_scatternd_max_with_element_indices": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_scatternd_max_with_element_indices",
+      "name": "test_scatternd_max_with_element_indices"
+    },
     "node::test_scatternd_min": {
       "expected": {
         "comparison_result": "OK"
@@ -10868,6 +12588,14 @@
       "kind": "node",
       "model_name": "test_scatternd_min",
       "name": "test_scatternd_min"
+    },
+    "node::test_scatternd_min_with_element_indices": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_scatternd_min_with_element_indices",
+      "name": "test_scatternd_min_with_element_indices"
     },
     "node::test_scatternd_multiply": {
       "expected": {
@@ -11733,6 +13461,14 @@
       "model_name": "test_simple_rnn_batchwise",
       "name": "test_simple_rnn_batchwise"
     },
+    "node::test_simple_rnn_bidirectional": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_simple_rnn_bidirectional",
+      "name": "test_simple_rnn_bidirectional"
+    },
     "node::test_simple_rnn_defaults": {
       "expected": {
         "comparison_result": "OK"
@@ -11740,6 +13476,14 @@
       "kind": "node",
       "model_name": "test_simple_rnn_defaults",
       "name": "test_simple_rnn_defaults"
+    },
+    "node::test_simple_rnn_reverse": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_simple_rnn_reverse",
+      "name": "test_simple_rnn_reverse"
     },
     "node::test_simple_rnn_with_initial_bias": {
       "expected": {
@@ -12101,6 +13845,38 @@
       "model_name": "test_spacetodepth",
       "name": "test_spacetodepth"
     },
+    "node::test_spacetodepth_crd_mode_example": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_spacetodepth_crd_mode_example",
+      "name": "test_spacetodepth_crd_mode_example"
+    },
+    "node::test_spacetodepth_crd_mode_example_expanded": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_spacetodepth_crd_mode_example_expanded",
+      "name": "test_spacetodepth_crd_mode_example_expanded"
+    },
+    "node::test_spacetodepth_dcr_mode_example": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_spacetodepth_dcr_mode_example",
+      "name": "test_spacetodepth_dcr_mode_example"
+    },
+    "node::test_spacetodepth_dcr_mode_example_expanded": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_spacetodepth_dcr_mode_example_expanded",
+      "name": "test_spacetodepth_dcr_mode_example_expanded"
+    },
     "node::test_spacetodepth_example": {
       "expected": {
         "comparison_result": "OK"
@@ -12108,6 +13884,22 @@
       "kind": "node",
       "model_name": "test_spacetodepth_example",
       "name": "test_spacetodepth_example"
+    },
+    "node::test_spacetodepth_example_expanded": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_spacetodepth_example_expanded",
+      "name": "test_spacetodepth_example_expanded"
+    },
+    "node::test_spacetodepth_expanded": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_spacetodepth_expanded",
+      "name": "test_spacetodepth_expanded"
     },
     "node::test_split_1d_uneven_split_opset18": {
       "expected": {
@@ -12540,6 +14332,54 @@
       "kind": "node",
       "model_name": "test_sum_two_inputs",
       "name": "test_sum_two_inputs"
+    },
+    "node::test_swiglu": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_swiglu",
+      "name": "test_swiglu"
+    },
+    "node::test_swiglu_alpha": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_swiglu_alpha",
+      "name": "test_swiglu_alpha"
+    },
+    "node::test_swiglu_alpha_expanded": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_swiglu_alpha_expanded",
+      "name": "test_swiglu_alpha_expanded"
+    },
+    "node::test_swiglu_expanded": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_swiglu_expanded",
+      "name": "test_swiglu_expanded"
+    },
+    "node::test_swiglu_float16": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_swiglu_float16",
+      "name": "test_swiglu_float16"
+    },
+    "node::test_swiglu_float16_expanded": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_swiglu_float16_expanded",
+      "name": "test_swiglu_float16_expanded"
     },
     "node::test_swish": {
       "expected": {
@@ -13036,6 +14876,14 @@
       "kind": "node",
       "model_name": "test_triu_zero",
       "name": "test_triu_zero"
+    },
+    "node::test_unique_bfloat16_sorted_without_axis": {
+      "expected": {
+        "comparison_result": "OK"
+      },
+      "kind": "node",
+      "model_name": "test_unique_bfloat16_sorted_without_axis",
+      "name": "test_unique_bfloat16_sorted_without_axis"
     },
     "node::test_unique_length_1": {
       "expected": {

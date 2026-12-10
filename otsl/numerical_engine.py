@@ -1187,6 +1187,23 @@ class UnknownDimNamer:
         self._next_index = next_index
 
 
+def _present_spec_outputs(spec: ShapeSpec, node: Any) -> set[str] | None:
+    """Return the spec outputs that *node* actually produces.
+
+    Spec outputs map positionally onto ``node.output``; an optional output is
+    absent when the node has fewer outputs or an empty name at that position.
+    Single-output specs may describe a variadic output list and are always
+    considered present (``None``).
+    """
+    if len(spec.outputs) <= 1:
+        return None
+    return {
+        name
+        for j, name in enumerate(spec.outputs)
+        if j < len(node.output) and node.output[j]
+    }
+
+
 def _collect_dim_params(graph: onnx.GraphProto) -> set[str]:
     """Return every ``dim_param`` used in *graph* and, recursively, its subgraphs.
 
@@ -1613,6 +1630,7 @@ def _execute_spec(
     node_input_types: list[Any] | None = None,
     node_output_types: list[Any] | None = None,
     unknown_namer: UnknownDimNamer | None = None,
+    present_outputs: set[str] | None = None,
 ) -> tuple[dict[str, list[int | None]], dict[str, int], dict[str, list[Any]], dict[str, Any]]:
     """Execute an OTSL spec and return the output shapes and element types.
 
@@ -1635,6 +1653,10 @@ def _execute_spec(
         Generator for the names of fresh ``?`` dimensions.  Model-level
         inference passes one shared instance for all nodes so that names are
         unique across the model; a private generator is used when omitted.
+    present_outputs:
+        Spec output names the node actually produces.  ``result`` statements
+        for other outputs (absent optional outputs) are skipped, so they
+        neither fail nor consume fresh ``?`` names.  ``None`` means all.
 
     Returns
     -------
@@ -1671,6 +1693,8 @@ def _execute_spec(
                 raise ConstraintViolation(f"Constraint violated: {stmt.expr}")
 
         elif isinstance(stmt, ResultStmt):
+            if present_outputs is not None and stmt.target not in present_outputs:
+                continue
             if stmt.field == "shape":
                 val = _eval_expr(stmt.expr, env)
                 new_value = _to_shape(val)
@@ -2354,6 +2378,7 @@ class OtslNumericalShapeInferenceEngine:
                     node_input_types=node_input_types,
                     node_output_types=node_output_types,
                     unknown_namer=unknown_namer,
+                    present_outputs=_present_spec_outputs(spec, node),
                 )
             except (
                 ConstraintViolation,

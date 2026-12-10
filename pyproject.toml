@@ -10,6 +10,9 @@ requires-python = ">=3.10"
 license = {text = "MIT"}
 
 [project.optional-dependencies]
+# Parsing and loading specs needs no third-party packages; the inference
+# engines (otsl.numerical_engine, otsl.numpy_engine) need onnx and numpy.
+engines = ["onnx>=1.23", "numpy>=1.24.0"]
 dev = ["pytest>=7.0", "pytest-xdist>=3.6.0"]
 
 [tool.setuptools.packages.find]

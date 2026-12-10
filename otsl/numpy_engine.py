@@ -23,6 +23,7 @@ from .numerical_engine import (
     UnknownDimNamer,
     _DEFAULT_ATTRS,
     _collect_dim_params,
+    _present_spec_outputs,
     _execute_spec,
     _get_attribute_value,
     _get_elem_type,
@@ -250,6 +251,7 @@ class OtslNumpyShapeInferenceEngine:
                         node_input_types=node_input_types,
                         node_output_types=node_output_types,
                         unknown_namer=unknown_namer,
+                        present_outputs=_present_spec_outputs(spec, node),
                     )
                 )
             except (
