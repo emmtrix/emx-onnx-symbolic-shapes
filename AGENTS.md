@@ -4,19 +4,27 @@ This file provides context and instructions for AI coding agents working in this
 
 ## Purpose
 
-This repository is the **reference implementation** for OTSL (ONNX Type and Shape Language), a declarative DSL for specifying shape inference rules for ONNX operators.
+This repository is the **reference implementation** for OTSL (ONNX Type and Shape Language), a declarative DSL for specifying type and shape inference rules for ONNX operators.
 
 The normative specification is the RFC located at [`docs/rfc-otsl.md`](docs/rfc-otsl.md).
 All implementation decisions must be grounded in the RFC. When the RFC is ambiguous or silent on a topic, prefer the most conservative, deterministic interpretation.
 
+The RFC documents the behavior the reference implementation actually ships (RFC section 9 "Current Contract", section 17). A change that alters observable semantics must update the RFC in the same change.
+
 ## Key Concepts (summary from RFC)
 
-- **OTSL** defines shape rules for ONNX operators using symbolic expressions and constraints.
-- Rules are written in a declarative, non-Turing-complete DSL embedded inside operator definitions.
-- The canonical representation is a structured AST (see RFC section 15); the textual syntax is a presentation format.
-- Shape dimensions may be: known constants, symbolic variables, expressions, or unknown (`?`).
-- Inference is partial: a rule may produce `symbolic`, `partial`, or `unknown` results - never an error for missing information.
-- Constraint violations (`invalid` status) indicate an ill-formed graph.
+- **OTSL** defines type and shape rules for ONNX operators using expressions over shapes, dimensions, types, and attributes.
+- The language core has exactly **three statement forms**: `require <predicate>;`, `let <name> = <expr>;`, `result <output>.<field> = <expr>;`. There is no `when` statement; conditionals are `if <cond> then <a> else <b>` expressions (RFC sections 6-8).
+- Rules are declarative and non-Turing-complete: no loops, recursion, or user-defined functions. Complex algorithms live in **built-in functions** with fixed names and signatures (RFC sections 9, 10, 20).
+- The textual syntax is the authoring format. The authoritative in-memory representation is the Python AST in `otsl/ast.py` (RFC section 16). A serialized/JSON AST embedded in ONNX schemas is future work.
+- Dimensions are evaluated eagerly to Python values (RFC sections 5, 8, 12):
+  - concrete `int`,
+  - symbolic name `str` (a `dim_param` such as `"N"`, or a fresh `"unk__N"` produced by `?`),
+  - anonymous unknown `None` (e.g. from `unknown_nonnegative()` or unresolved arithmetic).
+- Arithmetic with a symbolic or unknown operand only applies exact identities (`d + 0`, `d * 1`, `d * 0`, `N - N`, `floordiv(d, 1)`); everything else yields `None`. No symbolic expression terms are built.
+- `?` names are unique per model and never equal to another value, so `x == ?` is always false. Use `attribute(name, default)` to handle absent attributes.
+- `require` is checked immediately; a falsy predicate raises `ConstraintViolation` (RFC sections 13, 17).
+- Partial inference is conservative: missing information yields unknown dimensions or omitted output fields. At model level, node-local evaluation failures are caught and that node is simply left less inferred (RFC sections 12, 18). There is **no** public `exact` / `symbolic` / `partial` / `unknown` / `invalid` status lattice.
 
 ## RFC Sections Quick Reference
 
@@ -24,55 +32,88 @@ All implementation decisions must be grounded in the RFC. When the RFC is ambigu
 |-------|-------------|
 | Motivation | section 1 |
 | Goals / Non-Goals | sections 2, 3 |
-| Type system (Rank/Dim/Shape) | section 5 |
+| Terminology | section 4 |
+| Type system (Rank/Dim/Shape/Type/Bool) | section 5 |
 | Core syntax | section 6 |
-| Statements (require/let/result/when) | section 7 |
-| Dimension expressions | section 8 |
-| Shape operators | section 9 |
-| Shape tensor evaluation | section 10 |
-| Partial inference | section 11 |
-| Constraint predicates | section 12 |
-| Data-dependent operators | section 13 |
-| Example specifications | section 14 |
-| Canonical AST representation | section 15 |
-| Error semantics | section 16 |
-| ONNX integration | section 17 |
-| Reference implementation goals | section 18 |
-| Backward compatibility | section 19 |
+| Statements (`require` / `let` / `result`) | section 7 |
+| Expressions and dimension arithmetic | section 8 |
+| Built-in functions | section 9 |
+| Built-in library governance | section 10 |
+| Shape-carrying inputs | section 11 |
+| Partial inference | section 12 |
+| Immediate predicate evaluation | section 13 |
+| Data-dependent operators | section 14 |
+| Example specifications | section 15 |
+| Reference AST | section 16 |
+| Formal evaluation model | section 17 |
+| Error semantics | section 18 |
+| Integration with ONNX | section 19 |
+| Migration from imperative inference | section 20 |
+| Reference implementation goals | section 21 |
+| Backward compatibility | section 22 |
+| Future work | section 23 |
 
-## Implementation Guidelines
-
-1. **RFC is the source of truth.** Before implementing any shape rule, read the corresponding RFC section.
-2. **Determinism is mandatory.** Shape inference must produce the same result for identical inputs.
-3. **Non-Turing-complete.** Do not introduce loops, recursion, or general computation into OTSL evaluation.
-4. **Partial inference is a first-class feature.** Never fail hard when a dimension is unknown; propagate `?` instead.
-5. **Constraints vs. shapes.** `require` statements assert pre-conditions; `result` statements define outputs. Keep them separate.
-6. **AST representation.** New operators should be representable in the JSON AST format defined in RFC section 15.
-7. **Backward compatibility.** Changes must not invalidate existing ONNX models (RFC section 19).
-8. **No operator-specific engine semantics.** Do not implement ONNX operator behavior via `if node.op_type == ...` or similar special cases in the engine, evaluator, parser, or tests. Operator semantics must live in OTSL specs or in generic, operator-agnostic language/runtime primitives. The only acceptable use of `op_type` is spec lookup, diagnostics, or other purely generic dispatch that does not encode operator-specific inference logic.
-
-## Suggested Implementation Structure
+## Repository Structure
 
 ```
 otsl/
-  parser/       # textual DSL -> AST
-  ast/          # AST node definitions
-  evaluator/    # symbolic shape propagation
-  validator/    # constraint checking
-  examples/     # per-operator OTSL definitions (MatMul, Concat, Reshape, ...)
+  lexer.py             # textual DSL -> tokens
+  parser.py            # tokens -> AST (recursive descent)
+  ast.py               # AST node definitions (authoritative representation)
+  loader.py            # loads otsl/specs/*.otsl, keyed by lowercase op_type
+  numerical_engine.py  # evaluator, built-in library, model-level inference
+  numpy_engine.py      # variant using numpy scalars; reuses the numerical engine's evaluator
+  specs/               # one .otsl file per ONNX operator
 tests/
-  test_parser.py
-  test_evaluator.py
-  test_validator.py
+  test_lexer.py, test_parser.py, test_loader.py
+  test_numerical_engine.py, test_numpy_engine.py   # incl. comparison against onnx.backend.test
+  test_symbolic_dims.py                            # symbolic / unknown dimension regressions
+  test_engine_status.py                            # snapshot of docs/test-engine-status.md
+  data/*_expected.json                             # frozen per-case comparison results
+  generate_*.py                                    # regenerate expected JSON and status page
 docs/
-  rfc-otsl.md   # normative RFC
+  rfc-otsl.md               # normative RFC
+  test-engine-status.md     # generated engine status page
 ```
+
+## Implementation Guidelines
+
+1. **RFC is the source of truth.** Before implementing or changing a rule, read the corresponding RFC section. Keep the RFC in sync with shipped behavior.
+2. **Determinism is mandatory.** Shape inference must produce the same result for identical inputs, including the numbering of generated `unk__N` names.
+3. **Non-Turing-complete.** Do not introduce loops, recursion, or general computation into OTSL evaluation. Structural iteration belongs in built-ins.
+4. **Partial inference is a first-class feature.** Never fail hard when a dimension is unknown; propagate `None` or a symbolic name instead. Never apply Python operators directly to dimension values that may be `str` or `None` (`"H" * 3 == "HHH"`); use the `_dim_*` helpers and `_is_known_int` in `numerical_engine.py`.
+5. **Constraints vs. results.** `require` statements assert pre-conditions; `result` statements define outputs. Keep them separate.
+6. **AST representation.** New language constructs must be representable as nodes in `otsl/ast.py` (RFC section 16) and must not add statement forms beyond the three in RFC section 7.
+7. **Built-ins.** Prefer reusing existing built-ins. New built-ins need a fixed signature, deterministic semantics, and documented error conditions; operator-specific built-ins use descriptive names tied to the operator (RFC sections 9, 10). Register them in the engine's dispatch tables and document them in the RFC.
+8. **Backward compatibility.** Changes must not invalidate existing ONNX models (RFC section 22).
+9. **No operator-specific engine semantics.** Do not implement ONNX operator behavior via `if node.op_type == ...` or similar special cases in the engine, evaluator, parser, or tests. Operator semantics must live in OTSL specs or in generic, operator-agnostic language/runtime primitives. The only acceptable use of `op_type` is spec lookup, diagnostics, or other purely generic dispatch that does not encode operator-specific inference logic. Default values for optional attributes belong in the spec via `attribute(name, default)`.
+   - Known legacy exceptions that must not be extended: `_DEFAULT_ATTRS` and `_infer_tensor_value_output` in `numerical_engine.py`. Moving their logic into specs or generic primitives is welcome.
+
+## Change Workflow (Mandatory)
+
+Every change goes through a pull request and an agentic code review. There are no exceptions, including documentation-only and one-line changes.
+
+1. **No direct commits to `main`.** Create a dedicated branch for each change, commit there, push it, and open a pull request against `main`.
+2. **Agentic review is mandatory.** Every pull request must get an agentic code review of its diff before it is merged (for example `/code-review <PR number>` in Claude Code). Run it again after non-trivial follow-up commits.
+3. **Every finding is resolved.** Fix it in the same pull request, or state in the pull request why no change is needed. Unresolved findings block the merge.
+4. **Pull request description.** Summarize the change, name the affected RFC sections, and include a test plan with the actual test results.
+5. **Merge requirements.** CI is green, the review is complete, and all findings are resolved. Agents do not merge pull requests; a maintainer does.
+
+## Testing
+
+- Install: `pip install -r requirements.txt && pip install -e .`
+- Run: `python -m pytest tests/` (`pyproject.toml` adds `-n auto`, which requires `pytest-xdist`).
+- `test_numerical_engine.py` and `test_numpy_engine.py` compare both engines against `onnx.shape_inference` on every `onnx.backend.test` case and assert the frozen result in `tests/data/*_expected.json`. If a change intentionally alters these results, regenerate them and the status page:
+  - `python -m tests.generate_test_numerical_engine_expected`
+  - `python -m tests.generate_test_numpy_engine_expected`
+  - `python -m tests.generate_test_engine_status`
+- The official suite uses concrete shapes only. Add symbolic/unknown-dimension cases to `tests/test_symbolic_dims.py`, running against both engines.
 
 ## Out of Scope
 
 The following are explicitly **not** in scope (RFC section 3):
 
 - Full tensor computation semantics
-- Arbitrary tensor value evaluation
-- Replacing ONNX operator definitions
-- General programming constructs inside shape rules
+- Evaluation of arbitrary runtime tensor values
+- Replacing ONNX operator definitions or schema metadata
+- Loops, recursion, or user-defined functions inside shape rules
