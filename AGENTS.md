@@ -94,11 +94,11 @@ docs/
 Every change goes through a pull request and an agentic code review. There are no exceptions, including documentation-only and one-line changes.
 
 1. **No direct commits to `main`.** Create a dedicated branch for each change, commit there, push it, and open a pull request against `main`.
-2. **Agentic review is mandatory.** Every pull request must get an agentic code review of its diff before it is merged (for example `/code-review <PR number>` in Claude Code). Run it again after non-trivial follow-up commits.
-3. **Review results are visible on the pull request.** Post the findings to the pull request (for example `/code-review --comment <PR number>`, or one comment listing every finding), including when there are none.
-4. **Every finding is resolved.** Fix it in the same pull request, or state on the pull request why no change is needed, and record each finding's outcome there. Unresolved findings block the merge.
-5. **Pull request description.** Summarize the change, name the affected RFC sections, and include a test plan with the actual test results.
-6. **Merge requirements.** CI is green, the review is complete, and all findings are resolved. Agents do not merge pull requests; a maintainer does.
+2. **Pull requests start as drafts.** Open every pull request as a draft (`gh pr create --draft`).
+3. **Agentic review is mandatory.** Every draft gets an agentic code review of its diff (for example `/code-review <PR number>` in Claude Code). Fix all relevant findings in the same pull request, and run the review again after non-trivial follow-up commits.
+4. **Ready for review.** Once the review is done and all relevant findings are fixed, the agent removes the draft status (`gh pr ready <PR number>`).
+5. **Pull request description.** Describe the final change: a summary, the affected RFC sections, and a test plan with the actual test results. It does not need to record the review, its findings, or the history of follow-up commits, and review results need not be posted to the pull request.
+6. **Merge requirements.** The pull request is no longer a draft and CI is green. Agents do not merge pull requests; a maintainer does.
 
 ## Testing
 
