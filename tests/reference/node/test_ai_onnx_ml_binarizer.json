@@ -1,0 +1,9 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_ai_onnx_ml_binarizer",
+  "tensors": {
+    "X": {"kind": "input", "dtype": "float", "dims": [3, 4, 5]},
+    "Y": {"kind": "output", "dtype": "float", "dims": [3, 4, 5]}
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_and_bcast4v4d",
+  "tensors": {
+    "x": {"kind": "input", "dtype": "bool", "dims": [1, 4, 1, 6]},
+    "y": {"kind": "input", "dtype": "bool", "dims": [3, 1, 5, 6]},
+    "and": {"kind": "output", "dtype": "bool", "dims": [3, 4, 5, 6]}
+  }
+}

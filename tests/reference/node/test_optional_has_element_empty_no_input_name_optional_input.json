@@ -1,0 +1,8 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_optional_has_element_empty_no_input_name_optional_input",
+  "tensors": {
+    "output": {"kind": "output", "dtype": "bool", "dims": []}
+  }
+}

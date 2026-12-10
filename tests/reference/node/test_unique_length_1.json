@@ -1,0 +1,11 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_unique_length_1",
+  "tensors": {
+    "Y": {"kind": "output", "dtype": "int64", "dims": ["unique_count"]},
+    "indices": {"kind": "output", "dtype": "int64", "dims": ["unique_count"]},
+    "inverse_indices": {"kind": "output", "dtype": "int64", "dims": [1]},
+    "counts": {"kind": "output", "dtype": "int64", "dims": ["unique_count"]}
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "pytorch-converted::test_AvgPool2d",
+  "tensors": {
+    "0": {"kind": "input", "dtype": "float", "dims": [2, 3, 6, 6]},
+    "1": {"kind": "output", "dtype": "float", "dims": [2, 3, 3, 3]}
+  }
+}

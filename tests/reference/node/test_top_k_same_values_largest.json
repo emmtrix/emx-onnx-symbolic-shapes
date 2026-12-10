@@ -1,0 +1,9 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_top_k_same_values_largest",
+  "tensors": {
+    "values": {"kind": "output", "dtype": "int64", "dims": [3]},
+    "indices": {"kind": "output", "dtype": "int64", "dims": [3]}
+  }
+}

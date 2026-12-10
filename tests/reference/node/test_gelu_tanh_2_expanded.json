@@ -1,0 +1,27 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_gelu_tanh_2_expanded",
+  "tensors": {
+    "x": {"kind": "input", "dtype": "float", "dims": [3, 4, 5]},
+    "Gelu_test_gelu_tanh_2_expanded_function_Half": {"kind": "internal", "dtype": "float", "dims": []},
+    "Gelu_test_gelu_tanh_2_expanded_function_HalfCast": {"kind": "internal", "dtype": "float", "dims": []},
+    "Gelu_test_gelu_tanh_2_expanded_function_One": {"kind": "internal", "dtype": "float", "dims": []},
+    "Gelu_test_gelu_tanh_2_expanded_function_OneCast": {"kind": "internal", "dtype": "float", "dims": []},
+    "Gelu_test_gelu_tanh_2_expanded_function_TwoOverPi": {"kind": "internal", "dtype": "float", "dims": []},
+    "Gelu_test_gelu_tanh_2_expanded_function_TwoOverPiCast": {"kind": "internal", "dtype": "float", "dims": []},
+    "Gelu_test_gelu_tanh_2_expanded_function_C0": {"kind": "internal", "dtype": "float", "dims": []},
+    "Gelu_test_gelu_tanh_2_expanded_function_C0Cast": {"kind": "internal", "dtype": "float", "dims": []},
+    "Gelu_test_gelu_tanh_2_expanded_function_SqrtTwoOverPi": {"kind": "internal", "dtype": "float", "dims": []},
+    "Gelu_test_gelu_tanh_2_expanded_function_Three": {"kind": "internal", "dtype": "float", "dims": []},
+    "Gelu_test_gelu_tanh_2_expanded_function_ThreeCast": {"kind": "internal", "dtype": "float", "dims": []},
+    "Gelu_test_gelu_tanh_2_expanded_function_XCubed": {"kind": "internal", "dtype": "float", "dims": [3, 4, 5]},
+    "Gelu_test_gelu_tanh_2_expanded_function_XCubedC0": {"kind": "internal", "dtype": "float", "dims": [3, 4, 5]},
+    "Gelu_test_gelu_tanh_2_expanded_function_XC0XCubed": {"kind": "internal", "dtype": "float", "dims": [3, 4, 5]},
+    "Gelu_test_gelu_tanh_2_expanded_function_TanhInput": {"kind": "internal", "dtype": "float", "dims": [3, 4, 5]},
+    "Gelu_test_gelu_tanh_2_expanded_function_ErfApprox": {"kind": "internal", "dtype": "float", "dims": [3, 4, 5]},
+    "Gelu_test_gelu_tanh_2_expanded_function_PhiApprox": {"kind": "internal", "dtype": "float", "dims": [3, 4, 5]},
+    "Gelu_test_gelu_tanh_2_expanded_function_MultX": {"kind": "internal", "dtype": "float", "dims": [3, 4, 5]},
+    "y": {"kind": "output", "dtype": "float", "dims": [3, 4, 5]}
+  }
+}

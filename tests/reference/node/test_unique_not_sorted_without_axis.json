@@ -1,0 +1,11 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_unique_not_sorted_without_axis",
+  "tensors": {
+    "Y": {"kind": "output", "dtype": "float", "dims": ["unique_count"]},
+    "indices": {"kind": "output", "dtype": "int64", "dims": ["unique_count"]},
+    "inverse_indices": {"kind": "output", "dtype": "int64", "dims": [6]},
+    "counts": {"kind": "output", "dtype": "int64", "dims": ["unique_count"]}
+  }
+}

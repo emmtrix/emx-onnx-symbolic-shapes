@@ -1,0 +1,12 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_softplus_example_expanded_ver18",
+  "tensors": {
+    "Softplus_test_softplus_example_expanded_function_exp_x": {"kind": "internal", "dtype": "float", "dims": [3]},
+    "Softplus_test_softplus_example_expanded_function_one": {"kind": "internal", "dtype": "float", "dims": []},
+    "Softplus_test_softplus_example_expanded_function_one_cast": {"kind": "internal", "dtype": "float", "dims": []},
+    "Softplus_test_softplus_example_expanded_function_exp_x_add_one": {"kind": "internal", "dtype": "float", "dims": [3]},
+    "y": {"kind": "output", "dtype": "float", "dims": [3]}
+  }
+}

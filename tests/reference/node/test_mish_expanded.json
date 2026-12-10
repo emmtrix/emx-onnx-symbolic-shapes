@@ -1,0 +1,11 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_mish_expanded",
+  "tensors": {
+    "X": {"kind": "input", "dtype": "float", "dims": [10000]},
+    "Mish_test_mish_expanded_function_Softplus_X": {"kind": "internal", "dtype": "float", "dims": [10000]},
+    "Mish_test_mish_expanded_function_TanHSoftplusX": {"kind": "internal", "dtype": "float", "dims": [10000]},
+    "Y": {"kind": "output", "dtype": "float", "dims": [10000]}
+  }
+}

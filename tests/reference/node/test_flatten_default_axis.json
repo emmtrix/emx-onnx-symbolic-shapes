@@ -1,0 +1,9 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_flatten_default_axis",
+  "tensors": {
+    "a": {"kind": "input", "dtype": "float", "dims": [5, 4, 3, 2]},
+    "b": {"kind": "output", "dtype": "float", "dims": [5, 24]}
+  }
+}

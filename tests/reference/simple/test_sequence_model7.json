@@ -1,0 +1,10 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "simple::test_sequence_model7",
+  "tensors": {
+    "X": {"kind": "input", "dtype": "double", "dims": [2, 3, 4]},
+    "seq_1": {"kind": "internal", "sequence": true, "dtype": "double", "dims": [3, 4]},
+    "out": {"kind": "output", "dtype": "double", "dims": [3, 4]}
+  }
+}

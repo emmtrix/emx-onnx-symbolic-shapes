@@ -1,0 +1,8 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_mod_uint16",
+  "tensors": {
+    "z": {"kind": "output", "dtype": "uint16", "dims": [3]}
+  }
+}

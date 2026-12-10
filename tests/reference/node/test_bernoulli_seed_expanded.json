@@ -1,0 +1,10 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_bernoulli_seed_expanded",
+  "tensors": {
+    "Bernoulli_test_bernoulli_seed_expanded_function_X_random": {"kind": "internal", "dtype": "float", "dims": [10]},
+    "Bernoulli_test_bernoulli_seed_expanded_function_X_greater": {"kind": "internal", "dtype": "bool", "dims": [10]},
+    "y": {"kind": "output", "dtype": "float", "dims": [10]}
+  }
+}

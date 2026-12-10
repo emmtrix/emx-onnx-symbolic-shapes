@@ -1,0 +1,33 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_blackmanwindow_symmetric_expanded",
+  "tensors": {
+    "BlackmanWindow_test_blackmanwindow_symmetric_expanded_function_A0": {"kind": "internal", "dtype": "float", "dims": []},
+    "BlackmanWindow_test_blackmanwindow_symmetric_expanded_function_A1": {"kind": "internal", "dtype": "float", "dims": []},
+    "BlackmanWindow_test_blackmanwindow_symmetric_expanded_function_A2": {"kind": "internal", "dtype": "float", "dims": []},
+    "BlackmanWindow_test_blackmanwindow_symmetric_expanded_function_Zero": {"kind": "internal", "dtype": "float", "dims": []},
+    "BlackmanWindow_test_blackmanwindow_symmetric_expanded_function_One": {"kind": "internal", "dtype": "float", "dims": []},
+    "BlackmanWindow_test_blackmanwindow_symmetric_expanded_function_Two": {"kind": "internal", "dtype": "float", "dims": []},
+    "BlackmanWindow_test_blackmanwindow_symmetric_expanded_function_Tau": {"kind": "internal", "dtype": "float", "dims": []},
+    "BlackmanWindow_test_blackmanwindow_symmetric_expanded_function_Periodic_Size_FP": {"kind": "internal", "dtype": "float", "dims": []},
+    "BlackmanWindow_test_blackmanwindow_symmetric_expanded_function_Symmetric_Size_FP": {"kind": "internal", "dtype": "float", "dims": []},
+    "BlackmanWindow_test_blackmanwindow_symmetric_expanded_function_IsPeriodic": {"kind": "internal", "dtype": "int64", "dims": []},
+    "BlackmanWindow_test_blackmanwindow_symmetric_expanded_function_IsPeriodic_FP": {"kind": "internal", "dtype": "float", "dims": []},
+    "BlackmanWindow_test_blackmanwindow_symmetric_expanded_function_IsSymmetric_FP": {"kind": "internal", "dtype": "float", "dims": []},
+    "BlackmanWindow_test_blackmanwindow_symmetric_expanded_function_Periodic_Component": {"kind": "internal", "dtype": "float", "dims": []},
+    "BlackmanWindow_test_blackmanwindow_symmetric_expanded_function_Symmetric_Component": {"kind": "internal", "dtype": "float", "dims": []},
+    "BlackmanWindow_test_blackmanwindow_symmetric_expanded_function_Size_FP": {"kind": "internal", "dtype": "float", "dims": []},
+    "BlackmanWindow_test_blackmanwindow_symmetric_expanded_function_AngularIncrement": {"kind": "internal", "dtype": "float", "dims": []},
+    "BlackmanWindow_test_blackmanwindow_symmetric_expanded_function_Range": {"kind": "internal", "dtype": "float", "dims": [10]},
+    "BlackmanWindow_test_blackmanwindow_symmetric_expanded_function_RangeAngular": {"kind": "internal", "dtype": "float", "dims": [10]},
+    "BlackmanWindow_test_blackmanwindow_symmetric_expanded_function_TwoRangeAngular": {"kind": "internal", "dtype": "float", "dims": [10]},
+    "BlackmanWindow_test_blackmanwindow_symmetric_expanded_function_CosTwoRangeAngular": {"kind": "internal", "dtype": "float", "dims": [10]},
+    "BlackmanWindow_test_blackmanwindow_symmetric_expanded_function_A2_Component": {"kind": "internal", "dtype": "float", "dims": [10]},
+    "BlackmanWindow_test_blackmanwindow_symmetric_expanded_function_CosRangeAngular": {"kind": "internal", "dtype": "float", "dims": [10]},
+    "BlackmanWindow_test_blackmanwindow_symmetric_expanded_function_A1_Component": {"kind": "internal", "dtype": "float", "dims": [10]},
+    "BlackmanWindow_test_blackmanwindow_symmetric_expanded_function_Temp0": {"kind": "internal", "dtype": "float", "dims": [10]},
+    "BlackmanWindow_test_blackmanwindow_symmetric_expanded_function_Temp1": {"kind": "internal", "dtype": "float", "dims": [10]},
+    "y": {"kind": "output", "dtype": "float", "dims": [10]}
+  }
+}

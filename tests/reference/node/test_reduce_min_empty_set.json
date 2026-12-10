@@ -1,0 +1,8 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_reduce_min_empty_set",
+  "tensors": {
+    "reduced": {"kind": "output", "dtype": "float", "dims": [2, 1, 4]}
+  }
+}

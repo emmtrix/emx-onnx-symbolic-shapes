@@ -1,0 +1,9 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_tile",
+  "tensors": {
+    "x": {"kind": "input", "dtype": "float", "dims": [2, 3, 4, 5]},
+    "z": {"kind": "output", "dtype": "float", "dims": [14, 18, 16, 10]}
+  }
+}

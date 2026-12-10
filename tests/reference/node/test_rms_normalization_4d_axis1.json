@@ -1,0 +1,10 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_rms_normalization_4d_axis1",
+  "tensors": {
+    "X": {"kind": "input", "dtype": "float", "dims": [2, 3, 4, 5]},
+    "W": {"kind": "input", "dtype": "float", "dims": [3, 4, 5]},
+    "Y": {"kind": "output", "dtype": "float", "dims": [2, 3, 4, 5]}
+  }
+}

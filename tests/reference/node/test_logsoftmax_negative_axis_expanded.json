@@ -1,0 +1,15 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_logsoftmax_negative_axis_expanded",
+  "tensors": {
+    "x": {"kind": "input", "dtype": "float", "dims": [3, 4, 5]},
+    "LogSoftmax_test_logsoftmax_negative_axis_expanded_function_axes": {"kind": "internal", "dtype": "int64", "dims": [1]},
+    "LogSoftmax_test_logsoftmax_negative_axis_expanded_function_X_ReduceMax": {"kind": "internal", "dtype": "float", "dims": [3, 4, 1]},
+    "LogSoftmax_test_logsoftmax_negative_axis_expanded_function_X_Sub": {"kind": "internal", "dtype": "float", "dims": [3, 4, 5]},
+    "LogSoftmax_test_logsoftmax_negative_axis_expanded_function_X_Exp": {"kind": "internal", "dtype": "float", "dims": [3, 4, 5]},
+    "LogSoftmax_test_logsoftmax_negative_axis_expanded_function_X_ReduceSum": {"kind": "internal", "dtype": "float", "dims": [3, 4, 1]},
+    "LogSoftmax_test_logsoftmax_negative_axis_expanded_function_X_Log": {"kind": "internal", "dtype": "float", "dims": [3, 4, 1]},
+    "y": {"kind": "output", "dtype": "float", "dims": [3, 4, 5]}
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_leakyrelu_example_expanded",
+  "tensors": {
+    "LeakyRelu_test_leakyrelu_example_expanded_function_Alpha": {"kind": "internal", "dtype": "float", "dims": []},
+    "LeakyRelu_test_leakyrelu_example_expanded_function_AlphaCast": {"kind": "internal", "dtype": "float", "dims": []},
+    "LeakyRelu_test_leakyrelu_example_expanded_function_Zero": {"kind": "internal", "dtype": "float", "dims": []},
+    "LeakyRelu_test_leakyrelu_example_expanded_function_ZeroCast": {"kind": "internal", "dtype": "float", "dims": []},
+    "LeakyRelu_test_leakyrelu_example_expanded_function_XLessThanZero": {"kind": "internal", "dtype": "bool", "dims": [3]},
+    "LeakyRelu_test_leakyrelu_example_expanded_function_AlphaMulX": {"kind": "internal", "dtype": "float", "dims": [3]},
+    "y": {"kind": "output", "dtype": "float", "dims": [3]}
+  }
+}

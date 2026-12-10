@@ -1,0 +1,13 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_celu_bfloat16_expanded",
+  "tensors": {
+    "X": {"kind": "input", "dtype": "bfloat16", "dims": [5]},
+    "Celu_test_celu_bfloat16_expanded_function_Alpha": {"kind": "internal", "dtype": "float", "dims": []},
+    "Celu_test_celu_bfloat16_expanded_function_AlphaCast": {"kind": "internal", "dtype": "bfloat16", "dims": []},
+    "Celu_test_celu_bfloat16_expanded_function_XScaled": {"kind": "internal", "dtype": "bfloat16", "dims": [5]},
+    "Celu_test_celu_bfloat16_expanded_function_EluResult": {"kind": "internal", "dtype": "bfloat16", "dims": [5]},
+    "Y": {"kind": "output", "dtype": "bfloat16", "dims": [5]}
+  }
+}

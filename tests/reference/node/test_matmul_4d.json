@@ -1,0 +1,10 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_matmul_4d",
+  "tensors": {
+    "a": {"kind": "input", "dtype": "float", "dims": [1, 2, 3, 4]},
+    "b": {"kind": "input", "dtype": "float", "dims": [1, 2, 4, 3]},
+    "c": {"kind": "output", "dtype": "float", "dims": [1, 2, 3, 3]}
+  }
+}

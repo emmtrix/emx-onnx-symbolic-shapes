@@ -1,0 +1,9 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_einsum_sum_bfloat16",
+  "tensors": {
+    "x": {"kind": "input", "dtype": "bfloat16", "dims": [3, 4]},
+    "y": {"kind": "output", "dtype": "bfloat16", "dims": [3]}
+  }
+}

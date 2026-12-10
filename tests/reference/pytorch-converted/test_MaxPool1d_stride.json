@@ -1,0 +1,9 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "pytorch-converted::test_MaxPool1d_stride",
+  "tensors": {
+    "0": {"kind": "input", "dtype": "float", "dims": [2, 10, 4]},
+    "1": {"kind": "output", "dtype": "float", "dims": [2, 10, 1]}
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_flexattention_score_mod",
+  "tensors": {
+    "Q": {"kind": "input", "dtype": "float", "dims": [1, 2, 3, 4]},
+    "K": {"kind": "input", "dtype": "float", "dims": [1, 2, 3, 4]},
+    "V": {"kind": "input", "dtype": "float", "dims": [1, 2, 3, 4]},
+    "Y": {"kind": "output", "dtype": "float", "dims": [1, 2, 3, 4]}
+  }
+}

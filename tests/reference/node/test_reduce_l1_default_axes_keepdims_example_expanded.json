@@ -1,0 +1,9 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_reduce_l1_default_axes_keepdims_example_expanded",
+  "tensors": {
+    "ReduceL1_test_reduce_l1_default_axes_keepdims_example_expanded_function_data_abs": {"kind": "internal", "dtype": "float", "dims": [3, 2, 2]},
+    "reduced": {"kind": "output", "dtype": "float", "dims": [1, 1, 1]}
+  }
+}

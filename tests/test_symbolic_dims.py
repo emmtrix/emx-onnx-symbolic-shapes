@@ -451,3 +451,29 @@ def test_linear_attention_rejects_ungrouped_heads(infer_shapes: Callable) -> Non
         opset=27,
     )
     assert _output_shapes(infer_shapes(model)) == {"o": None, "st": None}
+
+
+@ENGINES
+def test_untyped_graph_output_receives_inferred_type(infer_shapes: Callable) -> None:
+    model = _model(
+        [helper.make_node("Relu", ["x"], ["y"])],
+        [("x", F, ["N", 3])],
+        [],
+    )
+    model.graph.output.add().name = "y"
+    out = infer_shapes(model).graph.output[0]
+    assert out.type.tensor_type.elem_type == F
+    assert _output_shapes(infer_shapes(model)) == {"y": ["N", 3]}
+
+
+@ENGINES
+def test_huge_whole_float_initializer_does_not_overflow(infer_shapes: Callable) -> None:
+    model = _model(
+        [helper.make_node("Add", ["x", "c"], ["y"])],
+        [("x", TensorProto.DOUBLE, [2])],
+        [("y", TensorProto.DOUBLE)],
+    )
+    model.graph.initializer.append(
+        numpy_helper.from_array(np.array([1e30, 2.0]), name="c")
+    )
+    assert _output_shapes(infer_shapes(model)) == {"y": [2]}

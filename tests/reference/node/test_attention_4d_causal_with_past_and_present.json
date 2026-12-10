@@ -1,0 +1,15 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_attention_4d_causal_with_past_and_present",
+  "tensors": {
+    "Q": {"kind": "input", "dtype": "float", "dims": [2, 3, 4, 8]},
+    "K": {"kind": "input", "dtype": "float", "dims": [2, 3, 4, 8]},
+    "V": {"kind": "input", "dtype": "float", "dims": [2, 3, 4, 8]},
+    "past_key": {"kind": "input", "dtype": "float", "dims": [2, 3, 3, 8]},
+    "past_value": {"kind": "input", "dtype": "float", "dims": [2, 3, 3, 8]},
+    "Y": {"kind": "output", "dtype": "float", "dims": [2, 3, 4, 8]},
+    "present_key": {"kind": "output", "dtype": "float", "dims": [2, 3, 7, 8]},
+    "present_value": {"kind": "output", "dtype": "float", "dims": [2, 3, 7, 8]}
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_acos_example",
+  "tensors": {
+    "y": {"kind": "output", "dtype": "float", "dims": [3]}
+  }
+}

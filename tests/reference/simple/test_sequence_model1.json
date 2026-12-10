@@ -1,0 +1,14 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "simple::test_sequence_model1",
+  "tensors": {
+    "X": {"kind": "input", "dtype": "float", "dims": [2, 3, 4]},
+    "Z": {"kind": "input", "dtype": "float", "dims": [3, 3, 4]},
+    "Seq_empty": {"kind": "internal", "sequence": true, "dtype": "float", "dims": []},
+    "Seq_1": {"kind": "internal", "sequence": true, "dtype": "float", "dims": []},
+    "Seq_2": {"kind": "internal", "sequence": true, "dtype": "float", "dims": []},
+    "Seq_3": {"kind": "internal", "sequence": true, "dtype": "float", "dims": []},
+    "out": {"kind": "output", "dtype": "float", "dims": []}
+  }
+}

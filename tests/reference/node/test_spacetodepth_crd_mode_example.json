@@ -1,0 +1,9 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_spacetodepth_crd_mode_example",
+  "tensors": {
+    "x": {"kind": "input", "dtype": "float", "dims": [1, 2, 4, 6]},
+    "y": {"kind": "output", "dtype": "float", "dims": [1, 8, 2, 3]}
+  }
+}

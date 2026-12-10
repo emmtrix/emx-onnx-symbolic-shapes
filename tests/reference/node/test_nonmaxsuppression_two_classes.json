@@ -1,0 +1,9 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_nonmaxsuppression_two_classes",
+  "tensors": {
+    "boxes": {"kind": "input", "dtype": "float", "dims": [1, 6, 4]},
+    "selected_indices": {"kind": "output", "dtype": "int64", "dims": [null, 3]}
+  }
+}

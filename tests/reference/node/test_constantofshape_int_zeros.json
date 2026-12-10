@@ -1,0 +1,8 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_constantofshape_int_zeros",
+  "tensors": {
+    "y": {"kind": "output", "dtype": "int32", "dims": [10, 6]}
+  }
+}

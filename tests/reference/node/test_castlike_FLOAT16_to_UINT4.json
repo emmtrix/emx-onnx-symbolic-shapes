@@ -1,0 +1,10 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_castlike_FLOAT16_to_UINT4",
+  "tensors": {
+    "input": {"kind": "input", "dtype": "float16", "dims": [5, 5]},
+    "like": {"kind": "input", "dtype": "uint4", "dims": [0]},
+    "output": {"kind": "output", "dtype": "uint4", "dims": [5, 5]}
+  }
+}

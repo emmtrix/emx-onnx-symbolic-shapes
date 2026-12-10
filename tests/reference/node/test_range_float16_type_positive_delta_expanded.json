@@ -1,0 +1,19 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_range_float16_type_positive_delta_expanded",
+  "tensors": {
+    "Range_test_range_float16_type_positive_delta_expanded_function_start_s": {"kind": "internal", "dtype": "float", "dims": []},
+    "Range_test_range_float16_type_positive_delta_expanded_function_limit_s": {"kind": "internal", "dtype": "float", "dims": []},
+    "Range_test_range_float16_type_positive_delta_expanded_function_delta_s": {"kind": "internal", "dtype": "float", "dims": []},
+    "Range_test_range_float16_type_positive_delta_expanded_function_sub_result": {"kind": "internal", "dtype": "float", "dims": []},
+    "Range_test_range_float16_type_positive_delta_expanded_function_div_result": {"kind": "internal", "dtype": "float", "dims": []},
+    "Range_test_range_float16_type_positive_delta_expanded_function_ceil_result": {"kind": "internal", "dtype": "float", "dims": []},
+    "Range_test_range_float16_type_positive_delta_expanded_function_ceil_relu": {"kind": "internal", "dtype": "float", "dims": []},
+    "Range_test_range_float16_type_positive_delta_expanded_function_n": {"kind": "internal", "dtype": "int64", "dims": []},
+    "Range_test_range_float16_type_positive_delta_expanded_function_loop_cond": {"kind": "internal", "dtype": "bool", "dims": []},
+    "Range_test_range_float16_type_positive_delta_expanded_function_variadic_output": {"kind": "internal", "dtype": "float", "dims": []},
+    "Range_test_range_float16_type_positive_delta_expanded_function_output_s": {"kind": "internal"},
+    "output": {"kind": "output"}
+  }
+}

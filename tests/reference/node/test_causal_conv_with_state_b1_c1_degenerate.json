@@ -1,0 +1,9 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_causal_conv_with_state_b1_c1_degenerate",
+  "tensors": {
+    "output": {"kind": "output", "dtype": "float", "dims": [1, 1, 6]},
+    "present_state": {"kind": "output", "dtype": "float", "dims": [1, 1, 3]}
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_split_zero_size_splits_opset18",
+  "tensors": {
+    "output_1": {"kind": "output", "dtype": "float", "dims": [0]},
+    "output_2": {"kind": "output", "dtype": "float", "dims": [0]},
+    "output_3": {"kind": "output", "dtype": "float", "dims": [0]}
+  }
+}

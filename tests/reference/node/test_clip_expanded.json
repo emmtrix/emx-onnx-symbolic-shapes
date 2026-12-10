@@ -1,0 +1,12 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_clip_expanded",
+  "tensors": {
+    "x": {"kind": "input", "dtype": "float", "dims": [3, 4, 5]},
+    "Clip_test_clip_expanded_function_input_less_than_min": {"kind": "internal", "dtype": "bool", "dims": [3, 4, 5]},
+    "Clip_test_clip_expanded_function_tmp": {"kind": "internal", "dtype": "float", "dims": [3, 4, 5]},
+    "Clip_test_clip_expanded_function_output_large_than_max": {"kind": "internal", "dtype": "bool", "dims": [3, 4, 5]},
+    "y": {"kind": "output", "dtype": "float", "dims": [3, 4, 5]}
+  }
+}

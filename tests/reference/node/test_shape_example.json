@@ -1,0 +1,8 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_shape_example",
+  "tensors": {
+    "y": {"kind": "output", "dtype": "int64", "dims": [2]}
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_hardmax_one_hot",
+  "tensors": {
+    "y": {"kind": "output", "dtype": "float", "dims": [1, 4]}
+  }
+}

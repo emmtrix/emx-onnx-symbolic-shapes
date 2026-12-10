@@ -1,0 +1,9 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_adagrad",
+  "tensors": {
+    "X_new": {"kind": "output", "dtype": "float", "dims": [1]},
+    "H_new": {"kind": "output", "dtype": "float", "dims": [1]}
+  }
+}

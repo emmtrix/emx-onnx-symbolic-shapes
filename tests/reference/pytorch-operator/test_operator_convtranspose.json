@@ -1,0 +1,9 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "pytorch-operator::test_operator_convtranspose",
+  "tensors": {
+    "0": {"kind": "input", "dtype": "float", "dims": [2, 3, 4, 5]},
+    "2": {"kind": "output", "dtype": "float", "dims": [2, 3, 12, 15]}
+  }
+}

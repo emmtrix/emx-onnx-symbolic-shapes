@@ -1,0 +1,11 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_flexattention_double",
+  "tensors": {
+    "Q": {"kind": "input", "dtype": "double", "dims": [2, 4, 8, 16]},
+    "K": {"kind": "input", "dtype": "double", "dims": [2, 4, 6, 16]},
+    "V": {"kind": "input", "dtype": "double", "dims": [2, 4, 6, 16]},
+    "Y": {"kind": "output", "dtype": "double", "dims": [2, 4, 8, 16]}
+  }
+}

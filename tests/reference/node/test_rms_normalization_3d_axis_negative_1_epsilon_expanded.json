@@ -1,0 +1,24 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_rms_normalization_3d_axis_negative_1_epsilon_expanded",
+  "tensors": {
+    "X": {"kind": "input", "dtype": "float", "dims": [2, 3, 5]},
+    "RMSNormalization_test_rms_normalization_3d_axis_negative_1_epsilon_expanded_function_FloatEpsilon": {"kind": "internal", "dtype": "float", "dims": []},
+    "RMSNormalization_test_rms_normalization_3d_axis_negative_1_epsilon_expanded_function_Epsilon": {"kind": "internal", "dtype": "float", "dims": []},
+    "RMSNormalization_test_rms_normalization_3d_axis_negative_1_epsilon_expanded_function_XShape": {"kind": "internal", "dtype": "int64", "dims": [3]},
+    "RMSNormalization_test_rms_normalization_3d_axis_negative_1_epsilon_expanded_function_Rank": {"kind": "internal", "dtype": "int64", "dims": []},
+    "RMSNormalization_test_rms_normalization_3d_axis_negative_1_epsilon_expanded_function_Axis": {"kind": "internal", "dtype": "int64", "dims": []},
+    "RMSNormalization_test_rms_normalization_3d_axis_negative_1_epsilon_expanded_function_PosAxis": {"kind": "internal", "dtype": "int64", "dims": []},
+    "RMSNormalization_test_rms_normalization_3d_axis_negative_1_epsilon_expanded_function_One": {"kind": "internal", "dtype": "int64", "dims": []},
+    "RMSNormalization_test_rms_normalization_3d_axis_negative_1_epsilon_expanded_function_ReduceAxes": {"kind": "internal", "dtype": "int64", "dims": [1]},
+    "RMSNormalization_test_rms_normalization_3d_axis_negative_1_epsilon_expanded_function_XU": {"kind": "internal", "dtype": "float", "dims": [2, 3, 5]},
+    "RMSNormalization_test_rms_normalization_3d_axis_negative_1_epsilon_expanded_function_XSquared": {"kind": "internal", "dtype": "float", "dims": [2, 3, 5]},
+    "RMSNormalization_test_rms_normalization_3d_axis_negative_1_epsilon_expanded_function_XSquaredMean": {"kind": "internal", "dtype": "float", "dims": [2, 3, 1]},
+    "RMSNormalization_test_rms_normalization_3d_axis_negative_1_epsilon_expanded_function_MeanSquareEpsilon": {"kind": "internal", "dtype": "float", "dims": [2, 3, 1]},
+    "RMSNormalization_test_rms_normalization_3d_axis_negative_1_epsilon_expanded_function_RMS": {"kind": "internal", "dtype": "float", "dims": [2, 3, 1]},
+    "RMSNormalization_test_rms_normalization_3d_axis_negative_1_epsilon_expanded_function_Normalized": {"kind": "internal", "dtype": "float", "dims": [2, 3, 5]},
+    "RMSNormalization_test_rms_normalization_3d_axis_negative_1_epsilon_expanded_function_NormalizedT": {"kind": "internal", "dtype": "float", "dims": [2, 3, 5]},
+    "Y": {"kind": "output", "dtype": "float", "dims": [2, 3, 5]}
+  }
+}

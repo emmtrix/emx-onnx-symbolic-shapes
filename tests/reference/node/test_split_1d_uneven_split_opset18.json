@@ -1,0 +1,11 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_split_1d_uneven_split_opset18",
+  "tensors": {
+    "output_1": {"kind": "output", "dtype": "float", "dims": [2]},
+    "output_2": {"kind": "output", "dtype": "float", "dims": [2]},
+    "output_3": {"kind": "output", "dtype": "float", "dims": [2]},
+    "output_4": {"kind": "output", "dtype": "float", "dims": [1]}
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_string_split_no_delimiter",
+  "tensors": {
+    "x": {"kind": "input", "dtype": "string", "dims": [3]},
+    "substrings": {"kind": "output", "dtype": "string", "dims": [3, "unk__0"]},
+    "length": {"kind": "output", "dtype": "int64", "dims": [3]}
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_castlike_BFLOAT16_to_FLOAT",
+  "tensors": {
+    "input": {"kind": "input", "dtype": "bfloat16", "dims": [3, 4]},
+    "like": {"kind": "input", "dtype": "float", "dims": [0]},
+    "output": {"kind": "output", "dtype": "float", "dims": [3, 4]}
+  }
+}

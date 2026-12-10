@@ -1,0 +1,9 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_reduce_max_bool_inputs",
+  "tensors": {
+    "data": {"kind": "input", "dtype": "bool", "dims": [4, 2]},
+    "reduced": {"kind": "output", "dtype": "bool", "dims": [4, 1]}
+  }
+}

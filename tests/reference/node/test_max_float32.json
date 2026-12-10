@@ -1,0 +1,8 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_max_float32",
+  "tensors": {
+    "result": {"kind": "output", "dtype": "float", "dims": [3]}
+  }
+}

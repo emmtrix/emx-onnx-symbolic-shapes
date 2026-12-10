@@ -1,0 +1,20 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_mvn_expanded_ver18",
+  "tensors": {
+    "X": {"kind": "input", "dtype": "float", "dims": [3, 3, 3, 1]},
+    "MeanVarianceNormalization_test_mvn_expanded_function_Exponent": {"kind": "internal", "dtype": "float", "dims": []},
+    "MeanVarianceNormalization_test_mvn_expanded_function_Epsilon": {"kind": "internal", "dtype": "float", "dims": []},
+    "MeanVarianceNormalization_test_mvn_expanded_function_axes": {"kind": "internal", "dtype": "int64", "dims": [3]},
+    "MeanVarianceNormalization_test_mvn_expanded_function_X_RM": {"kind": "internal", "dtype": "float", "dims": [1, 3, 1, 1]},
+    "MeanVarianceNormalization_test_mvn_expanded_function_EX_squared": {"kind": "internal", "dtype": "float", "dims": [1, 3, 1, 1]},
+    "MeanVarianceNormalization_test_mvn_expanded_function_X_squared": {"kind": "internal", "dtype": "float", "dims": [3, 3, 3, 1]},
+    "MeanVarianceNormalization_test_mvn_expanded_function_E_Xsquared": {"kind": "internal", "dtype": "float", "dims": [1, 3, 1, 1]},
+    "MeanVarianceNormalization_test_mvn_expanded_function_Variance": {"kind": "internal", "dtype": "float", "dims": [1, 3, 1, 1]},
+    "MeanVarianceNormalization_test_mvn_expanded_function_STD": {"kind": "internal", "dtype": "float", "dims": [1, 3, 1, 1]},
+    "MeanVarianceNormalization_test_mvn_expanded_function_X_variance": {"kind": "internal", "dtype": "float", "dims": [3, 3, 3, 1]},
+    "MeanVarianceNormalization_test_mvn_expanded_function_Processed_STD": {"kind": "internal", "dtype": "float", "dims": [1, 3, 1, 1]},
+    "Y": {"kind": "output", "dtype": "float", "dims": [3, 3, 3, 1]}
+  }
+}

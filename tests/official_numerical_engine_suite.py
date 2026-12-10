@@ -104,11 +104,13 @@ def load_expected_results(path: Path = EXPECTED_RESULTS_PATH) -> dict[str, Any]:
 def render_status_page(
     document: dict[str, Any],
     numpy_document: dict[str, Any] | None = None,
+    reference_status: dict[str, Any] | None = None,
 ) -> str:
     """Render a markdown status page from the expected-results JSON documents.
 
     When *numpy_document* is provided, a third column for the numpy engine
-    results is included.
+    results is included.  When *reference_status* (the frozen shape reference
+    comparison) is provided, a shape reference section is added.
     """
     tests = document["tests"]
     numpy_tests = numpy_document["tests"] if numpy_document is not None else None
@@ -167,6 +169,9 @@ def render_status_page(
         else:
             lines.append("| 0 | _No error results_ |")
 
+    if reference_status is not None:
+        lines += _render_reference_section(reference_status)
+
     lines += [
         "",
         "## Test Cases",
@@ -197,6 +202,75 @@ def render_status_page(
             lines.append(f"| {_markdown_cell(case_id)} | {comparison_result} |")
 
     return "\n".join(lines) + "\n"
+
+
+_REFERENCE_CATEGORIES = (
+    "missing",
+    "extra",
+    "type",
+    "dtype",
+    "rank",
+    "conflict",
+    "less_precise",
+    "more_precise",
+    "naming",
+)
+
+
+def _reference_counts(result: Any) -> dict[str, int]:
+    """Count mismatches per category in one frozen reference result."""
+    if result == "OK":
+        return {}
+    return {category: len(names) for category, names in result.items()}
+
+
+def _format_counts(counts: dict[str, int]) -> str:
+    if not counts:
+        return "OK"
+    order = (*_REFERENCE_CATEGORIES, "error")
+    return ", ".join(f"{c} {counts[c]}" for c in order if c in counts)
+
+
+def _render_reference_section(reference_status: dict[str, Any]) -> list[str]:
+    cases = reference_status["cases"]
+    engines = sorted({engine for entry in cases.values() for engine in entry})
+    header = ["Engine", "Cases OK", *_REFERENCE_CATEGORIES, "error"]
+    lines = [
+        "",
+        "## Shape References",
+        "",
+        "Every named tensor compared against `tests/reference` "
+        "(see `tests/reference/README.md`). The category columns count "
+        "mismatching tensors; *error* counts cases whose comparison failed.",
+        "",
+        "| " + " | ".join(header) + " |",
+        "| --- | " + " | ".join("---:" for _ in header[1:]) + " |",
+    ]
+    for engine in engines:
+        totals: dict[str, int] = {}
+        ok = 0
+        for entry in cases.values():
+            counts = _reference_counts(entry[engine])
+            ok += not counts
+            for category, count in counts.items():
+                totals[category] = totals.get(category, 0) + count
+        cells = [engine, f"{ok} / {len(cases)}"]
+        cells += [str(totals.get(c, 0)) for c in header[2:]]
+        lines.append("| " + " | ".join(cells) + " |")
+
+    lines += [
+        "",
+        "### Reference Mismatches",
+        "",
+        "| Case ID | " + " | ".join(engines) + " |",
+        "| --- | " + " | ".join("---" for _ in engines) + " |",
+    ]
+    for case_id, entry in sorted(cases.items()):
+        if all(entry[engine] == "OK" for engine in engines):
+            continue
+        cells = [_markdown_cell(_format_counts(_reference_counts(entry[e]))) for e in engines]
+        lines.append(f"| {_markdown_cell(case_id)} | " + " | ".join(cells) + " |")
+    return lines
 
 
 def _markdown_cell(value: Any) -> str:

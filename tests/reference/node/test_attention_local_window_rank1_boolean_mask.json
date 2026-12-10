@@ -1,0 +1,12 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_attention_local_window_rank1_boolean_mask",
+  "tensors": {
+    "Q": {"kind": "input", "dtype": "float", "dims": [2, 3, 4, 8]},
+    "K": {"kind": "input", "dtype": "float", "dims": [2, 3, 6, 8]},
+    "V": {"kind": "input", "dtype": "float", "dims": [2, 3, 6, 8]},
+    "attn_mask": {"kind": "input", "dtype": "bool", "dims": [6]},
+    "Y": {"kind": "output", "dtype": "float", "dims": [2, 3, 4, 8]}
+  }
+}

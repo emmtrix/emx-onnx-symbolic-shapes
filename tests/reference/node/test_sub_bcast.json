@@ -1,0 +1,9 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_sub_bcast",
+  "tensors": {
+    "x": {"kind": "input", "dtype": "float", "dims": [3, 4, 5]},
+    "z": {"kind": "output", "dtype": "float", "dims": [3, 4, 5]}
+  }
+}

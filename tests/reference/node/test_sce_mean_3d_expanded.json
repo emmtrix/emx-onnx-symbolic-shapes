@@ -1,0 +1,16 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_sce_mean_3d_expanded",
+  "tensors": {
+    "x": {"kind": "input", "dtype": "float", "dims": [3, 5, 2]},
+    "SoftmaxCrossEntropyLoss_test_sce_mean_3d_expanded_function_Shape3D": {"kind": "internal", "dtype": "int64", "dims": [3]},
+    "SoftmaxCrossEntropyLoss_test_sce_mean_3d_expanded_function_X_NCD": {"kind": "internal", "dtype": "float", "dims": [3, 5, 2]},
+    "SoftmaxCrossEntropyLoss_test_sce_mean_3d_expanded_function_X_NDC": {"kind": "internal", "dtype": "float", "dims": [3, 2, 5]},
+    "SoftmaxCrossEntropyLoss_test_sce_mean_3d_expanded_function_X_LogSM": {"kind": "internal", "dtype": "float", "dims": [3, 2, 5]},
+    "SoftmaxCrossEntropyLoss_test_sce_mean_3d_expanded_function_X_LogSM_NCD": {"kind": "internal", "dtype": "float", "dims": [3, 5, 2]},
+    "SoftmaxCrossEntropyLoss_test_sce_mean_3d_expanded_function_X_shape": {"kind": "internal", "dtype": "int64", "dims": [3]},
+    "SoftmaxCrossEntropyLoss_test_sce_mean_3d_expanded_function_X_Log": {"kind": "internal", "dtype": "float", "dims": [3, 5, 2]},
+    "z": {"kind": "output", "dtype": "float", "dims": []}
+  }
+}

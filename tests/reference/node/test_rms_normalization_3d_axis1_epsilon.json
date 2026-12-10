@@ -1,0 +1,9 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_rms_normalization_3d_axis1_epsilon",
+  "tensors": {
+    "X": {"kind": "input", "dtype": "float", "dims": [2, 3, 5]},
+    "Y": {"kind": "output", "dtype": "float", "dims": [2, 3, 5]}
+  }
+}

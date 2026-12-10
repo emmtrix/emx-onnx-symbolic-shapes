@@ -1,0 +1,11 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_attention_4d_causal_nonpad_batch_prefill",
+  "tensors": {
+    "Q": {"kind": "input", "dtype": "float", "dims": [3, 2, 2, 8]},
+    "K": {"kind": "input", "dtype": "float", "dims": [3, 2, 6, 8]},
+    "V": {"kind": "input", "dtype": "float", "dims": [3, 2, 6, 8]},
+    "Y": {"kind": "output", "dtype": "float", "dims": [3, 2, 2, 8]}
+  }
+}

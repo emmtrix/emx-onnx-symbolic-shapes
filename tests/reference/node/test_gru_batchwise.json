@@ -1,0 +1,11 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_gru_batchwise",
+  "tensors": {
+    "W": {"kind": "input", "dtype": "float", "dims": [1, 18, 2]},
+    "R": {"kind": "input", "dtype": "float", "dims": [1, 18, 6]},
+    "Y": {"kind": "output", "dtype": "float", "dims": [3, 1, 1, 6]},
+    "Y_h": {"kind": "output", "dtype": "float", "dims": [3, 1, 6]}
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_isnan_float16",
+  "tensors": {
+    "y": {"kind": "output", "dtype": "bool", "dims": [6]}
+  }
+}

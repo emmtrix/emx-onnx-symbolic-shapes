@@ -1,0 +1,8 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_bitshift_left_int16",
+  "tensors": {
+    "z": {"kind": "output", "dtype": "int16", "dims": [3]}
+  }
+}

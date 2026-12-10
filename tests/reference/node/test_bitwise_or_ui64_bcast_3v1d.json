@@ -1,0 +1,8 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_bitwise_or_ui64_bcast_3v1d",
+  "tensors": {
+    "bitwiseor": {"kind": "output", "dtype": "uint64", "dims": [3, 4, 5]}
+  }
+}

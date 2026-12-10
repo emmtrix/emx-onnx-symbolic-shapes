@@ -1,0 +1,11 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "simple::test_gradient_of_add_and_mul",
+  "tensors": {
+    "c": {"kind": "internal", "dtype": "float", "dims": []},
+    "d": {"kind": "output", "dtype": "float", "dims": []},
+    "dd_da": {"kind": "output", "dtype": "float", "dims": []},
+    "dd_db": {"kind": "output", "dtype": "float", "dims": []}
+  }
+}

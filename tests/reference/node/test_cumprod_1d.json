@@ -1,0 +1,8 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_cumprod_1d",
+  "tensors": {
+    "y": {"kind": "output", "dtype": "double", "dims": [5]}
+  }
+}

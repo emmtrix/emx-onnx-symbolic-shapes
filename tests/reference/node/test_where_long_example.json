@@ -1,0 +1,9 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_where_long_example",
+  "tensors": {
+    "condition": {"kind": "input", "dtype": "bool", "dims": [2, 2]},
+    "z": {"kind": "output", "dtype": "int64", "dims": [2, 2]}
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_dynamicquantizelinear",
+  "tensors": {
+    "y": {"kind": "output", "dtype": "uint8", "dims": [6]},
+    "y_scale": {"kind": "output", "dtype": "float", "dims": []},
+    "y_zero_point": {"kind": "output", "dtype": "uint8", "dims": []}
+  }
+}

@@ -8,6 +8,7 @@ from tests.official_numerical_engine_suite import (
     load_expected_results,
     render_status_page,
 )
+from tests.shape_reference import REFERENCE_STATUS_PATH, load_reference_status
 
 
 def main() -> None:
@@ -18,7 +19,11 @@ def main() -> None:
         else None
     )
     STATUS_PAGE_PATH.write_text(
-        render_status_page(load_expected_results(), numpy_document),
+        render_status_page(
+        load_expected_results(),
+        numpy_document,
+        load_reference_status() if REFERENCE_STATUS_PATH.exists() else None,
+    ),
         encoding="utf-8",
     )
 

@@ -1,0 +1,10 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_causal_conv_with_state_short_input_no_past_state",
+  "tensors": {
+    "weight": {"kind": "input", "dtype": "float", "dims": [4, 1, 5]},
+    "output": {"kind": "output", "dtype": "float", "dims": [2, 4, 2]},
+    "present_state": {"kind": "output", "dtype": "float", "dims": [2, 4, 4]}
+  }
+}

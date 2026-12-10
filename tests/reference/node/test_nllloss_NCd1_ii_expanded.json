@@ -1,0 +1,30 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_nllloss_NCd1_ii_expanded",
+  "tensors": {
+    "input": {"kind": "input", "dtype": "float", "dims": [3, 5, 2]},
+    "NegativeLogLikelihoodLoss_test_nllloss_NCd1_ii_expanded_function_const_zero": {"kind": "internal", "dtype": "int64", "dims": [1]},
+    "NegativeLogLikelihoodLoss_test_nllloss_NCd1_ii_expanded_function_const_one": {"kind": "internal", "dtype": "int64", "dims": [1]},
+    "NegativeLogLikelihoodLoss_test_nllloss_NCd1_ii_expanded_function_axes": {"kind": "internal", "dtype": "int64", "dims": [1]},
+    "NegativeLogLikelihoodLoss_test_nllloss_NCd1_ii_expanded_function_expanded_target": {"kind": "internal", "dtype": "int64", "dims": [3, 1, 2]},
+    "NegativeLogLikelihoodLoss_test_nllloss_NCd1_ii_expanded_function_const_ignore_index": {"kind": "internal", "dtype": "int64", "dims": [1]},
+    "NegativeLogLikelihoodLoss_test_nllloss_NCd1_ii_expanded_function_const_zero_target_typed": {"kind": "internal", "dtype": "int64", "dims": [3, 1, 2]},
+    "NegativeLogLikelihoodLoss_test_nllloss_NCd1_ii_expanded_function_expanded_target_int64": {"kind": "internal", "dtype": "int64", "dims": [3, 1, 2]},
+    "NegativeLogLikelihoodLoss_test_nllloss_NCd1_ii_expanded_function_mask": {"kind": "internal", "dtype": "bool", "dims": [3, 1, 2]},
+    "NegativeLogLikelihoodLoss_test_nllloss_NCd1_ii_expanded_function_transform_targets": {"kind": "internal", "dtype": "int64", "dims": [3, 1, 2]},
+    "NegativeLogLikelihoodLoss_test_nllloss_NCd1_ii_expanded_function_input_gather_element": {"kind": "internal", "dtype": "float", "dims": [3, 1, 2]},
+    "NegativeLogLikelihoodLoss_test_nllloss_NCd1_ii_expanded_function_const_zero_float": {"kind": "internal", "dtype": "float", "dims": [1]},
+    "NegativeLogLikelihoodLoss_test_nllloss_NCd1_ii_expanded_function_input_gather_element_transform": {"kind": "internal", "dtype": "float", "dims": [3, 1, 2]},
+    "NegativeLogLikelihoodLoss_test_nllloss_NCd1_ii_expanded_function_loss_NCdd": {"kind": "internal", "dtype": "float", "dims": [3, 1, 2]},
+    "NegativeLogLikelihoodLoss_test_nllloss_NCd1_ii_expanded_function_loss_N1dd": {"kind": "internal", "dtype": "float", "dims": [3, 1, 2]},
+    "NegativeLogLikelihoodLoss_test_nllloss_NCd1_ii_expanded_function_squeeze_mask": {"kind": "internal", "dtype": "bool", "dims": [3, 2]},
+    "NegativeLogLikelihoodLoss_test_nllloss_NCd1_ii_expanded_function_const_one_float": {"kind": "internal", "dtype": "float", "dims": [1]},
+    "NegativeLogLikelihoodLoss_test_nllloss_NCd1_ii_expanded_function_weight_gather": {"kind": "internal", "dtype": "float", "dims": [3, 2]},
+    "NegativeLogLikelihoodLoss_test_nllloss_NCd1_ii_expanded_function_loss_unweighted": {"kind": "internal", "dtype": "float", "dims": [3, 2]},
+    "NegativeLogLikelihoodLoss_test_nllloss_NCd1_ii_expanded_function_loss_Ndd": {"kind": "internal", "dtype": "float", "dims": [3, 2]},
+    "NegativeLogLikelihoodLoss_test_nllloss_NCd1_ii_expanded_function_loss_sum": {"kind": "internal", "dtype": "float", "dims": []},
+    "NegativeLogLikelihoodLoss_test_nllloss_NCd1_ii_expanded_function_weight_gather_sum": {"kind": "internal", "dtype": "float", "dims": []},
+    "loss": {"kind": "output", "dtype": "float", "dims": []}
+  }
+}

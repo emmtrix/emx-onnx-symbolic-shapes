@@ -1,0 +1,8 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_l1normalization_axis_1",
+  "tensors": {
+    "y": {"kind": "output", "dtype": "float", "dims": [2, 2]}
+  }
+}

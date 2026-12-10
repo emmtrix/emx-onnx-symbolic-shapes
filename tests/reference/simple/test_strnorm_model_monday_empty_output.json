@@ -1,0 +1,9 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "simple::test_strnorm_model_monday_empty_output",
+  "tensors": {
+    "x": {"kind": "input", "dtype": "string", "dims": [2]},
+    "y": {"kind": "output", "dtype": "string", "dims": [null]}
+  }
+}

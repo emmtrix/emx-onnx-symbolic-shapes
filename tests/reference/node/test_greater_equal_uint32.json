@@ -1,0 +1,8 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_greater_equal_uint32",
+  "tensors": {
+    "greater_equal": {"kind": "output", "dtype": "bool", "dims": [3, 4, 5]}
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_argmin_keepdims_example",
+  "tensors": {
+    "result": {"kind": "output", "dtype": "int64", "dims": [2, 1]}
+  }
+}

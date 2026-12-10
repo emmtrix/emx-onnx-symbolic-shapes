@@ -1,0 +1,8 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_expand_dim_unchanged",
+  "tensors": {
+    "expanded": {"kind": "output", "dtype": "float", "dims": [3, 4]}
+  }
+}

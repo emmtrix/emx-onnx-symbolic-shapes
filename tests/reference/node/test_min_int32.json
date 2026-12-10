@@ -1,0 +1,8 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_min_int32",
+  "tensors": {
+    "result": {"kind": "output", "dtype": "int32", "dims": [3]}
+  }
+}

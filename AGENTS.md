@@ -68,9 +68,14 @@ tests/
   test_lexer.py, test_parser.py, test_loader.py
   test_numerical_engine.py, test_numpy_engine.py   # incl. comparison against onnx.backend.test
   test_symbolic_dims.py                            # symbolic / unknown dimension regressions
+  test_shape_references.py                         # both engines vs. tests/reference (all tensors)
   test_engine_status.py                            # snapshot of docs/test-engine-status.md
-  data/*_expected.json                             # frozen per-case comparison results
-  generate_*.py                                    # regenerate expected JSON and status page
+  shape_reference.py                               # probe models, reports and comparison
+  update_shape_references.py                       # write reference files
+  reference/<kind>/<test>.json                     # maintained shape reference per official case
+  data/*_expected.json                             # frozen per-case comparison results vs. onnx
+  data/shape_reference_status.json                 # frozen per-case comparison results vs. reference
+  generate_*.py                                    # regenerate frozen results and status page
 docs/
   rfc-otsl.md               # normative RFC
   test-engine-status.md     # generated engine status page
@@ -108,6 +113,9 @@ Every change goes through a pull request and an agentic code review. There are n
   - `python -m tests.generate_test_numerical_engine_expected`
   - `python -m tests.generate_test_numpy_engine_expected`
   - `python -m tests.generate_test_engine_status`
+- `test_shape_references.py` compares every named tensor of every official case with the maintained reference in `tests/reference` (format and comparison rules: `tests/reference/README.md`) and asserts the frozen result in `tests/data/shape_reference_status.json`.
+  - Engine result changed and the reference is still right: `python -m tests.generate_shape_reference_status`, then `python -m tests.generate_test_engine_status`.
+  - The reference itself is wrong or the expected result changes: edit the reference file, or write it from an engine result with `python -m tests.update_shape_references <case pattern>` and check the diff. New official cases after an onnx upgrade: `python -m tests.update_shape_references --missing-only`.
 - The official suite uses concrete shapes only. Add symbolic/unknown-dimension cases to `tests/test_symbolic_dims.py`, running against both engines.
 
 ## Out of Scope

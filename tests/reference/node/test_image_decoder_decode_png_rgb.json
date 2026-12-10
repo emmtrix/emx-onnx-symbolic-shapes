@@ -1,0 +1,8 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_image_decoder_decode_png_rgb",
+  "tensors": {
+    "output": {"kind": "output"}
+  }
+}

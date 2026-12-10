@@ -1,0 +1,9 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_cast_FLOAT8E4M3FN_to_FLOAT",
+  "tensors": {
+    "input": {"kind": "input", "dtype": "float8e4m3fn", "dims": [3, 5]},
+    "output": {"kind": "output", "dtype": "float", "dims": [3, 5]}
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_mish",
+  "tensors": {
+    "X": {"kind": "input", "dtype": "float", "dims": [10000]},
+    "Y": {"kind": "output", "dtype": "float", "dims": [10000]}
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "pytorch-converted::test_GLU",
+  "tensors": {
+    "0": {"kind": "input", "dtype": "float", "dims": [5, 6]},
+    "1": {"kind": "internal", "dtype": "float", "dims": [5, 3]},
+    "2": {"kind": "internal", "dtype": "float", "dims": [5, 3]},
+    "3": {"kind": "internal", "dtype": "float", "dims": [5, 3]},
+    "4": {"kind": "output", "dtype": "float", "dims": [5, 3]}
+  }
+}

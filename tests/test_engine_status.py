@@ -8,6 +8,7 @@ from tests.official_numerical_engine_suite import (
     load_expected_results,
     render_status_page,
 )
+from tests.shape_reference import REFERENCE_STATUS_PATH, load_reference_status
 
 
 def test_generated_status_page_matches_snapshot() -> None:
@@ -17,5 +18,9 @@ def test_generated_status_page_matches_snapshot() -> None:
         if NUMPY_EXPECTED_RESULTS_PATH.exists()
         else None
     )
-    actual = render_status_page(load_expected_results(), numpy_document)
+    actual = render_status_page(
+        load_expected_results(),
+        numpy_document,
+        load_reference_status() if REFERENCE_STATUS_PATH.exists() else None,
+    )
     assert actual == expected

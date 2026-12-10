@@ -1,0 +1,11 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_rotary_embedding_interleaved",
+  "tensors": {
+    "input": {"kind": "input", "dtype": "float", "dims": [2, 4, 3, 8]},
+    "cos_cache": {"kind": "input", "dtype": "float", "dims": [50, 4]},
+    "sin_cache": {"kind": "input", "dtype": "float", "dims": [50, 4]},
+    "output": {"kind": "output", "dtype": "float", "dims": [2, 4, 3, 8]}
+  }
+}

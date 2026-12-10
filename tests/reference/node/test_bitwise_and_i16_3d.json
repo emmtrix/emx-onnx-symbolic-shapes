@@ -1,0 +1,8 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_bitwise_and_i16_3d",
+  "tensors": {
+    "bitwiseand": {"kind": "output", "dtype": "int16", "dims": [3, 4, 5]}
+  }
+}

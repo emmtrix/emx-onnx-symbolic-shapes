@@ -1,0 +1,8 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_bitcast_uint16_to_int16",
+  "tensors": {
+    "y": {"kind": "output", "dtype": "int16", "dims": [3]}
+  }
+}

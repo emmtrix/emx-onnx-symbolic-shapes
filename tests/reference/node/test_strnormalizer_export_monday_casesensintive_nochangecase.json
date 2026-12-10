@@ -1,0 +1,9 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_strnormalizer_export_monday_casesensintive_nochangecase",
+  "tensors": {
+    "x": {"kind": "input", "dtype": "string", "dims": [4]},
+    "y": {"kind": "output", "dtype": "string", "dims": [null]}
+  }
+}

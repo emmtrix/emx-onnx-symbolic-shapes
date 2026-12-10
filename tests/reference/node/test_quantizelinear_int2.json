@@ -1,0 +1,9 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_quantizelinear_int2",
+  "tensors": {
+    "y_zero_point": {"kind": "input", "dtype": "int2", "dims": [3]},
+    "y": {"kind": "output", "dtype": "int2", "dims": [3, 4]}
+  }
+}

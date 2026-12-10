@@ -1,0 +1,28 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_spacetodepth_dcr_mode_example_expanded",
+  "tensors": {
+    "x": {"kind": "input", "dtype": "float", "dims": [1, 2, 4, 6]},
+    "SpaceToDepth_test_spacetodepth_dcr_mode_example_expanded_function_blocksize": {"kind": "internal", "dtype": "int64", "dims": [1]},
+    "SpaceToDepth_test_spacetodepth_dcr_mode_example_expanded_function_block_area": {"kind": "internal", "dtype": "int64", "dims": [1]},
+    "SpaceToDepth_test_spacetodepth_dcr_mode_example_expanded_function_zero": {"kind": "internal", "dtype": "int64", "dims": [1]},
+    "SpaceToDepth_test_spacetodepth_dcr_mode_example_expanded_function_one": {"kind": "internal", "dtype": "int64", "dims": [1]},
+    "SpaceToDepth_test_spacetodepth_dcr_mode_example_expanded_function_two": {"kind": "internal", "dtype": "int64", "dims": [1]},
+    "SpaceToDepth_test_spacetodepth_dcr_mode_example_expanded_function_three": {"kind": "internal", "dtype": "int64", "dims": [1]},
+    "SpaceToDepth_test_spacetodepth_dcr_mode_example_expanded_function_four": {"kind": "internal", "dtype": "int64", "dims": [1]},
+    "SpaceToDepth_test_spacetodepth_dcr_mode_example_expanded_function_input_shape": {"kind": "internal", "dtype": "int64", "dims": [4]},
+    "SpaceToDepth_test_spacetodepth_dcr_mode_example_expanded_function_N": {"kind": "internal", "dtype": "int64", "dims": [1]},
+    "SpaceToDepth_test_spacetodepth_dcr_mode_example_expanded_function_C": {"kind": "internal", "dtype": "int64", "dims": [1]},
+    "SpaceToDepth_test_spacetodepth_dcr_mode_example_expanded_function_H": {"kind": "internal", "dtype": "int64", "dims": [1]},
+    "SpaceToDepth_test_spacetodepth_dcr_mode_example_expanded_function_W": {"kind": "internal", "dtype": "int64", "dims": [1]},
+    "SpaceToDepth_test_spacetodepth_dcr_mode_example_expanded_function_H_block": {"kind": "internal", "dtype": "int64", "dims": [1]},
+    "SpaceToDepth_test_spacetodepth_dcr_mode_example_expanded_function_W_block": {"kind": "internal", "dtype": "int64", "dims": [1]},
+    "SpaceToDepth_test_spacetodepth_dcr_mode_example_expanded_function_C_block": {"kind": "internal", "dtype": "int64", "dims": [1]},
+    "SpaceToDepth_test_spacetodepth_dcr_mode_example_expanded_function_tmp_shape": {"kind": "internal", "dtype": "int64", "dims": [6]},
+    "SpaceToDepth_test_spacetodepth_dcr_mode_example_expanded_function_tmp": {"kind": "internal", "dtype": "float", "dims": [1, 2, 2, 2, 3, 2]},
+    "SpaceToDepth_test_spacetodepth_dcr_mode_example_expanded_function_tmp_transposed": {"kind": "internal", "dtype": "float", "dims": [1, 2, 2, 2, 2, 3]},
+    "SpaceToDepth_test_spacetodepth_dcr_mode_example_expanded_function_output_shape": {"kind": "internal", "dtype": "int64", "dims": [4]},
+    "y": {"kind": "output", "dtype": "float", "dims": [1, 8, 2, 3]}
+  }
+}

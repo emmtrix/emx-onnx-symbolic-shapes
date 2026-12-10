@@ -1,0 +1,9 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_dft",
+  "tensors": {
+    "x": {"kind": "input", "dtype": "float", "dims": [1, 10, 10, 1]},
+    "y": {"kind": "output", "dtype": "float", "dims": [1, 10, 10, 2]}
+  }
+}

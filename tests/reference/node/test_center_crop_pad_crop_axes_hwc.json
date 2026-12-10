@@ -1,0 +1,9 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_center_crop_pad_crop_axes_hwc",
+  "tensors": {
+    "x": {"kind": "input", "dtype": "float", "dims": [20, 8, 3]},
+    "y": {"kind": "output", "dtype": "float", "dims": [10, 9, 3]}
+  }
+}

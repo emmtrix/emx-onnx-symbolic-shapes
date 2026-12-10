@@ -1,0 +1,9 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_cast_UINT4_to_UINT8",
+  "tensors": {
+    "input": {"kind": "input", "dtype": "uint4", "dims": [5, 5]},
+    "output": {"kind": "output", "dtype": "uint8", "dims": [5, 5]}
+  }
+}

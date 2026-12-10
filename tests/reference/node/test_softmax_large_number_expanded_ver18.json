@@ -1,0 +1,13 @@
+{
+  "format": "otsl-shape-reference",
+  "version": 1,
+  "case": "node::test_softmax_large_number_expanded_ver18",
+  "tensors": {
+    "Softmax_test_softmax_large_number_expanded_function_axes": {"kind": "internal", "dtype": "int64", "dims": [1]},
+    "Softmax_test_softmax_large_number_expanded_function_X_ReduceMax": {"kind": "internal", "dtype": "float", "dims": [2, 1]},
+    "Softmax_test_softmax_large_number_expanded_function_X_Sub": {"kind": "internal", "dtype": "float", "dims": [2, 4]},
+    "Softmax_test_softmax_large_number_expanded_function_X_Exp": {"kind": "internal", "dtype": "float", "dims": [2, 4]},
+    "Softmax_test_softmax_large_number_expanded_function_X_ReduceSum": {"kind": "internal", "dtype": "float", "dims": [2, 1]},
+    "y": {"kind": "output", "dtype": "float", "dims": [2, 4]}
+  }
+}
