@@ -112,30 +112,6 @@ def _dim_floordiv(a: Any, b: Any) -> Any:
     return None
 
 
-def _dim_ceildiv(a: Any, b: Any) -> Any:
-    if not (_is_symbolic_or_unknown(a) or _is_symbolic_or_unknown(b)):
-        return math.ceil(a / b)
-    if _is_const(b, 1):
-        return a
-    return None
-
-
-def _dim_max(a: Any, b: Any) -> Any:
-    if not (_is_symbolic_or_unknown(a) or _is_symbolic_or_unknown(b)):
-        return max(a, b)
-    if isinstance(a, str) and a == b:
-        return a
-    return None
-
-
-def _dim_min(a: Any, b: Any) -> Any:
-    if not (_is_symbolic_or_unknown(a) or _is_symbolic_or_unknown(b)):
-        return min(a, b)
-    if isinstance(a, str) and a == b:
-        return a
-    return None
-
-
 def _to_shape(val: Any) -> list[DimValue]:
     """Coerce *val* to a shape (list of dimension ints or None)."""
     if isinstance(val, (list, tuple)):
@@ -379,6 +355,9 @@ def _builtin_resolve_reshape(args: list[Any]) -> list[int | None]:
 
     # Handle -1: infer from total
     if neg_idx is not None:
+        # The -1 placeholder must never leak into the result; it stays
+        # unknown unless the total size below can be resolved.
+        result[neg_idx] = None
         known_total = 1
         for d in input_shape:
             if not _is_known_int(d):
@@ -389,7 +368,7 @@ def _builtin_resolve_reshape(args: list[Any]) -> list[int | None]:
         if known_total is not None:
             known_output = 1
             for i, d in enumerate(result):
-                if d == -1:
+                if i == neg_idx:
                     continue
                 elif not _is_known_int(d):
                     known_output = None
@@ -663,10 +642,10 @@ def _builtin_pool_shape(args: list[Any]) -> list[int | None]:
 
     for i in range(spatial_rank):
         d = input_shape[i + 2]
-        if d is None:
+        k = kernel_shape[i] if i < len(kernel_shape) else 1
+        if not (_is_known_int(d) and _is_known_int(k)):
             result.append(None)
             continue
-        k = kernel_shape[i] if i < len(kernel_shape) else 1
         s = strides[i] if i < len(strides) else 1
         dil = dilations[i] if i < len(dilations) else 1
         pad_begin = pads[i] if i < len(pads) else 0
@@ -720,10 +699,10 @@ def _builtin_conv_shape(args: list[Any]) -> list[int | None]:
 
     for i in range(spatial_rank):
         d = x_shape[i + 2]
-        if d is None:
+        k = kernel_shape[i] if i < len(kernel_shape) else 1
+        if not (_is_known_int(d) and _is_known_int(k)):
             result.append(None)
             continue
-        k = kernel_shape[i] if i < len(kernel_shape) else 1
         s = strides[i] if i < len(strides) else 1
         dil = dilations[i] if i < len(dilations) else 1
         pad_begin = pads[i] if i < len(pads) else 0
@@ -770,10 +749,10 @@ def _builtin_convtranspose_shape(args: list[Any]) -> list[int | None]:
 
     for i in range(spatial_rank):
         d = x_shape[i + 2]
-        if not _is_known_int(d):
+        k = kernel_shape[i] if i < len(kernel_shape) else 1
+        if not (_is_known_int(d) and _is_known_int(k)):
             result.append(None)
             continue
-        k = kernel_shape[i] if i < len(kernel_shape) else 1
         s = strides[i] if i < len(strides) else 1
         dil = dilations[i] if i < len(dilations) else 1
         pad_begin = pads[i] if i < len(pads) else 0
@@ -1175,10 +1154,15 @@ class UnknownDimNamer:
     downstream operators treat them as equal).  Names already used as
     ``dim_param`` in the model are reserved and skipped, mirroring ONNX's own
     shape inference.
+
+    Names handed out while evaluating a node whose spec then fails can be
+    returned with :meth:`checkpoint` / :meth:`rollback`, so that failed
+    evaluations do not shift the numbering of later nodes.
     """
 
     def __init__(self, reserved: set[str] | None = None) -> None:
         self._reserved: set[str] = set(reserved or ())
+        self._issued: list[str] = []
         self._next_index = 0
 
     def __call__(self) -> str:
@@ -1187,11 +1171,29 @@ class UnknownDimNamer:
             self._next_index += 1
             if name not in self._reserved:
                 self._reserved.add(name)
+                self._issued.append(name)
                 return name
+
+    def checkpoint(self) -> tuple[int, int]:
+        """Return an opaque marker of the current naming state."""
+        return self._next_index, len(self._issued)
+
+    def rollback(self, checkpoint: tuple[int, int]) -> None:
+        """Release every name issued since *checkpoint*."""
+        next_index, issued_count = checkpoint
+        for name in self._issued[issued_count:]:
+            self._reserved.discard(name)
+        del self._issued[issued_count:]
+        self._next_index = next_index
 
 
 def _collect_dim_params(graph: onnx.GraphProto) -> set[str]:
-    """Return every ``dim_param`` used in the top-level value infos of *graph*."""
+    """Return every ``dim_param`` used in *graph* and, recursively, its subgraphs.
+
+    Subgraphs (``If`` branches, ``Loop`` / ``Scan`` bodies, ...) matter because
+    their output types are copied into the outer graph by helpers such as
+    ``if_output_types``.
+    """
     names: set[str] = set()
 
     def visit(tp: TypeProto) -> None:
@@ -1207,8 +1209,17 @@ def _collect_dim_params(graph: onnx.GraphProto) -> set[str]:
         elif which == "map_type":
             visit(tp.map_type.value_type)
 
-    for vi in (*graph.input, *graph.output, *graph.value_info):
-        visit(vi.type)
+    pending = [graph]
+    while pending:
+        current = pending.pop()
+        for vi in (*current.input, *current.output, *current.value_info):
+            visit(vi.type)
+        for node in current.node:
+            for attr in node.attribute:
+                if attr.type == onnx.AttributeProto.GRAPH:
+                    pending.append(attr.g)
+                elif attr.type == onnx.AttributeProto.GRAPHS:
+                    pending.extend(attr.graphs)
     return names
 
 
@@ -1306,8 +1317,6 @@ _BINOP_DISPATCH: dict[str, Any] = {
     "+": _dim_add,
     "-": _dim_sub,
     "*": _dim_mul,
-    "floordiv": _dim_floordiv,
-    "ceildiv": _dim_ceildiv,
     "==": operator.eq,
     "!=": operator.ne,
     "<": operator.lt,
@@ -1316,8 +1325,6 @@ _BINOP_DISPATCH: dict[str, Any] = {
     ">=": operator.ge,
     "and": lambda a, b: a and b,
     "or": lambda a, b: a or b,
-    "max": _dim_max,
-    "min": _dim_min,
 }
 
 
@@ -2329,6 +2336,7 @@ class OtslNumericalShapeInferenceEngine:
                 if attr_name in node_attr_map:
                     attrs[attr_name] = _get_attribute_value(node_attr_map[attr_name])
             # Execute the spec --------------------------------------------------
+            namer_checkpoint = unknown_namer.checkpoint()
             try:
                 node_input_types = [
                     copy.deepcopy(known_types[name]) if name in known_types else None
@@ -2357,6 +2365,7 @@ class OtslNumericalShapeInferenceEngine:
                 ZeroDivisionError,
                 AttributeError,
             ):
+                unknown_namer.rollback(namer_checkpoint)
                 continue  # graceful degradation for unsupported edge cases
 
             # Store results back ------------------------------------------------

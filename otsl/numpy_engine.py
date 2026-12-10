@@ -228,6 +228,7 @@ class OtslNumpyShapeInferenceEngine:
                     attrs[attr_name] = _get_attribute_value(node_attr_map[attr_name])
 
             # Execute the spec -------------------------------------------------
+            namer_checkpoint = unknown_namer.checkpoint()
             try:
                 node_input_types = [
                     copy.deepcopy(known_types[name]) if name in known_types else None
@@ -261,6 +262,7 @@ class OtslNumpyShapeInferenceEngine:
                 ZeroDivisionError,
                 AttributeError,
             ):
+                unknown_namer.rollback(namer_checkpoint)
                 continue  # graceful degradation
 
             # Store results back -----------------------------------------------
