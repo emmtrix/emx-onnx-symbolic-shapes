@@ -24,8 +24,8 @@ Every named tensor compared against `tests/reference` (see `tests/reference/READ
 
 | Engine | Cases OK | missing | extra | type | dtype | rank | conflict | less_precise | more_precise | naming | error |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| numerical | 1808 / 2033 | 597 | 0 | 0 | 2 | 84 | 79 | 775 | 0 | 14 | 0 |
-| numpy | 1793 / 2033 | 597 | 0 | 0 | 2 | 84 | 79 | 822 | 0 | 14 | 0 |
+| numerical | 1825 / 2033 | 597 | 0 | 0 | 2 | 8 | 73 | 775 | 0 | 14 | 0 |
+| numpy | 1810 / 2033 | 597 | 0 | 0 | 2 | 8 | 73 | 822 | 0 | 14 | 0 |
 
 ### Reference Mismatches
 
@@ -68,22 +68,22 @@ Every named tensor compared against `tests/reference` (see `tests/reference/READ
 | node::test_attention_4d_causal_bf16_expanded | missing 2, less_precise 17 | missing 2, less_precise 17 |
 | node::test_attention_4d_causal_expanded | missing 2, less_precise 17 | missing 2, less_precise 17 |
 | node::test_attention_4d_causal_fp16_expanded | missing 2, less_precise 17 | missing 2, less_precise 17 |
-| node::test_attention_4d_causal_nonpad_attn_mask_composition_expanded | missing 2, rank 1, less_precise 26 | missing 2, rank 1, less_precise 26 |
-| node::test_attention_4d_causal_nonpad_batch_prefill_expanded | missing 2, rank 1, less_precise 26 | missing 2, rank 1, less_precise 26 |
-| node::test_attention_4d_causal_nonpad_continued_prefill_expanded | missing 2, rank 1, less_precise 26 | missing 2, rank 1, less_precise 26 |
-| node::test_attention_4d_causal_nonpad_negative_offset_structural_empty_expanded | missing 2, rank 1, less_precise 26 | missing 2, rank 1, less_precise 26 |
-| node::test_attention_4d_causal_padded_kv_bf16_expanded | missing 2, rank 1, less_precise 26 | missing 2, rank 1, less_precise 26 |
+| node::test_attention_4d_causal_nonpad_attn_mask_composition_expanded | missing 2, less_precise 26 | missing 2, less_precise 26 |
+| node::test_attention_4d_causal_nonpad_batch_prefill_expanded | missing 2, less_precise 26 | missing 2, less_precise 26 |
+| node::test_attention_4d_causal_nonpad_continued_prefill_expanded | missing 2, less_precise 26 | missing 2, less_precise 26 |
+| node::test_attention_4d_causal_nonpad_negative_offset_structural_empty_expanded | missing 2, less_precise 26 | missing 2, less_precise 26 |
+| node::test_attention_4d_causal_padded_kv_bf16_expanded | missing 2, less_precise 26 | missing 2, less_precise 26 |
 | node::test_attention_4d_causal_with_past_and_present | missing 2 | missing 2 |
 | node::test_attention_4d_causal_with_past_and_present_expanded | missing 2, less_precise 18 | missing 2, less_precise 18 |
-| node::test_attention_4d_diff_heads_mask4d_padded_kv_expanded | missing 2, rank 1, less_precise 13 | missing 2, rank 1, less_precise 13 |
+| node::test_attention_4d_diff_heads_mask4d_padded_kv_expanded | missing 2, less_precise 13 | missing 2, less_precise 13 |
 | node::test_attention_4d_diff_heads_sizes_causal_expanded | missing 2, less_precise 17 | missing 2, less_precise 17 |
 | node::test_attention_4d_diff_heads_with_past_and_present | missing 2 | missing 2 |
 | node::test_attention_4d_diff_heads_with_past_and_present_mask3d | missing 2 | missing 2 |
 | node::test_attention_4d_diff_heads_with_past_and_present_mask4d | missing 2 | missing 2 |
 | node::test_attention_4d_gqa_attn_mask_expanded | missing 13, conflict 2 | missing 13, conflict 2 |
 | node::test_attention_4d_gqa_causal_expanded | missing 13, conflict 2, less_precise 12 | missing 13, conflict 2, less_precise 12 |
-| node::test_attention_4d_gqa_causal_nonpad_decode_expanded | missing 13, rank 1, conflict 2, less_precise 21 | missing 13, rank 1, conflict 2, less_precise 21 |
-| node::test_attention_4d_gqa_causal_nonpad_decode_fp16_expanded | missing 13, dtype 1, rank 1, conflict 2, less_precise 21 | missing 13, dtype 1, rank 1, conflict 2, less_precise 21 |
+| node::test_attention_4d_gqa_causal_nonpad_decode_expanded | missing 13, conflict 2, less_precise 21 | missing 13, conflict 2, less_precise 21 |
+| node::test_attention_4d_gqa_causal_nonpad_decode_fp16_expanded | missing 13, dtype 1, conflict 2, less_precise 21 | missing 13, dtype 1, conflict 2, less_precise 21 |
 | node::test_attention_4d_gqa_expanded | missing 13, conflict 2 | missing 13, conflict 2 |
 | node::test_attention_4d_gqa_scaled_expanded | missing 13, conflict 2 | missing 13, conflict 2 |
 | node::test_attention_4d_gqa_softcap_expanded | missing 16, conflict 2 | missing 16, conflict 2 |
@@ -91,7 +91,7 @@ Every named tensor compared against `tests/reference` (see `tests/reference/READ
 | node::test_attention_4d_gqa_with_past_and_present_expanded | missing 13, conflict 2 | missing 13, conflict 2 |
 | node::test_attention_4d_gqa_with_past_and_present_fp16 | missing 2 | missing 2 |
 | node::test_attention_4d_gqa_with_past_and_present_fp16_expanded | missing 13, dtype 1, conflict 2 | missing 13, dtype 1, conflict 2 |
-| node::test_attention_4d_padded_kv_bf16_expanded | missing 2, rank 1, less_precise 13 | missing 2, rank 1, less_precise 13 |
+| node::test_attention_4d_padded_kv_bf16_expanded | missing 2, less_precise 13 | missing 2, less_precise 13 |
 | node::test_attention_4d_with_past_and_present | missing 2 | missing 2 |
 | node::test_attention_4d_with_past_and_present_qk_matmul | missing 3 | missing 3 |
 | node::test_attention_4d_with_past_and_present_qk_matmul_bias | missing 3 | missing 3 |
@@ -108,10 +108,10 @@ Every named tensor compared against `tests/reference` (see `tests/reference/READ
 | node::test_attention_bidirectional_window_expanded | missing 2, less_precise 22 | missing 2, less_precise 22 |
 | node::test_attention_causal_boolmask_nan_robustness_expanded | missing 2, less_precise 18 | missing 2, less_precise 18 |
 | node::test_attention_local_window_expanded | missing 2, less_precise 28 | missing 2, less_precise 28 |
-| node::test_attention_local_window_ext_cache_float16_mask_expanded | missing 2, rank 1, less_precise 38 | missing 2, rank 1, less_precise 38 |
-| node::test_attention_local_window_ext_cache_rank2_mask_expanded | missing 2, rank 1, less_precise 38 | missing 2, rank 1, less_precise 38 |
-| node::test_attention_local_window_ext_cache_rank3_head_mask_expanded | missing 2, rank 1, less_precise 38 | missing 2, rank 1, less_precise 38 |
-| node::test_attention_local_window_ext_cache_rank4_batch_mask_expanded | missing 2, rank 1, less_precise 38 | missing 2, rank 1, less_precise 38 |
+| node::test_attention_local_window_ext_cache_float16_mask_expanded | missing 2, less_precise 38 | missing 2, less_precise 38 |
+| node::test_attention_local_window_ext_cache_rank2_mask_expanded | missing 2, less_precise 38 | missing 2, less_precise 38 |
+| node::test_attention_local_window_ext_cache_rank3_head_mask_expanded | missing 2, less_precise 38 | missing 2, less_precise 38 |
+| node::test_attention_local_window_ext_cache_rank4_batch_mask_expanded | missing 2, less_precise 38 | missing 2, less_precise 38 |
 | node::test_attention_local_window_gqa_rank4_mask | missing 1 | missing 1 |
 | node::test_attention_local_window_gqa_rank4_mask_expanded | missing 17, conflict 2, less_precise 23 | missing 17, conflict 2, less_precise 23 |
 | node::test_attention_local_window_rank1_boolean_mask_expanded | missing 2, less_precise 28 | missing 2, less_precise 28 |
@@ -133,21 +133,9 @@ Every named tensor compared against `tests/reference` (see `tests/reference/READ
 | node::test_center_crop_pad_crop_negative_axes_hwc_expanded | OK | less_precise 1 |
 | node::test_center_crop_pad_pad | missing 1 | missing 1 |
 | node::test_center_crop_pad_pad_expanded | OK | less_precise 1 |
-| node::test_compress_0 | rank 1 | rank 1 |
-| node::test_compress_1 | rank 1 | rank 1 |
-| node::test_compress_bfloat16 | rank 1 | rank 1 |
-| node::test_compress_negative_axis | rank 1 | rank 1 |
 | node::test_depthtospace_crd_mode_example_expanded | OK | less_precise 3 |
 | node::test_depthtospace_example_expanded | OK | less_precise 3 |
-| node::test_dft_irfft | conflict 1 | conflict 1 |
-| node::test_dft_irfft_opset19 | conflict 1 | conflict 1 |
-| node::test_einsum_batch_diagonal | rank 1 | rank 1 |
-| node::test_einsum_inner_prod | rank 1 | rank 1 |
 | node::test_flexattention_gqa_expanded_ver26 | OK | less_precise 2 |
-| node::test_gelu_default_1_expanded | rank 1 | rank 1 |
-| node::test_gelu_default_2_expanded | rank 1 | rank 1 |
-| node::test_gelu_tanh_1_expanded | rank 1 | rank 1 |
-| node::test_gelu_tanh_2_expanded | rank 1 | rank 1 |
 | node::test_group_normalization_epsilon_expanded | OK | less_precise 5 |
 | node::test_group_normalization_example_expanded | OK | less_precise 5 |
 | node::test_gru_batchwise | missing 1 | missing 1 |
@@ -188,20 +176,20 @@ Every named tensor compared against `tests/reference` (see `tests/reference/READ
 | node::test_layer_normalization_default_axis | missing 2 | missing 2 |
 | node::test_layer_normalization_default_axis_expanded | missing 3, rank 1 | missing 3, rank 1 |
 | node::test_layer_normalization_default_axis_expanded_ver18 | missing 3, rank 1 | missing 3, rank 1 |
-| node::test_linear_attention_decode_step_expanded | missing 5, rank 4 | missing 5, rank 4 |
-| node::test_linear_attention_delta_expanded | missing 5, rank 4 | missing 5, rank 4, less_precise 1 |
+| node::test_linear_attention_decode_step_expanded | missing 5 | missing 5 |
+| node::test_linear_attention_delta_expanded | missing 5 | missing 5, less_precise 1 |
 | node::test_linear_attention_explicit_scale_expanded | missing 5 | missing 5, less_precise 1 |
-| node::test_linear_attention_fp16_expanded | missing 5, rank 4 | missing 5, rank 4, less_precise 1 |
-| node::test_linear_attention_gated_delta_beta_scalar_expanded | missing 5, rank 4 | missing 5, rank 4, less_precise 1 |
-| node::test_linear_attention_gated_delta_expanded | missing 5, rank 4 | missing 5, rank 4, less_precise 1 |
-| node::test_linear_attention_gated_delta_gqa_expanded | missing 5, rank 4 | missing 5, rank 4, less_precise 1 |
-| node::test_linear_attention_gated_delta_mqa_expanded | missing 5, rank 4 | missing 5, rank 4, less_precise 1 |
-| node::test_linear_attention_gated_expanded | missing 5, rank 4 | missing 5, rank 4, less_precise 1 |
-| node::test_linear_attention_gated_per_head_decay_expanded | missing 5, rank 4 | missing 5, rank 4, less_precise 1 |
-| node::test_linear_attention_linear_expanded | missing 5, rank 4 | missing 5, rank 4, less_precise 1 |
-| node::test_linear_attention_linear_t1_no_past_expanded | missing 5, rank 4 | missing 5, rank 4, less_precise 1 |
-| node::test_linear_attention_no_past_explicit_zeros_expanded | missing 5, rank 4 | missing 5, rank 4 |
-| node::test_linear_attention_prefill_with_past_expanded | missing 5, rank 4 | missing 5, rank 4 |
+| node::test_linear_attention_fp16_expanded | missing 5 | missing 5, less_precise 1 |
+| node::test_linear_attention_gated_delta_beta_scalar_expanded | missing 5 | missing 5, less_precise 1 |
+| node::test_linear_attention_gated_delta_expanded | missing 5 | missing 5, less_precise 1 |
+| node::test_linear_attention_gated_delta_gqa_expanded | missing 5 | missing 5, less_precise 1 |
+| node::test_linear_attention_gated_delta_mqa_expanded | missing 5 | missing 5, less_precise 1 |
+| node::test_linear_attention_gated_expanded | missing 5 | missing 5, less_precise 1 |
+| node::test_linear_attention_gated_per_head_decay_expanded | missing 5 | missing 5, less_precise 1 |
+| node::test_linear_attention_linear_expanded | missing 5 | missing 5, less_precise 1 |
+| node::test_linear_attention_linear_t1_no_past_expanded | missing 5 | missing 5, less_precise 1 |
+| node::test_linear_attention_no_past_explicit_zeros_expanded | missing 5 | missing 5 |
+| node::test_linear_attention_prefill_with_past_expanded | missing 5 | missing 5 |
 | node::test_lstm_batchwise | missing 1 | missing 1 |
 | node::test_lstm_bidirectional | missing 2 | missing 2 |
 | node::test_lstm_defaults | missing 1 | missing 1 |
@@ -211,15 +199,10 @@ Every named tensor compared against `tests/reference` (see `tests/reference/READ
 | node::test_matmul_1d_1d | missing 1 | missing 1 |
 | node::test_matmul_1d_3d | missing 1 | missing 1 |
 | node::test_matmul_4d_1d | missing 1 | missing 1 |
-| node::test_maxunpool_export_without_output_shape | rank 1 | rank 1 |
 | node::test_melweightmatrix | missing 1 | missing 1 |
 | node::test_momentum | missing 2 | missing 2 |
 | node::test_momentum_multiple | missing 4 | missing 4 |
 | node::test_nesterov_momentum | missing 2 | missing 2 |
-| node::test_resize_downsample_sizes_nearest_not_larger | conflict 1 | conflict 1 |
-| node::test_resize_downsample_sizes_nearest_not_smaller | conflict 1 | conflict 1 |
-| node::test_resize_upsample_sizes_nearest_not_larger | conflict 1 | conflict 1 |
-| node::test_resize_upsample_sizes_nearest_not_smaller | conflict 1 | conflict 1 |
 | node::test_rms_normalization_2d_axis1_expanded | conflict 3 | conflict 3 |
 | node::test_rms_normalization_2d_axis_negative_1_expanded | conflict 3 | conflict 3 |
 | node::test_rms_normalization_3d_axis1_epsilon_expanded | conflict 3 | conflict 3 |

@@ -477,3 +477,140 @@ def test_huge_whole_float_initializer_does_not_overflow(infer_shapes: Callable) 
         numpy_helper.from_array(np.array([1e30, 2.0]), name="c")
     )
     assert _output_shapes(infer_shapes(model)) == {"y": [2]}
+
+
+# ---------------------------------------------------------------------------
+# Operator rules corrected against the shape references
+# ---------------------------------------------------------------------------
+
+
+@ENGINES
+def test_squeeze_without_axes_removes_unit_dims(infer_shapes: Callable) -> None:
+    model = _model(
+        [
+            helper.make_node("Squeeze", ["x"], ["y"]),
+            helper.make_node("Squeeze", ["s"], ["z"]),
+        ],
+        [("x", F, [1, 3, 1]), ("s", F, ["N", 1])],
+        [("y", F), ("z", F)],
+    )
+    # A symbolic dim may be 1, so the rank of ``z`` is unknown.
+    assert _output_shapes(infer_shapes(model)) == {"y": [3], "z": None}
+
+
+@ENGINES
+def test_squeeze_unsqueeze_axes_attribute_before_opset_13(infer_shapes: Callable) -> None:
+    model = _model(
+        [
+            helper.make_node("Squeeze", ["x"], ["y"], axes=[1]),
+            helper.make_node("Unsqueeze", ["x"], ["z"], axes=[0]),
+        ],
+        [("x", F, ["N", 1, 3])],
+        [("y", F), ("z", F)],
+        opset=11,
+    )
+    assert _output_shapes(infer_shapes(model)) == {"y": ["N", 3], "z": [1, "N", 1, 3]}
+
+
+@ENGINES
+@pytest.mark.parametrize("op_type", ["Sum", "Max", "Min", "Mean"])
+def test_variadic_elementwise_broadcasts_all_inputs(
+    infer_shapes: Callable, op_type: str
+) -> None:
+    model = _model(
+        [helper.make_node(op_type, ["a", "b", "c"], ["y"])],
+        [("a", F, ["N", 1]), ("b", F, [1, 4]), ("c", F, [4])],
+        [("y", F)],
+    )
+    assert _output_shapes(infer_shapes(model)) == {"y": ["N", 4]}
+
+
+@ENGINES
+def test_compress_with_axis_keeps_other_dims(infer_shapes: Callable) -> None:
+    model = _model(
+        [
+            helper.make_node("Compress", ["x", "c"], ["y"], axis=-1),
+            helper.make_node("Compress", ["x", "c"], ["z"]),
+        ],
+        [("x", F, ["N", 3]), ("c", TensorProto.BOOL, [3])],
+        [("y", F), ("z", F)],
+    )
+    assert _output_shapes(infer_shapes(model)) == {"y": ["N", "?"], "z": ["?"]}
+
+
+@ENGINES
+@pytest.mark.parametrize(
+    ("equation", "shapes", "expected"),
+    [
+        ("i,i", [["N"], ["N"]], []),
+        ("ij,jk", [["N", 3], [3, "M"]], ["N", "M"]),
+        ("...ii->...i", [["B", 5, 5]], ["B", 5]),
+        ("...ij,jk->...ik", [["B", 2, 3], [3, 4]], ["B", 2, 4]),
+        ("...ij,...jk", [["B", 1, 2, 3], [7, 3, 4]], ["B", 7, 2, 4]),
+    ],
+)
+def test_einsum_implicit_output_and_ellipsis(
+    infer_shapes: Callable, equation: str, shapes: list, expected: list
+) -> None:
+    names = [f"x{i}" for i in range(len(shapes))]
+    model = _model(
+        [helper.make_node("Einsum", names, ["y"], equation=equation)],
+        [(n, F, s) for n, s in zip(names, shapes)],
+        [("y", F)],
+    )
+    assert _output_shapes(infer_shapes(model)) == {"y": expected}
+
+
+@ENGINES
+def test_maxunpool_default_output_shape(infer_shapes: Callable) -> None:
+    model = _model(
+        [helper.make_node("MaxUnpool", ["x", "i"], ["y"], kernel_shape=[2, 2], strides=[2, 2], pads=[0, 1, 0, 1])],
+        [("x", F, ["N", 1, 2, 3]), ("i", TensorProto.INT64, ["N", 1, 2, 3])],
+        [("y", F)],
+    )
+    assert _output_shapes(infer_shapes(model)) == {"y": ["N", 1, 4, 4]}
+
+
+@ENGINES
+@pytest.mark.parametrize(
+    ("policy", "expected"),
+    [("stretch", ["N", 3, 3, 3]), ("not_larger", ["N", 3, 2, 3]), ("not_smaller", ["N", 3, 3, 6])],
+)
+def test_resize_keep_aspect_ratio_policy(
+    infer_shapes: Callable, policy: str, expected: list
+) -> None:
+    model = _model(
+        [
+            helper.make_node(
+                "Resize", ["x", "", "", "sizes"], ["y"],
+                axes=[2, 3], keep_aspect_ratio_policy=policy,
+            )
+        ],
+        [("x", F, ["N", 3, 2, 4])],
+        [("y", F)],
+        initializers={"sizes": [3, 3]},
+    )
+    assert _output_shapes(infer_shapes(model)) == {"y": expected}
+
+
+@ENGINES
+@pytest.mark.parametrize(
+    ("attrs", "extra", "x_shape", "expected"),
+    [
+        ({"inverse": 1, "onesided": 1}, {"axis": 1}, ["B", 6, 10, 2], ["B", 10, 10, 1]),
+        ({"onesided": 1}, {"len": 8, "axis": -2}, ["B", 6, 10, 1], ["B", 6, 5, 2]),
+        ({}, {"axis": 2}, ["B", 6, 10, 1], ["B", 6, 10, 2]),
+    ],
+)
+def test_dft_axis_input_length_and_irfft(
+    infer_shapes: Callable, attrs: dict, extra: dict, x_shape: list, expected: list
+) -> None:
+    inputs = ["x", "len" if "len" in extra else "", "axis"]
+    model = _model(
+        [helper.make_node("DFT", inputs, ["y"], **attrs)],
+        [("x", F, x_shape)],
+        [("y", F)],
+        opset=20,
+        initializers=extra,
+    )
+    assert _output_shapes(infer_shapes(model)) == {"y": expected}

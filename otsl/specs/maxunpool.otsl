@@ -1,7 +1,12 @@
 rules {
   inputs X, I, output_shape_input;
   outputs output;
+  attributes kernel_shape, strides, pads;
 
-  result output.shape = shape_value(output_shape_input);
+  let explicit = shape_value(output_shape_input);
+
+  result output.shape =
+    if explicit != [] then explicit
+    else maxunpool_shape(shape(X), attribute("kernel_shape", []), attribute("strides", []), attribute("pads", []));
   result output.type = type(X);
 }

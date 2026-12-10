@@ -1,8 +1,11 @@
 rules {
   inputs data, axes;
   outputs expanded;
+  attributes axes;
 
-  let target_axes = shape_value(axes);
+  # Opset 13 moved ``axes`` from an attribute to an input.
+  let input_axes = shape_value(axes);
+  let target_axes = if input_axes == [] then attribute("axes", []) else input_axes;
 
   result expanded.shape = unsqueeze_shape(shape(data), target_axes);
   result expanded.type = type(data);

@@ -1,8 +1,14 @@
 rules {
-  inputs input;
+  inputs input, dft_length, axis_input;
   outputs output;
   attributes axis, inverse, onesided;
 
-  result output.shape = dft_shape(shape(input), axis, onesided);
+  # Opset 20 moved ``axis`` from an attribute to an optional input.
+  let axis_value = shape_value(axis_input);
+  let ax = if axis_value == [] then attribute("axis", 1) else axis_value[0];
+  let length_value = shape_value(dft_length);
+  let length = if length_value == [] then -1 else length_value[0];
+
+  result output.shape = dft_shape(shape(input), ax, attribute("onesided", 0), attribute("inverse", 0), length);
   result output.type = type(input);
 }

@@ -373,7 +373,7 @@ The OTSL surface language is intentionally minimal. Most operator-specific behav
 
 The current reference implementation ships a fixed built-in library in `otsl.numerical_engine` and `otsl.numpy_engine`. These built-ins fall into four rough groups:
 
-- core shape helpers such as `shape`, `dim`, `rank`, `prefix`, `suffix`, `concat`, `broadcast`, and `normalize_axis`
+- core shape helpers such as `shape`, `dim`, `rank`, `prefix`, `suffix`, `concat`, `broadcast`, `broadcast_all` (multidirectional broadcast of a whole variadic input family, e.g. `Sum`, `Max`, `Min`, `Mean`), and `normalize_axis`
 - shape-input helpers such as `shape_value`, `resolve_reshape`, `slice_shape`, `resize_shape`, `split_shapes`, and `pad_shape`
 - type and attribute helpers such as `type`, `attribute`, `input_type`, `attribute_value_type`, `attribute_value_shape`, and `attribute_values`
 - composite-type helpers such as `sequence_type`, `sequence_elem_shape`, `sequence_elem_type`, `unwrap_optional_type`, `if_output_types`, and `loop_output_types`
@@ -399,10 +399,12 @@ Many operators are intentionally specified as thin wrappers around reusable help
 - `convtranspose_shape`
 - `pool_shape`
 - `global_pool_shape`
-- `resize_shape`
-- `einsum_shape`
+- `resize_shape` (including `keep_aspect_ratio_policy`)
+- `einsum_shape` (explicit and implicit output, `...` ellipsis dimensions broadcast across inputs)
+- `maxunpool_shape` (default output shape when `output_shape` is absent)
 - `rnn_shape`
 - `stft_shape`
+- `dft_shape` (`axis` and `dft_length` from inputs since opset 20, one-sided inverse transform)
 - `col2im_shape`
 - `range_output_shape`
 
