@@ -1606,6 +1606,36 @@ def test_attention_cache_of_packed_inputs(infer_shapes: Callable) -> None:
 
 
 @ENGINES
+def test_attention_output_does_not_need_the_key_shape(infer_shapes: Callable) -> None:
+    node = helper.make_node("Attention", ["q", "k", "v"], ["y"])
+    model = _model(
+        [node],
+        [("q", F, ["B", 3, 4, 8]), ("k", F, None), ("v", F, ["B", 3, 6, 10])],
+        [("y", F)],
+        opset=23,
+    )
+    assert _output_shapes(infer_shapes(model)) == {"y": ["B", 3, 4, 10]}
+
+
+@ENGINES
+def test_attention_missing_head_count_is_unknown(infer_shapes: Callable) -> None:
+    # Packed inputs without q_num_heads: the score heads are unknown, not 0.
+    node = helper.make_node(
+        "Attention", ["q", "k", "v"], ["y", "present_k", "present_v", "qk"],
+        kv_num_heads=3,
+    )
+    model = _model(
+        [node],
+        [("q", F, ["B", 4, 24]), ("k", F, ["B", 6, 24]), ("v", F, ["B", 6, 24])],
+        [("y", F), ("present_k", F), ("present_v", F), ("qk", F)],
+        opset=23,
+    )
+    shapes = _output_shapes(infer_shapes(model))
+    assert shapes["present_k"] == ["B", 3, 6, 8]
+    assert shapes["qk"] == ["B", "?", 4, 6]
+
+
+@ENGINES
 def test_layer_normalization_statistics(infer_shapes: Callable) -> None:
     node = helper.make_node(
         "LayerNormalization", ["x", "scale"], ["y", "mean", "inv_std"], axis=1
