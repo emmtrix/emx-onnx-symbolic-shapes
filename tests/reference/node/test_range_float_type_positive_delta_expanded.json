@@ -12,6 +12,6 @@
     "Range_test_range_float_type_positive_delta_expanded_function_ceil_result_relu_int": {"kind": "internal", "dtype": "int64", "dims": []},
     "Range_test_range_float_type_positive_delta_expanded_function_ceil_result_relu_bool": {"kind": "internal", "dtype": "bool", "dims": []},
     "Range_test_range_float_type_positive_delta_expanded_function_variadic_output": {"kind": "internal", "dtype": "float", "dims": []},
-    "output": {"kind": "output"}
+    "output": {"kind": "output", "dtype": "float", "dims": ["unk__0"]}
   }
 }

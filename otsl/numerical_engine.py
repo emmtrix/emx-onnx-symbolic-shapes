@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import copy
 import math
+from dataclasses import dataclass
 import operator
 from typing import Any, Callable
 
@@ -1562,6 +1563,14 @@ def _collect_dim_params(graph: onnx.GraphProto) -> set[str]:
     return names
 
 
+# ``infer_subgraph(graph, input_types, commit)`` infers a control-flow body
+# whose graph inputs have the given types (``None``: as declared) in the scope
+# of the node, and returns the types of its graph outputs. With ``commit`` the
+# results are written into *graph*; otherwise a copy is inferred and the
+# fresh ``unk__N`` names it used are released again.
+SubgraphInferrer = Callable[[onnx.GraphProto, list, bool], list]
+
+
 class _EvalEnv:
     """Evaluation environment for OTSL expressions."""
 
@@ -1577,8 +1586,12 @@ class _EvalEnv:
         node_output_types: list[Any] | None = None,
         unknown_namer: UnknownDimNamer | None = None,
         present_inputs: set[str] | None = None,
+        infer_subgraph: SubgraphInferrer | None = None,
     ) -> None:
         self.shapes = dict(shapes)
+        # Model-level inference of a control-flow body (``None`` when a spec
+        # runs on its own: the declared body types are used instead).
+        self.infer_subgraph = infer_subgraph
         # Without explicit information an input counts as present when
         # anything about it is known.
         self.present_inputs: set[str] = (
@@ -1716,16 +1729,126 @@ def _unwrap_optional_type_proto(tp: TypeProto) -> TypeProto:
     return copy.deepcopy(tp)
 
 
+def _body_output_types(
+    env: _EvalEnv,
+    body: onnx.GraphProto,
+    input_types: list[TypeProto | None],
+    commit: bool = True,
+) -> list[TypeProto]:
+    """Output types of control-flow body *body* whose inputs have *input_types*.
+
+    The body is inferred when the environment can (model-level inference);
+    otherwise its declared output types are used.
+    """
+    if env.infer_subgraph is None:
+        return [copy.deepcopy(out.type) for out in body.output]
+    return env.infer_subgraph(body, input_types, commit)
+
+
+def _strip_shapes(tp: TypeProto) -> TypeProto:
+    """Copy of *tp* without any tensor shape (element types are kept)."""
+    result = copy.deepcopy(tp)
+    inner = result
+    while True:
+        if inner.HasField("sequence_type"):
+            inner = inner.sequence_type.elem_type
+        elif inner.HasField("optional_type"):
+            inner = inner.optional_type.elem_type
+        else:
+            break
+    if inner.HasField("tensor_type"):
+        inner.tensor_type.ClearField("shape")
+    return result
+
+
+def _union_type_protos(left: TypeProto, right: TypeProto) -> TypeProto:
+    """A type that holds a value of type *left* as well as one of *right*.
+
+    Dimensions both sides agree on are kept; any difference (a dimension,
+    the rank, or a side without a shape) makes that part unknown. A side
+    without any type contributes nothing known about the shape.
+    """
+    lkind, rkind = left.WhichOneof("value"), right.WhichOneof("value")
+    if lkind is None or rkind is None:
+        return _strip_shapes(right if lkind is None else left)
+    if lkind != rkind:
+        return _merge_type_protos(left, right)
+    if lkind == "tensor_type":
+        lt, rt = left.tensor_type, right.tensor_type
+        if lt.elem_type == rt.elem_type or not rt.elem_type:
+            elem_type = lt.elem_type
+        elif not lt.elem_type:
+            elem_type = rt.elem_type
+        else:
+            elem_type = TensorProto.UNDEFINED
+        lshape, rshape = _get_shape_from_type(left), _get_shape_from_type(right)
+        result = TypeProto()
+        result.tensor_type.elem_type = elem_type
+        if lshape is not None and rshape is not None and len(lshape) == len(rshape):
+            dims = [l if l == r else None for l, r in zip(lshape, rshape)]
+            result.tensor_type.shape.SetInParent()
+            for d in dims:
+                _set_dim_proto(
+                    result.tensor_type.shape.dim.add(),
+                    int(d) if _is_known_int(d) else d,
+                    0,
+                )
+        return result
+    if lkind == "sequence_type":
+        result = TypeProto()
+        result.sequence_type.elem_type.CopyFrom(
+            _union_type_protos(left.sequence_type.elem_type, right.sequence_type.elem_type)
+        )
+        return result
+    if lkind == "optional_type":
+        result = TypeProto()
+        result.optional_type.elem_type.CopyFrom(
+            _union_type_protos(left.optional_type.elem_type, right.optional_type.elem_type)
+        )
+        return result
+    return _merge_type_protos(left, right)
+
+
+def _drop_dims(tp: TypeProto | None, axes: list[int]) -> TypeProto | None:
+    """Copy of tensor type *tp* without the dimensions at *axes*.
+
+    Negative axes count from the end. A type without a known rank stays as
+    it is (only its element type is known).
+    """
+    if tp is None or not tp.HasField("tensor_type"):
+        return copy.deepcopy(tp)
+    shape = _get_shape_from_type(tp)
+    if shape is None:
+        return copy.deepcopy(tp)
+    drop = set()
+    for axis in axes:
+        normalized = axis + len(shape) if axis < 0 else axis
+        if not 0 <= normalized < len(shape):
+            raise ValueError(f"axis {axis} out of range for rank {len(shape)}")
+        drop.add(normalized)
+    kept = [d for i, d in enumerate(shape) if i not in drop]
+    return _make_type_proto(
+        [int(d) if _is_known_int(d) else d for d in kept], tp.tensor_type.elem_type
+    )
+
+
 def _eval_if_output_types_func(env: _EvalEnv) -> list[TypeProto]:
-    """Evaluate merged output types for an If node from branch graph attrs."""
+    """``if_output_types()`` - the union of the two branch output types.
+
+    Each branch is inferred in the scope of the node (it has no inputs);
+    dimensions the branches disagree on become unknown.
+    """
     then_branch = env.attribute_protos.get("then_branch")
     else_branch = env.attribute_protos.get("else_branch")
     if then_branch is None or else_branch is None:
         return []
-    result: list[TypeProto] = []
-    for then_out, else_out in zip(then_branch.g.output, else_branch.g.output):
-        result.append(_merge_type_protos(then_out.type, else_out.type))
-    return result
+    then_types = _body_output_types(env, then_branch.g, [])
+    else_types = _body_output_types(env, else_branch.g, [])
+    return [_union_type_protos(t, e) for t, e in zip(then_types, else_types)]
+
+
+# Bound on the body inference passes that widen the Loop-carried shapes.
+_MAX_LOOP_WIDENING = 16
 
 
 def _eval_loop_output_types_func(call: FuncCall, env: _EvalEnv) -> list[TypeProto]:
@@ -1750,12 +1873,22 @@ def _eval_loop_output_types_func(call: FuncCall, env: _EvalEnv) -> list[TypeProt
     body_attr = env.attribute_protos.get("body")
     if body_attr is None:
         return []
+    body = body_attr.g
     result: list[TypeProto] = []
     carried_input_types = env.node_input_types[2:]
-    output_count = max(0, len(body_attr.g.output) - 1)
+    body_types, widened = _loop_body_output_types(env, body, carried_input_types)
+    output_count = max(0, len(body.output) - 1)
     for index in range(output_count):
         body_index = index + 1
-        output_tp = copy.deepcopy(body_attr.g.output[body_index].type)
+        output_tp = (
+            copy.deepcopy(body_types[body_index])
+            if body_index < len(body_types)
+            else TypeProto()
+        )
+        if index in widened:
+            # Zero or more iterations: the widened carried type holds both.
+            result.append(_union_type_protos(widened[index], output_tp))
+            continue
         existing_output_tp = (
             env.node_output_types[index]
             if index < len(env.node_output_types)
@@ -1857,10 +1990,24 @@ def _eval_scan_output_types_func(call: FuncCall, env: _EvalEnv) -> list[TypeProt
             raise ValueError(f"scan axis {axis} out of range for rank {len(shape)}")
         sequence_length = pick(sequence_length, shape[axis])
 
+    # The body sees one slice per step: states without the batch axis
+    # (Scan-8), scan inputs without their scan axis.
+    body_input_types: list[TypeProto | None] = []
+    for j, tp in enumerate(input_types):
+        if j < state_count:
+            axes = [0] if batched else []
+        elif batched:
+            axes = [0, 1]
+        else:
+            k = j - state_count
+            axes = [input_axes[k] if k < len(input_axes) else 0]
+        body_input_types.append(_drop_dims(tp, axes))
+    body_types = _body_output_types(env, body, body_input_types)
+
     output_axes = list(env.attributes.get("scan_output_axes") or [])
     result: list[TypeProto] = []
-    for index, body_out in enumerate(body.output):
-        output_tp = copy.deepcopy(body_out.type)
+    for index, body_tp in enumerate(body_types):
+        output_tp = copy.deepcopy(body_tp)
         if index < state_count:
             state_tp = input_types[index]
             if batched:
@@ -1893,6 +2040,51 @@ def _insert_dim(tp: TypeProto, axis: int, value: DimValue) -> None:
     _set_dim_proto(new_dim, int(value) if _is_known_int(value) else value, 0)
     tp.tensor_type.shape.ClearField("dim")
     tp.tensor_type.shape.dim.extend(dims[:axis] + [new_dim] + dims[axis:])
+
+
+def _loop_body_output_types(
+    env: _EvalEnv,
+    body: onnx.GraphProto,
+    carried_input_types: list[TypeProto | None],
+) -> tuple[list[TypeProto], dict[int, TypeProto]]:
+    """Infer a Loop body; return its output types and the widened carried types.
+
+    A carried tensor may change its shape from one iteration to the next, so
+    the body is first inferred with the initial carried types and every
+    carried dimension that the body changes is made unknown, until the
+    carried types are stable (a fixed point). The returned mapping holds the
+    stable type of each carried tensor with a known rank.
+    """
+    if env.infer_subgraph is None:
+        return [copy.deepcopy(out.type) for out in body.output], {}
+    state = [copy.deepcopy(tp) for tp in carried_input_types]
+    widened_indices = [
+        k
+        for k, tp in enumerate(state)
+        if tp is not None
+        and tp.HasField("tensor_type")
+        and tp.tensor_type.HasField("shape")
+    ]
+    iteration_types = [
+        _make_type_proto([], TensorProto.INT64),
+        _make_type_proto([], TensorProto.BOOL),
+    ]
+    for _ in range(_MAX_LOOP_WIDENING):
+        outputs = env.infer_subgraph(body, iteration_types + state, False)
+        changed = False
+        for k in widened_indices:
+            out = outputs[1 + k] if 1 + k < len(outputs) else TypeProto()
+            new = _union_type_protos(state[k], out)
+            if not _typeproto_equal(new, state[k]):
+                state[k] = new
+                changed = True
+        if not changed:
+            break
+    else:
+        for k in widened_indices:
+            state[k] = _strip_shapes(state[k])
+    body_types = env.infer_subgraph(body, iteration_types + state, True)
+    return body_types, {k: state[k] for k in widened_indices}
 
 
 def _prepend_scan_dim(
@@ -2181,6 +2373,7 @@ def _execute_spec(
     unknown_namer: UnknownDimNamer | None = None,
     present_outputs: set[str] | None = None,
     present_inputs: set[str] | None = None,
+    infer_subgraph: SubgraphInferrer | None = None,
 ) -> tuple[dict[str, list[int | None]], dict[str, int], dict[str, list[Any]], dict[str, Any]]:
     """Execute an OTSL spec and return the output shapes and element types.
 
@@ -2228,6 +2421,7 @@ def _execute_spec(
         node_output_types,
         unknown_namer,
         present_inputs,
+        infer_subgraph,
     )
     shape_results: dict[str, list[int | None]] = {}
     type_results: dict[str, int] = {}
@@ -2805,6 +2999,16 @@ def _get_attribute_values(attr: onnx.AttributeProto) -> list[Any] | None:
 # ---------------------------------------------------------------------------
 
 
+@dataclass
+class _GraphScope:
+    """What is known about the values of the graphs enclosing a subgraph."""
+
+    shapes: dict[str, list[Any]]
+    elem_types: dict[str, int]
+    types: dict[str, TypeProto]
+    values: dict[str, list[Any]]
+
+
 class OtslNumericalShapeInferenceEngine:
     """Numerical shape inference engine backed by OTSL operator specifications.
 
@@ -2827,16 +3031,58 @@ class OtslNumericalShapeInferenceEngine:
         model = copy.deepcopy(model)
         graph = model.graph
         unknown_namer = UnknownDimNamer(_collect_dim_params(graph))
+        self._infer_graph(graph, unknown_namer)
+        return model
 
+    # Representation hooks: the numpy engine stores integers as ``np.int64``.
+
+    def _shape(self, shape: list[DimValue]) -> list[Any]:
+        """Internal representation of a shape read from the model."""
+        return shape
+
+    def _values(self, values: list[Any]) -> list[Any]:
+        """Internal representation of tensor contents."""
+        return values
+
+    def _float_initializer_value(self, value: float) -> Any:
+        """Internal representation of one float initializer element."""
+        return int(value) if value == int(value) else value
+
+    def _infer_graph(
+        self,
+        graph: onnx.GraphProto,
+        unknown_namer: UnknownDimNamer,
+        scope: _GraphScope | None = None,
+    ) -> None:
+        """Infer shapes for the nodes of *graph* in place.
+
+        *scope* holds what is known about the values of enclosing graphs when
+        *graph* is a subgraph (a control-flow body). Nodes of a subgraph
+        without a spec are skipped instead of failing the whole model.
+        """
         # Collect known shapes -------------------------------------------------
         known_shapes: dict[str, list[int | None]] = {}
         known_elem_types: dict[str, int] = {}
         known_types: dict[str, TypeProto] = {}
+        known_tensor_values: dict[str, list[Any]] = {}
+        if scope is not None:
+            known_shapes.update(scope.shapes)
+            known_elem_types.update(scope.elem_types)
+            known_types.update(scope.types)
+            known_tensor_values.update(scope.values)
+            # Names declared in the subgraph shadow the enclosing ones.
+            for name in [vi.name for vi in graph.input] + [
+                init.name for init in graph.initializer
+            ]:
+                for known in (
+                    known_shapes, known_elem_types, known_types, known_tensor_values
+                ):
+                    known.pop(name, None)
 
         for inp in graph.input:
             s = _get_shape_from_type(inp.type)
             if s is not None:
-                known_shapes[inp.name] = s
+                known_shapes[inp.name] = self._shape(s)
             known_elem_types[inp.name] = _get_elem_type(inp.type)
             known_types[inp.name] = copy.deepcopy(inp.type)
 
@@ -2844,7 +3090,7 @@ class OtslNumericalShapeInferenceEngine:
         for vi in graph.value_info:
             s = _get_shape_from_type(vi.type)
             if s is not None:
-                known_shapes[vi.name] = s
+                known_shapes[vi.name] = self._shape(s)
             known_elem_types[vi.name] = _get_elem_type(vi.type)
             known_types[vi.name] = copy.deepcopy(vi.type)
 
@@ -2853,10 +3099,9 @@ class OtslNumericalShapeInferenceEngine:
 
         # Initialiser shapes and values ----------------------------------------
         initializer_values: dict[str, list[int | float]] = {}
-        known_tensor_values: dict[str, list[Any]] = {}
         for init in graph.initializer:
             arr = numpy_helper.to_array(init)
-            known_shapes[init.name] = list(arr.shape)
+            known_shapes[init.name] = self._shape(list(arr.shape))
             known_elem_types.setdefault(init.name, init.data_type)
             known_types.setdefault(init.name, _make_type_proto(list(arr.shape), init.data_type))
             # Keep integer values for shape-tensor resolution
@@ -2866,7 +3111,9 @@ class OtslNumericalShapeInferenceEngine:
                 TensorProto.INT16,
                 TensorProto.INT8,
             ):
-                initializer_values[init.name] = arr.flatten().astype(int).tolist()
+                initializer_values[init.name] = self._values(
+                    arr.flatten().astype(int).tolist()
+                )
             # Also extract float values for operators that need them
             # (e.g. Resize/Upsample scales, Range start/limit/delta).
             elif init.data_type in (
@@ -2880,18 +3127,39 @@ class OtslNumericalShapeInferenceEngine:
                     continue
                 # Store integer-valued floats as int for compatibility
                 initializer_values[init.name] = [
-                    int(v) if v == int(v) else v for v in flat
+                    self._float_initializer_value(v) for v in flat
                 ]
             tensor_values = _get_tensor_values(init)
             if tensor_values is not None:
-                known_tensor_values[init.name] = tensor_values
+                known_tensor_values[init.name] = self._values(tensor_values)
 
         # Forward pass: infer shapes node by node -----------------------------
         value_info_names = {vi.name for vi in graph.value_info}
 
+        def infer_subgraph(
+            body: onnx.GraphProto, input_types: list, commit: bool
+        ) -> list[TypeProto]:
+            target = body if commit else copy.deepcopy(body)
+            for vi, tp in zip(target.input, input_types):
+                if tp is not None:
+                    vi.type.CopyFrom(_merge_type_protos(vi.type, tp))
+            checkpoint = unknown_namer.checkpoint()
+            self._infer_graph(
+                target,
+                unknown_namer,
+                _GraphScope(
+                    known_shapes, known_elem_types, known_types, known_tensor_values
+                ),
+            )
+            if not commit:
+                unknown_namer.rollback(checkpoint)
+            return [copy.deepcopy(out.type) for out in target.output]
+
         for node in graph.node:
             spec_name = node.op_type.lower()
             if spec_name not in self._specs:
+                if scope is not None:
+                    continue  # a subgraph is inferred as far as possible
                 if node.domain:
                     raise NotImplementedError(
                         "No OTSL spec available for operator "
@@ -2941,7 +3209,7 @@ class OtslNumericalShapeInferenceEngine:
                         elif onnx_name in known_types:
                             shape = _get_shape_from_type(known_types[onnx_name])
                             if shape is not None:
-                                input_shapes[inp_decl.name] = shape
+                                input_shapes[inp_decl.name] = self._shape(shape)
                         if onnx_name in known_elem_types:
                             input_elem_types[inp_decl.name] = known_elem_types[onnx_name]
                         elif onnx_name in known_types:
@@ -2987,6 +3255,7 @@ class OtslNumericalShapeInferenceEngine:
                     unknown_namer=unknown_namer,
                     present_outputs=_present_spec_outputs(spec, node),
                     present_inputs=_present_spec_inputs(spec, node),
+                    infer_subgraph=infer_subgraph,
                 )
             except (
                 ConstraintViolation,
@@ -3096,7 +3365,9 @@ class OtslNumericalShapeInferenceEngine:
                             vi.type.CopyFrom(tp)
                             value_info_names.add(onnx_out)
                     if out_name in output_values:
-                        known_tensor_values[onnx_out] = list(output_values[out_name])
+                        known_tensor_values[onnx_out] = self._values(
+                            list(output_values[out_name])
+                        )
 
                     try:
                         tensor_values = _infer_tensor_value_output(
@@ -3109,7 +3380,7 @@ class OtslNumericalShapeInferenceEngine:
                     except (TypeError, ValueError, IndexError, ZeroDivisionError):
                         tensor_values = None
                     if tensor_values is not None:
-                        known_tensor_values[onnx_out] = tensor_values
+                        known_tensor_values[onnx_out] = self._values(tensor_values)
 
         # Patch graph outputs with inferred shapes ----------------------------
         for out in graph.output:
@@ -3120,8 +3391,6 @@ class OtslNumericalShapeInferenceEngine:
                 inferred = known_shapes[out.name]
                 et = known_elem_types.get(out.name, _get_elem_type(out.type))
                 out.type.CopyFrom(_merge_type_protos(out.type, _make_type_proto(inferred, et)))
-
-        return model
 
     # -----------------------------------------------------------------------
     # Special-case helpers
