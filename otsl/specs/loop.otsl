@@ -1,6 +1,16 @@
 rules {
-  inputs;
+  inputs M, cond;
   outputs output;
 
-  result output.onnx_type = loop_output_types();
+  # Scan outputs stack one slice per iteration. The iteration count is known
+  # when the loop cannot start (M <= 0 or a false initial cond) and for a plain
+  # for loop (M known, no cond input: the body condition is then ignored).
+  let m = tensor_value(M);
+  let c = tensor_value(cond);
+  let no_trip = if value_known(M) then m[0] <= 0 else 0;
+  let stops_at_once = if value_known(cond) then c[0] == 0 else 0;
+  let for_loop = if value_known(M) then input_present(cond) == 0 else 0;
+  let iterations = if no_trip or stops_at_once then 0 else if for_loop then m[0] else ?;
+
+  result output.onnx_type = loop_output_types(iterations);
 }
