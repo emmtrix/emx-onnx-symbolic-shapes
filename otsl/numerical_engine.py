@@ -1727,6 +1727,114 @@ def _eval_loop_output_types_func(call: FuncCall, env: _EvalEnv) -> list[TypeProt
     return result
 
 
+def _eval_scan_output_types_func(call: FuncCall, env: _EvalEnv) -> list[TypeProto]:
+    """``scan_output_types()`` - Scan output types.
+
+    The node inputs are the initial state values followed by the
+    ``num_scan_inputs`` scan inputs; Scan-8 has an extra leading
+    ``sequence_lens`` input and a leading batch axis on every input and
+    output. The layout is recognized from the input count: one input more than
+    the body has inputs means Scan-8.
+
+    State outputs take the body output type merged with the initial state
+    type. Scan outputs insert the sequence length at ``scan_output_axes[k]``
+    (default 0) of the body output shape; the sequence length is the dimension
+    ``scan_input_axes[j]`` (default 0) of the scan inputs, a known integer
+    from any of them winning; different known lengths are an error. Scan-8 uses axis 1 and prepends the batch
+    dimension. A body output without a known rank stays unshaped.
+    """
+    body_attr = env.attribute_protos.get("body")
+    if body_attr is None:
+        return []
+    body = body_attr.g
+    num_scan_inputs = env.attributes.get("num_scan_inputs")
+    if not _is_known_int(num_scan_inputs):
+        raise ValueError("Scan requires the num_scan_inputs attribute")
+    input_types = list(env.node_input_types)
+    batched = len(input_types) == len(body.input) + 1
+    if batched:
+        input_types = input_types[1:]
+    if len(input_types) != len(body.input) or not 0 <= num_scan_inputs <= len(
+        input_types
+    ):
+        raise ValueError("Scan inputs do not match the body inputs")
+    state_count = len(input_types) - num_scan_inputs
+    if len(body.output) < state_count:
+        raise ValueError("Scan body has fewer outputs than state variables")
+
+    def shape_of(tp: TypeProto | None) -> list[DimValue] | None:
+        return None if tp is None else _get_shape_from_type(tp)
+
+    def pick(current: DimValue, candidate: DimValue) -> DimValue:
+        # The first known dimension wins; a known integer beats a name.
+        # Two different known integers make the Scan invalid.
+        if _is_known_int(current) and _is_known_int(candidate) and current != candidate:
+            raise ValueError(f"Scan dimension mismatch: {current} vs {candidate}")
+        if current is None or (
+            not _is_known_int(current) and _is_known_int(candidate)
+        ):
+            return candidate
+        return current
+
+    input_axes = list(env.attributes.get("scan_input_axes") or [])
+    sequence_length: DimValue = None
+    batch: DimValue = None
+    for j, tp in enumerate(input_types):
+        shape = shape_of(tp)
+        if shape is None:
+            continue
+        if batched and shape:
+            batch = pick(batch, shape[0])
+        if j < state_count:
+            continue
+        if batched:
+            axis = 1
+        else:
+            axis = input_axes[j - state_count] if j - state_count < len(input_axes) else 0
+            if axis < 0:
+                axis += len(shape)
+        if not 0 <= axis < len(shape):
+            raise ValueError(f"scan axis {axis} out of range for rank {len(shape)}")
+        sequence_length = pick(sequence_length, shape[axis])
+
+    output_axes = list(env.attributes.get("scan_output_axes") or [])
+    result: list[TypeProto] = []
+    for index, body_out in enumerate(body.output):
+        output_tp = copy.deepcopy(body_out.type)
+        if index < state_count:
+            state_tp = input_types[index]
+            if batched:
+                _insert_dim(output_tp, 0, batch)
+            if state_tp is not None:
+                output_tp = _merge_type_protos(output_tp, state_tp)
+        else:
+            k = index - state_count
+            if batched:
+                _insert_dim(output_tp, 0, sequence_length)
+                _insert_dim(output_tp, 0, batch)
+            else:
+                axis = output_axes[k] if k < len(output_axes) else 0
+                _insert_dim(output_tp, axis, sequence_length)
+        result.append(output_tp)
+    return result
+
+
+def _insert_dim(tp: TypeProto, axis: int, value: DimValue) -> None:
+    """Insert dimension *value* at *axis* (negative: counted from the end of
+    the result rank) into a tensor type with a known rank; other types stay."""
+    if not (tp.HasField("tensor_type") and tp.tensor_type.HasField("shape")):
+        return
+    dims = list(tp.tensor_type.shape.dim)
+    if axis < 0:
+        axis += len(dims) + 1
+    if not 0 <= axis <= len(dims):
+        raise ValueError(f"scan output axis {axis} out of range")
+    new_dim = onnx.TensorShapeProto.Dimension()
+    _set_dim_proto(new_dim, int(value) if _is_known_int(value) else value, 0)
+    tp.tensor_type.shape.ClearField("dim")
+    tp.tensor_type.shape.dim.extend(dims[:axis] + [new_dim] + dims[axis:])
+
+
 def _prepend_scan_dim(
     tp: TypeProto, iterations: DimValue | Callable[[], DimValue]
 ) -> None:
@@ -1971,6 +2079,7 @@ _SPECIAL_FUNC_DISPATCH: dict[str, Any] = {
     "unwrap_optional_type": _eval_unwrap_optional_type_func,
     "if_output_types": lambda call, env: _eval_if_output_types_func(env),
     "loop_output_types": _eval_loop_output_types_func,
+    "scan_output_types": _eval_scan_output_types_func,
     "output_count": lambda call, env: _eval_output_count_func(env),
     "attribute": _eval_attribute_func,
     "input_present": _eval_input_present_func,
