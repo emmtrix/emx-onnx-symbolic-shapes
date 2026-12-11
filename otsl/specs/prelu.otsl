@@ -2,6 +2,8 @@ rules {
   inputs A, B;
   outputs C;
 
-  result C.shape = broadcast(shape(A), shape(B));
+  # The slope broadcasts to the input (unidirectionally since opset 7,
+  # per channel before), so the output has the shape of the input.
+  result C.shape = shape(A);
   result C.type = type(A);
 }

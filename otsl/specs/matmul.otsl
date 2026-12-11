@@ -2,10 +2,17 @@ rules {
   inputs A, B;
   outputs Y;
 
-  require dim(A,-1) == dim(B,-2);
+  # Like numpy.matmul: a 1-D A gets a leading 1 and a 1-D B a trailing 1,
+  # which are removed from the result again.
+  let a = if rank(A) == 1 then concat([1], shape(A)) else shape(A);
+  let b = if rank(B) == 1 then concat(shape(B), [1]) else shape(B);
 
-  let batch = broadcast(prefix(A,-2), prefix(B,-2));
+  require dim(a,-1) == dim(b,-2);
 
-  result Y.shape = concat(batch, [dim(A,-2), dim(B,-1)]);
+  let batch = broadcast(prefix(a,-2), prefix(b,-2));
+  let rows = if rank(A) == 1 then [] else [dim(a,-2)];
+  let cols = if rank(B) == 1 then [] else [dim(b,-1)];
+
+  result Y.shape = concat(batch, concat(rows, cols));
   result Y.type = type(A);
 }

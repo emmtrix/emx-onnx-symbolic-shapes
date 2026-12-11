@@ -1,7 +1,18 @@
 rules {
-  inputs X;
-  outputs Y;
+  inputs X, scale, B, input_mean, input_var;
+  outputs Y, running_mean, running_var, saved_mean, saved_var;
 
   result Y.shape = shape(X);
   result Y.type = type(X);
+
+  # Training outputs (running_mean/running_var; mean/var/saved_mean/
+  # saved_var before opset 14) have the shape of the input statistics.
+  result running_mean.shape = shape(input_mean);
+  result running_mean.type = type(input_mean);
+  result running_var.shape = shape(input_var);
+  result running_var.type = type(input_var);
+  result saved_mean.shape = shape(input_mean);
+  result saved_mean.type = type(input_mean);
+  result saved_var.shape = shape(input_var);
+  result saved_var.type = type(input_var);
 }

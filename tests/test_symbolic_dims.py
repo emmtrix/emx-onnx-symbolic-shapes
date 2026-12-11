@@ -1534,3 +1534,247 @@ def test_names_written_into_a_body_stay_reserved(infer_shapes: Callable) -> None
         if d.dim_param.startswith("unk__")
     }
     assert body_names and later_names and not body_names & later_names
+
+
+# ---------------------------------------------------------------------------
+# Secondary outputs of multi-output operators
+# ---------------------------------------------------------------------------
+
+
+def _output_elem_types(model: ModelProto) -> dict[str, int]:
+    return {out.name: out.type.tensor_type.elem_type for out in model.graph.output}
+
+
+@ENGINES
+def test_attention_cache_and_scores_with_past(infer_shapes: Callable) -> None:
+    # 4D inputs: the cache appends the new keys/values to the past ones.
+    node = helper.make_node(
+        "Attention",
+        ["q", "k", "v", "", "past_k", "past_v"],
+        ["y", "present_k", "present_v", "qk"],
+        qk_matmul_output_mode=0,
+    )
+    model = _model(
+        [node],
+        [
+            ("q", F, ["B", 3, "S", 8]),
+            ("k", F, ["B", 3, 6, 8]),
+            ("v", F, ["B", 3, 6, 10]),
+            ("past_k", F, ["B", 3, 12, 8]),
+            ("past_v", F, ["B", 3, 12, 10]),
+        ],
+        [("y", F), ("present_k", F), ("present_v", F), ("qk", F)],
+        opset=23,
+    )
+    assert _output_shapes(infer_shapes(model)) == {
+        "y": ["B", 3, "S", 10],
+        "present_k": ["B", 3, 18, 8],
+        "present_v": ["B", 3, 18, 10],
+        "qk": ["B", 3, "S", 18],
+    }
+
+
+@ENGINES
+def test_attention_cache_of_packed_inputs(infer_shapes: Callable) -> None:
+    # 3D inputs carry the heads in the last dimension; a symbolic sequence
+    # length plus the past length is unknown.
+    node = helper.make_node(
+        "Attention",
+        ["q", "k", "v", "", "past_k", "past_v"],
+        ["y", "present_k", "present_v", "qk"],
+        q_num_heads=9,
+        kv_num_heads=3,
+    )
+    model = _model(
+        [node],
+        [
+            ("q", F, ["B", 4, 72]),
+            ("k", F, ["B", "S", 24]),
+            ("v", F, ["B", "S", 30]),
+            ("past_k", F, ["B", 3, 12, 8]),
+            ("past_v", F, ["B", 3, 12, 10]),
+        ],
+        [("y", F), ("present_k", F), ("present_v", F), ("qk", F)],
+        opset=23,
+    )
+    assert _output_shapes(infer_shapes(model)) == {
+        "y": ["B", 4, 90],
+        "present_k": ["B", 3, "?", 8],
+        "present_v": ["B", 3, "?", 10],
+        "qk": ["B", 9, 4, "?"],
+    }
+
+
+@ENGINES
+def test_attention_output_does_not_need_the_key_shape(infer_shapes: Callable) -> None:
+    node = helper.make_node("Attention", ["q", "k", "v"], ["y"])
+    model = _model(
+        [node],
+        [("q", F, ["B", 3, 4, 8]), ("k", F, None), ("v", F, ["B", 3, 6, 10])],
+        [("y", F)],
+        opset=23,
+    )
+    assert _output_shapes(infer_shapes(model)) == {"y": ["B", 3, 4, 10]}
+
+
+@ENGINES
+def test_attention_missing_head_count_is_unknown(infer_shapes: Callable) -> None:
+    # Packed inputs without q_num_heads: the score heads are unknown, not 0.
+    node = helper.make_node(
+        "Attention", ["q", "k", "v"], ["y", "present_k", "present_v", "qk"],
+        kv_num_heads=3,
+    )
+    model = _model(
+        [node],
+        [("q", F, ["B", 4, 24]), ("k", F, ["B", 6, 24]), ("v", F, ["B", 6, 24])],
+        [("y", F), ("present_k", F), ("present_v", F), ("qk", F)],
+        opset=23,
+    )
+    shapes = _output_shapes(infer_shapes(model))
+    assert shapes["present_k"] == ["B", 3, 6, 8]
+    assert shapes["qk"] == ["B", "?", 4, 6]
+
+
+@ENGINES
+def test_layer_normalization_statistics(infer_shapes: Callable) -> None:
+    node = helper.make_node(
+        "LayerNormalization", ["x", "scale"], ["y", "mean", "inv_std"], axis=1
+    )
+    model = _model(
+        [node],
+        [("x", TensorProto.FLOAT16, ["N", "T", 8]), ("scale", TensorProto.FLOAT16, ["T", 8])],
+        [("y", TensorProto.FLOAT16), ("mean", F), ("inv_std", F)],
+        opset=17,
+    )
+    inferred = infer_shapes(model)
+    assert _output_shapes(inferred) == {
+        "y": ["N", "T", 8],
+        "mean": ["N", 1, 1],
+        "inv_std": ["N", 1, 1],
+    }
+    # The statistics use stash_type (default float), not the input type.
+    assert _output_elem_types(inferred)["mean"] == TensorProto.FLOAT
+
+
+@ENGINES
+@pytest.mark.parametrize(
+    ("op_type", "gates", "outputs"),
+    [("RNN", 1, ["y", "y_h"]), ("GRU", 3, ["y", "y_h"]), ("LSTM", 4, ["y", "y_h", "y_c"])],
+)
+@pytest.mark.parametrize(
+    ("layout", "x_shape", "expected_y", "expected_state"),
+    [
+        (0, ["T", "B", 2], ["T", 2, "B", 5], [2, "B", 5]),
+        (1, ["B", "T", 2], ["B", "T", 2, 5], ["B", 2, 5]),
+    ],
+)
+def test_recurrent_outputs_follow_the_layout(
+    infer_shapes: Callable,
+    op_type: str,
+    gates: int,
+    outputs: list[str],
+    layout: int,
+    x_shape: list,
+    expected_y: list,
+    expected_state: list,
+) -> None:
+    node = helper.make_node(
+        op_type, ["x", "w", "r"], outputs, hidden_size=5, layout=layout,
+        direction="bidirectional",
+    )
+    model = _model(
+        [node],
+        [("x", F, x_shape), ("w", F, [2, gates * 5, 2]), ("r", F, [2, gates * 5, 5])],
+        [(name, F) for name in outputs],
+    )
+    shapes = _output_shapes(infer_shapes(model))
+    assert shapes == {
+        name: (expected_y if name == "y" else expected_state) for name in outputs
+    }
+
+
+@ENGINES
+def test_batch_normalization_training_outputs(infer_shapes: Callable) -> None:
+    node = helper.make_node(
+        "BatchNormalization",
+        ["x", "scale", "b", "mean", "var"],
+        ["y", "running_mean", "running_var"],
+        training_mode=1,
+    )
+    model = _model(
+        [node],
+        [("x", F, ["N", "C", 4]), ("scale", F, ["C"]), ("b", F, ["C"]),
+         ("mean", F, ["C"]), ("var", F, ["C"])],
+        [("y", F), ("running_mean", F), ("running_var", F)],
+    )
+    assert _output_shapes(infer_shapes(model)) == {
+        "y": ["N", "C", 4],
+        "running_mean": ["C"],
+        "running_var": ["C"],
+    }
+
+
+# ---------------------------------------------------------------------------
+# MatMul with 1-D operands, Flatten with axis == rank, PRelu, windows
+# ---------------------------------------------------------------------------
+
+
+@ENGINES
+@pytest.mark.parametrize(
+    ("a_shape", "b_shape", "expected"),
+    [
+        ([4], [4], []),
+        ([4], ["N", 4, 5], ["N", 5]),
+        (["N", 3, 4], [4], ["N", 3]),
+        (["N", 3, 4], [4, 5], ["N", 3, 5]),
+    ],
+)
+def test_matmul_with_vector_operands(
+    infer_shapes: Callable, a_shape: list, b_shape: list, expected: list
+) -> None:
+    model = _model(
+        [helper.make_node("MatMul", ["a", "b"], ["y"])],
+        [("a", F, a_shape), ("b", F, b_shape)],
+        [("y", F)],
+    )
+    assert _output_shapes(infer_shapes(model)) == {"y": expected}
+
+
+@ENGINES
+def test_flatten_axis_equal_to_rank(infer_shapes: Callable) -> None:
+    model = _model(
+        [helper.make_node("Flatten", ["x"], ["y"], axis=1)],
+        [("x", F, ["N"])],
+        [("y", F)],
+    )
+    assert _output_shapes(infer_shapes(model)) == {"y": ["N", 1]}
+
+
+@ENGINES
+def test_prelu_output_has_the_input_shape(infer_shapes: Callable) -> None:
+    # Before opset 7 the slope applies per channel and does not broadcast
+    # numpy-style.
+    model = _model(
+        [helper.make_node("PRelu", ["x", "slope"], ["y"])],
+        [("x", F, ["N", 3, 4]), ("slope", F, [3])],
+        [("y", F)],
+        opset=6,
+    )
+    assert _output_shapes(infer_shapes(model)) == {"y": ["N", 3, 4]}
+
+
+@ENGINES
+@pytest.mark.parametrize("op_type", ["BlackmanWindow", "HammingWindow", "HannWindow"])
+def test_window_without_output_datatype_is_float(
+    infer_shapes: Callable, op_type: str
+) -> None:
+    model = _model(
+        [helper.make_node(op_type, ["size"], ["y"])],
+        [("size", TensorProto.INT64, [])],
+        [("y", F)],
+        opset=17,
+        initializers={"size": [10]},
+    )
+    inferred = infer_shapes(model)
+    assert _output_shapes(inferred) == {"y": [10]}
+    assert _output_elem_types(inferred) == {"y": TensorProto.FLOAT}

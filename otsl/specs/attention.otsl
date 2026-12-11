@@ -1,8 +1,11 @@
 rules {
-  inputs Q, K, V;
-  outputs Y, present_key, present_value;
+  inputs Q, K, V, attn_mask, past_key, past_value;
+  outputs Y, present_key, present_value, qk_matmul_output;
   attributes q_num_heads, kv_num_heads;
 
+  # Q, K and V are either 4D [batch, heads, sequence, head_size] or packed
+  # 3D [batch, sequence, heads * head_size], with the head counts given by
+  # q_num_heads and kv_num_heads.
   let q_heads = attribute("q_num_heads", 0);
   let kv_heads = attribute("kv_num_heads", 0);
 
@@ -13,4 +16,37 @@ rules {
 
   result Y.shape = concat(prefix(shape(Q), rank(Q) - 1), [y_last]);
   result Y.type = type(Q);
+
+  # The other outputs read K and past_key only in their own results, so
+  # Y does not depend on them. A missing head count is unknown.
+  let packed_q_heads = if q_heads > 0 then q_heads else unknown_nonnegative();
+  let packed_kv_heads = if kv_heads > 0 then kv_heads else unknown_nonnegative();
+
+  # The cache holds the past keys/values followed by the new ones.
+  result present_key.shape = [
+    dim(K, 0),
+    if rank(K) == 3 then packed_kv_heads else dim(K, 1),
+    (if input_present(past_key) then dim(past_key, 2) else 0)
+      + (if rank(K) == 3 then dim(K, 1) else dim(K, 2)),
+    if rank(K) == 3 then floordiv(dim(K, -1), packed_kv_heads) else dim(K, 3)
+  ];
+  result present_key.type = type(K);
+  result present_value.shape = [
+    dim(V, 0),
+    if rank(V) == 3 then packed_kv_heads else dim(V, 1),
+    (if input_present(past_value) then dim(past_value, 2) else 0)
+      + (if rank(V) == 3 then dim(V, 1) else dim(V, 2)),
+    if rank(V) == 3 then floordiv(dim(V, -1), packed_kv_heads) else dim(V, 3)
+  ];
+  result present_value.type = type(V);
+
+  # Attention scores: [batch, q_heads, q_sequence, total_sequence].
+  result qk_matmul_output.shape = [
+    dim(Q, 0),
+    if rank(Q) == 3 then packed_q_heads else dim(Q, 1),
+    if rank(Q) == 3 then dim(Q, 1) else dim(Q, 2),
+    (if input_present(past_key) then dim(past_key, 2) else 0)
+      + (if rank(K) == 3 then dim(K, 1) else dim(K, 2))
+  ];
+  result qk_matmul_output.type = type(Q);
 }

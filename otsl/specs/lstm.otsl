@@ -1,10 +1,20 @@
 rules {
   inputs X, W;
-  outputs Y;
+  outputs Y, Y_h, Y_c;
+  attributes layout;
 
+  # layout 0: X is [seq_length, batch_size, input_size];
+  # layout 1: X is [batch_size, seq_length, input_size].
+  let batch_major = attribute("layout", 0) == 1;
+  let seq = if batch_major then dim(X, 1) else dim(X, 0);
+  let batch = if batch_major then dim(X, 0) else dim(X, 1);
   let hs = floordiv(dim(W, 1), 4);
   let nd = dim(W, 0);
 
-  result Y.shape = rnn_shape(shape(X), hs, nd);
+  result Y.shape = if batch_major then [batch, seq, nd, hs] else [seq, nd, batch, hs];
   result Y.type = type(X);
+  result Y_h.shape = if batch_major then [batch, nd, hs] else [nd, batch, hs];
+  result Y_h.type = type(X);
+  result Y_c.shape = if batch_major then [batch, nd, hs] else [nd, batch, hs];
+  result Y_c.type = type(X);
 }

@@ -24,8 +24,8 @@ Every named tensor compared against `tests/reference` (see `tests/reference/READ
 
 | Engine | Cases OK | missing | extra | type | dtype | rank | conflict | less_precise | more_precise | naming | error |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| numerical | 1906 / 2033 | 211 | 0 | 0 | 0 | 0 | 0 | 7 | 0 | 14 | 0 |
-| numpy | 1906 / 2033 | 211 | 0 | 0 | 0 | 0 | 0 | 7 | 0 | 14 | 0 |
+| numerical | 1987 / 2033 | 76 | 0 | 0 | 0 | 0 | 0 | 7 | 0 | 14 | 0 |
+| numpy | 1987 / 2033 | 76 | 0 | 0 | 0 | 0 | 0 | 7 | 0 | 14 | 0 |
 
 ### Reference Mismatches
 
@@ -46,94 +46,17 @@ Every named tensor compared against `tests/reference` (see `tests/reference/READ
 | node::test_ai_onnx_ml_label_encoder_tensor_value_only_mapping | missing 1 | missing 1 |
 | node::test_ai_onnx_ml_tree_ensemble_set_membership | missing 1 | missing 1 |
 | node::test_ai_onnx_ml_tree_ensemble_single_tree | missing 1 | missing 1 |
-| node::test_attention_23_fullymasked_qk_matmul_output_mode3_zero | missing 1 | missing 1 |
-| node::test_attention_24_fullymasked_qk_matmul_output_mode3_zero | missing 1 | missing 1 |
-| node::test_attention_24_qk_matmul_output_mode3_softmax_precision | missing 1 | missing 1 |
-| node::test_attention_3d_diff_heads_with_past_and_present | missing 2 | missing 2 |
-| node::test_attention_3d_gqa_with_past_and_present | missing 2 | missing 2 |
-| node::test_attention_3d_with_past_and_present | missing 2 | missing 2 |
-| node::test_attention_3d_with_past_and_present_qk_matmul | missing 3 | missing 3 |
-| node::test_attention_3d_with_past_and_present_qk_matmul_bias | missing 3 | missing 3 |
-| node::test_attention_3d_with_past_and_present_qk_matmul_softcap | missing 3 | missing 3 |
-| node::test_attention_3d_with_past_and_present_qk_matmul_softmax | missing 3 | missing 3 |
-| node::test_attention_4d_causal_with_past_and_present | missing 2 | missing 2 |
-| node::test_attention_4d_diff_heads_with_past_and_present | missing 2 | missing 2 |
-| node::test_attention_4d_diff_heads_with_past_and_present_mask3d | missing 2 | missing 2 |
-| node::test_attention_4d_diff_heads_with_past_and_present_mask4d | missing 2 | missing 2 |
-| node::test_attention_4d_gqa_with_past_and_present | missing 2 | missing 2 |
-| node::test_attention_4d_gqa_with_past_and_present_fp16 | missing 2 | missing 2 |
-| node::test_attention_4d_with_past_and_present | missing 2 | missing 2 |
-| node::test_attention_4d_with_past_and_present_qk_matmul | missing 3 | missing 3 |
-| node::test_attention_4d_with_past_and_present_qk_matmul_bias | missing 3 | missing 3 |
-| node::test_attention_4d_with_past_and_present_qk_matmul_bias_3d_mask | missing 3 | missing 3 |
-| node::test_attention_4d_with_past_and_present_qk_matmul_bias_3d_mask_causal | missing 3 | missing 3 |
-| node::test_attention_4d_with_past_and_present_qk_matmul_bias_4d_mask | missing 3 | missing 3 |
-| node::test_attention_4d_with_past_and_present_qk_matmul_bias_4d_mask_causal | missing 3 | missing 3 |
-| node::test_attention_4d_with_qk_matmul | missing 1 | missing 1 |
-| node::test_attention_4d_with_qk_matmul_bias | missing 1 | missing 1 |
-| node::test_attention_4d_with_qk_matmul_softcap | missing 1 | missing 1 |
-| node::test_attention_4d_with_qk_matmul_softmax | missing 1 | missing 1 |
-| node::test_attention_local_window_gqa_rank4_mask | missing 1 | missing 1 |
-| node::test_attention_local_window_with_past | missing 2 | missing 2 |
-| node::test_batchnorm_epsilon_training_mode | missing 2 | missing 2 |
-| node::test_batchnorm_example_training_mode | missing 2 | missing 2 |
-| node::test_blackmanwindow | missing 1 | missing 1 |
-| node::test_blackmanwindow_symmetric | missing 1 | missing 1 |
 | node::test_center_crop_pad_crop | missing 1 | missing 1 |
 | node::test_center_crop_pad_crop_and_pad | missing 1 | missing 1 |
 | node::test_center_crop_pad_crop_axes_chw | missing 1 | missing 1 |
 | node::test_center_crop_pad_crop_axes_hwc | missing 1 | missing 1 |
 | node::test_center_crop_pad_crop_negative_axes_hwc | missing 1 | missing 1 |
 | node::test_center_crop_pad_pad | missing 1 | missing 1 |
-| node::test_gru_batchwise | missing 1 | missing 1 |
-| node::test_gru_bidirectional | missing 1 | missing 1 |
-| node::test_gru_defaults | missing 1 | missing 1 |
-| node::test_gru_reverse | missing 1 | missing 1 |
-| node::test_gru_seq_length | missing 1 | missing 1 |
-| node::test_gru_with_initial_bias | missing 1 | missing 1 |
-| node::test_hammingwindow | missing 1 | missing 1 |
-| node::test_hammingwindow_symmetric | missing 1 | missing 1 |
-| node::test_hannwindow | missing 1 | missing 1 |
-| node::test_hannwindow_symmetric | missing 1 | missing 1 |
 | node::test_identity_opt | missing 1 | missing 1 |
-| node::test_layer_normalization_2d_axis0 | missing 2 | missing 2 |
-| node::test_layer_normalization_2d_axis1 | missing 2 | missing 2 |
-| node::test_layer_normalization_2d_axis_negative_1 | missing 2 | missing 2 |
-| node::test_layer_normalization_2d_axis_negative_2 | missing 2 | missing 2 |
-| node::test_layer_normalization_3d_axis0_epsilon | missing 2 | missing 2 |
-| node::test_layer_normalization_3d_axis1_epsilon | missing 2 | missing 2 |
-| node::test_layer_normalization_3d_axis2_epsilon | missing 2 | missing 2 |
-| node::test_layer_normalization_3d_axis_negative_1_epsilon | missing 2 | missing 2 |
-| node::test_layer_normalization_3d_axis_negative_2_epsilon | missing 2 | missing 2 |
-| node::test_layer_normalization_3d_axis_negative_3_epsilon | missing 2 | missing 2 |
-| node::test_layer_normalization_4d_axis0 | missing 2 | missing 2 |
-| node::test_layer_normalization_4d_axis1 | missing 2 | missing 2 |
-| node::test_layer_normalization_4d_axis2 | missing 2 | missing 2 |
-| node::test_layer_normalization_4d_axis3 | missing 2 | missing 2 |
-| node::test_layer_normalization_4d_axis_negative_1 | missing 2 | missing 2 |
-| node::test_layer_normalization_4d_axis_negative_2 | missing 2 | missing 2 |
-| node::test_layer_normalization_4d_axis_negative_3 | missing 2 | missing 2 |
-| node::test_layer_normalization_4d_axis_negative_4 | missing 2 | missing 2 |
-| node::test_layer_normalization_default_axis | missing 2 | missing 2 |
-| node::test_lstm_batchwise | missing 1 | missing 1 |
-| node::test_lstm_bidirectional | missing 2 | missing 2 |
-| node::test_lstm_defaults | missing 1 | missing 1 |
-| node::test_lstm_reverse | missing 2 | missing 2 |
-| node::test_lstm_with_initial_bias | missing 1 | missing 1 |
-| node::test_lstm_with_peepholes | missing 1 | missing 1 |
-| node::test_matmul_1d_1d | missing 1 | missing 1 |
-| node::test_matmul_1d_3d | missing 1 | missing 1 |
-| node::test_matmul_4d_1d | missing 1 | missing 1 |
 | node::test_melweightmatrix | missing 1 | missing 1 |
 | node::test_momentum | missing 2 | missing 2 |
 | node::test_momentum_multiple | missing 4 | missing 4 |
 | node::test_nesterov_momentum | missing 2 | missing 2 |
-| node::test_rnn_seq_length | missing 1 | missing 1 |
-| node::test_simple_rnn_batchwise | missing 1 | missing 1 |
-| node::test_simple_rnn_bidirectional | missing 1 | missing 1 |
-| node::test_simple_rnn_defaults | missing 1 | missing 1 |
-| node::test_simple_rnn_reverse | missing 1 | missing 1 |
-| node::test_simple_rnn_with_initial_bias | missing 1 | missing 1 |
 | node::test_tfidfvectorizer_tf_batch_onlybigrams_skip0 | missing 1 | missing 1 |
 | node::test_tfidfvectorizer_tf_batch_onlybigrams_skip5 | missing 1 | missing 1 |
 | node::test_tfidfvectorizer_tf_batch_uniandbigrams_skip5 | missing 1 | missing 1 |
@@ -148,10 +71,6 @@ Every named tensor compared against `tests/reference` (see `tests/reference/READ
 | node::test_unique_sorted_with_axis_3d | less_precise 1, naming 2 | less_precise 1, naming 2 |
 | node::test_unique_sorted_with_negative_axis | less_precise 1, naming 2 | less_precise 1, naming 2 |
 | node::test_unique_sorted_without_axis | less_precise 1, naming 2 | less_precise 1, naming 2 |
-| pytorch-converted::test_PReLU_1d_multiparam | missing 1 | missing 1 |
-| pytorch-converted::test_PReLU_2d_multiparam | missing 1 | missing 1 |
-| pytorch-converted::test_PReLU_3d_multiparam | missing 1 | missing 1 |
-| pytorch-operator::test_operator_view | missing 1 | missing 1 |
 | simple::test_gradient_of_add | missing 2 | missing 2 |
 | simple::test_gradient_of_add_and_mul | missing 2 | missing 2 |
 | simple::test_sequence_model1 | missing 5 | missing 5 |
