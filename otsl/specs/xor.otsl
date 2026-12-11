@@ -4,4 +4,5 @@ rules {
 
   result C.shape = broadcast(shape(A), shape(B));
   result C.type = bool;
+  result C.value = elementwise_values("xor", [tensor_value(A), tensor_value(B)], [shape(A), shape(B)]);
 }

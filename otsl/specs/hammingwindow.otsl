@@ -3,8 +3,8 @@ rules {
   outputs y;
   attributes output_datatype;
 
-  let n = shape_value(x);
+  let n = tensor_value(x);
 
-  result y.shape = [n[0]];
+  result y.shape = if value_known(x) then [n[0]] else [unknown_nonnegative()];
   result y.type = if output_datatype != 0 then output_datatype else float;
 }

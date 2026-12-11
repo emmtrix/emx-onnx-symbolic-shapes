@@ -4,4 +4,9 @@ rules {
 
   result output.shape = broadcast(broadcast(shape(condition), shape(X)), shape(Y));
   result output.type = type(X);
+  result output.value = elementwise_values(
+    "where",
+    [tensor_value(condition), tensor_value(X), tensor_value(Y)],
+    [shape(condition), shape(X), shape(Y)]
+  );
 }

@@ -12,8 +12,8 @@
     "LayerNormalization_test_layer_normalization_3d_axis_negative_2_epsilon_expanded_function_Axis1D": {"kind": "internal", "dtype": "int64", "dims": [1]},
     "LayerNormalization_test_layer_normalization_3d_axis_negative_2_epsilon_expanded_function_PrefixShape": {"kind": "internal", "dtype": "int64", "dims": [1]},
     "LayerNormalization_test_layer_normalization_3d_axis_negative_2_epsilon_expanded_function_NumReducedAxes": {"kind": "internal", "dtype": "int64", "dims": [1]},
-    "LayerNormalization_test_layer_normalization_3d_axis_negative_2_epsilon_expanded_function_SuffixShape": {"kind": "internal", "dtype": "int64", "dims": []},
-    "LayerNormalization_test_layer_normalization_3d_axis_negative_2_epsilon_expanded_function_ReducedShape": {"kind": "internal"},
+    "LayerNormalization_test_layer_normalization_3d_axis_negative_2_epsilon_expanded_function_SuffixShape": {"kind": "internal", "dtype": "int64", "dims": [2]},
+    "LayerNormalization_test_layer_normalization_3d_axis_negative_2_epsilon_expanded_function_ReducedShape": {"kind": "internal", "dtype": "int64", "dims": [3]},
     "LayerNormalization_test_layer_normalization_3d_axis_negative_2_epsilon_expanded_function_X2D": {"kind": "internal", "dtype": "float", "dims": [2, 15]},
     "LayerNormalization_test_layer_normalization_3d_axis_negative_2_epsilon_expanded_function_XU": {"kind": "internal", "dtype": "float", "dims": [2, 15]},
     "LayerNormalization_test_layer_normalization_3d_axis_negative_2_epsilon_expanded_function_Axes_1": {"kind": "internal", "dtype": "int64", "dims": [1]},
@@ -33,7 +33,7 @@
     "LayerNormalization_test_layer_normalization_3d_axis_negative_2_epsilon_expanded_function_Biased": {"kind": "internal", "dtype": "float", "dims": [2, 15]},
     "Y": {"kind": "output", "dtype": "float", "dims": [2, 3, 5]},
     "LayerNormalization_test_layer_normalization_3d_axis_negative_2_epsilon_expanded_function_InvStdDev2D": {"kind": "internal", "dtype": "float", "dims": [2, 1]},
-    "Mean": {"kind": "output"},
-    "InvStdDev": {"kind": "output"}
+    "Mean": {"kind": "output", "dtype": "float", "dims": [2, 1, 1]},
+    "InvStdDev": {"kind": "output", "dtype": "float", "dims": [2, 1, 1]}
   }
 }

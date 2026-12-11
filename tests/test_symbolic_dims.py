@@ -15,6 +15,8 @@ from onnx import ModelProto, TensorProto, helper, numpy_helper
 from otsl.numerical_engine import (
     OtslNumericalShapeInferenceEngine,
     UnknownDimNamer,
+    _builtin_elementwise_values,
+    _builtin_range_values,
     _collect_dim_params,
     _execute_spec,
 )
@@ -682,3 +684,221 @@ def test_resize_scales_keep_symbolic_dims_with_unit_scale(infer_shapes: Callable
         numpy_helper.from_array(np.array([1.0, 1.0, 2.0, 0.5], dtype=np.float32), name="scales")
     )
     assert _output_shapes(infer_shapes(model)) == {"y": ["N", 3, 8, 2]}
+
+
+# ---------------------------------------------------------------------------
+# Provided shape-carrying inputs with unknown contents and value propagation
+# ---------------------------------------------------------------------------
+
+
+@ENGINES
+def test_unknown_shape_input_contents_keep_their_length(infer_shapes: Callable) -> None:
+    # ``t``, ``a``, ``p``, ``k`` and ``lim`` are graph inputs: their static
+    # shapes are known, their contents are not.
+    model = _model(
+        [
+            helper.make_node("Expand", ["x", "t"], ["ex"]),
+            helper.make_node("ConstantOfShape", ["t"], ["cs"]),
+            helper.make_node("Reshape", ["y", "t"], ["rs"]),
+            helper.make_node("Tile", ["x", "t"], ["tl"]),
+            helper.make_node("Slice", ["x", "a", "a", "one"], ["sl"]),
+            helper.make_node("Slice", ["x", "a", "a"], ["sl0"]),
+            helper.make_node("ReduceSum", ["x", "a"], ["rk"], keepdims=1),
+            helper.make_node("ReduceSum", ["x", "a"], ["rd"], keepdims=0),
+            helper.make_node("Pad", ["x", "p"], ["pd"]),
+            helper.make_node("TopK", ["x", "k"], ["tv", "ti"]),
+            helper.make_node("Range", ["zero", "lim", "one_s"], ["rg"]),
+            helper.make_node("Reshape", ["y", "u"], ["ru"]),
+        ],
+        [
+            ("x", F, [2, 1, 4]),
+            ("y", F, [24]),
+            ("t", TensorProto.INT64, [3]),
+            ("a", TensorProto.INT64, [1]),
+            ("p", TensorProto.INT64, [6]),
+            ("k", TensorProto.INT64, [1]),
+            ("lim", TensorProto.INT64, []),
+            ("u", TensorProto.INT64, None),
+        ],
+        [
+            ("ex", F), ("cs", F), ("rs", F), ("tl", F), ("sl", F), ("sl0", F),
+            ("rk", F), ("rd", F), ("pd", F), ("tv", F), ("rg", TensorProto.INT64),
+            ("ru", F),
+        ],
+        initializers={"one": [1], "zero": 0, "one_s": 1},
+    )
+    assert _output_shapes(infer_shapes(model)) == {
+        # A known dimension other than 1 wins the broadcast.
+        "ex": [2, "?", 4],
+        "cs": ["?", "?", "?"],
+        "rs": ["?", "?", "?"],
+        "tl": ["?", "?", "?"],
+        "sl": [2, "?", 4],
+        # Without ``axes`` only the first ``len(starts)`` axes are sliced.
+        "sl0": ["?", 1, 4],
+        # Unknown axes: dimensions of size 1 stay 1 under keepdims ...
+        "rk": ["?", 1, "?"],
+        # ... and without keepdims the rank is unknown.
+        "rd": None,
+        "pd": ["?", "?", "?"],
+        "tv": [2, 1, "?"],
+        "rg": ["?"],
+        # Unknown static shape: not even the target rank is known.
+        "ru": None,
+    }
+
+
+@ENGINES
+def test_values_propagate_through_logic_and_comparison_ops(infer_shapes: Callable) -> None:
+    # The grouped-query attention pattern: a shape computed from Shape, Mod,
+    # Equal, Not and Where feeds Expand.
+    model = _model(
+        [
+            helper.make_node("Shape", ["x"], ["s"]),
+            helper.make_node("Mod", ["s", "four"], ["m"]),
+            helper.make_node("Equal", ["m", "two"], ["e"]),
+            helper.make_node("Not", ["e"], ["n"]),
+            helper.make_node("Where", ["n", "one", "s"], ["w"]),
+            helper.make_node("Expand", ["z", "w"], ["out"]),
+            helper.make_node("Neg", ["minus2"], ["neg"]),
+            helper.make_node("ConstantOfShape", ["neg"], ["cs"]),
+        ],
+        [("x", F, [2, 6]), ("z", F, [1])],
+        [("out", F), ("cs", F)],
+        initializers={"four": [4], "two": [2], "one": [1], "minus2": [-2]},
+    )
+    assert _output_shapes(infer_shapes(model)) == {"out": [2, 6], "cs": [2]}
+
+
+@ENGINES
+def test_range_values_drive_reduce_axes(infer_shapes: Callable) -> None:
+    # The RMSNormalization pattern: reduce over Range(axis, rank, 1).
+    model = _model(
+        [
+            helper.make_node("Shape", ["x"], ["s"]),
+            helper.make_node("Size", ["s"], ["rank"]),
+            helper.make_node("Range", ["one", "rank", "one"], ["axes"]),
+            helper.make_node("ReduceMean", ["x", "axes"], ["y"]),
+        ],
+        [("x", F, [2, 3, 4, 5])],
+        [("y", F)],
+        initializers={"one": 1},
+    )
+    assert _output_shapes(infer_shapes(model)) == {"y": [2, 1, 1, 1]}
+
+
+@ENGINES
+def test_shape_value_arithmetic_keeps_symbolic_dims_intact(infer_shapes: Callable) -> None:
+    # ``Shape(x) * 2`` must not turn the symbolic ``N`` into ``"NN"``.
+    model = _model(
+        [
+            helper.make_node("Shape", ["x"], ["s"]),
+            helper.make_node("Mul", ["s", "two"], ["m"]),
+            helper.make_node("Reshape", ["y", "m"], ["r"]),
+        ],
+        [("x", F, ["N", 3]), ("y", F, ["M"])],
+        [("r", F)],
+        initializers={"two": [2]},
+    )
+    assert _output_shapes(infer_shapes(model)) == {"r": ["?", 6]}
+
+
+@ENGINES
+def test_broadcast_known_dim_wins_against_symbolic(infer_shapes: Callable) -> None:
+    model = _model(
+        [helper.make_node("Add", ["a", "b"], ["c"])],
+        [("a", F, ["N", 3, "K"]), ("b", F, [4, 1, 1])],
+        [("c", F)],
+    )
+    assert _output_shapes(infer_shapes(model)) == {"c": [4, 3, "K"]}
+
+
+@pytest.mark.parametrize(
+    ("op", "values", "shapes", "expected"),
+    [
+        ("mod", [[-7, 7], [3]], [[2], [1]], [2, 1]),
+        ("fmod", [[-7, 7], [3]], [[2], [1]], [-1, 1]),
+        ("mod", [[-7.5], [2.0]], [[], []], [0.5]),
+        # Broadcast by shape, not by flat length: [2, 1] x [1, 2] -> [2, 2].
+        ("where", [[1, 0], [10, 20], [0]], [[2, 1], [1, 2], []], [10, 20, 0, 0]),
+        ("equal", [[np.int64(3)], [3]], [[1], [1]], [True]),
+        ("and", [[True, False], [True]], [[2], [1]], [True, False]),
+        ("neg", [[np.int64(-2)]], [[1]], [2]),
+        # Unknown cases never raise.
+        ("neg", [None], [[1]], None),
+        ("neg", [["N"]], [[1]], None),
+        ("neg", [[None]], [[1]], None),
+        ("neg", [[1]], [["N"]], None),
+        ("neg", [[1, 2]], [[3]], None),
+        ("mod", [[1], [0]], [[1], [1]], None),
+        ("mod", [[np.int64(1)], [np.int64(0)]], [[1], [1]], None),
+        ("neg", [list(range(65))], [[65]], None),
+        ("equal", [[1, 2], [1, 2, 3]], [[2], [3]], None),
+    ],
+)
+def test_elementwise_values_builtin(
+    op: str, values: list, shapes: list, expected: list | None
+) -> None:
+    assert _builtin_elementwise_values([op, values, shapes]) == expected
+
+
+@pytest.mark.parametrize(
+    ("args", "expected"),
+    [
+        ([[0], [5], [2]], [0, 2, 4]),
+        ([[np.int64(3)], [0], [-1]], [3, 2, 1]),
+        ([[0], [5], [0]], None),
+        ([None, [5], [1]], None),
+        ([[0], ["N"], [1]], None),
+        ([[0], [65], [1]], None),
+    ],
+)
+def test_range_values_builtin(args: list, expected: list | None) -> None:
+    assert _builtin_range_values(args) == expected
+
+
+@ENGINES
+@pytest.mark.parametrize(
+    ("op", "attrs", "a", "b", "expected"),
+    [
+        ("Abs", {}, [-3], None, [3]),
+        ("Or", {}, [0], [1], None),
+        ("Xor", {}, [1], [1], None),
+        ("Less", {}, [2], [3], None),
+        ("LessOrEqual", {}, [3], [3], None),
+        ("Greater", {}, [3], [2], None),
+        ("GreaterOrEqual", {}, [2], [3], None),
+        ("Mod", {}, [-7], [3], [2]),
+        ("Mod", {"fmod": 1}, [-7], [3], [1]),
+        ("Div", {}, [-7], [2], [3]),
+    ],
+)
+def test_value_rules_feed_shape_inputs(
+    infer_shapes: Callable, op: str, attrs: dict, a: list, b: list | None, expected: list | None
+) -> None:
+    # The value of ``op`` becomes the target shape of ConstantOfShape.  Logic
+    # and comparison results (booleans) select a target through Where.
+    inputs = ["a"] if b is None else ["a", "b"]
+    nodes = [helper.make_node(op, inputs, ["v"], **attrs)]
+    if expected is None:
+        nodes.append(helper.make_node("Where", ["v", "t", "f"], ["w"]))
+        target = "w"
+    else:
+        nodes.append(helper.make_node("Abs", ["v"], ["w"]))
+        target = "w"
+    nodes.append(helper.make_node("ConstantOfShape", [target], ["out"]))
+    model = _model(
+        nodes,
+        [],
+        [("out", F)],
+        initializers={"a": a, "b": b or [0], "t": [5], "f": [7]},
+    )
+    if expected is None:
+        truth = {
+            "Or": True, "Xor": False, "Less": True, "LessOrEqual": True,
+            "Greater": True, "GreaterOrEqual": False,
+        }[op]
+        expected_shape = [5] if truth else [7]
+    else:
+        expected_shape = [abs(v) for v in expected]
+    assert _output_shapes(infer_shapes(model)) == {"out": expected_shape}
