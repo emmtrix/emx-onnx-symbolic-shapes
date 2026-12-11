@@ -1,7 +1,11 @@
 rules {
   inputs A, B;
   outputs C;
+  attributes fmod;
+
+  let op = if attribute("fmod", 0) == 1 then "fmod" else "mod";
 
   result C.shape = broadcast(shape(A), shape(B));
   result C.type = type(A);
+  result C.value = elementwise_values(op, [tensor_value(A), tensor_value(B)], [shape(A), shape(B)]);
 }

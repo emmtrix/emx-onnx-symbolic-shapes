@@ -32,7 +32,7 @@
     "LayerNormalization_test_layer_normalization_3d_axis_negative_1_epsilon_expanded_function_Biased": {"kind": "internal", "dtype": "float", "dims": [6, 5]},
     "Y": {"kind": "output", "dtype": "float", "dims": [2, 3, 5]},
     "LayerNormalization_test_layer_normalization_3d_axis_negative_1_epsilon_expanded_function_InvStdDev2D": {"kind": "internal", "dtype": "float", "dims": [6, 1]},
-    "Mean": {"kind": "output", "dtype": "float", "dims": [2, 3, null]},
-    "InvStdDev": {"kind": "output", "dtype": "float", "dims": [2, 3, null]}
+    "Mean": {"kind": "output", "dtype": "float", "dims": [2, 3, 1]},
+    "InvStdDev": {"kind": "output", "dtype": "float", "dims": [2, 3, 1]}
   }
 }

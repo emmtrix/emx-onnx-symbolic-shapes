@@ -51,6 +51,16 @@ def _is_known_int(value: Any) -> bool:
     return isinstance(value, (int, np.integer)) and not isinstance(value, bool)
 
 
+def _is_known_number(value: Any) -> bool:
+    """Return ``True`` for a concrete numeric tensor element (bools included)."""
+    return isinstance(value, (int, float, np.integer, np.floating, np.bool_))
+
+
+def _python_scalar(value: Any) -> Any:
+    """Convert a numpy scalar to the equivalent plain Python scalar."""
+    return value.item() if isinstance(value, np.generic) else value
+
+
 # ---------------------------------------------------------------------------
 # Dimension arithmetic with symbolic / unknown operands
 # ---------------------------------------------------------------------------
@@ -162,17 +172,24 @@ def _builtin_suffix(args: list[Any]) -> list[DimValue]:
 
 
 def _broadcast_two(s1: list[DimValue], s2: list[DimValue]) -> list[DimValue]:
-    """NumPy-style shape broadcast."""
+    """NumPy-style shape broadcast.
+
+    A known dimension other than 1 wins against a symbolic or unknown one:
+    the latter must be 1 or equal to it, so the result is the known size
+    either way.
+    """
     result: list[DimValue] = []
     r = max(len(s1), len(s2))
     s1 = [1] * (r - len(s1)) + list(s1)
     s2 = [1] * (r - len(s2)) + list(s2)
     for a, b in zip(s1, s2):
-        if not _is_known_int(a) or not _is_known_int(b):
-            if a == b:
-                result.append(a)
-            else:
-                result.append(a if b == 1 else b if a == 1 else None)
+        a_known, b_known = _is_known_int(a), _is_known_int(b)
+        if a_known and not b_known:
+            result.append(b if a == 1 else a)
+        elif b_known and not a_known:
+            result.append(a if b == 1 else b)
+        elif not a_known:
+            result.append(a if a == b else None)
         elif a == b:
             result.append(a)
         elif a == 1:
@@ -491,6 +508,13 @@ def _builtin_reduce_shape(args: list[Any]) -> list[int | None]:
     shape, axes, keepdims = args
     shape = _to_shape(shape)
     rank = len(shape)
+    if axes and not all(_is_known_int(a) for a in axes):
+        # Which axes are reduced is unknown.  With keepdims every dimension
+        # either stays or becomes 1; without it the rank is unknown, since
+        # duplicate axes cannot be ruled out.
+        if not keepdims:
+            raise ValueError("reduce_shape needs known axes without keepdims")
+        return [1 if _is_const(d, 1) else _UNKNOWN for d in shape]
     if not axes:
         # Empty axes -> reduce all dimensions
         normalised = set(range(rank))
@@ -527,6 +551,9 @@ def _builtin_slice_shape(args: list[Any]) -> list[int | None]:
     shape = _to_shape(shape)
     rank = len(shape)
     result = list(shape)
+    if not all(_is_known_int(a) for a in axes):
+        # Any axis may be sliced: every dimension becomes unknown.
+        return [_UNKNOWN] * rank
     for i in range(len(axes)):
         ax = axes[i]
         if ax < 0:
@@ -535,8 +562,8 @@ def _builtin_slice_shape(args: list[Any]) -> list[int | None]:
         e = ends[i]
         st = steps[i] if i < len(steps) else 1
         dim_size = shape[ax]
-        if dim_size is None:
-            result[ax] = None
+        if not all(_is_known_int(v) for v in (dim_size, s, e, st)):
+            result[ax] = _UNKNOWN
             continue
         if st > 0:
             # Clamp for positive step
@@ -576,6 +603,9 @@ def _builtin_pad_shape(args: list[Any]) -> list[int | None]:
     rank = len(shape)
 
     if axes is not None:
+        if not all(_is_known_int(a) for a in axes):
+            # Any axis may be padded: every dimension becomes unknown.
+            return [_UNKNOWN] * rank
         n = len(axes)
         normalised = [(a + rank if a < 0 else a) for a in axes]
         result = list(shape)
@@ -584,19 +614,16 @@ def _builtin_pad_shape(args: list[Any]) -> list[int | None]:
                 d = shape[ax]
                 begin = pads[j] if j < len(pads) else 0
                 end = pads[j + n] if (j + n) < len(pads) else 0
-                result[ax] = (d + begin + end) if d is not None else None
+                result[ax] = _dim_add(_dim_add(d, begin), end)
         return result
 
     # pads format: [x1_begin, x2_begin, ..., xn_begin, x1_end, ..., xn_end]
     result: list[int | None] = []
     for i in range(rank):
         d = shape[i]
-        if d is None:
-            result.append(None)
-        else:
-            begin = pads[i] if i < len(pads) else 0
-            end = pads[i + rank] if (i + rank) < len(pads) else 0
-            result.append(d + begin + end)
+        begin = pads[i] if i < len(pads) else 0
+        end = pads[i + rank] if (i + rank) < len(pads) else 0
+        result.append(_dim_add(_dim_add(d, begin), end))
     return result
 
 
@@ -1103,9 +1130,13 @@ def _builtin_stft_shape(args: list[Any]) -> list[int | None]:
     # Determine frame_length from window shape
     frame_length: int | None = window_shape[0] if window_shape else None
 
-    # frame_step is a scalar tensor value passed via shape_value()
+    # frame_step is a scalar tensor value (or unknown) from tensor_value()
     step: int | None = None
-    if isinstance(frame_step_vals, list) and len(frame_step_vals) == 1:
+    if (
+        isinstance(frame_step_vals, list)
+        and len(frame_step_vals) == 1
+        and _is_known_number(frame_step_vals[0])
+    ):
         step = int(float(frame_step_vals[0]))
 
     # num_frames = (signal_length - frame_length) / frame_step + 1
@@ -1128,18 +1159,18 @@ def _builtin_col2im_shape(args: list[Any]) -> list[int | None]:
     image_shape = list(image_shape)
     # data: [N, C*product(block_shape), L], output: [N, C, image_shape...]
     n = data_shape[0] if data_shape else None
-    block_prod = 1
+    block_prod: Any = 1
     for b in list(block_shape):
-        block_prod *= b
+        block_prod = _dim_mul(block_prod, b)
     c_times_block = data_shape[1] if len(data_shape) > 1 else None
-    c = c_times_block // block_prod if c_times_block is not None else None
+    c = _dim_floordiv(c_times_block, block_prod)
     return [n, c] + image_shape
 
 
 def _builtin_range_output_shape(args: list[Any]) -> list[int | None]:
     """``range_output_shape(start, limit, delta)``."""
     start_vals, limit_vals, delta_vals = args
-    # start/limit/delta are scalar tensor values passed via shape_value().
+    # start/limit/delta are scalar tensor values (or unknown).
     if (
         isinstance(start_vals, list) and len(start_vals) == 1
         and isinstance(limit_vals, list) and len(limit_vals) == 1
@@ -1148,9 +1179,118 @@ def _builtin_range_output_shape(args: list[Any]) -> list[int | None]:
         start = start_vals[0]
         limit = limit_vals[0]
         delta = delta_vals[0]
+        if not all(_is_known_number(v) for v in (start, limit, delta)):
+            return [_UNKNOWN]
         if delta != 0:
             return [max(0, math.ceil((limit - start) / delta))]
     return [_UNKNOWN]
+
+
+def _value_mod(a: Any, b: Any) -> Any:
+    """ONNX ``Mod`` with ``fmod=0``: the result takes the sign of the divisor."""
+    if isinstance(a, (float, np.floating)) or isinstance(b, (float, np.floating)):
+        return a - b * math.floor(a / b)
+    return a % b
+
+
+def _value_fmod(a: Any, b: Any) -> Any:
+    """ONNX ``Mod`` with ``fmod=1``: the result takes the sign of the dividend."""
+    if isinstance(a, (float, np.floating)) or isinstance(b, (float, np.floating)):
+        return math.fmod(a, b)
+    q = abs(int(a)) // abs(int(b))
+    return int(a) - (q if (a < 0) == (b < 0) else -q) * int(b)
+
+
+# Element functions of ``elementwise_values``, keyed by operation name.
+_VALUE_OPS: dict[str, Any] = {
+    "neg": operator.neg,
+    "abs": abs,
+    "not": lambda a: not a,
+    "and": lambda a, b: bool(a) and bool(b),
+    "or": lambda a, b: bool(a) or bool(b),
+    "xor": lambda a, b: bool(a) != bool(b),
+    "equal": lambda a, b: a == b,
+    "less": lambda a, b: a < b,
+    "less_or_equal": lambda a, b: a <= b,
+    "greater": lambda a, b: a > b,
+    "greater_or_equal": lambda a, b: a >= b,
+    "mod": _value_mod,
+    "fmod": _value_fmod,
+    "where": lambda c, x, y: x if c else y,
+}
+
+
+def _builtin_elementwise_values(args: list[Any]) -> list[Any] | None:
+    """``elementwise_values(op, values, shapes)`` - element-wise tensor values.
+
+    Applies operation *op* (a name from ``_VALUE_OPS``) to the flattened
+    contents *values* of the operands, broadcast multidirectionally by their
+    static *shapes*, and returns the flattened result in row-major order.
+
+    The result is unknown (``None``) - never an error - when an operand value
+    is unknown, an element is not a concrete number, a shape is not fully
+    known, a value does not match its shape, the result would be larger than
+    the propagation limit, or the operation fails on the elements (e.g. a
+    division by zero).
+    """
+    op, values, shapes = args
+    fn = _VALUE_OPS.get(op)
+    if fn is None:
+        raise ValueError(f"unknown elementwise value operation {op!r}")
+    values, shapes = list(values), list(shapes)
+    if len(values) != len(shapes):
+        raise ValueError("elementwise_values needs one shape per value")
+    try:
+        if any(v is _UNKNOWN for v in values):
+            return _UNKNOWN
+        shapes = [_to_shape(s) for s in shapes]
+        if not all(_is_known_int(d) for s in shapes for d in s):
+            return _UNKNOWN
+        flats = [list(v) for v in values]
+        if not all(_is_known_number(e) for flat in flats for e in flat):
+            return _UNKNOWN
+        # Plain Python scalars: numpy integers would wrap or warn instead of
+        # raising (e.g. on a modulo by zero).
+        flats = [[_python_scalar(e) for e in flat] for flat in flats]
+        if any(len(flat) != math.prod(s) for flat, s in zip(flats, shapes)):
+            return _UNKNOWN
+        out_shape: list[DimValue] = []
+        for s in shapes:
+            out_shape = _broadcast_two(out_shape, s)
+        if math.prod(out_shape) > _MAX_VALUE_ELEMENTS:
+            return _UNKNOWN
+        # Index of the source element of every output element, per operand.
+        sources = [
+            np.broadcast_to(np.arange(len(flat)).reshape(s), out_shape).reshape(-1).tolist()
+            for flat, s in zip(flats, shapes)
+        ]
+        return [
+            fn(*(flat[src[k]] for flat, src in zip(flats, sources)))
+            for k in range(math.prod(out_shape))
+        ]
+    except (ArithmeticError, TypeError, ValueError):
+        return _UNKNOWN
+
+
+def _builtin_range_values(args: list[Any]) -> list[Any] | None:
+    """``range_values(start, limit, delta)`` - contents of an ONNX ``Range``.
+
+    Each argument is a flattened scalar value (or unknown).  The result is
+    unknown when an argument is unknown or not a number, *delta* is 0, or
+    the range is larger than the propagation limit.
+    """
+    scalars = []
+    for value in args:
+        if value is _UNKNOWN or len(value) != 1 or not _is_known_number(value[0]):
+            return _UNKNOWN
+        scalars.append(_python_scalar(value[0]))
+    start, limit, delta = scalars
+    if delta == 0:
+        return _UNKNOWN
+    count = max(0, math.ceil((limit - start) / delta))
+    if count > _MAX_VALUE_ELEMENTS:
+        return _UNKNOWN
+    return [start + i * delta for i in range(count)]
 
 
 def _builtin_sequence_type(args: list[Any]) -> TypeProto:
@@ -1179,6 +1319,8 @@ _BUILTINS: dict[str, Any] = {
     "overlay": _builtin_overlay,
     "floordiv": _builtin_floordiv,
     "shape_value": lambda args: list(args[0]),  # identity; value already resolved
+    "elementwise_values": _builtin_elementwise_values,
+    "range_values": _builtin_range_values,
     "resolve_reshape": _builtin_resolve_reshape,
     "squeeze_shape": _builtin_squeeze_shape,
     "unsqueeze_shape": _builtin_unsqueeze_shape,
@@ -1602,6 +1744,39 @@ def _eval_known_value_func(call: FuncCall, env: _EvalEnv) -> list[Any]:
     return list(env.tensor_values[name])
 
 
+def _eval_tensor_value_func(call: FuncCall, env: _EvalEnv) -> list[Any] | None:
+    """``tensor_value(x)`` - the contents of input *x*, or unknown (``None``).
+
+    Meant for ``result <out>.value`` rules: value built-ins pass the unknown
+    through, and a value result that evaluates to unknown records no value.
+    """
+    name = _input_arg_name(call)
+    if name not in env.tensor_values:
+        return _UNKNOWN
+    return list(env.tensor_values[name])
+
+
+# Most elements a propagated tensor value may have (as for initializers).
+_MAX_VALUE_ELEMENTS = 64
+
+
+def _unknown_tensor_value(name: str, env: _EvalEnv) -> list[Any]:
+    """``shape_value`` of a provided input whose contents are not known.
+
+    The element count follows from the input's static shape, so the result
+    keeps the length of the value with every element unknown.  Without a
+    fully known (and small) static shape the length is unknown as well and a
+    ``ValueError`` leaves the node uninferred.
+    """
+    shape = env.shapes.get(name)
+    if shape is None or not all(_is_known_int(d) for d in shape):
+        raise ValueError(f"value and element count of input {name!r} are unknown")
+    count = math.prod(int(d) for d in shape)
+    if count > _MAX_VALUE_ELEMENTS:
+        raise ValueError(f"input {name!r} is too large to be a shape tensor")
+    return [_UNKNOWN] * count
+
+
 def _eval_attribute_func(call: FuncCall, env: _EvalEnv) -> Any:
     """Evaluate ``attribute(name, default)`` against runtime attributes."""
     name = _eval_expr(call.args[0], env)
@@ -1722,10 +1897,8 @@ def _eval_func(call: FuncCall, env: _EvalEnv) -> Any:
         arg_name = call.args[0]
         if isinstance(arg_name, Identifier) and arg_name.name in env.tensor_values:
             return list(env.tensor_values[arg_name.name])
-        if isinstance(arg_name, Identifier) and arg_name.name in env.shapes:
-            # ``shape_value`` resolves shape-tensor contents, not the tensor's
-            # own shape. Without a known value we must degrade conservatively.
-            return []
+        if isinstance(arg_name, Identifier) and arg_name.name in env.present_inputs:
+            return _unknown_tensor_value(arg_name.name, env)
         if isinstance(arg_name, Identifier) and arg_name.name not in env.variables:
             return []
         # Fall back to evaluating normally
@@ -1759,6 +1932,7 @@ _SPECIAL_FUNC_DISPATCH: dict[str, Any] = {
     "input_present": _eval_input_present_func,
     "value_known": _eval_value_known_func,
     "known_value": _eval_known_value_func,
+    "tensor_value": _eval_tensor_value_func,
     "input_type": _eval_input_type_func,
     "tensor_attribute_type": _eval_tensor_attribute_type_func,
     "tensor_attribute_shape": _eval_tensor_attribute_shape_func,
@@ -1883,6 +2057,9 @@ def _execute_spec(
                 type_results[stmt.target] = new_value
             elif stmt.field == "value":
                 val = _eval_expr(stmt.expr, env)
+                if val is _UNKNOWN:
+                    # The value is not known: record none.
+                    continue
                 new_value = list(val) if isinstance(val, (list, tuple)) else [val]
                 if (
                     stmt.target in value_results
@@ -2190,9 +2367,17 @@ _ELEMENTWISE_OPS: dict[str, Any] = {
     "Add": operator.add,
     "Sub": operator.sub,
     "Mul": operator.mul,
-    "Div": lambda a, b: a // b if isinstance(a, int) and isinstance(b, int) else a / b,
+    "Div": lambda a, b: a // b if _is_known_int(a) and _is_known_int(b) else a / b,
     "Max": max,
     "Min": min,
+}
+
+# Dimension-safe variants for values that hold symbolic or unknown dims
+# (e.g. the output of ``Shape``): ``"N" * 2`` must not become ``"NN"``.
+_ELEMENTWISE_DIM_OPS: dict[str, Any] = {
+    "Add": _dim_add,
+    "Sub": _dim_sub,
+    "Mul": _dim_mul,
 }
 
 
@@ -2205,6 +2390,12 @@ def _elementwise_values(
     fn = _ELEMENTWISE_OPS.get(op)
     if fn is None:
         raise ValueError(f"unsupported op {op!r}")
+    left = [_python_scalar(v) for v in left]
+    right = [_python_scalar(v) for v in right]
+    if not all(_is_known_number(v) for v in left + right):
+        fn = _ELEMENTWISE_DIM_OPS.get(op)
+        if fn is None:
+            raise ValueError(f"{op} of symbolic or unknown values")
     left, right = _broadcast_values(left, right)
     return [fn(a, b) for a, b in zip(left, right)]
 

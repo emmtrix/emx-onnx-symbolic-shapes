@@ -6,7 +6,7 @@ rules {
   let ax = normalize_axis(attribute("axis", 0), rank(data));
   let keep = attribute("keepdims", 1);
   let has_split = input_type("split", undefined) != undefined;
-  let sp = shape_value(split);
+  let sp = if value_known(split) then tensor_value(split) else [];
   let elem_shape =
     if keep == 0
     then concat(prefix(shape(data), ax), suffix(shape(data), ax + 1))

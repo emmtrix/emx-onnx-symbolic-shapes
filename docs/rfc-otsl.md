@@ -302,6 +302,8 @@ result Y.shape = if rank(X) == 0 then [] else shape(X);
 
 There is no `when` statement.
 
+`result <output>.value` records the flattened contents of an output for later shape-carrying inputs (section 11). When its expression evaluates to unknown (for example `tensor_value(x)` of an input whose contents are not known), no value is recorded; this is not an error.
+
 ---
 
 ## 8 Expressions
@@ -373,8 +375,9 @@ The OTSL surface language is intentionally minimal. Most operator-specific behav
 
 The current reference implementation ships a fixed built-in library in `otsl.numerical_engine` and `otsl.numpy_engine`. These built-ins fall into four rough groups:
 
-- core shape helpers such as `shape`, `dim`, `rank`, `prefix`, `suffix`, `concat`, `broadcast`, `broadcast_all` (multidirectional broadcast of a whole variadic input family, e.g. `Sum`, `Max`, `Min`, `Mean`), and `normalize_axis`
-- shape-input helpers such as `shape_value`, `known_value`, `value_known`, `input_present`, `resolve_reshape`, `slice_shape`, `resize_shape`, `split_shapes`, and `pad_shape`
+- core shape helpers such as `shape`, `dim`, `rank`, `prefix`, `suffix`, `concat`, `broadcast`, `broadcast_all` (multidirectional broadcast of a whole variadic input family, e.g. `Sum`, `Max`, `Min`, `Mean`), and `normalize_axis`. Broadcasting a known dimension other than 1 against a symbolic or unknown one yields the known dimension, since the other must be 1 or equal to it.
+- shape-input helpers such as `shape_value`, `known_value`, `value_known`, `input_present`, `tensor_value`, `resolve_reshape`, `slice_shape`, `resize_shape`, `split_shapes`, and `pad_shape`
+- value helpers for `result <output>.value` rules: `elementwise_values(op, values, shapes)` applies an element-wise operation (`neg`, `abs`, `not`, `and`, `or`, `xor`, `equal`, `less`, `less_or_equal`, `greater`, `greater_or_equal`, `mod`, `fmod`, `where`) to operand contents broadcast by their static shapes, and `range_values(start, limit, delta)` enumerates a `Range`. Both return unknown instead of failing when an operand is unknown, an element is not a concrete number, a shape is not fully known, the operation fails on the elements (e.g. a division by zero), or the result has more than 64 elements
 - type and attribute helpers such as `type`, `attribute`, `input_type`, `attribute_value_type`, `attribute_value_shape`, and `attribute_values`
 - composite-type helpers such as `sequence_type`, `sequence_elem_shape`, `sequence_elem_type`, `unwrap_optional_type`, `if_output_types`, and `loop_output_types`
 
@@ -450,11 +453,16 @@ Available sources of such information include:
 
 If the required contents are unavailable, the built-in must produce a conservative unresolved result instead of becoming implementation-defined or reading arbitrary runtime values.
 
-`shape_value(x)` returns `[]` both for an absent optional input and for a provided input whose contents are unknown. Specs that must tell these apart use:
+`shape_value(x)` returns the contents of `x` when they are known and `[]` when the optional input `x` is absent. For a provided input whose contents are unknown it returns one unknown element per element of `x`: a static shape `[3]` yields `[None, None, None]`, so built-ins still see the length of the value (for example the output rank of `Reshape`, `Expand` or `ConstantOfShape`) and treat each element as unknown. When the static shape of `x` is not fully known, or has more than 64 elements, the call fails and the node is left uninferred. The shape built-ins accept unknown elements and degrade the affected dimensions to unknown: `reduce_shape` with unknown axes keeps the rank under `keepdims` (dimensions of size 1 stay 1, the others become unknown) and fails without it; `slice_shape` and `pad_shape` make every dimension unknown when an axis is unknown, and otherwise only the dimensions whose parameters are unknown.
+
+Specs that must tell an absent input from a provided one with unknown contents use:
 
 - `input_present(x)`: whether the node provides the optional input `x`
 - `value_known(x)`: whether the contents of `x` are known (false for an absent input)
 - `known_value(x)`: the contents of `x`; the call fails when they are unknown, so the node is left uninferred instead of being inferred from a wrong value
+- `tensor_value(x)`: the contents of `x`, or unknown when they are not known; the call never fails
+
+Values propagate between nodes through `result <output>.value` rules: `Shape` and `Size` record the dimensions they read; element-wise logic, comparison and arithmetic operators (`Neg`, `Abs`, `Not`, `And`, `Or`, `Xor`, `Equal`, `Less`, `LessOrEqual`, `Greater`, `GreaterOrEqual`, `Mod`, `Where`) and `Range` record their result when their operands are known. Constants, initializers with at most 64 elements, and a fixed set of operators handled by the engine itself (`Identity`, `Cast`, `ConstantOfShape`, `Gather`, `Add`, `Sub`, `Mul`, `Div`, `Max`, `Min`, `Concat`, `Slice`) also provide values. Values read from a shape may hold symbolic or unknown dimensions; arithmetic on them follows section 8.
 
 For example, `Squeeze` removes every dimension of size 1 only when `axes` is absent (`squeeze_shape` with empty axes), and fails when one of those dimensions is unknown, because it may or may not be 1.
 
