@@ -1027,3 +1027,92 @@ def test_loop_symbolic_trip_count(infer_shapes: Callable, cond_present: bool) ->
     else:
         assert first == "T"
     assert shapes["a"] == shapes["b"] == [first, "N", 3]
+
+
+# ---------------------------------------------------------------------------
+# Scan: states keep their type, scan outputs gain the sequence axis
+# ---------------------------------------------------------------------------
+
+
+def _scan_model(
+    opset: int,
+    state_shape: list[int | str],
+    scan_shapes: list[list[int | str] | None],
+    body_scan_shape: list[int | str] | None,
+    **attrs: Any,
+) -> ModelProto:
+    """Scan with one state ``s`` and one scan output ``z`` (body: Identity).
+
+    *scan_shapes* are the outer scan inputs; for opset 8 the shapes include
+    the batch axis and a ``sequence_lens`` input is left out ("").
+    """
+    body_state = state_shape[1:] if opset == 8 else state_shape
+    body = helper.make_graph(
+        [
+            helper.make_node("Identity", ["s_in"], ["s_out"]),
+            helper.make_node("Identity", ["s_in"], ["z_out"]),
+        ],
+        "body",
+        [helper.make_tensor_value_info("s_in", F, body_state)]
+        + [helper.make_tensor_value_info(f"x{j}_in", F, None) for j in range(len(scan_shapes))],
+        [
+            helper.make_tensor_value_info("s_out", F, body_state),
+            helper.make_tensor_value_info("z_out", F, body_scan_shape),
+        ],
+    )
+    scan_names = [f"x{j}" for j in range(len(scan_shapes))]
+    node = helper.make_node(
+        "Scan",
+        ([""] if opset == 8 else []) + ["s"] + scan_names,
+        ["s_final", "z"],
+        body=body,
+        num_scan_inputs=len(scan_shapes),
+        **attrs,
+    )
+    graph = helper.make_graph(
+        [node],
+        "g",
+        [helper.make_tensor_value_info("s", F, state_shape)]
+        + [helper.make_tensor_value_info(n, F, sh) for n, sh in zip(scan_names, scan_shapes)],
+        [helper.make_tensor_value_info(n, F, None) for n in ("s_final", "z")],
+    )
+    return helper.make_model(graph, opset_imports=[helper.make_opsetid("", opset)])
+
+
+@ENGINES
+@pytest.mark.parametrize(
+    ("scan_shapes", "attrs", "expected_z"),
+    [
+        ([["T", 4]], {}, ["T", "N", 2]),
+        ([[4, "T"]], {"scan_input_axes": [1]}, ["T", "N", 2]),
+        ([[4, "T"]], {"scan_input_axes": [-1]}, ["T", "N", 2]),
+        ([["T", 4]], {"scan_output_axes": [2]}, ["N", 2, "T"]),
+        ([["T", 4]], {"scan_output_axes": [-1]}, ["N", 2, "T"]),
+        # A known length from any scan input wins over a name or an unknown.
+        ([None, ["T", 4], [7, 1]], {}, [7, "N", 2]),
+        ([None], {}, ["?", "N", 2]),
+    ],
+)
+def test_scan_outputs_insert_the_sequence_length(
+    infer_shapes: Callable,
+    scan_shapes: list,
+    attrs: dict,
+    expected_z: list,
+) -> None:
+    model = _scan_model(16, ["N", 2], scan_shapes, ["N", 2], **attrs)
+    shapes = _output_shapes(infer_shapes(model))
+    assert shapes == {"s_final": ["N", 2], "z": expected_z}
+
+
+@ENGINES
+def test_scan8_keeps_the_batch_axis(infer_shapes: Callable) -> None:
+    model = _scan_model(8, ["B", "N"], [["B", "T", 4]], ["N"])
+    shapes = _output_shapes(infer_shapes(model))
+    assert shapes == {"s_final": ["B", "N"], "z": ["B", "T", "N"]}
+
+
+@ENGINES
+def test_scan_output_without_rank_stays_unshaped(infer_shapes: Callable) -> None:
+    model = _scan_model(16, ["N"], [["T", 4]], None)
+    shapes = _output_shapes(infer_shapes(model))
+    assert shapes == {"s_final": ["N"], "z": None}

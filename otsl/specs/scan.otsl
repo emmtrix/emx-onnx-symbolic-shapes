@@ -1,4 +1,7 @@
 rules {
   inputs;
   outputs output;
+  attributes num_scan_inputs, scan_input_axes, scan_output_axes;
+
+  result output.onnx_type = scan_output_types();
 }

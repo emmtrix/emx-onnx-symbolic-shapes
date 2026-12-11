@@ -6086,20 +6086,16 @@
     "node::test_linear_attention_decode_step_expanded": {
       "numerical": {
         "missing": [
-          "LinearAttention_test_linear_attention_decode_step_expanded_function_FinalState",
           "LinearAttention_test_linear_attention_decode_step_expanded_function_OutputAccum",
           "LinearAttention_test_linear_attention_decode_step_expanded_function_OutputTransposed",
-          "output",
-          "present_state"
+          "output"
         ]
       },
       "numpy": {
         "missing": [
-          "LinearAttention_test_linear_attention_decode_step_expanded_function_FinalState",
           "LinearAttention_test_linear_attention_decode_step_expanded_function_OutputAccum",
           "LinearAttention_test_linear_attention_decode_step_expanded_function_OutputTransposed",
-          "output",
-          "present_state"
+          "output"
         ]
       }
     },
@@ -6110,20 +6106,16 @@
     "node::test_linear_attention_delta_expanded": {
       "numerical": {
         "missing": [
-          "LinearAttention_test_linear_attention_delta_expanded_function_FinalState",
           "LinearAttention_test_linear_attention_delta_expanded_function_OutputAccum",
           "LinearAttention_test_linear_attention_delta_expanded_function_OutputTransposed",
-          "output",
-          "present_state"
+          "output"
         ]
       },
       "numpy": {
         "missing": [
-          "LinearAttention_test_linear_attention_delta_expanded_function_FinalState",
           "LinearAttention_test_linear_attention_delta_expanded_function_OutputAccum",
           "LinearAttention_test_linear_attention_delta_expanded_function_OutputTransposed",
-          "output",
-          "present_state"
+          "output"
         ]
       }
     },
@@ -6134,20 +6126,16 @@
     "node::test_linear_attention_explicit_scale_expanded": {
       "numerical": {
         "missing": [
-          "LinearAttention_test_linear_attention_explicit_scale_expanded_function_FinalState",
           "LinearAttention_test_linear_attention_explicit_scale_expanded_function_OutputAccum",
           "LinearAttention_test_linear_attention_explicit_scale_expanded_function_OutputTransposed",
-          "output",
-          "present_state"
+          "output"
         ]
       },
       "numpy": {
         "missing": [
-          "LinearAttention_test_linear_attention_explicit_scale_expanded_function_FinalState",
           "LinearAttention_test_linear_attention_explicit_scale_expanded_function_OutputAccum",
           "LinearAttention_test_linear_attention_explicit_scale_expanded_function_OutputTransposed",
-          "output",
-          "present_state"
+          "output"
         ]
       }
     },
@@ -6158,20 +6146,16 @@
     "node::test_linear_attention_fp16_expanded": {
       "numerical": {
         "missing": [
-          "LinearAttention_test_linear_attention_fp16_expanded_function_FinalState",
           "LinearAttention_test_linear_attention_fp16_expanded_function_OutputAccum",
           "LinearAttention_test_linear_attention_fp16_expanded_function_OutputTransposed",
-          "output",
-          "present_state"
+          "output"
         ]
       },
       "numpy": {
         "missing": [
-          "LinearAttention_test_linear_attention_fp16_expanded_function_FinalState",
           "LinearAttention_test_linear_attention_fp16_expanded_function_OutputAccum",
           "LinearAttention_test_linear_attention_fp16_expanded_function_OutputTransposed",
-          "output",
-          "present_state"
+          "output"
         ]
       }
     },
@@ -6190,40 +6174,32 @@
     "node::test_linear_attention_gated_delta_beta_scalar_expanded": {
       "numerical": {
         "missing": [
-          "LinearAttention_test_linear_attention_gated_delta_beta_scalar_expanded_function_FinalState",
           "LinearAttention_test_linear_attention_gated_delta_beta_scalar_expanded_function_OutputAccum",
           "LinearAttention_test_linear_attention_gated_delta_beta_scalar_expanded_function_OutputTransposed",
-          "output",
-          "present_state"
+          "output"
         ]
       },
       "numpy": {
         "missing": [
-          "LinearAttention_test_linear_attention_gated_delta_beta_scalar_expanded_function_FinalState",
           "LinearAttention_test_linear_attention_gated_delta_beta_scalar_expanded_function_OutputAccum",
           "LinearAttention_test_linear_attention_gated_delta_beta_scalar_expanded_function_OutputTransposed",
-          "output",
-          "present_state"
+          "output"
         ]
       }
     },
     "node::test_linear_attention_gated_delta_expanded": {
       "numerical": {
         "missing": [
-          "LinearAttention_test_linear_attention_gated_delta_expanded_function_FinalState",
           "LinearAttention_test_linear_attention_gated_delta_expanded_function_OutputAccum",
           "LinearAttention_test_linear_attention_gated_delta_expanded_function_OutputTransposed",
-          "output",
-          "present_state"
+          "output"
         ]
       },
       "numpy": {
         "missing": [
-          "LinearAttention_test_linear_attention_gated_delta_expanded_function_FinalState",
           "LinearAttention_test_linear_attention_gated_delta_expanded_function_OutputAccum",
           "LinearAttention_test_linear_attention_gated_delta_expanded_function_OutputTransposed",
-          "output",
-          "present_state"
+          "output"
         ]
       }
     },
@@ -6234,20 +6210,16 @@
     "node::test_linear_attention_gated_delta_gqa_expanded": {
       "numerical": {
         "missing": [
-          "LinearAttention_test_linear_attention_gated_delta_gqa_expanded_function_FinalState",
           "LinearAttention_test_linear_attention_gated_delta_gqa_expanded_function_OutputAccum",
           "LinearAttention_test_linear_attention_gated_delta_gqa_expanded_function_OutputTransposed",
-          "output",
-          "present_state"
+          "output"
         ]
       },
       "numpy": {
         "missing": [
-          "LinearAttention_test_linear_attention_gated_delta_gqa_expanded_function_FinalState",
           "LinearAttention_test_linear_attention_gated_delta_gqa_expanded_function_OutputAccum",
           "LinearAttention_test_linear_attention_gated_delta_gqa_expanded_function_OutputTransposed",
-          "output",
-          "present_state"
+          "output"
         ]
       }
     },
@@ -6258,40 +6230,32 @@
     "node::test_linear_attention_gated_delta_mqa_expanded": {
       "numerical": {
         "missing": [
-          "LinearAttention_test_linear_attention_gated_delta_mqa_expanded_function_FinalState",
           "LinearAttention_test_linear_attention_gated_delta_mqa_expanded_function_OutputAccum",
           "LinearAttention_test_linear_attention_gated_delta_mqa_expanded_function_OutputTransposed",
-          "output",
-          "present_state"
+          "output"
         ]
       },
       "numpy": {
         "missing": [
-          "LinearAttention_test_linear_attention_gated_delta_mqa_expanded_function_FinalState",
           "LinearAttention_test_linear_attention_gated_delta_mqa_expanded_function_OutputAccum",
           "LinearAttention_test_linear_attention_gated_delta_mqa_expanded_function_OutputTransposed",
-          "output",
-          "present_state"
+          "output"
         ]
       }
     },
     "node::test_linear_attention_gated_expanded": {
       "numerical": {
         "missing": [
-          "LinearAttention_test_linear_attention_gated_expanded_function_FinalState",
           "LinearAttention_test_linear_attention_gated_expanded_function_OutputAccum",
           "LinearAttention_test_linear_attention_gated_expanded_function_OutputTransposed",
-          "output",
-          "present_state"
+          "output"
         ]
       },
       "numpy": {
         "missing": [
-          "LinearAttention_test_linear_attention_gated_expanded_function_FinalState",
           "LinearAttention_test_linear_attention_gated_expanded_function_OutputAccum",
           "LinearAttention_test_linear_attention_gated_expanded_function_OutputTransposed",
-          "output",
-          "present_state"
+          "output"
         ]
       }
     },
@@ -6302,20 +6266,16 @@
     "node::test_linear_attention_gated_per_head_decay_expanded": {
       "numerical": {
         "missing": [
-          "LinearAttention_test_linear_attention_gated_per_head_decay_expanded_function_FinalState",
           "LinearAttention_test_linear_attention_gated_per_head_decay_expanded_function_OutputAccum",
           "LinearAttention_test_linear_attention_gated_per_head_decay_expanded_function_OutputTransposed",
-          "output",
-          "present_state"
+          "output"
         ]
       },
       "numpy": {
         "missing": [
-          "LinearAttention_test_linear_attention_gated_per_head_decay_expanded_function_FinalState",
           "LinearAttention_test_linear_attention_gated_per_head_decay_expanded_function_OutputAccum",
           "LinearAttention_test_linear_attention_gated_per_head_decay_expanded_function_OutputTransposed",
-          "output",
-          "present_state"
+          "output"
         ]
       }
     },
@@ -6326,20 +6286,16 @@
     "node::test_linear_attention_linear_expanded": {
       "numerical": {
         "missing": [
-          "LinearAttention_test_linear_attention_linear_expanded_function_FinalState",
           "LinearAttention_test_linear_attention_linear_expanded_function_OutputAccum",
           "LinearAttention_test_linear_attention_linear_expanded_function_OutputTransposed",
-          "output",
-          "present_state"
+          "output"
         ]
       },
       "numpy": {
         "missing": [
-          "LinearAttention_test_linear_attention_linear_expanded_function_FinalState",
           "LinearAttention_test_linear_attention_linear_expanded_function_OutputAccum",
           "LinearAttention_test_linear_attention_linear_expanded_function_OutputTransposed",
-          "output",
-          "present_state"
+          "output"
         ]
       }
     },
@@ -6350,20 +6306,16 @@
     "node::test_linear_attention_linear_t1_no_past_expanded": {
       "numerical": {
         "missing": [
-          "LinearAttention_test_linear_attention_linear_t1_no_past_expanded_function_FinalState",
           "LinearAttention_test_linear_attention_linear_t1_no_past_expanded_function_OutputAccum",
           "LinearAttention_test_linear_attention_linear_t1_no_past_expanded_function_OutputTransposed",
-          "output",
-          "present_state"
+          "output"
         ]
       },
       "numpy": {
         "missing": [
-          "LinearAttention_test_linear_attention_linear_t1_no_past_expanded_function_FinalState",
           "LinearAttention_test_linear_attention_linear_t1_no_past_expanded_function_OutputAccum",
           "LinearAttention_test_linear_attention_linear_t1_no_past_expanded_function_OutputTransposed",
-          "output",
-          "present_state"
+          "output"
         ]
       }
     },
@@ -6374,20 +6326,16 @@
     "node::test_linear_attention_no_past_explicit_zeros_expanded": {
       "numerical": {
         "missing": [
-          "LinearAttention_test_linear_attention_no_past_explicit_zeros_expanded_function_FinalState",
           "LinearAttention_test_linear_attention_no_past_explicit_zeros_expanded_function_OutputAccum",
           "LinearAttention_test_linear_attention_no_past_explicit_zeros_expanded_function_OutputTransposed",
-          "output",
-          "present_state"
+          "output"
         ]
       },
       "numpy": {
         "missing": [
-          "LinearAttention_test_linear_attention_no_past_explicit_zeros_expanded_function_FinalState",
           "LinearAttention_test_linear_attention_no_past_explicit_zeros_expanded_function_OutputAccum",
           "LinearAttention_test_linear_attention_no_past_explicit_zeros_expanded_function_OutputTransposed",
-          "output",
-          "present_state"
+          "output"
         ]
       }
     },
@@ -6398,20 +6346,16 @@
     "node::test_linear_attention_prefill_with_past_expanded": {
       "numerical": {
         "missing": [
-          "LinearAttention_test_linear_attention_prefill_with_past_expanded_function_FinalState",
           "LinearAttention_test_linear_attention_prefill_with_past_expanded_function_OutputAccum",
           "LinearAttention_test_linear_attention_prefill_with_past_expanded_function_OutputTransposed",
-          "output",
-          "present_state"
+          "output"
         ]
       },
       "numpy": {
         "missing": [
-          "LinearAttention_test_linear_attention_prefill_with_past_expanded_function_FinalState",
           "LinearAttention_test_linear_attention_prefill_with_past_expanded_function_OutputAccum",
           "LinearAttention_test_linear_attention_prefill_with_past_expanded_function_OutputTransposed",
-          "output",
-          "present_state"
+          "output"
         ]
       }
     },
@@ -8598,62 +8542,20 @@
       "numpy": "OK"
     },
     "node::test_scan9_multi_state": {
-      "numerical": {
-        "missing": [
-          "y_sum",
-          "y_prod",
-          "z"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "y_sum",
-          "y_prod",
-          "z"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_scan9_scalar": {
-      "numerical": {
-        "missing": [
-          "y",
-          "z"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "y",
-          "z"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_scan9_sum": {
-      "numerical": {
-        "missing": [
-          "y",
-          "z"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "y",
-          "z"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_scan_sum": {
-      "numerical": {
-        "missing": [
-          "y",
-          "z"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "y",
-          "z"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_scatter_elements_with_axis": {
       "numerical": "OK",
