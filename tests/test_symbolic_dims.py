@@ -1337,3 +1337,18 @@ def test_reshaping_ops_keep_shape_values(infer_shapes: Callable, op: str) -> Non
         initializers={"zero": [0], "minus_one": [-1], "two_one": [2]},
     )
     assert _output_shapes(infer_shapes(model)) == {"y": ["N", 3]}
+
+
+@ENGINES
+@pytest.mark.parametrize("opset", [13, 18])
+def test_split_of_a_symbolic_axis_keeps_the_other_dims(
+    infer_shapes: Callable, opset: int
+) -> None:
+    attrs = {"num_outputs": 2} if opset >= 18 else {}
+    model = _model(
+        [helper.make_node("Split", ["x"], ["a", "b"], axis=0, **attrs)],
+        [("x", F, ["N", 3])],
+        [("a", F), ("b", F)],
+        opset=opset,
+    )
+    assert _output_shapes(infer_shapes(model)) == {"a": ["?", 3], "b": ["?", 3]}

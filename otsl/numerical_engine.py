@@ -665,7 +665,8 @@ def _builtin_split_shapes(args: list[Any]) -> list[list[int | None]]:
         if count <= 0:
             return []
         dim = shape[axis]
-        if dim is None:
+        if not _is_known_int(dim):
+            # A symbolic or unknown axis splits into parts of unknown size.
             split_sizes = [None] * count
         else:
             base = dim // count
