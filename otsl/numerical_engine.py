@@ -1141,13 +1141,15 @@ def _builtin_stft_shape(args: list[Any]) -> list[int | None]:
 
     # num_frames = (signal_length - frame_length) / frame_step + 1
     num_frames: int | None = None
-    if signal_length is not None and frame_length is not None and step:
+    if _is_known_int(signal_length) and _is_known_int(frame_length) and step:
         num_frames = max(0, (signal_length - frame_length) // step + 1)
 
     # fft_length depends on onesided flag
-    fft_length: int | None = None
+    fft_length: DimValue = None
     if frame_length is not None:
-        fft_length = frame_length // 2 + 1 if onesided else frame_length
+        fft_length = (
+            _dim_add(_dim_floordiv(frame_length, 2), 1) if onesided else frame_length
+        )
 
     return [batch, num_frames, fft_length, 2]
 
@@ -2352,8 +2354,28 @@ def _flatten_single_value(values: list[Any]) -> Any:
     return values[0]
 
 
-def _broadcast_values(left: list[Any], right: list[Any]) -> tuple[list[Any], list[Any]]:
-    """Broadcast scalar flattened tensors against 1-D flattened tensors."""
+def _broadcast_values(
+    left: list[Any],
+    right: list[Any],
+    left_shape: list[DimValue] | None = None,
+    right_shape: list[DimValue] | None = None,
+) -> tuple[list[Any], list[Any]]:
+    """Broadcast flattened tensors where one is a single element or both
+    have the same layout.
+
+    Two multi-element operands pair up element by element only when their
+    shapes are known and agree after left-padding with 1s; otherwise (e.g.
+    ``[2, 1]`` against ``[1, 2]``) a ``ValueError`` records no value.
+    """
+    if len(left) > 1 and len(right) > 1:
+        if left_shape is None or right_shape is None:
+            raise ValueError("flattened tensor layout is unknown")
+        r = max(len(left_shape), len(right_shape))
+        padded_left = [1] * (r - len(left_shape)) + list(left_shape)
+        padded_right = [1] * (r - len(right_shape)) + list(right_shape)
+        if padded_left != padded_right or len(left) != len(right):
+            raise ValueError("flattened tensors need a real broadcast")
+        return left, right
     if len(left) == len(right):
         return left, right
     if len(left) == 1:
@@ -2363,11 +2385,17 @@ def _broadcast_values(left: list[Any], right: list[Any]) -> tuple[list[Any], lis
     raise ValueError("incompatible flattened tensor lengths")
 
 
+def _int_div(a: int, b: int) -> int:
+    """Integer division truncating toward zero, as ONNX ``Div`` does."""
+    q = abs(a) // abs(b)
+    return q if (a < 0) == (b < 0) else -q
+
+
 _ELEMENTWISE_OPS: dict[str, Any] = {
     "Add": operator.add,
     "Sub": operator.sub,
     "Mul": operator.mul,
-    "Div": lambda a, b: a // b if _is_known_int(a) and _is_known_int(b) else a / b,
+    "Div": lambda a, b: _int_div(a, b) if _is_known_int(a) and _is_known_int(b) else a / b,
     "Max": max,
     "Min": min,
 }
@@ -2385,6 +2413,8 @@ def _elementwise_values(
     left: list[Any],
     right: list[Any],
     op: str,
+    left_shape: list[DimValue] | None = None,
+    right_shape: list[DimValue] | None = None,
 ) -> list[Any]:
     """Apply a simple elementwise operation to flattened tensors."""
     fn = _ELEMENTWISE_OPS.get(op)
@@ -2396,7 +2426,7 @@ def _elementwise_values(
         fn = _ELEMENTWISE_DIM_OPS.get(op)
         if fn is None:
             raise ValueError(f"{op} of symbolic or unknown values")
-    left, right = _broadcast_values(left, right)
+    left, right = _broadcast_values(left, right, left_shape, right_shape)
     return [fn(a, b) for a, b in zip(left, right)]
 
 
@@ -2451,13 +2481,16 @@ def _infer_tensor_value_output(
                 result.append(data[index])
             return result
 
-    if op_type in _ELEMENTWISE_OPS and len(node.input) >= 2:
-        left_name, right_name = node.input[:2]
+    # Variadic ``Max`` / ``Min`` with more than two inputs are not folded.
+    if op_type in _ELEMENTWISE_OPS and len(node.input) == 2:
+        left_name, right_name = node.input
         if left_name in known_tensor_values and right_name in known_tensor_values:
             return _elementwise_values(
                 known_tensor_values[left_name],
                 known_tensor_values[right_name],
                 op_type,
+                known_shapes.get(left_name),
+                known_shapes.get(right_name),
             )
 
     if op_type == "Concat":

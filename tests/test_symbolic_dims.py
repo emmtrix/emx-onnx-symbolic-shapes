@@ -855,3 +855,50 @@ def test_elementwise_values_builtin(
 )
 def test_range_values_builtin(args: list, expected: list | None) -> None:
     assert _builtin_range_values(args) == expected
+
+
+@ENGINES
+@pytest.mark.parametrize(
+    ("op", "attrs", "a", "b", "expected"),
+    [
+        ("Abs", {}, [-3], None, [3]),
+        ("Or", {}, [0], [1], None),
+        ("Xor", {}, [1], [1], None),
+        ("Less", {}, [2], [3], None),
+        ("LessOrEqual", {}, [3], [3], None),
+        ("Greater", {}, [3], [2], None),
+        ("GreaterOrEqual", {}, [2], [3], None),
+        ("Mod", {}, [-7], [3], [2]),
+        ("Mod", {"fmod": 1}, [-7], [3], [1]),
+        ("Div", {}, [-7], [2], [3]),
+    ],
+)
+def test_value_rules_feed_shape_inputs(
+    infer_shapes: Callable, op: str, attrs: dict, a: list, b: list | None, expected: list | None
+) -> None:
+    # The value of ``op`` becomes the target shape of ConstantOfShape.  Logic
+    # and comparison results (booleans) select a target through Where.
+    inputs = ["a"] if b is None else ["a", "b"]
+    nodes = [helper.make_node(op, inputs, ["v"], **attrs)]
+    if expected is None:
+        nodes.append(helper.make_node("Where", ["v", "t", "f"], ["w"]))
+        target = "w"
+    else:
+        nodes.append(helper.make_node("Abs", ["v"], ["w"]))
+        target = "w"
+    nodes.append(helper.make_node("ConstantOfShape", [target], ["out"]))
+    model = _model(
+        nodes,
+        [],
+        [("out", F)],
+        initializers={"a": a, "b": b or [0], "t": [5], "f": [7]},
+    )
+    if expected is None:
+        truth = {
+            "Or": True, "Xor": False, "Less": True, "LessOrEqual": True,
+            "Greater": True, "GreaterOrEqual": False,
+        }[op]
+        expected_shape = [5] if truth else [7]
+    else:
+        expected_shape = [abs(v) for v in expected]
+    assert _output_shapes(infer_shapes(model)) == {"out": expected_shape}

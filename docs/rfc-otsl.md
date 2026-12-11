@@ -373,7 +373,7 @@ The current reference implementation does not perform a separate global canonica
 
 The OTSL surface language is intentionally minimal. Most operator-specific behavior therefore lives in built-ins.
 
-The current reference implementation ships a fixed built-in library in `otsl.numerical_engine` and `otsl.numpy_engine`. These built-ins fall into four rough groups:
+The current reference implementation ships a fixed built-in library in `otsl.numerical_engine` and `otsl.numpy_engine`. These built-ins fall into five rough groups:
 
 - core shape helpers such as `shape`, `dim`, `rank`, `prefix`, `suffix`, `concat`, `broadcast`, `broadcast_all` (multidirectional broadcast of a whole variadic input family, e.g. `Sum`, `Max`, `Min`, `Mean`), and `normalize_axis`. Broadcasting a known dimension other than 1 against a symbolic or unknown one yields the known dimension, since the other must be 1 or equal to it.
 - shape-input helpers such as `shape_value`, `known_value`, `value_known`, `input_present`, `tensor_value`, `resolve_reshape`, `slice_shape`, `resize_shape`, `split_shapes`, and `pad_shape`
@@ -462,7 +462,7 @@ Specs that must tell an absent input from a provided one with unknown contents u
 - `known_value(x)`: the contents of `x`; the call fails when they are unknown, so the node is left uninferred instead of being inferred from a wrong value
 - `tensor_value(x)`: the contents of `x`, or unknown when they are not known; the call never fails
 
-Values propagate between nodes through `result <output>.value` rules: `Shape` and `Size` record the dimensions they read; element-wise logic, comparison and arithmetic operators (`Neg`, `Abs`, `Not`, `And`, `Or`, `Xor`, `Equal`, `Less`, `LessOrEqual`, `Greater`, `GreaterOrEqual`, `Mod`, `Where`) and `Range` record their result when their operands are known. Constants, initializers with at most 64 elements, and a fixed set of operators handled by the engine itself (`Identity`, `Cast`, `ConstantOfShape`, `Gather`, `Add`, `Sub`, `Mul`, `Div`, `Max`, `Min`, `Concat`, `Slice`) also provide values. Values read from a shape may hold symbolic or unknown dimensions; arithmetic on them follows section 8.
+Values propagate between nodes through `result <output>.value` rules: `Shape` and `Size` record the dimensions they read; element-wise logic, comparison and arithmetic operators (`Neg`, `Abs`, `Not`, `And`, `Or`, `Xor`, `Equal`, `Less`, `LessOrEqual`, `Greater`, `GreaterOrEqual`, `Mod`, `Where`) and `Range` record their result when their operands are known. Constants, initializers with at most 64 elements, and a fixed set of operators handled by the engine itself (`Identity`, `Cast`, `ConstantOfShape`, `Gather`, `Add`, `Sub`, `Mul`, `Div`, two-input `Max` and `Min`, `Concat`, `Slice`) also provide values; integer `Div` truncates toward zero, and two multi-element operands of those binary operators must have the same layout (no value is recorded for a real broadcast). Values read from a shape may hold symbolic or unknown dimensions; arithmetic on them follows section 8.
 
 For example, `Squeeze` removes every dimension of size 1 only when `axes` is absent (`squeeze_shape` with empty axes), and fails when one of those dimensions is unknown, because it may or may not be 1.
 
