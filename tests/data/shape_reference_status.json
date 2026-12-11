@@ -212,92 +212,36 @@
       }
     },
     "node::test_ai_onnx_ml_array_feature_extractor": {
-      "numerical": {
-        "missing": [
-          "z"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "z"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_ai_onnx_ml_binarizer": {
       "numerical": "OK",
       "numpy": "OK"
     },
     "node::test_ai_onnx_ml_label_encoder_string_int": {
-      "numerical": {
-        "missing": [
-          "Y"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "Y"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_ai_onnx_ml_label_encoder_string_int_no_default": {
-      "numerical": {
-        "missing": [
-          "Y"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "Y"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_ai_onnx_ml_label_encoder_tensor_mapping": {
-      "numerical": {
-        "missing": [
-          "Y"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "Y"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_ai_onnx_ml_label_encoder_tensor_value_only_mapping": {
-      "numerical": {
-        "missing": [
-          "Y"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "Y"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_ai_onnx_ml_tree_ensemble_set_membership": {
-      "numerical": {
-        "missing": [
-          "Y"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "Y"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_ai_onnx_ml_tree_ensemble_single_tree": {
-      "numerical": {
-        "missing": [
-          "Y"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "Y"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_and2d": {
       "numerical": "OK",
@@ -2424,60 +2368,28 @@
       "numpy": "OK"
     },
     "node::test_center_crop_pad_crop": {
-      "numerical": {
-        "missing": [
-          "y"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "y"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_center_crop_pad_crop_and_pad": {
-      "numerical": {
-        "missing": [
-          "y"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "y"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_center_crop_pad_crop_and_pad_expanded": {
       "numerical": "OK",
       "numpy": "OK"
     },
     "node::test_center_crop_pad_crop_axes_chw": {
-      "numerical": {
-        "missing": [
-          "y"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "y"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_center_crop_pad_crop_axes_chw_expanded": {
       "numerical": "OK",
       "numpy": "OK"
     },
     "node::test_center_crop_pad_crop_axes_hwc": {
-      "numerical": {
-        "missing": [
-          "y"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "y"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_center_crop_pad_crop_axes_hwc_expanded": {
       "numerical": "OK",
@@ -2488,32 +2400,16 @@
       "numpy": "OK"
     },
     "node::test_center_crop_pad_crop_negative_axes_hwc": {
-      "numerical": {
-        "missing": [
-          "y"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "y"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_center_crop_pad_crop_negative_axes_hwc_expanded": {
       "numerical": "OK",
       "numpy": "OK"
     },
     "node::test_center_crop_pad_pad": {
-      "numerical": {
-        "missing": [
-          "y"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "y"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_center_crop_pad_pad_expanded": {
       "numerical": "OK",
@@ -4740,16 +4636,8 @@
       "numpy": "OK"
     },
     "node::test_melweightmatrix": {
-      "numerical": {
-        "missing": [
-          "output"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "output"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_min_example": {
       "numerical": "OK",
@@ -7486,88 +7374,32 @@
       "numpy": "OK"
     },
     "node::test_tfidfvectorizer_tf_batch_onlybigrams_skip0": {
-      "numerical": {
-        "missing": [
-          "Y"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "Y"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_tfidfvectorizer_tf_batch_onlybigrams_skip5": {
-      "numerical": {
-        "missing": [
-          "Y"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "Y"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_tfidfvectorizer_tf_batch_uniandbigrams_skip5": {
-      "numerical": {
-        "missing": [
-          "Y"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "Y"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_tfidfvectorizer_tf_only_bigrams_skip0": {
-      "numerical": {
-        "missing": [
-          "Y"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "Y"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_tfidfvectorizer_tf_onlybigrams_levelempty": {
-      "numerical": {
-        "missing": [
-          "Y"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "Y"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_tfidfvectorizer_tf_onlybigrams_skip5": {
-      "numerical": {
-        "missing": [
-          "Y"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "Y"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_tfidfvectorizer_tf_uniandbigrams_skip5": {
-      "numerical": {
-        "missing": [
-          "Y"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "Y"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_thresholdedrelu": {
       "numerical": "OK",
@@ -8518,54 +8350,16 @@
       }
     },
     "simple::test_sequence_model1": {
-      "numerical": {
-        "missing": [
-          "Seq_empty",
-          "Seq_1",
-          "Seq_2",
-          "Seq_3",
-          "out"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "Seq_empty",
-          "Seq_1",
-          "Seq_2",
-          "Seq_3",
-          "out"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "simple::test_sequence_model2": {
-      "numerical": {
-        "missing": [
-          "seq_2",
-          "out"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "seq_2",
-          "out"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "simple::test_sequence_model3": {
-      "numerical": {
-        "missing": [
-          "seq_2",
-          "seq_3",
-          "out"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "seq_2",
-          "seq_3",
-          "out"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "simple::test_sequence_model4": {
       "numerical": "OK",
@@ -8580,16 +8374,8 @@
       "numpy": "OK"
     },
     "simple::test_sequence_model7": {
-      "numerical": {
-        "missing": [
-          "out"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "out"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "simple::test_sequence_model8": {
       "numerical": "OK",

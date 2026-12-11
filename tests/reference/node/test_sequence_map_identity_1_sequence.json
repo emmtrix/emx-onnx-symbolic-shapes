@@ -4,6 +4,6 @@
   "case": "node::test_sequence_map_identity_1_sequence",
   "tensors": {
     "x": {"kind": "input", "sequence": true, "dtype": "float", "dims": ["N"]},
-    "y": {"kind": "output"}
+    "y": {"kind": "output", "sequence": true, "dtype": "float", "dims": [null]}
   }
 }

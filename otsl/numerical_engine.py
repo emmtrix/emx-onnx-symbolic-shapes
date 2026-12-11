@@ -1351,6 +1351,64 @@ def _builtin_sequence_type(args: list[Any]) -> TypeProto:
     return _make_sequence_type_proto(_to_shape(shape), int(elem_type))
 
 
+def _builtin_tensor_type(args: list[Any]) -> TypeProto:
+    """``tensor_type(elem_type)`` - a tensor type without a shape."""
+    (elem_type,) = args
+    tp = TypeProto()
+    tp.tensor_type.elem_type = int(elem_type)
+    return tp
+
+
+def _builtin_wrap_sequence_type(args: list[Any]) -> TypeProto | None:
+    """``wrap_sequence_type(t)`` - the type of a sequence of *t* values.
+
+    Unknown (``None``) when *t* is unknown.
+    """
+    (elem,) = args
+    if not isinstance(elem, TypeProto):
+        return None
+    tp = TypeProto()
+    tp.sequence_type.elem_type.CopyFrom(elem)
+    return tp
+
+
+def _builtin_unwrap_sequence_type(args: list[Any]) -> TypeProto | None:
+    """``unwrap_sequence_type(t)`` - the element type of sequence type *t*.
+
+    Unknown (``None``) when *t* is unknown or not a sequence type.
+    """
+    (seq,) = args
+    if not isinstance(seq, TypeProto) or not seq.HasField("sequence_type"):
+        return None
+    return copy.deepcopy(seq.sequence_type.elem_type)
+
+
+def _builtin_union_type(args: list[Any]) -> TypeProto | None:
+    """``union_type(a, b)`` - a type holding values of type *a* and of type *b*.
+
+    Dimensions both types agree on are kept, any other dimension (or the
+    rank) becomes unknown. Unknown (``None``) when either type is unknown.
+    """
+    left, right = args
+    if not isinstance(left, TypeProto) or not isinstance(right, TypeProto):
+        return None
+    return _union_type_protos(left, right)
+
+
+def _builtin_maximum(args: list[Any]) -> DimValue:
+    """``maximum(values)`` - the largest element of a non-empty list.
+
+    Unknown (``None``) when an element is not a known integer.
+    """
+    (values,) = args
+    values = list(values)
+    if not values:
+        raise ValueError("maximum of an empty list")
+    if not all(_is_known_int(v) for v in values):
+        return None
+    return max(int(v) for v in values)
+
+
 _BUILTINS: dict[str, Any] = {
     "shape": _builtin_shape,
     "dim": _builtin_dim,
@@ -1408,6 +1466,11 @@ _BUILTINS: dict[str, Any] = {
     "col2im_shape": _builtin_col2im_shape,
     "range_output_shape": _builtin_range_output_shape,
     "sequence_type": _builtin_sequence_type,
+    "tensor_type": _builtin_tensor_type,
+    "wrap_sequence_type": _builtin_wrap_sequence_type,
+    "unwrap_sequence_type": _builtin_unwrap_sequence_type,
+    "union_type": _builtin_union_type,
+    "maximum": _builtin_maximum,
 }
 
 
@@ -1908,6 +1971,76 @@ def _eval_loop_output_types_func(call: FuncCall, env: _EvalEnv) -> list[TypeProt
     return result
 
 
+def _forget_dim_names(tp: TypeProto, keep: set[str]) -> TypeProto:
+    """Copy of *tp* whose dimension names not in *keep* are unknown."""
+    result = copy.deepcopy(tp)
+    pending = [result]
+    while pending:
+        inner = pending.pop()
+        kind = inner.WhichOneof("value")
+        if kind == "sequence_type":
+            pending.append(inner.sequence_type.elem_type)
+        elif kind == "optional_type":
+            pending.append(inner.optional_type.elem_type)
+        elif kind == "tensor_type" and inner.tensor_type.HasField("shape"):
+            for dim in inner.tensor_type.shape.dim:
+                if dim.HasField("dim_param") and dim.dim_param not in keep:
+                    dim.ClearField("dim_param")
+    return result
+
+
+def _dim_names(tp: TypeProto) -> set[str]:
+    """All dimension names that occur in *tp*."""
+    names: set[str] = set()
+    pending = [tp]
+    while pending:
+        inner = pending.pop()
+        kind = inner.WhichOneof("value")
+        if kind == "sequence_type":
+            pending.append(inner.sequence_type.elem_type)
+        elif kind == "optional_type":
+            pending.append(inner.optional_type.elem_type)
+        elif kind == "tensor_type" and inner.tensor_type.HasField("shape"):
+            names.update(
+                d.dim_param for d in inner.tensor_type.shape.dim if d.HasField("dim_param")
+            )
+    return names
+
+
+def _eval_sequence_map_output_types_func(
+    call: FuncCall, env: _EvalEnv
+) -> list[TypeProto]:
+    """``sequence_map_output_types()`` - SequenceMap output types.
+
+    The body is inferred once with the element type of every sequence input
+    and the type of every tensor input. Each output is a sequence of the
+    corresponding body output type. A dimension name the body introduces
+    becomes unknown, since it may differ from element to element; names of
+    the inputs are kept, because every element of a sequence has them.
+    """
+    body_attr = env.attribute_protos.get("body")
+    if body_attr is None:
+        return []
+    body = body_attr.g
+    input_types: list[TypeProto | None] = []
+    for tp in env.node_input_types:
+        if tp is not None and tp.HasField("sequence_type"):
+            input_types.append(copy.deepcopy(tp.sequence_type.elem_type))
+        else:
+            input_types.append(tp)
+    keep: set[str] = set()
+    for tp in input_types:
+        if tp is not None:
+            keep |= _dim_names(tp)
+    body_types = _body_output_types(env, body, input_types)
+    result: list[TypeProto] = []
+    for out_tp in body_types:
+        seq = TypeProto()
+        seq.sequence_type.elem_type.CopyFrom(_forget_dim_names(out_tp, keep))
+        result.append(seq)
+    return result
+
+
 def _eval_scan_output_types_func(call: FuncCall, env: _EvalEnv) -> list[TypeProto]:
     """``scan_output_types()`` - Scan output types.
 
@@ -2253,14 +2386,19 @@ def _eval_attribute_values_func(call: FuncCall, env: _EvalEnv) -> list[Any]:
 
 
 def _eval_sequence_elem_shape_func(call: FuncCall, env: _EvalEnv) -> list[DimValue]:
-    """Evaluate ``sequence_elem_shape(x)`` from a known sequence type."""
+    """Evaluate ``sequence_elem_shape(x)`` from a known sequence type.
+
+    Fails (``ValueError``) when the element shape is not known, not even its
+    rank: returning a scalar shape would be a wrong claim.
+    """
     arg = call.args[0]
     tp = _eval_full_type_func(arg, env)
-    if tp is None or not tp.HasField("sequence_type"):
-        return []
-    elem_tp = tp.sequence_type.elem_type
-    shape = _get_shape_from_type(elem_tp)
-    return [] if shape is None else shape
+    shape = None
+    if tp is not None and tp.HasField("sequence_type"):
+        shape = _get_shape_from_type(tp.sequence_type.elem_type)
+    if shape is None:
+        raise ValueError("sequence element shape is unknown")
+    return shape
 
 
 def _eval_sequence_elem_type_func(call: FuncCall, env: _EvalEnv) -> int:
@@ -2320,6 +2458,7 @@ _SPECIAL_FUNC_DISPATCH: dict[str, Any] = {
     "if_output_types": lambda call, env: _eval_if_output_types_func(env),
     "loop_output_types": _eval_loop_output_types_func,
     "scan_output_types": _eval_scan_output_types_func,
+    "sequence_map_output_types": _eval_sequence_map_output_types_func,
     "output_count": lambda call, env: _eval_output_count_func(env),
     "attribute": _eval_attribute_func,
     "input_present": _eval_input_present_func,
@@ -3281,7 +3420,7 @@ class OtslNumericalShapeInferenceEngine:
                         _merge_or_set_type(known_types, onnx_out, tp)
                         shape = _get_shape_from_type(tp)
                         if shape is not None:
-                            _merge_or_set_shape(known_shapes, onnx_out, shape)
+                            _merge_or_set_shape(known_shapes, onnx_out, self._shape(shape))
                         elem_type = _get_elem_type(tp)
                         if elem_type != TensorProto.UNDEFINED:
                             known_elem_types[onnx_out] = elem_type
@@ -3328,7 +3467,7 @@ class OtslNumericalShapeInferenceEngine:
                         _merge_or_set_type(known_types, onnx_out, output_tp)
                         shape = _get_shape_from_type(output_tp)
                         if shape is not None:
-                            _merge_or_set_shape(known_shapes, onnx_out, shape)
+                            _merge_or_set_shape(known_shapes, onnx_out, self._shape(shape))
                         elem_type = _get_elem_type(output_tp)
                         if elem_type != TensorProto.UNDEFINED:
                             known_elem_types[onnx_out] = elem_type

@@ -4,6 +4,6 @@
   "case": "node::test_sequence_insert_at_back",
   "tensors": {
     "sequence": {"kind": "input", "sequence": true, "dtype": "int64"},
-    "output_sequence": {"kind": "output"}
+    "output_sequence": {"kind": "output", "sequence": true, "dtype": "int64"}
   }
 }

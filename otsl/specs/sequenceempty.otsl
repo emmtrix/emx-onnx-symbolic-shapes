@@ -1,4 +1,8 @@
 rules {
   inputs;
   outputs output_sequence;
+  attributes dtype;
+
+  # Nothing is known about the shape of the (future) elements.
+  result output_sequence.onnx_type = wrap_sequence_type(tensor_type(attribute("dtype", float)));
 }

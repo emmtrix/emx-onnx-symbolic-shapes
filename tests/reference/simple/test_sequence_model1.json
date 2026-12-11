@@ -5,10 +5,10 @@
   "tensors": {
     "X": {"kind": "input", "dtype": "float", "dims": [2, 3, 4]},
     "Z": {"kind": "input", "dtype": "float", "dims": [3, 3, 4]},
-    "Seq_empty": {"kind": "internal", "sequence": true, "dtype": "float", "dims": []},
-    "Seq_1": {"kind": "internal", "sequence": true, "dtype": "float", "dims": []},
-    "Seq_2": {"kind": "internal", "sequence": true, "dtype": "float", "dims": []},
-    "Seq_3": {"kind": "internal", "sequence": true, "dtype": "float", "dims": []},
-    "out": {"kind": "output", "dtype": "float", "dims": []}
+    "Seq_empty": {"kind": "internal", "sequence": true, "dtype": "float"},
+    "Seq_1": {"kind": "internal", "sequence": true, "dtype": "float"},
+    "Seq_2": {"kind": "internal", "sequence": true, "dtype": "float"},
+    "Seq_3": {"kind": "internal", "sequence": true, "dtype": "float"},
+    "out": {"kind": "output", "dtype": "float"}
   }
 }

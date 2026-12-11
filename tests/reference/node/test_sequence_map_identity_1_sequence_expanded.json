@@ -6,7 +6,7 @@
     "x": {"kind": "input", "sequence": true, "dtype": "float", "dims": ["N"]},
     "SequenceMap_test_sequence_map_identity_1_sequence_expanded_function_SequenceMap_input_sequence_seqlen": {"kind": "internal", "dtype": "int64", "dims": []},
     "SequenceMap_test_sequence_map_identity_1_sequence_expanded_function_SequenceMap_input_sequence_cond": {"kind": "internal", "dtype": "bool", "dims": []},
-    "SequenceMap_test_sequence_map_identity_1_sequence_expanded_function_SequenceMap_out_sequence_0_seqempty": {"kind": "internal"},
+    "SequenceMap_test_sequence_map_identity_1_sequence_expanded_function_SequenceMap_out_sequence_0_seqempty": {"kind": "internal", "sequence": true, "dtype": "float"},
     "y": {"kind": "output", "sequence": true, "dtype": "float", "dims": ["M"]}
   }
 }

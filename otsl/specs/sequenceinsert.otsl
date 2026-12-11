@@ -1,4 +1,8 @@
 rules {
-  inputs sequence, tensor;
+  inputs input_sequence, tensor;
   outputs output_sequence;
+
+  # The elements are the old ones and the inserted tensor.
+  result output_sequence.onnx_type =
+    union_type(full_type(input_sequence), wrap_sequence_type(full_type(tensor)));
 }

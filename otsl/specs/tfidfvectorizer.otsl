@@ -1,4 +1,11 @@
 rules {
   inputs X;
   outputs Y;
+  attributes ngram_indexes;
+
+  # One count per n-gram index, for each row of a 2-D input.
+  let width = maximum(attribute("ngram_indexes", [])) + 1;
+
+  result Y.shape = if rank(X) == 1 then [width] else [dim(X, 0), width];
+  result Y.type = float;
 }

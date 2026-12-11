@@ -1,4 +1,11 @@
 rules {
-  inputs data;
-  outputs output;
+  inputs encoded_stream;
+  outputs image;
+  attributes pixel_format;
+
+  # [height, width, channels]; the size depends on the encoded image.
+  let channels = if attribute("pixel_format", "RGB") == "Grayscale" then 1 else 3;
+
+  result image.shape = [unknown_nonnegative(), unknown_nonnegative(), channels];
+  result image.type = uint8;
 }

@@ -1,4 +1,16 @@
 rules {
-  inputs x, shape;
-  outputs y;
+  inputs input_data, shape;
+  outputs output;
+  attributes axes;
+
+  # The axes (default: all) get the sizes given by the shape input.
+  let target_axes = attribute("axes", iota(rank(input_data)));
+  let sizes =
+    if value_known(shape) then known_value(shape)
+    else repeat(unknown_nonnegative(), length(target_axes));
+
+  require length(sizes) == length(target_axes);
+
+  result output.shape = overlay(sizes, shape(input_data), target_axes);
+  result output.type = type(input_data);
 }
