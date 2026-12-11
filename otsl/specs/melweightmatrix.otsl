@@ -1,4 +1,16 @@
 rules {
   inputs num_mel_bins, dft_length, sample_rate, lower_edge_hertz, upper_edge_hertz;
   outputs output;
+  attributes output_datatype;
+
+  # [floor(dft_length / 2) + 1, num_mel_bins]
+  let bins_value = tensor_value(num_mel_bins);
+  let length_value = tensor_value(dft_length);
+  let bins = if value_known(num_mel_bins) then bins_value[0] else unknown_nonnegative();
+  let frequencies =
+    if value_known(dft_length) then floordiv(length_value[0], 2) + 1
+    else unknown_nonnegative();
+
+  result output.shape = [frequencies, bins];
+  result output.type = attribute("output_datatype", float);
 }

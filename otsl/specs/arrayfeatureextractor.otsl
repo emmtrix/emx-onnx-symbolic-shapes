@@ -1,4 +1,10 @@
 rules {
-  inputs;
-  outputs output;
+  inputs X, Y;
+  outputs Z;
+
+  # The indices select along the last axis; a 1-D X gives one row.
+  let count = prod(shape(Y));
+
+  result Z.shape = if rank(X) == 1 then [1, count] else concat(prefix(shape(X), rank(X) - 1), [count]);
+  result Z.type = type(X);
 }

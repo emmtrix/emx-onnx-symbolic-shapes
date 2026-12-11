@@ -1,4 +1,6 @@
 rules {
   inputs;
   outputs output_sequence;
+
+  result output_sequence.onnx_type = sequence_map_output_types();
 }
