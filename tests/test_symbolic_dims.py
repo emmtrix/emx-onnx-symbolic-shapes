@@ -1005,3 +1005,25 @@ def test_loop_scan_output_without_rank_stays_unshaped(infer_shapes: Callable) ->
     model = infer_shapes(_loop_model(5, None, False, None))
     shapes = _output_shapes(model)
     assert shapes["a"] is None and shapes["b"] is None
+
+
+@ENGINES
+@pytest.mark.parametrize("cond_present", [False, True])
+def test_loop_symbolic_trip_count(infer_shapes: Callable, cond_present: bool) -> None:
+    # M = Shape(x)[0] = "T": a for loop runs T times; with a cond input the
+    # count stays unknown. Either way the carried output is still inferred.
+    model = _loop_model(5, None, cond_present, ["N", 3])
+    graph = model.graph
+    del graph.initializer[0]  # M
+    graph.input.append(helper.make_tensor_value_info("x", F, ["T", 2]))
+    graph.initializer.append(numpy_helper.from_array(np.array(0, np.int64), "zero"))
+    graph.node.insert(0, helper.make_node("Shape", ["x"], ["sx"]))
+    graph.node.insert(1, helper.make_node("Gather", ["sx", "zero"], ["M"]))
+    shapes = _output_shapes(infer_shapes(model))
+    assert shapes["y_final"] == ["N"]
+    first = shapes["a"][0]
+    if cond_present:
+        assert first.startswith("unk__")
+    else:
+        assert first == "T"
+    assert shapes["a"] == shapes["b"] == [first, "N", 3]
