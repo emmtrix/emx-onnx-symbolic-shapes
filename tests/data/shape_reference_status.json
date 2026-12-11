@@ -568,56 +568,12 @@
       "numpy": "OK"
     },
     "node::test_attention_3d_causal_bf16_expanded": {
-      "numerical": {
-        "less_precise": [
-          "Attention_test_attention_3d_causal_bf16_expanded_function_RangeRow",
-          "Attention_test_attention_3d_causal_bf16_expanded_function_RangeRow2D",
-          "Attention_test_attention_3d_causal_bf16_expanded_function_RangeCol",
-          "Attention_test_attention_3d_causal_bf16_expanded_function_RangeCol2D",
-          "Attention_test_attention_3d_causal_bf16_expanded_function_RangeRow2DPast",
-          "Attention_test_attention_3d_causal_bf16_expanded_function_BoolMaskTri",
-          "Attention_test_attention_3d_causal_bf16_expanded_function_MaskTriFloat",
-          "Attention_test_attention_3d_causal_bf16_expanded_function_MaskTri"
-        ]
-      },
-      "numpy": {
-        "less_precise": [
-          "Attention_test_attention_3d_causal_bf16_expanded_function_RangeRow",
-          "Attention_test_attention_3d_causal_bf16_expanded_function_RangeRow2D",
-          "Attention_test_attention_3d_causal_bf16_expanded_function_RangeCol",
-          "Attention_test_attention_3d_causal_bf16_expanded_function_RangeCol2D",
-          "Attention_test_attention_3d_causal_bf16_expanded_function_RangeRow2DPast",
-          "Attention_test_attention_3d_causal_bf16_expanded_function_BoolMaskTri",
-          "Attention_test_attention_3d_causal_bf16_expanded_function_MaskTriFloat",
-          "Attention_test_attention_3d_causal_bf16_expanded_function_MaskTri"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_attention_3d_causal_expanded": {
-      "numerical": {
-        "less_precise": [
-          "Attention_test_attention_3d_causal_expanded_function_RangeRow",
-          "Attention_test_attention_3d_causal_expanded_function_RangeRow2D",
-          "Attention_test_attention_3d_causal_expanded_function_RangeCol",
-          "Attention_test_attention_3d_causal_expanded_function_RangeCol2D",
-          "Attention_test_attention_3d_causal_expanded_function_RangeRow2DPast",
-          "Attention_test_attention_3d_causal_expanded_function_BoolMaskTri",
-          "Attention_test_attention_3d_causal_expanded_function_MaskTriFloat",
-          "Attention_test_attention_3d_causal_expanded_function_MaskTri"
-        ]
-      },
-      "numpy": {
-        "less_precise": [
-          "Attention_test_attention_3d_causal_expanded_function_RangeRow",
-          "Attention_test_attention_3d_causal_expanded_function_RangeRow2D",
-          "Attention_test_attention_3d_causal_expanded_function_RangeCol",
-          "Attention_test_attention_3d_causal_expanded_function_RangeCol2D",
-          "Attention_test_attention_3d_causal_expanded_function_RangeRow2DPast",
-          "Attention_test_attention_3d_causal_expanded_function_BoolMaskTri",
-          "Attention_test_attention_3d_causal_expanded_function_MaskTriFloat",
-          "Attention_test_attention_3d_causal_expanded_function_MaskTri"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_attention_3d_diff_heads_sizes": {
       "numerical": "OK",
@@ -636,30 +592,8 @@
       "numpy": "OK"
     },
     "node::test_attention_3d_diff_heads_sizes_causal_expanded": {
-      "numerical": {
-        "less_precise": [
-          "Attention_test_attention_3d_diff_heads_sizes_causal_expanded_function_RangeRow",
-          "Attention_test_attention_3d_diff_heads_sizes_causal_expanded_function_RangeRow2D",
-          "Attention_test_attention_3d_diff_heads_sizes_causal_expanded_function_RangeCol",
-          "Attention_test_attention_3d_diff_heads_sizes_causal_expanded_function_RangeCol2D",
-          "Attention_test_attention_3d_diff_heads_sizes_causal_expanded_function_RangeRow2DPast",
-          "Attention_test_attention_3d_diff_heads_sizes_causal_expanded_function_BoolMaskTri",
-          "Attention_test_attention_3d_diff_heads_sizes_causal_expanded_function_MaskTriFloat",
-          "Attention_test_attention_3d_diff_heads_sizes_causal_expanded_function_MaskTri"
-        ]
-      },
-      "numpy": {
-        "less_precise": [
-          "Attention_test_attention_3d_diff_heads_sizes_causal_expanded_function_RangeRow",
-          "Attention_test_attention_3d_diff_heads_sizes_causal_expanded_function_RangeRow2D",
-          "Attention_test_attention_3d_diff_heads_sizes_causal_expanded_function_RangeCol",
-          "Attention_test_attention_3d_diff_heads_sizes_causal_expanded_function_RangeCol2D",
-          "Attention_test_attention_3d_diff_heads_sizes_causal_expanded_function_RangeRow2DPast",
-          "Attention_test_attention_3d_diff_heads_sizes_causal_expanded_function_BoolMaskTri",
-          "Attention_test_attention_3d_diff_heads_sizes_causal_expanded_function_MaskTriFloat",
-          "Attention_test_attention_3d_diff_heads_sizes_causal_expanded_function_MaskTri"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_attention_3d_diff_heads_sizes_expanded": {
       "numerical": "OK",
@@ -720,30 +654,8 @@
       "numpy": "OK"
     },
     "node::test_attention_3d_gqa_causal_expanded": {
-      "numerical": {
-        "less_precise": [
-          "Attention_test_attention_3d_gqa_causal_expanded_function_RangeRow",
-          "Attention_test_attention_3d_gqa_causal_expanded_function_RangeRow2D",
-          "Attention_test_attention_3d_gqa_causal_expanded_function_RangeCol",
-          "Attention_test_attention_3d_gqa_causal_expanded_function_RangeCol2D",
-          "Attention_test_attention_3d_gqa_causal_expanded_function_RangeRow2DPast",
-          "Attention_test_attention_3d_gqa_causal_expanded_function_BoolMaskTri",
-          "Attention_test_attention_3d_gqa_causal_expanded_function_MaskTriFloat",
-          "Attention_test_attention_3d_gqa_causal_expanded_function_MaskTri"
-        ]
-      },
-      "numpy": {
-        "less_precise": [
-          "Attention_test_attention_3d_gqa_causal_expanded_function_RangeRow",
-          "Attention_test_attention_3d_gqa_causal_expanded_function_RangeRow2D",
-          "Attention_test_attention_3d_gqa_causal_expanded_function_RangeCol",
-          "Attention_test_attention_3d_gqa_causal_expanded_function_RangeCol2D",
-          "Attention_test_attention_3d_gqa_causal_expanded_function_RangeRow2DPast",
-          "Attention_test_attention_3d_gqa_causal_expanded_function_BoolMaskTri",
-          "Attention_test_attention_3d_gqa_causal_expanded_function_MaskTriFloat",
-          "Attention_test_attention_3d_gqa_causal_expanded_function_MaskTri"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_attention_3d_gqa_expanded": {
       "numerical": "OK",
@@ -788,48 +700,8 @@
       "numpy": "OK"
     },
     "node::test_attention_3d_local_window_expanded": {
-      "numerical": {
-        "less_precise": [
-          "Attention_test_attention_3d_local_window_expanded_function_RangeRow",
-          "Attention_test_attention_3d_local_window_expanded_function_RangeRow2D",
-          "Attention_test_attention_3d_local_window_expanded_function_RangeCol",
-          "Attention_test_attention_3d_local_window_expanded_function_RangeCol2D",
-          "Attention_test_attention_3d_local_window_expanded_function_RangeRow2DPast",
-          "Attention_test_attention_3d_local_window_expanded_function_BoolMaskTri",
-          "Attention_test_attention_3d_local_window_expanded_function_MaskTriFloat",
-          "Attention_test_attention_3d_local_window_expanded_function_MaskTri",
-          "Attention_test_attention_3d_local_window_expanded_function_WinRangeRow",
-          "Attention_test_attention_3d_local_window_expanded_function_WinRangeCol",
-          "Attention_test_attention_3d_local_window_expanded_function_WinRow2D",
-          "Attention_test_attention_3d_local_window_expanded_function_WinCol2D",
-          "Attention_test_attention_3d_local_window_expanded_function_WinAbsPos",
-          "Attention_test_attention_3d_local_window_expanded_function_WinDiff",
-          "Attention_test_attention_3d_local_window_expanded_function_WinOk",
-          "Attention_test_attention_3d_local_window_expanded_function_WinMaskFloat",
-          "Attention_test_attention_3d_local_window_expanded_function_WinMask"
-        ]
-      },
-      "numpy": {
-        "less_precise": [
-          "Attention_test_attention_3d_local_window_expanded_function_RangeRow",
-          "Attention_test_attention_3d_local_window_expanded_function_RangeRow2D",
-          "Attention_test_attention_3d_local_window_expanded_function_RangeCol",
-          "Attention_test_attention_3d_local_window_expanded_function_RangeCol2D",
-          "Attention_test_attention_3d_local_window_expanded_function_RangeRow2DPast",
-          "Attention_test_attention_3d_local_window_expanded_function_BoolMaskTri",
-          "Attention_test_attention_3d_local_window_expanded_function_MaskTriFloat",
-          "Attention_test_attention_3d_local_window_expanded_function_MaskTri",
-          "Attention_test_attention_3d_local_window_expanded_function_WinRangeRow",
-          "Attention_test_attention_3d_local_window_expanded_function_WinRangeCol",
-          "Attention_test_attention_3d_local_window_expanded_function_WinRow2D",
-          "Attention_test_attention_3d_local_window_expanded_function_WinCol2D",
-          "Attention_test_attention_3d_local_window_expanded_function_WinAbsPos",
-          "Attention_test_attention_3d_local_window_expanded_function_WinDiff",
-          "Attention_test_attention_3d_local_window_expanded_function_WinOk",
-          "Attention_test_attention_3d_local_window_expanded_function_WinMaskFloat",
-          "Attention_test_attention_3d_local_window_expanded_function_WinMask"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_attention_3d_scaled": {
       "numerical": "OK",
@@ -970,30 +842,8 @@
       "numpy": "OK"
     },
     "node::test_attention_4d_attn_mask_3d_causal_expanded": {
-      "numerical": {
-        "less_precise": [
-          "Attention_test_attention_4d_attn_mask_3d_causal_expanded_function_RangeRow",
-          "Attention_test_attention_4d_attn_mask_3d_causal_expanded_function_RangeRow2D",
-          "Attention_test_attention_4d_attn_mask_3d_causal_expanded_function_RangeCol",
-          "Attention_test_attention_4d_attn_mask_3d_causal_expanded_function_RangeCol2D",
-          "Attention_test_attention_4d_attn_mask_3d_causal_expanded_function_RangeRow2DPast",
-          "Attention_test_attention_4d_attn_mask_3d_causal_expanded_function_BoolMaskTri",
-          "Attention_test_attention_4d_attn_mask_3d_causal_expanded_function_MaskTriFloat",
-          "Attention_test_attention_4d_attn_mask_3d_causal_expanded_function_MaskTri"
-        ]
-      },
-      "numpy": {
-        "less_precise": [
-          "Attention_test_attention_4d_attn_mask_3d_causal_expanded_function_RangeRow",
-          "Attention_test_attention_4d_attn_mask_3d_causal_expanded_function_RangeRow2D",
-          "Attention_test_attention_4d_attn_mask_3d_causal_expanded_function_RangeCol",
-          "Attention_test_attention_4d_attn_mask_3d_causal_expanded_function_RangeCol2D",
-          "Attention_test_attention_4d_attn_mask_3d_causal_expanded_function_RangeRow2DPast",
-          "Attention_test_attention_4d_attn_mask_3d_causal_expanded_function_BoolMaskTri",
-          "Attention_test_attention_4d_attn_mask_3d_causal_expanded_function_MaskTriFloat",
-          "Attention_test_attention_4d_attn_mask_3d_causal_expanded_function_MaskTri"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_attention_4d_attn_mask_3d_expanded": {
       "numerical": "OK",
@@ -1008,30 +858,8 @@
       "numpy": "OK"
     },
     "node::test_attention_4d_attn_mask_4d_causal_expanded": {
-      "numerical": {
-        "less_precise": [
-          "Attention_test_attention_4d_attn_mask_4d_causal_expanded_function_RangeRow",
-          "Attention_test_attention_4d_attn_mask_4d_causal_expanded_function_RangeRow2D",
-          "Attention_test_attention_4d_attn_mask_4d_causal_expanded_function_RangeCol",
-          "Attention_test_attention_4d_attn_mask_4d_causal_expanded_function_RangeCol2D",
-          "Attention_test_attention_4d_attn_mask_4d_causal_expanded_function_RangeRow2DPast",
-          "Attention_test_attention_4d_attn_mask_4d_causal_expanded_function_BoolMaskTri",
-          "Attention_test_attention_4d_attn_mask_4d_causal_expanded_function_MaskTriFloat",
-          "Attention_test_attention_4d_attn_mask_4d_causal_expanded_function_MaskTri"
-        ]
-      },
-      "numpy": {
-        "less_precise": [
-          "Attention_test_attention_4d_attn_mask_4d_causal_expanded_function_RangeRow",
-          "Attention_test_attention_4d_attn_mask_4d_causal_expanded_function_RangeRow2D",
-          "Attention_test_attention_4d_attn_mask_4d_causal_expanded_function_RangeCol",
-          "Attention_test_attention_4d_attn_mask_4d_causal_expanded_function_RangeCol2D",
-          "Attention_test_attention_4d_attn_mask_4d_causal_expanded_function_RangeRow2DPast",
-          "Attention_test_attention_4d_attn_mask_4d_causal_expanded_function_BoolMaskTri",
-          "Attention_test_attention_4d_attn_mask_4d_causal_expanded_function_MaskTriFloat",
-          "Attention_test_attention_4d_attn_mask_4d_causal_expanded_function_MaskTri"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_attention_4d_attn_mask_4d_expanded": {
       "numerical": "OK",
@@ -1058,30 +886,8 @@
       "numpy": "OK"
     },
     "node::test_attention_4d_attn_mask_causal_bf16_expanded": {
-      "numerical": {
-        "less_precise": [
-          "Attention_test_attention_4d_attn_mask_causal_bf16_expanded_function_RangeRow",
-          "Attention_test_attention_4d_attn_mask_causal_bf16_expanded_function_RangeRow2D",
-          "Attention_test_attention_4d_attn_mask_causal_bf16_expanded_function_RangeCol",
-          "Attention_test_attention_4d_attn_mask_causal_bf16_expanded_function_RangeCol2D",
-          "Attention_test_attention_4d_attn_mask_causal_bf16_expanded_function_RangeRow2DPast",
-          "Attention_test_attention_4d_attn_mask_causal_bf16_expanded_function_BoolMaskTri",
-          "Attention_test_attention_4d_attn_mask_causal_bf16_expanded_function_MaskTriFloat",
-          "Attention_test_attention_4d_attn_mask_causal_bf16_expanded_function_MaskTri"
-        ]
-      },
-      "numpy": {
-        "less_precise": [
-          "Attention_test_attention_4d_attn_mask_causal_bf16_expanded_function_RangeRow",
-          "Attention_test_attention_4d_attn_mask_causal_bf16_expanded_function_RangeRow2D",
-          "Attention_test_attention_4d_attn_mask_causal_bf16_expanded_function_RangeCol",
-          "Attention_test_attention_4d_attn_mask_causal_bf16_expanded_function_RangeCol2D",
-          "Attention_test_attention_4d_attn_mask_causal_bf16_expanded_function_RangeRow2DPast",
-          "Attention_test_attention_4d_attn_mask_causal_bf16_expanded_function_BoolMaskTri",
-          "Attention_test_attention_4d_attn_mask_causal_bf16_expanded_function_MaskTriFloat",
-          "Attention_test_attention_4d_attn_mask_causal_bf16_expanded_function_MaskTri"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_attention_4d_attn_mask_expanded": {
       "numerical": "OK",
@@ -1096,316 +902,60 @@
       "numpy": "OK"
     },
     "node::test_attention_4d_causal_bf16_expanded": {
-      "numerical": {
-        "less_precise": [
-          "Attention_test_attention_4d_causal_bf16_expanded_function_RangeRow",
-          "Attention_test_attention_4d_causal_bf16_expanded_function_RangeRow2D",
-          "Attention_test_attention_4d_causal_bf16_expanded_function_RangeCol",
-          "Attention_test_attention_4d_causal_bf16_expanded_function_RangeCol2D",
-          "Attention_test_attention_4d_causal_bf16_expanded_function_RangeRow2DPast",
-          "Attention_test_attention_4d_causal_bf16_expanded_function_BoolMaskTri",
-          "Attention_test_attention_4d_causal_bf16_expanded_function_MaskTriFloat",
-          "Attention_test_attention_4d_causal_bf16_expanded_function_MaskTri"
-        ]
-      },
-      "numpy": {
-        "less_precise": [
-          "Attention_test_attention_4d_causal_bf16_expanded_function_RangeRow",
-          "Attention_test_attention_4d_causal_bf16_expanded_function_RangeRow2D",
-          "Attention_test_attention_4d_causal_bf16_expanded_function_RangeCol",
-          "Attention_test_attention_4d_causal_bf16_expanded_function_RangeCol2D",
-          "Attention_test_attention_4d_causal_bf16_expanded_function_RangeRow2DPast",
-          "Attention_test_attention_4d_causal_bf16_expanded_function_BoolMaskTri",
-          "Attention_test_attention_4d_causal_bf16_expanded_function_MaskTriFloat",
-          "Attention_test_attention_4d_causal_bf16_expanded_function_MaskTri"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_attention_4d_causal_expanded": {
-      "numerical": {
-        "less_precise": [
-          "Attention_test_attention_4d_causal_expanded_function_RangeRow",
-          "Attention_test_attention_4d_causal_expanded_function_RangeRow2D",
-          "Attention_test_attention_4d_causal_expanded_function_RangeCol",
-          "Attention_test_attention_4d_causal_expanded_function_RangeCol2D",
-          "Attention_test_attention_4d_causal_expanded_function_RangeRow2DPast",
-          "Attention_test_attention_4d_causal_expanded_function_BoolMaskTri",
-          "Attention_test_attention_4d_causal_expanded_function_MaskTriFloat",
-          "Attention_test_attention_4d_causal_expanded_function_MaskTri"
-        ]
-      },
-      "numpy": {
-        "less_precise": [
-          "Attention_test_attention_4d_causal_expanded_function_RangeRow",
-          "Attention_test_attention_4d_causal_expanded_function_RangeRow2D",
-          "Attention_test_attention_4d_causal_expanded_function_RangeCol",
-          "Attention_test_attention_4d_causal_expanded_function_RangeCol2D",
-          "Attention_test_attention_4d_causal_expanded_function_RangeRow2DPast",
-          "Attention_test_attention_4d_causal_expanded_function_BoolMaskTri",
-          "Attention_test_attention_4d_causal_expanded_function_MaskTriFloat",
-          "Attention_test_attention_4d_causal_expanded_function_MaskTri"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_attention_4d_causal_fp16": {
       "numerical": "OK",
       "numpy": "OK"
     },
     "node::test_attention_4d_causal_fp16_expanded": {
-      "numerical": {
-        "less_precise": [
-          "Attention_test_attention_4d_causal_fp16_expanded_function_RangeRow",
-          "Attention_test_attention_4d_causal_fp16_expanded_function_RangeRow2D",
-          "Attention_test_attention_4d_causal_fp16_expanded_function_RangeCol",
-          "Attention_test_attention_4d_causal_fp16_expanded_function_RangeCol2D",
-          "Attention_test_attention_4d_causal_fp16_expanded_function_RangeRow2DPast",
-          "Attention_test_attention_4d_causal_fp16_expanded_function_BoolMaskTri",
-          "Attention_test_attention_4d_causal_fp16_expanded_function_MaskTriFloat",
-          "Attention_test_attention_4d_causal_fp16_expanded_function_MaskTri"
-        ]
-      },
-      "numpy": {
-        "less_precise": [
-          "Attention_test_attention_4d_causal_fp16_expanded_function_RangeRow",
-          "Attention_test_attention_4d_causal_fp16_expanded_function_RangeRow2D",
-          "Attention_test_attention_4d_causal_fp16_expanded_function_RangeCol",
-          "Attention_test_attention_4d_causal_fp16_expanded_function_RangeCol2D",
-          "Attention_test_attention_4d_causal_fp16_expanded_function_RangeRow2DPast",
-          "Attention_test_attention_4d_causal_fp16_expanded_function_BoolMaskTri",
-          "Attention_test_attention_4d_causal_fp16_expanded_function_MaskTriFloat",
-          "Attention_test_attention_4d_causal_fp16_expanded_function_MaskTri"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_attention_4d_causal_nonpad_attn_mask_composition": {
       "numerical": "OK",
       "numpy": "OK"
     },
     "node::test_attention_4d_causal_nonpad_attn_mask_composition_expanded": {
-      "numerical": {
-        "less_precise": [
-          "Attention_test_attention_4d_causal_nonpad_attn_mask_composition_expanded_function_RangeRow",
-          "Attention_test_attention_4d_causal_nonpad_attn_mask_composition_expanded_function_RangeRow2D",
-          "Attention_test_attention_4d_causal_nonpad_attn_mask_composition_expanded_function_RangeCol",
-          "Attention_test_attention_4d_causal_nonpad_attn_mask_composition_expanded_function_RangeCol2D",
-          "Attention_test_attention_4d_causal_nonpad_attn_mask_composition_expanded_function_RangeRow4D",
-          "Attention_test_attention_4d_causal_nonpad_attn_mask_composition_expanded_function_RangeCol4D",
-          "Attention_test_attention_4d_causal_nonpad_attn_mask_composition_expanded_function_RowPlusOff",
-          "Attention_test_attention_4d_causal_nonpad_attn_mask_composition_expanded_function_BoolMaskTri",
-          "Attention_test_attention_4d_causal_nonpad_attn_mask_composition_expanded_function_MaskTriFloat",
-          "Attention_test_attention_4d_causal_nonpad_attn_mask_composition_expanded_function_MaskTri",
-          "Attention_test_attention_4d_causal_nonpad_attn_mask_composition_expanded_function_Range",
-          "Attention_test_attention_4d_causal_nonpad_attn_mask_composition_expanded_function_PaddingMaskBool",
-          "Attention_test_attention_4d_causal_nonpad_attn_mask_composition_expanded_function_PaddingMaskFloat",
-          "Attention_test_attention_4d_causal_nonpad_attn_mask_composition_expanded_function_PaddingMask3D",
-          "Attention_test_attention_4d_causal_nonpad_attn_mask_composition_expanded_function_PaddingMask4DFloat",
-          "Attention_test_attention_4d_causal_nonpad_attn_mask_composition_expanded_function_PaddingMask4D"
-        ]
-      },
-      "numpy": {
-        "less_precise": [
-          "Attention_test_attention_4d_causal_nonpad_attn_mask_composition_expanded_function_RangeRow",
-          "Attention_test_attention_4d_causal_nonpad_attn_mask_composition_expanded_function_RangeRow2D",
-          "Attention_test_attention_4d_causal_nonpad_attn_mask_composition_expanded_function_RangeCol",
-          "Attention_test_attention_4d_causal_nonpad_attn_mask_composition_expanded_function_RangeCol2D",
-          "Attention_test_attention_4d_causal_nonpad_attn_mask_composition_expanded_function_RangeRow4D",
-          "Attention_test_attention_4d_causal_nonpad_attn_mask_composition_expanded_function_RangeCol4D",
-          "Attention_test_attention_4d_causal_nonpad_attn_mask_composition_expanded_function_RowPlusOff",
-          "Attention_test_attention_4d_causal_nonpad_attn_mask_composition_expanded_function_BoolMaskTri",
-          "Attention_test_attention_4d_causal_nonpad_attn_mask_composition_expanded_function_MaskTriFloat",
-          "Attention_test_attention_4d_causal_nonpad_attn_mask_composition_expanded_function_MaskTri",
-          "Attention_test_attention_4d_causal_nonpad_attn_mask_composition_expanded_function_Range",
-          "Attention_test_attention_4d_causal_nonpad_attn_mask_composition_expanded_function_PaddingMaskBool",
-          "Attention_test_attention_4d_causal_nonpad_attn_mask_composition_expanded_function_PaddingMaskFloat",
-          "Attention_test_attention_4d_causal_nonpad_attn_mask_composition_expanded_function_PaddingMask3D",
-          "Attention_test_attention_4d_causal_nonpad_attn_mask_composition_expanded_function_PaddingMask4DFloat",
-          "Attention_test_attention_4d_causal_nonpad_attn_mask_composition_expanded_function_PaddingMask4D"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_attention_4d_causal_nonpad_batch_prefill": {
       "numerical": "OK",
       "numpy": "OK"
     },
     "node::test_attention_4d_causal_nonpad_batch_prefill_expanded": {
-      "numerical": {
-        "less_precise": [
-          "Attention_test_attention_4d_causal_nonpad_batch_prefill_expanded_function_RangeRow",
-          "Attention_test_attention_4d_causal_nonpad_batch_prefill_expanded_function_RangeRow2D",
-          "Attention_test_attention_4d_causal_nonpad_batch_prefill_expanded_function_RangeCol",
-          "Attention_test_attention_4d_causal_nonpad_batch_prefill_expanded_function_RangeCol2D",
-          "Attention_test_attention_4d_causal_nonpad_batch_prefill_expanded_function_RangeRow4D",
-          "Attention_test_attention_4d_causal_nonpad_batch_prefill_expanded_function_RangeCol4D",
-          "Attention_test_attention_4d_causal_nonpad_batch_prefill_expanded_function_RowPlusOff",
-          "Attention_test_attention_4d_causal_nonpad_batch_prefill_expanded_function_BoolMaskTri",
-          "Attention_test_attention_4d_causal_nonpad_batch_prefill_expanded_function_MaskTriFloat",
-          "Attention_test_attention_4d_causal_nonpad_batch_prefill_expanded_function_MaskTri",
-          "Attention_test_attention_4d_causal_nonpad_batch_prefill_expanded_function_Range",
-          "Attention_test_attention_4d_causal_nonpad_batch_prefill_expanded_function_PaddingMaskBool",
-          "Attention_test_attention_4d_causal_nonpad_batch_prefill_expanded_function_PaddingMaskFloat",
-          "Attention_test_attention_4d_causal_nonpad_batch_prefill_expanded_function_PaddingMask3D",
-          "Attention_test_attention_4d_causal_nonpad_batch_prefill_expanded_function_PaddingMask4DFloat",
-          "Attention_test_attention_4d_causal_nonpad_batch_prefill_expanded_function_PaddingMask4D"
-        ]
-      },
-      "numpy": {
-        "less_precise": [
-          "Attention_test_attention_4d_causal_nonpad_batch_prefill_expanded_function_RangeRow",
-          "Attention_test_attention_4d_causal_nonpad_batch_prefill_expanded_function_RangeRow2D",
-          "Attention_test_attention_4d_causal_nonpad_batch_prefill_expanded_function_RangeCol",
-          "Attention_test_attention_4d_causal_nonpad_batch_prefill_expanded_function_RangeCol2D",
-          "Attention_test_attention_4d_causal_nonpad_batch_prefill_expanded_function_RangeRow4D",
-          "Attention_test_attention_4d_causal_nonpad_batch_prefill_expanded_function_RangeCol4D",
-          "Attention_test_attention_4d_causal_nonpad_batch_prefill_expanded_function_RowPlusOff",
-          "Attention_test_attention_4d_causal_nonpad_batch_prefill_expanded_function_BoolMaskTri",
-          "Attention_test_attention_4d_causal_nonpad_batch_prefill_expanded_function_MaskTriFloat",
-          "Attention_test_attention_4d_causal_nonpad_batch_prefill_expanded_function_MaskTri",
-          "Attention_test_attention_4d_causal_nonpad_batch_prefill_expanded_function_Range",
-          "Attention_test_attention_4d_causal_nonpad_batch_prefill_expanded_function_PaddingMaskBool",
-          "Attention_test_attention_4d_causal_nonpad_batch_prefill_expanded_function_PaddingMaskFloat",
-          "Attention_test_attention_4d_causal_nonpad_batch_prefill_expanded_function_PaddingMask3D",
-          "Attention_test_attention_4d_causal_nonpad_batch_prefill_expanded_function_PaddingMask4DFloat",
-          "Attention_test_attention_4d_causal_nonpad_batch_prefill_expanded_function_PaddingMask4D"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_attention_4d_causal_nonpad_continued_prefill": {
       "numerical": "OK",
       "numpy": "OK"
     },
     "node::test_attention_4d_causal_nonpad_continued_prefill_expanded": {
-      "numerical": {
-        "less_precise": [
-          "Attention_test_attention_4d_causal_nonpad_continued_prefill_expanded_function_RangeRow",
-          "Attention_test_attention_4d_causal_nonpad_continued_prefill_expanded_function_RangeRow2D",
-          "Attention_test_attention_4d_causal_nonpad_continued_prefill_expanded_function_RangeCol",
-          "Attention_test_attention_4d_causal_nonpad_continued_prefill_expanded_function_RangeCol2D",
-          "Attention_test_attention_4d_causal_nonpad_continued_prefill_expanded_function_RangeRow4D",
-          "Attention_test_attention_4d_causal_nonpad_continued_prefill_expanded_function_RangeCol4D",
-          "Attention_test_attention_4d_causal_nonpad_continued_prefill_expanded_function_RowPlusOff",
-          "Attention_test_attention_4d_causal_nonpad_continued_prefill_expanded_function_BoolMaskTri",
-          "Attention_test_attention_4d_causal_nonpad_continued_prefill_expanded_function_MaskTriFloat",
-          "Attention_test_attention_4d_causal_nonpad_continued_prefill_expanded_function_MaskTri",
-          "Attention_test_attention_4d_causal_nonpad_continued_prefill_expanded_function_Range",
-          "Attention_test_attention_4d_causal_nonpad_continued_prefill_expanded_function_PaddingMaskBool",
-          "Attention_test_attention_4d_causal_nonpad_continued_prefill_expanded_function_PaddingMaskFloat",
-          "Attention_test_attention_4d_causal_nonpad_continued_prefill_expanded_function_PaddingMask3D",
-          "Attention_test_attention_4d_causal_nonpad_continued_prefill_expanded_function_PaddingMask4DFloat",
-          "Attention_test_attention_4d_causal_nonpad_continued_prefill_expanded_function_PaddingMask4D"
-        ]
-      },
-      "numpy": {
-        "less_precise": [
-          "Attention_test_attention_4d_causal_nonpad_continued_prefill_expanded_function_RangeRow",
-          "Attention_test_attention_4d_causal_nonpad_continued_prefill_expanded_function_RangeRow2D",
-          "Attention_test_attention_4d_causal_nonpad_continued_prefill_expanded_function_RangeCol",
-          "Attention_test_attention_4d_causal_nonpad_continued_prefill_expanded_function_RangeCol2D",
-          "Attention_test_attention_4d_causal_nonpad_continued_prefill_expanded_function_RangeRow4D",
-          "Attention_test_attention_4d_causal_nonpad_continued_prefill_expanded_function_RangeCol4D",
-          "Attention_test_attention_4d_causal_nonpad_continued_prefill_expanded_function_RowPlusOff",
-          "Attention_test_attention_4d_causal_nonpad_continued_prefill_expanded_function_BoolMaskTri",
-          "Attention_test_attention_4d_causal_nonpad_continued_prefill_expanded_function_MaskTriFloat",
-          "Attention_test_attention_4d_causal_nonpad_continued_prefill_expanded_function_MaskTri",
-          "Attention_test_attention_4d_causal_nonpad_continued_prefill_expanded_function_Range",
-          "Attention_test_attention_4d_causal_nonpad_continued_prefill_expanded_function_PaddingMaskBool",
-          "Attention_test_attention_4d_causal_nonpad_continued_prefill_expanded_function_PaddingMaskFloat",
-          "Attention_test_attention_4d_causal_nonpad_continued_prefill_expanded_function_PaddingMask3D",
-          "Attention_test_attention_4d_causal_nonpad_continued_prefill_expanded_function_PaddingMask4DFloat",
-          "Attention_test_attention_4d_causal_nonpad_continued_prefill_expanded_function_PaddingMask4D"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_attention_4d_causal_nonpad_negative_offset_structural_empty": {
       "numerical": "OK",
       "numpy": "OK"
     },
     "node::test_attention_4d_causal_nonpad_negative_offset_structural_empty_expanded": {
-      "numerical": {
-        "less_precise": [
-          "Attention_test_attention_4d_causal_nonpad_negative_offset_structural_empty_expanded_function_RangeRow",
-          "Attention_test_attention_4d_causal_nonpad_negative_offset_structural_empty_expanded_function_RangeRow2D",
-          "Attention_test_attention_4d_causal_nonpad_negative_offset_structural_empty_expanded_function_RangeCol",
-          "Attention_test_attention_4d_causal_nonpad_negative_offset_structural_empty_expanded_function_RangeCol2D",
-          "Attention_test_attention_4d_causal_nonpad_negative_offset_structural_empty_expanded_function_RangeRow4D",
-          "Attention_test_attention_4d_causal_nonpad_negative_offset_structural_empty_expanded_function_RangeCol4D",
-          "Attention_test_attention_4d_causal_nonpad_negative_offset_structural_empty_expanded_function_RowPlusOff",
-          "Attention_test_attention_4d_causal_nonpad_negative_offset_structural_empty_expanded_function_BoolMaskTri",
-          "Attention_test_attention_4d_causal_nonpad_negative_offset_structural_empty_expanded_function_MaskTriFloat",
-          "Attention_test_attention_4d_causal_nonpad_negative_offset_structural_empty_expanded_function_MaskTri",
-          "Attention_test_attention_4d_causal_nonpad_negative_offset_structural_empty_expanded_function_Range",
-          "Attention_test_attention_4d_causal_nonpad_negative_offset_structural_empty_expanded_function_PaddingMaskBool",
-          "Attention_test_attention_4d_causal_nonpad_negative_offset_structural_empty_expanded_function_PaddingMaskFloat",
-          "Attention_test_attention_4d_causal_nonpad_negative_offset_structural_empty_expanded_function_PaddingMask3D",
-          "Attention_test_attention_4d_causal_nonpad_negative_offset_structural_empty_expanded_function_PaddingMask4DFloat",
-          "Attention_test_attention_4d_causal_nonpad_negative_offset_structural_empty_expanded_function_PaddingMask4D"
-        ]
-      },
-      "numpy": {
-        "less_precise": [
-          "Attention_test_attention_4d_causal_nonpad_negative_offset_structural_empty_expanded_function_RangeRow",
-          "Attention_test_attention_4d_causal_nonpad_negative_offset_structural_empty_expanded_function_RangeRow2D",
-          "Attention_test_attention_4d_causal_nonpad_negative_offset_structural_empty_expanded_function_RangeCol",
-          "Attention_test_attention_4d_causal_nonpad_negative_offset_structural_empty_expanded_function_RangeCol2D",
-          "Attention_test_attention_4d_causal_nonpad_negative_offset_structural_empty_expanded_function_RangeRow4D",
-          "Attention_test_attention_4d_causal_nonpad_negative_offset_structural_empty_expanded_function_RangeCol4D",
-          "Attention_test_attention_4d_causal_nonpad_negative_offset_structural_empty_expanded_function_RowPlusOff",
-          "Attention_test_attention_4d_causal_nonpad_negative_offset_structural_empty_expanded_function_BoolMaskTri",
-          "Attention_test_attention_4d_causal_nonpad_negative_offset_structural_empty_expanded_function_MaskTriFloat",
-          "Attention_test_attention_4d_causal_nonpad_negative_offset_structural_empty_expanded_function_MaskTri",
-          "Attention_test_attention_4d_causal_nonpad_negative_offset_structural_empty_expanded_function_Range",
-          "Attention_test_attention_4d_causal_nonpad_negative_offset_structural_empty_expanded_function_PaddingMaskBool",
-          "Attention_test_attention_4d_causal_nonpad_negative_offset_structural_empty_expanded_function_PaddingMaskFloat",
-          "Attention_test_attention_4d_causal_nonpad_negative_offset_structural_empty_expanded_function_PaddingMask3D",
-          "Attention_test_attention_4d_causal_nonpad_negative_offset_structural_empty_expanded_function_PaddingMask4DFloat",
-          "Attention_test_attention_4d_causal_nonpad_negative_offset_structural_empty_expanded_function_PaddingMask4D"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_attention_4d_causal_padded_kv_bf16": {
       "numerical": "OK",
       "numpy": "OK"
     },
     "node::test_attention_4d_causal_padded_kv_bf16_expanded": {
-      "numerical": {
-        "less_precise": [
-          "Attention_test_attention_4d_causal_padded_kv_bf16_expanded_function_RangeRow",
-          "Attention_test_attention_4d_causal_padded_kv_bf16_expanded_function_RangeRow2D",
-          "Attention_test_attention_4d_causal_padded_kv_bf16_expanded_function_RangeCol",
-          "Attention_test_attention_4d_causal_padded_kv_bf16_expanded_function_RangeCol2D",
-          "Attention_test_attention_4d_causal_padded_kv_bf16_expanded_function_RangeRow4D",
-          "Attention_test_attention_4d_causal_padded_kv_bf16_expanded_function_RangeCol4D",
-          "Attention_test_attention_4d_causal_padded_kv_bf16_expanded_function_RowPlusOff",
-          "Attention_test_attention_4d_causal_padded_kv_bf16_expanded_function_BoolMaskTri",
-          "Attention_test_attention_4d_causal_padded_kv_bf16_expanded_function_MaskTriFloat",
-          "Attention_test_attention_4d_causal_padded_kv_bf16_expanded_function_MaskTri",
-          "Attention_test_attention_4d_causal_padded_kv_bf16_expanded_function_Range",
-          "Attention_test_attention_4d_causal_padded_kv_bf16_expanded_function_PaddingMaskBool",
-          "Attention_test_attention_4d_causal_padded_kv_bf16_expanded_function_PaddingMaskFloat",
-          "Attention_test_attention_4d_causal_padded_kv_bf16_expanded_function_PaddingMask3D",
-          "Attention_test_attention_4d_causal_padded_kv_bf16_expanded_function_PaddingMask4DFloat",
-          "Attention_test_attention_4d_causal_padded_kv_bf16_expanded_function_PaddingMask4D"
-        ]
-      },
-      "numpy": {
-        "less_precise": [
-          "Attention_test_attention_4d_causal_padded_kv_bf16_expanded_function_RangeRow",
-          "Attention_test_attention_4d_causal_padded_kv_bf16_expanded_function_RangeRow2D",
-          "Attention_test_attention_4d_causal_padded_kv_bf16_expanded_function_RangeCol",
-          "Attention_test_attention_4d_causal_padded_kv_bf16_expanded_function_RangeCol2D",
-          "Attention_test_attention_4d_causal_padded_kv_bf16_expanded_function_RangeRow4D",
-          "Attention_test_attention_4d_causal_padded_kv_bf16_expanded_function_RangeCol4D",
-          "Attention_test_attention_4d_causal_padded_kv_bf16_expanded_function_RowPlusOff",
-          "Attention_test_attention_4d_causal_padded_kv_bf16_expanded_function_BoolMaskTri",
-          "Attention_test_attention_4d_causal_padded_kv_bf16_expanded_function_MaskTriFloat",
-          "Attention_test_attention_4d_causal_padded_kv_bf16_expanded_function_MaskTri",
-          "Attention_test_attention_4d_causal_padded_kv_bf16_expanded_function_Range",
-          "Attention_test_attention_4d_causal_padded_kv_bf16_expanded_function_PaddingMaskBool",
-          "Attention_test_attention_4d_causal_padded_kv_bf16_expanded_function_PaddingMaskFloat",
-          "Attention_test_attention_4d_causal_padded_kv_bf16_expanded_function_PaddingMask3D",
-          "Attention_test_attention_4d_causal_padded_kv_bf16_expanded_function_PaddingMask4DFloat",
-          "Attention_test_attention_4d_causal_padded_kv_bf16_expanded_function_PaddingMask4D"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_attention_4d_causal_with_past_and_present": {
       "numerical": {
@@ -1422,56 +972,16 @@
       }
     },
     "node::test_attention_4d_causal_with_past_and_present_expanded": {
-      "numerical": {
-        "less_precise": [
-          "Attention_test_attention_4d_causal_with_past_and_present_expanded_function_RangeRow",
-          "Attention_test_attention_4d_causal_with_past_and_present_expanded_function_RangeRow2D",
-          "Attention_test_attention_4d_causal_with_past_and_present_expanded_function_RangeCol",
-          "Attention_test_attention_4d_causal_with_past_and_present_expanded_function_RangeCol2D",
-          "Attention_test_attention_4d_causal_with_past_and_present_expanded_function_RangeRow2DPast",
-          "Attention_test_attention_4d_causal_with_past_and_present_expanded_function_BoolMaskTri",
-          "Attention_test_attention_4d_causal_with_past_and_present_expanded_function_MaskTriFloat",
-          "Attention_test_attention_4d_causal_with_past_and_present_expanded_function_MaskTri"
-        ]
-      },
-      "numpy": {
-        "less_precise": [
-          "Attention_test_attention_4d_causal_with_past_and_present_expanded_function_RangeRow",
-          "Attention_test_attention_4d_causal_with_past_and_present_expanded_function_RangeRow2D",
-          "Attention_test_attention_4d_causal_with_past_and_present_expanded_function_RangeCol",
-          "Attention_test_attention_4d_causal_with_past_and_present_expanded_function_RangeCol2D",
-          "Attention_test_attention_4d_causal_with_past_and_present_expanded_function_RangeRow2DPast",
-          "Attention_test_attention_4d_causal_with_past_and_present_expanded_function_BoolMaskTri",
-          "Attention_test_attention_4d_causal_with_past_and_present_expanded_function_MaskTriFloat",
-          "Attention_test_attention_4d_causal_with_past_and_present_expanded_function_MaskTri"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_attention_4d_diff_heads_mask4d_padded_kv": {
       "numerical": "OK",
       "numpy": "OK"
     },
     "node::test_attention_4d_diff_heads_mask4d_padded_kv_expanded": {
-      "numerical": {
-        "less_precise": [
-          "Attention_test_attention_4d_diff_heads_mask4d_padded_kv_expanded_function_Range",
-          "Attention_test_attention_4d_diff_heads_mask4d_padded_kv_expanded_function_PaddingMaskBool",
-          "Attention_test_attention_4d_diff_heads_mask4d_padded_kv_expanded_function_PaddingMaskFloat",
-          "Attention_test_attention_4d_diff_heads_mask4d_padded_kv_expanded_function_PaddingMask3D",
-          "Attention_test_attention_4d_diff_heads_mask4d_padded_kv_expanded_function_PaddingMask4DFloat",
-          "Attention_test_attention_4d_diff_heads_mask4d_padded_kv_expanded_function_PaddingMask4D"
-        ]
-      },
-      "numpy": {
-        "less_precise": [
-          "Attention_test_attention_4d_diff_heads_mask4d_padded_kv_expanded_function_Range",
-          "Attention_test_attention_4d_diff_heads_mask4d_padded_kv_expanded_function_PaddingMaskBool",
-          "Attention_test_attention_4d_diff_heads_mask4d_padded_kv_expanded_function_PaddingMaskFloat",
-          "Attention_test_attention_4d_diff_heads_mask4d_padded_kv_expanded_function_PaddingMask3D",
-          "Attention_test_attention_4d_diff_heads_mask4d_padded_kv_expanded_function_PaddingMask4DFloat",
-          "Attention_test_attention_4d_diff_heads_mask4d_padded_kv_expanded_function_PaddingMask4D"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_attention_4d_diff_heads_sizes": {
       "numerical": "OK",
@@ -1490,30 +1000,8 @@
       "numpy": "OK"
     },
     "node::test_attention_4d_diff_heads_sizes_causal_expanded": {
-      "numerical": {
-        "less_precise": [
-          "Attention_test_attention_4d_diff_heads_sizes_causal_expanded_function_RangeRow",
-          "Attention_test_attention_4d_diff_heads_sizes_causal_expanded_function_RangeRow2D",
-          "Attention_test_attention_4d_diff_heads_sizes_causal_expanded_function_RangeCol",
-          "Attention_test_attention_4d_diff_heads_sizes_causal_expanded_function_RangeCol2D",
-          "Attention_test_attention_4d_diff_heads_sizes_causal_expanded_function_RangeRow2DPast",
-          "Attention_test_attention_4d_diff_heads_sizes_causal_expanded_function_BoolMaskTri",
-          "Attention_test_attention_4d_diff_heads_sizes_causal_expanded_function_MaskTriFloat",
-          "Attention_test_attention_4d_diff_heads_sizes_causal_expanded_function_MaskTri"
-        ]
-      },
-      "numpy": {
-        "less_precise": [
-          "Attention_test_attention_4d_diff_heads_sizes_causal_expanded_function_RangeRow",
-          "Attention_test_attention_4d_diff_heads_sizes_causal_expanded_function_RangeRow2D",
-          "Attention_test_attention_4d_diff_heads_sizes_causal_expanded_function_RangeCol",
-          "Attention_test_attention_4d_diff_heads_sizes_causal_expanded_function_RangeCol2D",
-          "Attention_test_attention_4d_diff_heads_sizes_causal_expanded_function_RangeRow2DPast",
-          "Attention_test_attention_4d_diff_heads_sizes_causal_expanded_function_BoolMaskTri",
-          "Attention_test_attention_4d_diff_heads_sizes_causal_expanded_function_MaskTriFloat",
-          "Attention_test_attention_4d_diff_heads_sizes_causal_expanded_function_MaskTri"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_attention_4d_diff_heads_sizes_expanded": {
       "numerical": "OK",
@@ -1618,170 +1106,24 @@
       "numpy": "OK"
     },
     "node::test_attention_4d_gqa_causal_expanded": {
-      "numerical": {
-        "less_precise": [
-          "Attention_test_attention_4d_gqa_causal_expanded_function_RangeRow",
-          "Attention_test_attention_4d_gqa_causal_expanded_function_RangeRow2D",
-          "Attention_test_attention_4d_gqa_causal_expanded_function_RangeCol",
-          "Attention_test_attention_4d_gqa_causal_expanded_function_RangeCol2D",
-          "Attention_test_attention_4d_gqa_causal_expanded_function_RangeRow2DPast",
-          "Attention_test_attention_4d_gqa_causal_expanded_function_BoolMaskTri",
-          "Attention_test_attention_4d_gqa_causal_expanded_function_MaskTriFloat",
-          "Attention_test_attention_4d_gqa_causal_expanded_function_MaskTri"
-        ]
-      },
-      "numpy": {
-        "less_precise": [
-          "Attention_test_attention_4d_gqa_causal_expanded_function_RangeRow",
-          "Attention_test_attention_4d_gqa_causal_expanded_function_RangeRow2D",
-          "Attention_test_attention_4d_gqa_causal_expanded_function_RangeCol",
-          "Attention_test_attention_4d_gqa_causal_expanded_function_RangeCol2D",
-          "Attention_test_attention_4d_gqa_causal_expanded_function_RangeRow2DPast",
-          "Attention_test_attention_4d_gqa_causal_expanded_function_BoolMaskTri",
-          "Attention_test_attention_4d_gqa_causal_expanded_function_MaskTriFloat",
-          "Attention_test_attention_4d_gqa_causal_expanded_function_MaskTri"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_attention_4d_gqa_causal_nonpad_decode": {
       "numerical": "OK",
       "numpy": "OK"
     },
     "node::test_attention_4d_gqa_causal_nonpad_decode_expanded": {
-      "numerical": {
-        "less_precise": [
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_expanded_function_RangeRow",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_expanded_function_RangeRow2D",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_expanded_function_RangeCol",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_expanded_function_RangeCol2D",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_expanded_function_RangeRow4D",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_expanded_function_RangeCol4D",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_expanded_function_RowPlusOff",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_expanded_function_BoolMaskTri",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_expanded_function_MaskTriFloat",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_expanded_function_MaskTri",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_expanded_function_AttnBiasCausalOrNot",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_expanded_function_Range",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_expanded_function_PaddingMaskBool",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_expanded_function_PaddingMaskFloat",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_expanded_function_PaddingMask3D",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_expanded_function_PaddingMask4DFloat",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_expanded_function_PaddingMask4D",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_expanded_function_AttnBiasCausalPad",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_expanded_function_AttnBiasT",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_expanded_function_QKAttnWeightSoftcap",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_expanded_function_SoftmaxCast",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_expanded_function_AttnWeightSoftmax",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_expanded_function_SoftmaxOut",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_expanded_function_BiasRowMax",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_expanded_function_RowAllMasked",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_expanded_function_SoftmaxOutSafe",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_expanded_function_YPreReshape",
-          "Y"
-        ]
-      },
-      "numpy": {
-        "less_precise": [
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_expanded_function_RangeRow",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_expanded_function_RangeRow2D",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_expanded_function_RangeCol",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_expanded_function_RangeCol2D",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_expanded_function_RangeRow4D",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_expanded_function_RangeCol4D",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_expanded_function_RowPlusOff",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_expanded_function_BoolMaskTri",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_expanded_function_MaskTriFloat",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_expanded_function_MaskTri",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_expanded_function_AttnBiasCausalOrNot",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_expanded_function_Range",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_expanded_function_PaddingMaskBool",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_expanded_function_PaddingMaskFloat",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_expanded_function_PaddingMask3D",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_expanded_function_PaddingMask4DFloat",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_expanded_function_PaddingMask4D",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_expanded_function_AttnBiasCausalPad",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_expanded_function_AttnBiasT",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_expanded_function_QKAttnWeightSoftcap",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_expanded_function_SoftmaxCast",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_expanded_function_AttnWeightSoftmax",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_expanded_function_SoftmaxOut",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_expanded_function_BiasRowMax",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_expanded_function_RowAllMasked",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_expanded_function_SoftmaxOutSafe",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_expanded_function_YPreReshape",
-          "Y"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_attention_4d_gqa_causal_nonpad_decode_fp16": {
       "numerical": "OK",
       "numpy": "OK"
     },
     "node::test_attention_4d_gqa_causal_nonpad_decode_fp16_expanded": {
-      "numerical": {
-        "less_precise": [
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_fp16_expanded_function_RangeRow",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_fp16_expanded_function_RangeRow2D",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_fp16_expanded_function_RangeCol",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_fp16_expanded_function_RangeCol2D",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_fp16_expanded_function_RangeRow4D",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_fp16_expanded_function_RangeCol4D",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_fp16_expanded_function_RowPlusOff",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_fp16_expanded_function_BoolMaskTri",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_fp16_expanded_function_MaskTriFloat",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_fp16_expanded_function_MaskTri",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_fp16_expanded_function_AttnBiasCausalOrNot",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_fp16_expanded_function_Range",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_fp16_expanded_function_PaddingMaskBool",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_fp16_expanded_function_PaddingMaskFloat",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_fp16_expanded_function_PaddingMask3D",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_fp16_expanded_function_PaddingMask4DFloat",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_fp16_expanded_function_PaddingMask4D",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_fp16_expanded_function_AttnBiasCausalPad",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_fp16_expanded_function_AttnBiasT",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_fp16_expanded_function_QKAttnWeightSoftcap",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_fp16_expanded_function_SoftmaxCast",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_fp16_expanded_function_AttnWeightSoftmax",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_fp16_expanded_function_SoftmaxOut",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_fp16_expanded_function_BiasRowMax",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_fp16_expanded_function_RowAllMasked",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_fp16_expanded_function_SoftmaxOutSafe",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_fp16_expanded_function_YPreReshape",
-          "Y"
-        ]
-      },
-      "numpy": {
-        "less_precise": [
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_fp16_expanded_function_RangeRow",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_fp16_expanded_function_RangeRow2D",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_fp16_expanded_function_RangeCol",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_fp16_expanded_function_RangeCol2D",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_fp16_expanded_function_RangeRow4D",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_fp16_expanded_function_RangeCol4D",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_fp16_expanded_function_RowPlusOff",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_fp16_expanded_function_BoolMaskTri",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_fp16_expanded_function_MaskTriFloat",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_fp16_expanded_function_MaskTri",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_fp16_expanded_function_AttnBiasCausalOrNot",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_fp16_expanded_function_Range",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_fp16_expanded_function_PaddingMaskBool",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_fp16_expanded_function_PaddingMaskFloat",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_fp16_expanded_function_PaddingMask3D",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_fp16_expanded_function_PaddingMask4DFloat",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_fp16_expanded_function_PaddingMask4D",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_fp16_expanded_function_AttnBiasCausalPad",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_fp16_expanded_function_AttnBiasT",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_fp16_expanded_function_QKAttnWeightSoftcap",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_fp16_expanded_function_SoftmaxCast",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_fp16_expanded_function_AttnWeightSoftmax",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_fp16_expanded_function_SoftmaxOut",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_fp16_expanded_function_BiasRowMax",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_fp16_expanded_function_RowAllMasked",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_fp16_expanded_function_SoftmaxOutSafe",
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_fp16_expanded_function_YPreReshape",
-          "Y"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_attention_4d_gqa_expanded": {
       "numerical": "OK",
@@ -1844,26 +1186,8 @@
       "numpy": "OK"
     },
     "node::test_attention_4d_padded_kv_bf16_expanded": {
-      "numerical": {
-        "less_precise": [
-          "Attention_test_attention_4d_padded_kv_bf16_expanded_function_Range",
-          "Attention_test_attention_4d_padded_kv_bf16_expanded_function_PaddingMaskBool",
-          "Attention_test_attention_4d_padded_kv_bf16_expanded_function_PaddingMaskFloat",
-          "Attention_test_attention_4d_padded_kv_bf16_expanded_function_PaddingMask3D",
-          "Attention_test_attention_4d_padded_kv_bf16_expanded_function_PaddingMask4DFloat",
-          "Attention_test_attention_4d_padded_kv_bf16_expanded_function_PaddingMask4D"
-        ]
-      },
-      "numpy": {
-        "less_precise": [
-          "Attention_test_attention_4d_padded_kv_bf16_expanded_function_Range",
-          "Attention_test_attention_4d_padded_kv_bf16_expanded_function_PaddingMaskBool",
-          "Attention_test_attention_4d_padded_kv_bf16_expanded_function_PaddingMaskFloat",
-          "Attention_test_attention_4d_padded_kv_bf16_expanded_function_PaddingMask3D",
-          "Attention_test_attention_4d_padded_kv_bf16_expanded_function_PaddingMask4DFloat",
-          "Attention_test_attention_4d_padded_kv_bf16_expanded_function_PaddingMask4D"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_attention_4d_scaled": {
       "numerical": "OK",
@@ -1980,30 +1304,8 @@
       }
     },
     "node::test_attention_4d_with_past_and_present_qk_matmul_bias_3d_mask_causal_expanded": {
-      "numerical": {
-        "less_precise": [
-          "Attention_test_attention_4d_with_past_and_present_qk_matmul_bias_3d_mask_causal_expanded_function_RangeRow",
-          "Attention_test_attention_4d_with_past_and_present_qk_matmul_bias_3d_mask_causal_expanded_function_RangeRow2D",
-          "Attention_test_attention_4d_with_past_and_present_qk_matmul_bias_3d_mask_causal_expanded_function_RangeCol",
-          "Attention_test_attention_4d_with_past_and_present_qk_matmul_bias_3d_mask_causal_expanded_function_RangeCol2D",
-          "Attention_test_attention_4d_with_past_and_present_qk_matmul_bias_3d_mask_causal_expanded_function_RangeRow2DPast",
-          "Attention_test_attention_4d_with_past_and_present_qk_matmul_bias_3d_mask_causal_expanded_function_BoolMaskTri",
-          "Attention_test_attention_4d_with_past_and_present_qk_matmul_bias_3d_mask_causal_expanded_function_MaskTriFloat",
-          "Attention_test_attention_4d_with_past_and_present_qk_matmul_bias_3d_mask_causal_expanded_function_MaskTri"
-        ]
-      },
-      "numpy": {
-        "less_precise": [
-          "Attention_test_attention_4d_with_past_and_present_qk_matmul_bias_3d_mask_causal_expanded_function_RangeRow",
-          "Attention_test_attention_4d_with_past_and_present_qk_matmul_bias_3d_mask_causal_expanded_function_RangeRow2D",
-          "Attention_test_attention_4d_with_past_and_present_qk_matmul_bias_3d_mask_causal_expanded_function_RangeCol",
-          "Attention_test_attention_4d_with_past_and_present_qk_matmul_bias_3d_mask_causal_expanded_function_RangeCol2D",
-          "Attention_test_attention_4d_with_past_and_present_qk_matmul_bias_3d_mask_causal_expanded_function_RangeRow2DPast",
-          "Attention_test_attention_4d_with_past_and_present_qk_matmul_bias_3d_mask_causal_expanded_function_BoolMaskTri",
-          "Attention_test_attention_4d_with_past_and_present_qk_matmul_bias_3d_mask_causal_expanded_function_MaskTriFloat",
-          "Attention_test_attention_4d_with_past_and_present_qk_matmul_bias_3d_mask_causal_expanded_function_MaskTri"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_attention_4d_with_past_and_present_qk_matmul_bias_3d_mask_expanded": {
       "numerical": "OK",
@@ -2042,30 +1344,8 @@
       }
     },
     "node::test_attention_4d_with_past_and_present_qk_matmul_bias_4d_mask_causal_expanded": {
-      "numerical": {
-        "less_precise": [
-          "Attention_test_attention_4d_with_past_and_present_qk_matmul_bias_4d_mask_causal_expanded_function_RangeRow",
-          "Attention_test_attention_4d_with_past_and_present_qk_matmul_bias_4d_mask_causal_expanded_function_RangeRow2D",
-          "Attention_test_attention_4d_with_past_and_present_qk_matmul_bias_4d_mask_causal_expanded_function_RangeCol",
-          "Attention_test_attention_4d_with_past_and_present_qk_matmul_bias_4d_mask_causal_expanded_function_RangeCol2D",
-          "Attention_test_attention_4d_with_past_and_present_qk_matmul_bias_4d_mask_causal_expanded_function_RangeRow2DPast",
-          "Attention_test_attention_4d_with_past_and_present_qk_matmul_bias_4d_mask_causal_expanded_function_BoolMaskTri",
-          "Attention_test_attention_4d_with_past_and_present_qk_matmul_bias_4d_mask_causal_expanded_function_MaskTriFloat",
-          "Attention_test_attention_4d_with_past_and_present_qk_matmul_bias_4d_mask_causal_expanded_function_MaskTri"
-        ]
-      },
-      "numpy": {
-        "less_precise": [
-          "Attention_test_attention_4d_with_past_and_present_qk_matmul_bias_4d_mask_causal_expanded_function_RangeRow",
-          "Attention_test_attention_4d_with_past_and_present_qk_matmul_bias_4d_mask_causal_expanded_function_RangeRow2D",
-          "Attention_test_attention_4d_with_past_and_present_qk_matmul_bias_4d_mask_causal_expanded_function_RangeCol",
-          "Attention_test_attention_4d_with_past_and_present_qk_matmul_bias_4d_mask_causal_expanded_function_RangeCol2D",
-          "Attention_test_attention_4d_with_past_and_present_qk_matmul_bias_4d_mask_causal_expanded_function_RangeRow2DPast",
-          "Attention_test_attention_4d_with_past_and_present_qk_matmul_bias_4d_mask_causal_expanded_function_BoolMaskTri",
-          "Attention_test_attention_4d_with_past_and_present_qk_matmul_bias_4d_mask_causal_expanded_function_MaskTriFloat",
-          "Attention_test_attention_4d_with_past_and_present_qk_matmul_bias_4d_mask_causal_expanded_function_MaskTri"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_attention_4d_with_past_and_present_qk_matmul_bias_4d_mask_expanded": {
       "numerical": "OK",
@@ -2148,68 +1428,16 @@
       "numpy": "OK"
     },
     "node::test_attention_bidirectional_window_expanded": {
-      "numerical": {
-        "less_precise": [
-          "Attention_test_attention_bidirectional_window_expanded_function_WinRangeRow",
-          "Attention_test_attention_bidirectional_window_expanded_function_WinRangeCol",
-          "Attention_test_attention_bidirectional_window_expanded_function_WinRow2D",
-          "Attention_test_attention_bidirectional_window_expanded_function_WinCol2D",
-          "Attention_test_attention_bidirectional_window_expanded_function_WinAbsPos",
-          "Attention_test_attention_bidirectional_window_expanded_function_WinDiff",
-          "Attention_test_attention_bidirectional_window_expanded_function_WinLeftOk",
-          "Attention_test_attention_bidirectional_window_expanded_function_WinRightDiff",
-          "Attention_test_attention_bidirectional_window_expanded_function_WinRightOk",
-          "Attention_test_attention_bidirectional_window_expanded_function_WinOk",
-          "Attention_test_attention_bidirectional_window_expanded_function_WinMaskFloat",
-          "Attention_test_attention_bidirectional_window_expanded_function_WinMask"
-        ]
-      },
-      "numpy": {
-        "less_precise": [
-          "Attention_test_attention_bidirectional_window_expanded_function_WinRangeRow",
-          "Attention_test_attention_bidirectional_window_expanded_function_WinRangeCol",
-          "Attention_test_attention_bidirectional_window_expanded_function_WinRow2D",
-          "Attention_test_attention_bidirectional_window_expanded_function_WinCol2D",
-          "Attention_test_attention_bidirectional_window_expanded_function_WinAbsPos",
-          "Attention_test_attention_bidirectional_window_expanded_function_WinDiff",
-          "Attention_test_attention_bidirectional_window_expanded_function_WinLeftOk",
-          "Attention_test_attention_bidirectional_window_expanded_function_WinRightDiff",
-          "Attention_test_attention_bidirectional_window_expanded_function_WinRightOk",
-          "Attention_test_attention_bidirectional_window_expanded_function_WinOk",
-          "Attention_test_attention_bidirectional_window_expanded_function_WinMaskFloat",
-          "Attention_test_attention_bidirectional_window_expanded_function_WinMask"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_attention_causal_boolmask_nan_robustness": {
       "numerical": "OK",
       "numpy": "OK"
     },
     "node::test_attention_causal_boolmask_nan_robustness_expanded": {
-      "numerical": {
-        "less_precise": [
-          "Attention_test_attention_causal_boolmask_nan_robustness_expanded_function_RangeRow",
-          "Attention_test_attention_causal_boolmask_nan_robustness_expanded_function_RangeRow2D",
-          "Attention_test_attention_causal_boolmask_nan_robustness_expanded_function_RangeCol",
-          "Attention_test_attention_causal_boolmask_nan_robustness_expanded_function_RangeCol2D",
-          "Attention_test_attention_causal_boolmask_nan_robustness_expanded_function_RangeRow2DPast",
-          "Attention_test_attention_causal_boolmask_nan_robustness_expanded_function_BoolMaskTri",
-          "Attention_test_attention_causal_boolmask_nan_robustness_expanded_function_MaskTriFloat",
-          "Attention_test_attention_causal_boolmask_nan_robustness_expanded_function_MaskTri"
-        ]
-      },
-      "numpy": {
-        "less_precise": [
-          "Attention_test_attention_causal_boolmask_nan_robustness_expanded_function_RangeRow",
-          "Attention_test_attention_causal_boolmask_nan_robustness_expanded_function_RangeRow2D",
-          "Attention_test_attention_causal_boolmask_nan_robustness_expanded_function_RangeCol",
-          "Attention_test_attention_causal_boolmask_nan_robustness_expanded_function_RangeCol2D",
-          "Attention_test_attention_causal_boolmask_nan_robustness_expanded_function_RangeRow2DPast",
-          "Attention_test_attention_causal_boolmask_nan_robustness_expanded_function_BoolMaskTri",
-          "Attention_test_attention_causal_boolmask_nan_robustness_expanded_function_MaskTriFloat",
-          "Attention_test_attention_causal_boolmask_nan_robustness_expanded_function_MaskTri"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_attention_local_window": {
       "numerical": "OK",
@@ -2224,344 +1452,40 @@
       "numpy": "OK"
     },
     "node::test_attention_local_window_expanded": {
-      "numerical": {
-        "less_precise": [
-          "Attention_test_attention_local_window_expanded_function_RangeRow",
-          "Attention_test_attention_local_window_expanded_function_RangeRow2D",
-          "Attention_test_attention_local_window_expanded_function_RangeCol",
-          "Attention_test_attention_local_window_expanded_function_RangeCol2D",
-          "Attention_test_attention_local_window_expanded_function_RangeRow2DPast",
-          "Attention_test_attention_local_window_expanded_function_BoolMaskTri",
-          "Attention_test_attention_local_window_expanded_function_MaskTriFloat",
-          "Attention_test_attention_local_window_expanded_function_MaskTri",
-          "Attention_test_attention_local_window_expanded_function_WinRangeRow",
-          "Attention_test_attention_local_window_expanded_function_WinRangeCol",
-          "Attention_test_attention_local_window_expanded_function_WinRow2D",
-          "Attention_test_attention_local_window_expanded_function_WinCol2D",
-          "Attention_test_attention_local_window_expanded_function_WinAbsPos",
-          "Attention_test_attention_local_window_expanded_function_WinDiff",
-          "Attention_test_attention_local_window_expanded_function_WinOk",
-          "Attention_test_attention_local_window_expanded_function_WinMaskFloat",
-          "Attention_test_attention_local_window_expanded_function_WinMask"
-        ]
-      },
-      "numpy": {
-        "less_precise": [
-          "Attention_test_attention_local_window_expanded_function_RangeRow",
-          "Attention_test_attention_local_window_expanded_function_RangeRow2D",
-          "Attention_test_attention_local_window_expanded_function_RangeCol",
-          "Attention_test_attention_local_window_expanded_function_RangeCol2D",
-          "Attention_test_attention_local_window_expanded_function_RangeRow2DPast",
-          "Attention_test_attention_local_window_expanded_function_BoolMaskTri",
-          "Attention_test_attention_local_window_expanded_function_MaskTriFloat",
-          "Attention_test_attention_local_window_expanded_function_MaskTri",
-          "Attention_test_attention_local_window_expanded_function_WinRangeRow",
-          "Attention_test_attention_local_window_expanded_function_WinRangeCol",
-          "Attention_test_attention_local_window_expanded_function_WinRow2D",
-          "Attention_test_attention_local_window_expanded_function_WinCol2D",
-          "Attention_test_attention_local_window_expanded_function_WinAbsPos",
-          "Attention_test_attention_local_window_expanded_function_WinDiff",
-          "Attention_test_attention_local_window_expanded_function_WinOk",
-          "Attention_test_attention_local_window_expanded_function_WinMaskFloat",
-          "Attention_test_attention_local_window_expanded_function_WinMask"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_attention_local_window_ext_cache_float16_mask": {
       "numerical": "OK",
       "numpy": "OK"
     },
     "node::test_attention_local_window_ext_cache_float16_mask_expanded": {
-      "numerical": {
-        "less_precise": [
-          "Attention_test_attention_local_window_ext_cache_float16_mask_expanded_function_RangeRow",
-          "Attention_test_attention_local_window_ext_cache_float16_mask_expanded_function_RangeRow2D",
-          "Attention_test_attention_local_window_ext_cache_float16_mask_expanded_function_RangeCol",
-          "Attention_test_attention_local_window_ext_cache_float16_mask_expanded_function_RangeCol2D",
-          "Attention_test_attention_local_window_ext_cache_float16_mask_expanded_function_RangeRow4D",
-          "Attention_test_attention_local_window_ext_cache_float16_mask_expanded_function_RangeCol4D",
-          "Attention_test_attention_local_window_ext_cache_float16_mask_expanded_function_RowPlusOff",
-          "Attention_test_attention_local_window_ext_cache_float16_mask_expanded_function_BoolMaskTri",
-          "Attention_test_attention_local_window_ext_cache_float16_mask_expanded_function_MaskTriFloat",
-          "Attention_test_attention_local_window_ext_cache_float16_mask_expanded_function_MaskTri",
-          "Attention_test_attention_local_window_ext_cache_float16_mask_expanded_function_AttnBiasCausalOrNot",
-          "Attention_test_attention_local_window_ext_cache_float16_mask_expanded_function_WinRangeRow",
-          "Attention_test_attention_local_window_ext_cache_float16_mask_expanded_function_WinRangeCol",
-          "Attention_test_attention_local_window_ext_cache_float16_mask_expanded_function_WinRow2D",
-          "Attention_test_attention_local_window_ext_cache_float16_mask_expanded_function_WinRow4D",
-          "Attention_test_attention_local_window_ext_cache_float16_mask_expanded_function_WinCol2D",
-          "Attention_test_attention_local_window_ext_cache_float16_mask_expanded_function_WinCol4D",
-          "Attention_test_attention_local_window_ext_cache_float16_mask_expanded_function_WinAbsPos",
-          "Attention_test_attention_local_window_ext_cache_float16_mask_expanded_function_WinDiff",
-          "Attention_test_attention_local_window_ext_cache_float16_mask_expanded_function_WinOk",
-          "Attention_test_attention_local_window_ext_cache_float16_mask_expanded_function_WinMaskFloat",
-          "Attention_test_attention_local_window_ext_cache_float16_mask_expanded_function_WinMask",
-          "Attention_test_attention_local_window_ext_cache_float16_mask_expanded_function_AttnBiasCausalWindow",
-          "Attention_test_attention_local_window_ext_cache_float16_mask_expanded_function_Range",
-          "Attention_test_attention_local_window_ext_cache_float16_mask_expanded_function_PaddingMaskBool",
-          "Attention_test_attention_local_window_ext_cache_float16_mask_expanded_function_PaddingMaskFloat",
-          "Attention_test_attention_local_window_ext_cache_float16_mask_expanded_function_PaddingMask3D",
-          "Attention_test_attention_local_window_ext_cache_float16_mask_expanded_function_PaddingMask4DFloat",
-          "Attention_test_attention_local_window_ext_cache_float16_mask_expanded_function_PaddingMask4D",
-          "Attention_test_attention_local_window_ext_cache_float16_mask_expanded_function_AttnBiasCausalPad",
-          "Attention_test_attention_local_window_ext_cache_float16_mask_expanded_function_AttnBiasT",
-          "Attention_test_attention_local_window_ext_cache_float16_mask_expanded_function_BiasRowMax",
-          "Attention_test_attention_local_window_ext_cache_float16_mask_expanded_function_RowAllMasked"
-        ]
-      },
-      "numpy": {
-        "less_precise": [
-          "Attention_test_attention_local_window_ext_cache_float16_mask_expanded_function_RangeRow",
-          "Attention_test_attention_local_window_ext_cache_float16_mask_expanded_function_RangeRow2D",
-          "Attention_test_attention_local_window_ext_cache_float16_mask_expanded_function_RangeCol",
-          "Attention_test_attention_local_window_ext_cache_float16_mask_expanded_function_RangeCol2D",
-          "Attention_test_attention_local_window_ext_cache_float16_mask_expanded_function_RangeRow4D",
-          "Attention_test_attention_local_window_ext_cache_float16_mask_expanded_function_RangeCol4D",
-          "Attention_test_attention_local_window_ext_cache_float16_mask_expanded_function_RowPlusOff",
-          "Attention_test_attention_local_window_ext_cache_float16_mask_expanded_function_BoolMaskTri",
-          "Attention_test_attention_local_window_ext_cache_float16_mask_expanded_function_MaskTriFloat",
-          "Attention_test_attention_local_window_ext_cache_float16_mask_expanded_function_MaskTri",
-          "Attention_test_attention_local_window_ext_cache_float16_mask_expanded_function_AttnBiasCausalOrNot",
-          "Attention_test_attention_local_window_ext_cache_float16_mask_expanded_function_WinRangeRow",
-          "Attention_test_attention_local_window_ext_cache_float16_mask_expanded_function_WinRangeCol",
-          "Attention_test_attention_local_window_ext_cache_float16_mask_expanded_function_WinRow2D",
-          "Attention_test_attention_local_window_ext_cache_float16_mask_expanded_function_WinRow4D",
-          "Attention_test_attention_local_window_ext_cache_float16_mask_expanded_function_WinCol2D",
-          "Attention_test_attention_local_window_ext_cache_float16_mask_expanded_function_WinCol4D",
-          "Attention_test_attention_local_window_ext_cache_float16_mask_expanded_function_WinAbsPos",
-          "Attention_test_attention_local_window_ext_cache_float16_mask_expanded_function_WinDiff",
-          "Attention_test_attention_local_window_ext_cache_float16_mask_expanded_function_WinOk",
-          "Attention_test_attention_local_window_ext_cache_float16_mask_expanded_function_WinMaskFloat",
-          "Attention_test_attention_local_window_ext_cache_float16_mask_expanded_function_WinMask",
-          "Attention_test_attention_local_window_ext_cache_float16_mask_expanded_function_AttnBiasCausalWindow",
-          "Attention_test_attention_local_window_ext_cache_float16_mask_expanded_function_Range",
-          "Attention_test_attention_local_window_ext_cache_float16_mask_expanded_function_PaddingMaskBool",
-          "Attention_test_attention_local_window_ext_cache_float16_mask_expanded_function_PaddingMaskFloat",
-          "Attention_test_attention_local_window_ext_cache_float16_mask_expanded_function_PaddingMask3D",
-          "Attention_test_attention_local_window_ext_cache_float16_mask_expanded_function_PaddingMask4DFloat",
-          "Attention_test_attention_local_window_ext_cache_float16_mask_expanded_function_PaddingMask4D",
-          "Attention_test_attention_local_window_ext_cache_float16_mask_expanded_function_AttnBiasCausalPad",
-          "Attention_test_attention_local_window_ext_cache_float16_mask_expanded_function_AttnBiasT",
-          "Attention_test_attention_local_window_ext_cache_float16_mask_expanded_function_BiasRowMax",
-          "Attention_test_attention_local_window_ext_cache_float16_mask_expanded_function_RowAllMasked"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_attention_local_window_ext_cache_rank2_mask": {
       "numerical": "OK",
       "numpy": "OK"
     },
     "node::test_attention_local_window_ext_cache_rank2_mask_expanded": {
-      "numerical": {
-        "less_precise": [
-          "Attention_test_attention_local_window_ext_cache_rank2_mask_expanded_function_RangeRow",
-          "Attention_test_attention_local_window_ext_cache_rank2_mask_expanded_function_RangeRow2D",
-          "Attention_test_attention_local_window_ext_cache_rank2_mask_expanded_function_RangeCol",
-          "Attention_test_attention_local_window_ext_cache_rank2_mask_expanded_function_RangeCol2D",
-          "Attention_test_attention_local_window_ext_cache_rank2_mask_expanded_function_RangeRow4D",
-          "Attention_test_attention_local_window_ext_cache_rank2_mask_expanded_function_RangeCol4D",
-          "Attention_test_attention_local_window_ext_cache_rank2_mask_expanded_function_RowPlusOff",
-          "Attention_test_attention_local_window_ext_cache_rank2_mask_expanded_function_BoolMaskTri",
-          "Attention_test_attention_local_window_ext_cache_rank2_mask_expanded_function_MaskTriFloat",
-          "Attention_test_attention_local_window_ext_cache_rank2_mask_expanded_function_MaskTri",
-          "Attention_test_attention_local_window_ext_cache_rank2_mask_expanded_function_AttnBiasCausalOrNot",
-          "Attention_test_attention_local_window_ext_cache_rank2_mask_expanded_function_WinRangeRow",
-          "Attention_test_attention_local_window_ext_cache_rank2_mask_expanded_function_WinRangeCol",
-          "Attention_test_attention_local_window_ext_cache_rank2_mask_expanded_function_WinRow2D",
-          "Attention_test_attention_local_window_ext_cache_rank2_mask_expanded_function_WinRow4D",
-          "Attention_test_attention_local_window_ext_cache_rank2_mask_expanded_function_WinCol2D",
-          "Attention_test_attention_local_window_ext_cache_rank2_mask_expanded_function_WinCol4D",
-          "Attention_test_attention_local_window_ext_cache_rank2_mask_expanded_function_WinAbsPos",
-          "Attention_test_attention_local_window_ext_cache_rank2_mask_expanded_function_WinDiff",
-          "Attention_test_attention_local_window_ext_cache_rank2_mask_expanded_function_WinOk",
-          "Attention_test_attention_local_window_ext_cache_rank2_mask_expanded_function_WinMaskFloat",
-          "Attention_test_attention_local_window_ext_cache_rank2_mask_expanded_function_WinMask",
-          "Attention_test_attention_local_window_ext_cache_rank2_mask_expanded_function_AttnBiasCausalWindow",
-          "Attention_test_attention_local_window_ext_cache_rank2_mask_expanded_function_Range",
-          "Attention_test_attention_local_window_ext_cache_rank2_mask_expanded_function_PaddingMaskBool",
-          "Attention_test_attention_local_window_ext_cache_rank2_mask_expanded_function_PaddingMaskFloat",
-          "Attention_test_attention_local_window_ext_cache_rank2_mask_expanded_function_PaddingMask3D",
-          "Attention_test_attention_local_window_ext_cache_rank2_mask_expanded_function_PaddingMask4DFloat",
-          "Attention_test_attention_local_window_ext_cache_rank2_mask_expanded_function_PaddingMask4D",
-          "Attention_test_attention_local_window_ext_cache_rank2_mask_expanded_function_AttnBiasCausalPad",
-          "Attention_test_attention_local_window_ext_cache_rank2_mask_expanded_function_AttnBiasT",
-          "Attention_test_attention_local_window_ext_cache_rank2_mask_expanded_function_BiasRowMax",
-          "Attention_test_attention_local_window_ext_cache_rank2_mask_expanded_function_RowAllMasked"
-        ]
-      },
-      "numpy": {
-        "less_precise": [
-          "Attention_test_attention_local_window_ext_cache_rank2_mask_expanded_function_RangeRow",
-          "Attention_test_attention_local_window_ext_cache_rank2_mask_expanded_function_RangeRow2D",
-          "Attention_test_attention_local_window_ext_cache_rank2_mask_expanded_function_RangeCol",
-          "Attention_test_attention_local_window_ext_cache_rank2_mask_expanded_function_RangeCol2D",
-          "Attention_test_attention_local_window_ext_cache_rank2_mask_expanded_function_RangeRow4D",
-          "Attention_test_attention_local_window_ext_cache_rank2_mask_expanded_function_RangeCol4D",
-          "Attention_test_attention_local_window_ext_cache_rank2_mask_expanded_function_RowPlusOff",
-          "Attention_test_attention_local_window_ext_cache_rank2_mask_expanded_function_BoolMaskTri",
-          "Attention_test_attention_local_window_ext_cache_rank2_mask_expanded_function_MaskTriFloat",
-          "Attention_test_attention_local_window_ext_cache_rank2_mask_expanded_function_MaskTri",
-          "Attention_test_attention_local_window_ext_cache_rank2_mask_expanded_function_AttnBiasCausalOrNot",
-          "Attention_test_attention_local_window_ext_cache_rank2_mask_expanded_function_WinRangeRow",
-          "Attention_test_attention_local_window_ext_cache_rank2_mask_expanded_function_WinRangeCol",
-          "Attention_test_attention_local_window_ext_cache_rank2_mask_expanded_function_WinRow2D",
-          "Attention_test_attention_local_window_ext_cache_rank2_mask_expanded_function_WinRow4D",
-          "Attention_test_attention_local_window_ext_cache_rank2_mask_expanded_function_WinCol2D",
-          "Attention_test_attention_local_window_ext_cache_rank2_mask_expanded_function_WinCol4D",
-          "Attention_test_attention_local_window_ext_cache_rank2_mask_expanded_function_WinAbsPos",
-          "Attention_test_attention_local_window_ext_cache_rank2_mask_expanded_function_WinDiff",
-          "Attention_test_attention_local_window_ext_cache_rank2_mask_expanded_function_WinOk",
-          "Attention_test_attention_local_window_ext_cache_rank2_mask_expanded_function_WinMaskFloat",
-          "Attention_test_attention_local_window_ext_cache_rank2_mask_expanded_function_WinMask",
-          "Attention_test_attention_local_window_ext_cache_rank2_mask_expanded_function_AttnBiasCausalWindow",
-          "Attention_test_attention_local_window_ext_cache_rank2_mask_expanded_function_Range",
-          "Attention_test_attention_local_window_ext_cache_rank2_mask_expanded_function_PaddingMaskBool",
-          "Attention_test_attention_local_window_ext_cache_rank2_mask_expanded_function_PaddingMaskFloat",
-          "Attention_test_attention_local_window_ext_cache_rank2_mask_expanded_function_PaddingMask3D",
-          "Attention_test_attention_local_window_ext_cache_rank2_mask_expanded_function_PaddingMask4DFloat",
-          "Attention_test_attention_local_window_ext_cache_rank2_mask_expanded_function_PaddingMask4D",
-          "Attention_test_attention_local_window_ext_cache_rank2_mask_expanded_function_AttnBiasCausalPad",
-          "Attention_test_attention_local_window_ext_cache_rank2_mask_expanded_function_AttnBiasT",
-          "Attention_test_attention_local_window_ext_cache_rank2_mask_expanded_function_BiasRowMax",
-          "Attention_test_attention_local_window_ext_cache_rank2_mask_expanded_function_RowAllMasked"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_attention_local_window_ext_cache_rank3_head_mask": {
       "numerical": "OK",
       "numpy": "OK"
     },
     "node::test_attention_local_window_ext_cache_rank3_head_mask_expanded": {
-      "numerical": {
-        "less_precise": [
-          "Attention_test_attention_local_window_ext_cache_rank3_head_mask_expanded_function_RangeRow",
-          "Attention_test_attention_local_window_ext_cache_rank3_head_mask_expanded_function_RangeRow2D",
-          "Attention_test_attention_local_window_ext_cache_rank3_head_mask_expanded_function_RangeCol",
-          "Attention_test_attention_local_window_ext_cache_rank3_head_mask_expanded_function_RangeCol2D",
-          "Attention_test_attention_local_window_ext_cache_rank3_head_mask_expanded_function_RangeRow4D",
-          "Attention_test_attention_local_window_ext_cache_rank3_head_mask_expanded_function_RangeCol4D",
-          "Attention_test_attention_local_window_ext_cache_rank3_head_mask_expanded_function_RowPlusOff",
-          "Attention_test_attention_local_window_ext_cache_rank3_head_mask_expanded_function_BoolMaskTri",
-          "Attention_test_attention_local_window_ext_cache_rank3_head_mask_expanded_function_MaskTriFloat",
-          "Attention_test_attention_local_window_ext_cache_rank3_head_mask_expanded_function_MaskTri",
-          "Attention_test_attention_local_window_ext_cache_rank3_head_mask_expanded_function_WinRangeRow",
-          "Attention_test_attention_local_window_ext_cache_rank3_head_mask_expanded_function_WinRangeCol",
-          "Attention_test_attention_local_window_ext_cache_rank3_head_mask_expanded_function_WinRow2D",
-          "Attention_test_attention_local_window_ext_cache_rank3_head_mask_expanded_function_WinRow4D",
-          "Attention_test_attention_local_window_ext_cache_rank3_head_mask_expanded_function_WinCol2D",
-          "Attention_test_attention_local_window_ext_cache_rank3_head_mask_expanded_function_WinCol4D",
-          "Attention_test_attention_local_window_ext_cache_rank3_head_mask_expanded_function_WinAbsPos",
-          "Attention_test_attention_local_window_ext_cache_rank3_head_mask_expanded_function_WinDiff",
-          "Attention_test_attention_local_window_ext_cache_rank3_head_mask_expanded_function_WinOk",
-          "Attention_test_attention_local_window_ext_cache_rank3_head_mask_expanded_function_WinMaskFloat",
-          "Attention_test_attention_local_window_ext_cache_rank3_head_mask_expanded_function_WinMask",
-          "Attention_test_attention_local_window_ext_cache_rank3_head_mask_expanded_function_Range",
-          "Attention_test_attention_local_window_ext_cache_rank3_head_mask_expanded_function_PaddingMaskBool",
-          "Attention_test_attention_local_window_ext_cache_rank3_head_mask_expanded_function_PaddingMaskFloat",
-          "Attention_test_attention_local_window_ext_cache_rank3_head_mask_expanded_function_PaddingMask3D",
-          "Attention_test_attention_local_window_ext_cache_rank3_head_mask_expanded_function_PaddingMask4DFloat",
-          "Attention_test_attention_local_window_ext_cache_rank3_head_mask_expanded_function_PaddingMask4D"
-        ]
-      },
-      "numpy": {
-        "less_precise": [
-          "Attention_test_attention_local_window_ext_cache_rank3_head_mask_expanded_function_RangeRow",
-          "Attention_test_attention_local_window_ext_cache_rank3_head_mask_expanded_function_RangeRow2D",
-          "Attention_test_attention_local_window_ext_cache_rank3_head_mask_expanded_function_RangeCol",
-          "Attention_test_attention_local_window_ext_cache_rank3_head_mask_expanded_function_RangeCol2D",
-          "Attention_test_attention_local_window_ext_cache_rank3_head_mask_expanded_function_RangeRow4D",
-          "Attention_test_attention_local_window_ext_cache_rank3_head_mask_expanded_function_RangeCol4D",
-          "Attention_test_attention_local_window_ext_cache_rank3_head_mask_expanded_function_RowPlusOff",
-          "Attention_test_attention_local_window_ext_cache_rank3_head_mask_expanded_function_BoolMaskTri",
-          "Attention_test_attention_local_window_ext_cache_rank3_head_mask_expanded_function_MaskTriFloat",
-          "Attention_test_attention_local_window_ext_cache_rank3_head_mask_expanded_function_MaskTri",
-          "Attention_test_attention_local_window_ext_cache_rank3_head_mask_expanded_function_WinRangeRow",
-          "Attention_test_attention_local_window_ext_cache_rank3_head_mask_expanded_function_WinRangeCol",
-          "Attention_test_attention_local_window_ext_cache_rank3_head_mask_expanded_function_WinRow2D",
-          "Attention_test_attention_local_window_ext_cache_rank3_head_mask_expanded_function_WinRow4D",
-          "Attention_test_attention_local_window_ext_cache_rank3_head_mask_expanded_function_WinCol2D",
-          "Attention_test_attention_local_window_ext_cache_rank3_head_mask_expanded_function_WinCol4D",
-          "Attention_test_attention_local_window_ext_cache_rank3_head_mask_expanded_function_WinAbsPos",
-          "Attention_test_attention_local_window_ext_cache_rank3_head_mask_expanded_function_WinDiff",
-          "Attention_test_attention_local_window_ext_cache_rank3_head_mask_expanded_function_WinOk",
-          "Attention_test_attention_local_window_ext_cache_rank3_head_mask_expanded_function_WinMaskFloat",
-          "Attention_test_attention_local_window_ext_cache_rank3_head_mask_expanded_function_WinMask",
-          "Attention_test_attention_local_window_ext_cache_rank3_head_mask_expanded_function_Range",
-          "Attention_test_attention_local_window_ext_cache_rank3_head_mask_expanded_function_PaddingMaskBool",
-          "Attention_test_attention_local_window_ext_cache_rank3_head_mask_expanded_function_PaddingMaskFloat",
-          "Attention_test_attention_local_window_ext_cache_rank3_head_mask_expanded_function_PaddingMask3D",
-          "Attention_test_attention_local_window_ext_cache_rank3_head_mask_expanded_function_PaddingMask4DFloat",
-          "Attention_test_attention_local_window_ext_cache_rank3_head_mask_expanded_function_PaddingMask4D"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_attention_local_window_ext_cache_rank4_batch_mask": {
       "numerical": "OK",
       "numpy": "OK"
     },
     "node::test_attention_local_window_ext_cache_rank4_batch_mask_expanded": {
-      "numerical": {
-        "less_precise": [
-          "Attention_test_attention_local_window_ext_cache_rank4_batch_mask_expanded_function_RangeRow",
-          "Attention_test_attention_local_window_ext_cache_rank4_batch_mask_expanded_function_RangeRow2D",
-          "Attention_test_attention_local_window_ext_cache_rank4_batch_mask_expanded_function_RangeCol",
-          "Attention_test_attention_local_window_ext_cache_rank4_batch_mask_expanded_function_RangeCol2D",
-          "Attention_test_attention_local_window_ext_cache_rank4_batch_mask_expanded_function_RangeRow4D",
-          "Attention_test_attention_local_window_ext_cache_rank4_batch_mask_expanded_function_RangeCol4D",
-          "Attention_test_attention_local_window_ext_cache_rank4_batch_mask_expanded_function_RowPlusOff",
-          "Attention_test_attention_local_window_ext_cache_rank4_batch_mask_expanded_function_BoolMaskTri",
-          "Attention_test_attention_local_window_ext_cache_rank4_batch_mask_expanded_function_MaskTriFloat",
-          "Attention_test_attention_local_window_ext_cache_rank4_batch_mask_expanded_function_MaskTri",
-          "Attention_test_attention_local_window_ext_cache_rank4_batch_mask_expanded_function_WinRangeRow",
-          "Attention_test_attention_local_window_ext_cache_rank4_batch_mask_expanded_function_WinRangeCol",
-          "Attention_test_attention_local_window_ext_cache_rank4_batch_mask_expanded_function_WinRow2D",
-          "Attention_test_attention_local_window_ext_cache_rank4_batch_mask_expanded_function_WinRow4D",
-          "Attention_test_attention_local_window_ext_cache_rank4_batch_mask_expanded_function_WinCol2D",
-          "Attention_test_attention_local_window_ext_cache_rank4_batch_mask_expanded_function_WinCol4D",
-          "Attention_test_attention_local_window_ext_cache_rank4_batch_mask_expanded_function_WinAbsPos",
-          "Attention_test_attention_local_window_ext_cache_rank4_batch_mask_expanded_function_WinDiff",
-          "Attention_test_attention_local_window_ext_cache_rank4_batch_mask_expanded_function_WinOk",
-          "Attention_test_attention_local_window_ext_cache_rank4_batch_mask_expanded_function_WinMaskFloat",
-          "Attention_test_attention_local_window_ext_cache_rank4_batch_mask_expanded_function_WinMask",
-          "Attention_test_attention_local_window_ext_cache_rank4_batch_mask_expanded_function_Range",
-          "Attention_test_attention_local_window_ext_cache_rank4_batch_mask_expanded_function_PaddingMaskBool",
-          "Attention_test_attention_local_window_ext_cache_rank4_batch_mask_expanded_function_PaddingMaskFloat",
-          "Attention_test_attention_local_window_ext_cache_rank4_batch_mask_expanded_function_PaddingMask3D",
-          "Attention_test_attention_local_window_ext_cache_rank4_batch_mask_expanded_function_PaddingMask4DFloat",
-          "Attention_test_attention_local_window_ext_cache_rank4_batch_mask_expanded_function_PaddingMask4D"
-        ]
-      },
-      "numpy": {
-        "less_precise": [
-          "Attention_test_attention_local_window_ext_cache_rank4_batch_mask_expanded_function_RangeRow",
-          "Attention_test_attention_local_window_ext_cache_rank4_batch_mask_expanded_function_RangeRow2D",
-          "Attention_test_attention_local_window_ext_cache_rank4_batch_mask_expanded_function_RangeCol",
-          "Attention_test_attention_local_window_ext_cache_rank4_batch_mask_expanded_function_RangeCol2D",
-          "Attention_test_attention_local_window_ext_cache_rank4_batch_mask_expanded_function_RangeRow4D",
-          "Attention_test_attention_local_window_ext_cache_rank4_batch_mask_expanded_function_RangeCol4D",
-          "Attention_test_attention_local_window_ext_cache_rank4_batch_mask_expanded_function_RowPlusOff",
-          "Attention_test_attention_local_window_ext_cache_rank4_batch_mask_expanded_function_BoolMaskTri",
-          "Attention_test_attention_local_window_ext_cache_rank4_batch_mask_expanded_function_MaskTriFloat",
-          "Attention_test_attention_local_window_ext_cache_rank4_batch_mask_expanded_function_MaskTri",
-          "Attention_test_attention_local_window_ext_cache_rank4_batch_mask_expanded_function_WinRangeRow",
-          "Attention_test_attention_local_window_ext_cache_rank4_batch_mask_expanded_function_WinRangeCol",
-          "Attention_test_attention_local_window_ext_cache_rank4_batch_mask_expanded_function_WinRow2D",
-          "Attention_test_attention_local_window_ext_cache_rank4_batch_mask_expanded_function_WinRow4D",
-          "Attention_test_attention_local_window_ext_cache_rank4_batch_mask_expanded_function_WinCol2D",
-          "Attention_test_attention_local_window_ext_cache_rank4_batch_mask_expanded_function_WinCol4D",
-          "Attention_test_attention_local_window_ext_cache_rank4_batch_mask_expanded_function_WinAbsPos",
-          "Attention_test_attention_local_window_ext_cache_rank4_batch_mask_expanded_function_WinDiff",
-          "Attention_test_attention_local_window_ext_cache_rank4_batch_mask_expanded_function_WinOk",
-          "Attention_test_attention_local_window_ext_cache_rank4_batch_mask_expanded_function_WinMaskFloat",
-          "Attention_test_attention_local_window_ext_cache_rank4_batch_mask_expanded_function_WinMask",
-          "Attention_test_attention_local_window_ext_cache_rank4_batch_mask_expanded_function_Range",
-          "Attention_test_attention_local_window_ext_cache_rank4_batch_mask_expanded_function_PaddingMaskBool",
-          "Attention_test_attention_local_window_ext_cache_rank4_batch_mask_expanded_function_PaddingMaskFloat",
-          "Attention_test_attention_local_window_ext_cache_rank4_batch_mask_expanded_function_PaddingMask3D",
-          "Attention_test_attention_local_window_ext_cache_rank4_batch_mask_expanded_function_PaddingMask4DFloat",
-          "Attention_test_attention_local_window_ext_cache_rank4_batch_mask_expanded_function_PaddingMask4D"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_attention_local_window_gqa_rank4_mask": {
       "numerical": {
@@ -2576,108 +1500,16 @@
       }
     },
     "node::test_attention_local_window_gqa_rank4_mask_expanded": {
-      "numerical": {
-        "less_precise": [
-          "Attention_test_attention_local_window_gqa_rank4_mask_expanded_function_RangeRow",
-          "Attention_test_attention_local_window_gqa_rank4_mask_expanded_function_RangeRow2D",
-          "Attention_test_attention_local_window_gqa_rank4_mask_expanded_function_RangeCol",
-          "Attention_test_attention_local_window_gqa_rank4_mask_expanded_function_RangeCol2D",
-          "Attention_test_attention_local_window_gqa_rank4_mask_expanded_function_RangeRow2DPast",
-          "Attention_test_attention_local_window_gqa_rank4_mask_expanded_function_BoolMaskTri",
-          "Attention_test_attention_local_window_gqa_rank4_mask_expanded_function_MaskTriFloat",
-          "Attention_test_attention_local_window_gqa_rank4_mask_expanded_function_MaskTri",
-          "Attention_test_attention_local_window_gqa_rank4_mask_expanded_function_WinRangeRow",
-          "Attention_test_attention_local_window_gqa_rank4_mask_expanded_function_WinRangeCol",
-          "Attention_test_attention_local_window_gqa_rank4_mask_expanded_function_WinRow2D",
-          "Attention_test_attention_local_window_gqa_rank4_mask_expanded_function_WinCol2D",
-          "Attention_test_attention_local_window_gqa_rank4_mask_expanded_function_WinAbsPos",
-          "Attention_test_attention_local_window_gqa_rank4_mask_expanded_function_WinDiff",
-          "Attention_test_attention_local_window_gqa_rank4_mask_expanded_function_WinOk",
-          "Attention_test_attention_local_window_gqa_rank4_mask_expanded_function_WinMaskFloat",
-          "Attention_test_attention_local_window_gqa_rank4_mask_expanded_function_WinMask"
-        ]
-      },
-      "numpy": {
-        "less_precise": [
-          "Attention_test_attention_local_window_gqa_rank4_mask_expanded_function_RangeRow",
-          "Attention_test_attention_local_window_gqa_rank4_mask_expanded_function_RangeRow2D",
-          "Attention_test_attention_local_window_gqa_rank4_mask_expanded_function_RangeCol",
-          "Attention_test_attention_local_window_gqa_rank4_mask_expanded_function_RangeCol2D",
-          "Attention_test_attention_local_window_gqa_rank4_mask_expanded_function_RangeRow2DPast",
-          "Attention_test_attention_local_window_gqa_rank4_mask_expanded_function_BoolMaskTri",
-          "Attention_test_attention_local_window_gqa_rank4_mask_expanded_function_MaskTriFloat",
-          "Attention_test_attention_local_window_gqa_rank4_mask_expanded_function_MaskTri",
-          "Attention_test_attention_local_window_gqa_rank4_mask_expanded_function_WinRangeRow",
-          "Attention_test_attention_local_window_gqa_rank4_mask_expanded_function_WinRangeCol",
-          "Attention_test_attention_local_window_gqa_rank4_mask_expanded_function_WinRow2D",
-          "Attention_test_attention_local_window_gqa_rank4_mask_expanded_function_WinCol2D",
-          "Attention_test_attention_local_window_gqa_rank4_mask_expanded_function_WinAbsPos",
-          "Attention_test_attention_local_window_gqa_rank4_mask_expanded_function_WinDiff",
-          "Attention_test_attention_local_window_gqa_rank4_mask_expanded_function_WinOk",
-          "Attention_test_attention_local_window_gqa_rank4_mask_expanded_function_WinMaskFloat",
-          "Attention_test_attention_local_window_gqa_rank4_mask_expanded_function_WinMask"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_attention_local_window_rank1_boolean_mask": {
       "numerical": "OK",
       "numpy": "OK"
     },
     "node::test_attention_local_window_rank1_boolean_mask_expanded": {
-      "numerical": {
-        "less_precise": [
-          "Attention_test_attention_local_window_rank1_boolean_mask_expanded_function_RangeRow",
-          "Attention_test_attention_local_window_rank1_boolean_mask_expanded_function_RangeRow2D",
-          "Attention_test_attention_local_window_rank1_boolean_mask_expanded_function_RangeCol",
-          "Attention_test_attention_local_window_rank1_boolean_mask_expanded_function_RangeCol2D",
-          "Attention_test_attention_local_window_rank1_boolean_mask_expanded_function_RangeRow2DPast",
-          "Attention_test_attention_local_window_rank1_boolean_mask_expanded_function_BoolMaskTri",
-          "Attention_test_attention_local_window_rank1_boolean_mask_expanded_function_MaskTriFloat",
-          "Attention_test_attention_local_window_rank1_boolean_mask_expanded_function_MaskTri",
-          "Attention_test_attention_local_window_rank1_boolean_mask_expanded_function_AttnBiasCausalOrNot",
-          "Attention_test_attention_local_window_rank1_boolean_mask_expanded_function_WinRangeRow",
-          "Attention_test_attention_local_window_rank1_boolean_mask_expanded_function_WinRangeCol",
-          "Attention_test_attention_local_window_rank1_boolean_mask_expanded_function_WinRow2D",
-          "Attention_test_attention_local_window_rank1_boolean_mask_expanded_function_WinCol2D",
-          "Attention_test_attention_local_window_rank1_boolean_mask_expanded_function_WinAbsPos",
-          "Attention_test_attention_local_window_rank1_boolean_mask_expanded_function_WinDiff",
-          "Attention_test_attention_local_window_rank1_boolean_mask_expanded_function_WinOk",
-          "Attention_test_attention_local_window_rank1_boolean_mask_expanded_function_WinMaskFloat",
-          "Attention_test_attention_local_window_rank1_boolean_mask_expanded_function_WinMask",
-          "Attention_test_attention_local_window_rank1_boolean_mask_expanded_function_AttnBiasCausalWindow",
-          "Attention_test_attention_local_window_rank1_boolean_mask_expanded_function_AttnBiasCausalPad",
-          "Attention_test_attention_local_window_rank1_boolean_mask_expanded_function_AttnBiasT",
-          "Attention_test_attention_local_window_rank1_boolean_mask_expanded_function_BiasRowMax",
-          "Attention_test_attention_local_window_rank1_boolean_mask_expanded_function_RowAllMasked"
-        ]
-      },
-      "numpy": {
-        "less_precise": [
-          "Attention_test_attention_local_window_rank1_boolean_mask_expanded_function_RangeRow",
-          "Attention_test_attention_local_window_rank1_boolean_mask_expanded_function_RangeRow2D",
-          "Attention_test_attention_local_window_rank1_boolean_mask_expanded_function_RangeCol",
-          "Attention_test_attention_local_window_rank1_boolean_mask_expanded_function_RangeCol2D",
-          "Attention_test_attention_local_window_rank1_boolean_mask_expanded_function_RangeRow2DPast",
-          "Attention_test_attention_local_window_rank1_boolean_mask_expanded_function_BoolMaskTri",
-          "Attention_test_attention_local_window_rank1_boolean_mask_expanded_function_MaskTriFloat",
-          "Attention_test_attention_local_window_rank1_boolean_mask_expanded_function_MaskTri",
-          "Attention_test_attention_local_window_rank1_boolean_mask_expanded_function_AttnBiasCausalOrNot",
-          "Attention_test_attention_local_window_rank1_boolean_mask_expanded_function_WinRangeRow",
-          "Attention_test_attention_local_window_rank1_boolean_mask_expanded_function_WinRangeCol",
-          "Attention_test_attention_local_window_rank1_boolean_mask_expanded_function_WinRow2D",
-          "Attention_test_attention_local_window_rank1_boolean_mask_expanded_function_WinCol2D",
-          "Attention_test_attention_local_window_rank1_boolean_mask_expanded_function_WinAbsPos",
-          "Attention_test_attention_local_window_rank1_boolean_mask_expanded_function_WinDiff",
-          "Attention_test_attention_local_window_rank1_boolean_mask_expanded_function_WinOk",
-          "Attention_test_attention_local_window_rank1_boolean_mask_expanded_function_WinMaskFloat",
-          "Attention_test_attention_local_window_rank1_boolean_mask_expanded_function_WinMask",
-          "Attention_test_attention_local_window_rank1_boolean_mask_expanded_function_AttnBiasCausalWindow",
-          "Attention_test_attention_local_window_rank1_boolean_mask_expanded_function_AttnBiasCausalPad",
-          "Attention_test_attention_local_window_rank1_boolean_mask_expanded_function_AttnBiasT",
-          "Attention_test_attention_local_window_rank1_boolean_mask_expanded_function_BiasRowMax",
-          "Attention_test_attention_local_window_rank1_boolean_mask_expanded_function_RowAllMasked"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_attention_local_window_with_past": {
       "numerical": {
@@ -2694,48 +1526,8 @@
       }
     },
     "node::test_attention_local_window_with_past_expanded": {
-      "numerical": {
-        "less_precise": [
-          "Attention_test_attention_local_window_with_past_expanded_function_RangeRow",
-          "Attention_test_attention_local_window_with_past_expanded_function_RangeRow2D",
-          "Attention_test_attention_local_window_with_past_expanded_function_RangeCol",
-          "Attention_test_attention_local_window_with_past_expanded_function_RangeCol2D",
-          "Attention_test_attention_local_window_with_past_expanded_function_RangeRow2DPast",
-          "Attention_test_attention_local_window_with_past_expanded_function_BoolMaskTri",
-          "Attention_test_attention_local_window_with_past_expanded_function_MaskTriFloat",
-          "Attention_test_attention_local_window_with_past_expanded_function_MaskTri",
-          "Attention_test_attention_local_window_with_past_expanded_function_WinRangeRow",
-          "Attention_test_attention_local_window_with_past_expanded_function_WinRangeCol",
-          "Attention_test_attention_local_window_with_past_expanded_function_WinRow2D",
-          "Attention_test_attention_local_window_with_past_expanded_function_WinCol2D",
-          "Attention_test_attention_local_window_with_past_expanded_function_WinAbsPos",
-          "Attention_test_attention_local_window_with_past_expanded_function_WinDiff",
-          "Attention_test_attention_local_window_with_past_expanded_function_WinOk",
-          "Attention_test_attention_local_window_with_past_expanded_function_WinMaskFloat",
-          "Attention_test_attention_local_window_with_past_expanded_function_WinMask"
-        ]
-      },
-      "numpy": {
-        "less_precise": [
-          "Attention_test_attention_local_window_with_past_expanded_function_RangeRow",
-          "Attention_test_attention_local_window_with_past_expanded_function_RangeRow2D",
-          "Attention_test_attention_local_window_with_past_expanded_function_RangeCol",
-          "Attention_test_attention_local_window_with_past_expanded_function_RangeCol2D",
-          "Attention_test_attention_local_window_with_past_expanded_function_RangeRow2DPast",
-          "Attention_test_attention_local_window_with_past_expanded_function_BoolMaskTri",
-          "Attention_test_attention_local_window_with_past_expanded_function_MaskTriFloat",
-          "Attention_test_attention_local_window_with_past_expanded_function_MaskTri",
-          "Attention_test_attention_local_window_with_past_expanded_function_WinRangeRow",
-          "Attention_test_attention_local_window_with_past_expanded_function_WinRangeCol",
-          "Attention_test_attention_local_window_with_past_expanded_function_WinRow2D",
-          "Attention_test_attention_local_window_with_past_expanded_function_WinCol2D",
-          "Attention_test_attention_local_window_with_past_expanded_function_WinAbsPos",
-          "Attention_test_attention_local_window_with_past_expanded_function_WinDiff",
-          "Attention_test_attention_local_window_with_past_expanded_function_WinOk",
-          "Attention_test_attention_local_window_with_past_expanded_function_WinMaskFloat",
-          "Attention_test_attention_local_window_with_past_expanded_function_WinMask"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_averagepool_1d_default": {
       "numerical": "OK",

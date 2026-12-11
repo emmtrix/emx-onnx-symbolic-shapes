@@ -24,8 +24,8 @@ Every named tensor compared against `tests/reference` (see `tests/reference/READ
 
 | Engine | Cases OK | missing | extra | type | dtype | rank | conflict | less_precise | more_precise | naming | error |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| numerical | 1857 / 2033 | 253 | 0 | 0 | 0 | 0 | 0 | 506 | 0 | 14 | 0 |
-| numpy | 1857 / 2033 | 253 | 0 | 0 | 0 | 0 | 0 | 506 | 0 | 14 | 0 |
+| numerical | 1892 / 2033 | 253 | 0 | 0 | 0 | 0 | 0 | 7 | 0 | 14 | 0 |
+| numpy | 1892 / 2033 | 253 | 0 | 0 | 0 | 0 | 0 | 7 | 0 | 14 | 0 |
 
 ### Reference Mismatches
 
@@ -49,67 +49,32 @@ Every named tensor compared against `tests/reference` (see `tests/reference/READ
 | node::test_attention_23_fullymasked_qk_matmul_output_mode3_zero | missing 1 | missing 1 |
 | node::test_attention_24_fullymasked_qk_matmul_output_mode3_zero | missing 1 | missing 1 |
 | node::test_attention_24_qk_matmul_output_mode3_softmax_precision | missing 1 | missing 1 |
-| node::test_attention_3d_causal_bf16_expanded | less_precise 8 | less_precise 8 |
-| node::test_attention_3d_causal_expanded | less_precise 8 | less_precise 8 |
-| node::test_attention_3d_diff_heads_sizes_causal_expanded | less_precise 8 | less_precise 8 |
 | node::test_attention_3d_diff_heads_with_past_and_present | missing 2 | missing 2 |
-| node::test_attention_3d_gqa_causal_expanded | less_precise 8 | less_precise 8 |
 | node::test_attention_3d_gqa_with_past_and_present | missing 2 | missing 2 |
-| node::test_attention_3d_local_window_expanded | less_precise 17 | less_precise 17 |
 | node::test_attention_3d_with_past_and_present | missing 2 | missing 2 |
 | node::test_attention_3d_with_past_and_present_qk_matmul | missing 3 | missing 3 |
 | node::test_attention_3d_with_past_and_present_qk_matmul_bias | missing 3 | missing 3 |
 | node::test_attention_3d_with_past_and_present_qk_matmul_softcap | missing 3 | missing 3 |
 | node::test_attention_3d_with_past_and_present_qk_matmul_softmax | missing 3 | missing 3 |
-| node::test_attention_4d_attn_mask_3d_causal_expanded | less_precise 8 | less_precise 8 |
-| node::test_attention_4d_attn_mask_4d_causal_expanded | less_precise 8 | less_precise 8 |
-| node::test_attention_4d_attn_mask_causal_bf16_expanded | less_precise 8 | less_precise 8 |
-| node::test_attention_4d_causal_bf16_expanded | less_precise 8 | less_precise 8 |
-| node::test_attention_4d_causal_expanded | less_precise 8 | less_precise 8 |
-| node::test_attention_4d_causal_fp16_expanded | less_precise 8 | less_precise 8 |
-| node::test_attention_4d_causal_nonpad_attn_mask_composition_expanded | less_precise 16 | less_precise 16 |
-| node::test_attention_4d_causal_nonpad_batch_prefill_expanded | less_precise 16 | less_precise 16 |
-| node::test_attention_4d_causal_nonpad_continued_prefill_expanded | less_precise 16 | less_precise 16 |
-| node::test_attention_4d_causal_nonpad_negative_offset_structural_empty_expanded | less_precise 16 | less_precise 16 |
-| node::test_attention_4d_causal_padded_kv_bf16_expanded | less_precise 16 | less_precise 16 |
 | node::test_attention_4d_causal_with_past_and_present | missing 2 | missing 2 |
-| node::test_attention_4d_causal_with_past_and_present_expanded | less_precise 8 | less_precise 8 |
-| node::test_attention_4d_diff_heads_mask4d_padded_kv_expanded | less_precise 6 | less_precise 6 |
-| node::test_attention_4d_diff_heads_sizes_causal_expanded | less_precise 8 | less_precise 8 |
 | node::test_attention_4d_diff_heads_with_past_and_present | missing 2 | missing 2 |
 | node::test_attention_4d_diff_heads_with_past_and_present_mask3d | missing 2 | missing 2 |
 | node::test_attention_4d_diff_heads_with_past_and_present_mask4d | missing 2 | missing 2 |
-| node::test_attention_4d_gqa_causal_expanded | less_precise 8 | less_precise 8 |
-| node::test_attention_4d_gqa_causal_nonpad_decode_expanded | less_precise 28 | less_precise 28 |
-| node::test_attention_4d_gqa_causal_nonpad_decode_fp16_expanded | less_precise 28 | less_precise 28 |
 | node::test_attention_4d_gqa_with_past_and_present | missing 2 | missing 2 |
 | node::test_attention_4d_gqa_with_past_and_present_fp16 | missing 2 | missing 2 |
-| node::test_attention_4d_padded_kv_bf16_expanded | less_precise 6 | less_precise 6 |
 | node::test_attention_4d_with_past_and_present | missing 2 | missing 2 |
 | node::test_attention_4d_with_past_and_present_qk_matmul | missing 3 | missing 3 |
 | node::test_attention_4d_with_past_and_present_qk_matmul_bias | missing 3 | missing 3 |
 | node::test_attention_4d_with_past_and_present_qk_matmul_bias_3d_mask | missing 3 | missing 3 |
 | node::test_attention_4d_with_past_and_present_qk_matmul_bias_3d_mask_causal | missing 3 | missing 3 |
-| node::test_attention_4d_with_past_and_present_qk_matmul_bias_3d_mask_causal_expanded | less_precise 8 | less_precise 8 |
 | node::test_attention_4d_with_past_and_present_qk_matmul_bias_4d_mask | missing 3 | missing 3 |
 | node::test_attention_4d_with_past_and_present_qk_matmul_bias_4d_mask_causal | missing 3 | missing 3 |
-| node::test_attention_4d_with_past_and_present_qk_matmul_bias_4d_mask_causal_expanded | less_precise 8 | less_precise 8 |
 | node::test_attention_4d_with_qk_matmul | missing 1 | missing 1 |
 | node::test_attention_4d_with_qk_matmul_bias | missing 1 | missing 1 |
 | node::test_attention_4d_with_qk_matmul_softcap | missing 1 | missing 1 |
 | node::test_attention_4d_with_qk_matmul_softmax | missing 1 | missing 1 |
-| node::test_attention_bidirectional_window_expanded | less_precise 12 | less_precise 12 |
-| node::test_attention_causal_boolmask_nan_robustness_expanded | less_precise 8 | less_precise 8 |
-| node::test_attention_local_window_expanded | less_precise 17 | less_precise 17 |
-| node::test_attention_local_window_ext_cache_float16_mask_expanded | less_precise 33 | less_precise 33 |
-| node::test_attention_local_window_ext_cache_rank2_mask_expanded | less_precise 33 | less_precise 33 |
-| node::test_attention_local_window_ext_cache_rank3_head_mask_expanded | less_precise 27 | less_precise 27 |
-| node::test_attention_local_window_ext_cache_rank4_batch_mask_expanded | less_precise 27 | less_precise 27 |
 | node::test_attention_local_window_gqa_rank4_mask | missing 1 | missing 1 |
-| node::test_attention_local_window_gqa_rank4_mask_expanded | less_precise 17 | less_precise 17 |
-| node::test_attention_local_window_rank1_boolean_mask_expanded | less_precise 23 | less_precise 23 |
 | node::test_attention_local_window_with_past | missing 2 | missing 2 |
-| node::test_attention_local_window_with_past_expanded | less_precise 17 | less_precise 17 |
 | node::test_batchnorm_epsilon_training_mode | missing 2 | missing 2 |
 | node::test_batchnorm_example_training_mode | missing 2 | missing 2 |
 | node::test_blackmanwindow | missing 1 | missing 1 |

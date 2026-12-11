@@ -8,4 +8,6 @@ rules {
 
   result reshaped.shape = resolve_reshape(shape(data), target, az);
   result reshaped.type = type(data);
+  # The row-major contents are unchanged.
+  result reshaped.value = tensor_value(data);
 }

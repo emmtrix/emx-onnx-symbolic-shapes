@@ -16,7 +16,9 @@ from otsl.numerical_engine import (
     OtslNumericalShapeInferenceEngine,
     UnknownDimNamer,
     _builtin_elementwise_values,
+    _builtin_range_output_shape,
     _builtin_range_values,
+    _builtin_slice_shape,
     _collect_dim_params,
     _execute_spec,
 )
@@ -1129,3 +1131,224 @@ def test_scan_output_without_rank_stays_unshaped(infer_shapes: Callable) -> None
 def test_scan_rejects_conflicting_sequence_lengths(infer_shapes: Callable) -> None:
     model = _scan_model(16, ["N"], [[5, 4], [7, 4]], ["N"])
     assert _output_shapes(infer_shapes(model)) == {"s_final": None, "z": None}
+
+
+# ---------------------------------------------------------------------------
+# Named dimensions that travel through shape values
+#
+# Models from emx-onnx-cgen (tests/test_dim_param_shapes.py), each the
+# smallest graph of one Qwen2.5 decoder pattern in which ONNX shape inference
+# loses an interface dim_param such as ``n + 1``.
+# ---------------------------------------------------------------------------
+
+
+def _i64(name: str, value: Any) -> Any:
+    return numpy_helper.from_array(np.array(value, dtype=np.int64), name)
+
+
+def _dim_param_model(nodes: list, inputs: list, initializers: list) -> ModelProto:
+    graph = helper.make_graph(
+        nodes, "g", inputs, [helper.make_tensor_value_info("y", F, None)], initializers
+    )
+    return helper.make_model(graph, opset_imports=[helper.make_opsetid("", 14)])
+
+
+def _range_over_mask_length_model() -> ModelProto:
+    """``Range(0, Shape(mask)[0], 1)``: the causal-mask positions."""
+    return _dim_param_model(
+        [
+            helper.make_node("Shape", ["mask"], ["mask_shape"]),
+            helper.make_node("Gather", ["mask_shape", "zero"], ["length"], axis=0),
+            helper.make_node("Range", ["zero", "length", "one"], ["positions"]),
+            helper.make_node("Cast", ["positions"], ["positions_f"], to=F),
+            helper.make_node("Add", ["x", "positions_f"], ["y"]),
+        ],
+        [
+            helper.make_tensor_value_info("mask", TensorProto.INT64, ["n + 1"]),
+            helper.make_tensor_value_info("x", F, ["n + 1"]),
+        ],
+        [_i64("zero", 0), _i64("one", 1)],
+    )
+
+
+def _slice_to_shape_value_model() -> ModelProto:
+    """``x[:, :Shape(x)[1]]`` followed by a Where (attention mask)."""
+    return _dim_param_model(
+        [
+            helper.make_node("Shape", ["x"], ["x_shape"]),
+            helper.make_node("Gather", ["x_shape", "axis_index"], ["length"], axis=0),
+            helper.make_node("Unsqueeze", ["length", "starts"], ["ends"]),
+            helper.make_node("Slice", ["x", "starts", "ends", "axes"], ["sliced"]),
+            helper.make_node("Greater", ["sliced", "zero_f"], ["positive"]),
+            helper.make_node("Where", ["positive", "sliced", "zero_f"], ["y"]),
+        ],
+        [helper.make_tensor_value_info("x", F, [1, "n + 1"])],
+        [
+            _i64("axis_index", 1),
+            _i64("starts", [0]),
+            _i64("axes", [1]),
+            numpy_helper.from_array(np.array(0.0, dtype=np.float32), "zero_f"),
+        ],
+    )
+
+
+def _repeat_kv_model() -> ModelProto:
+    """``Expand`` to ``Where(target == -1, 1, target)`` (PyTorch repeat_kv)."""
+    return _dim_param_model(
+        [
+            helper.make_node("Shape", ["x"], ["x_shape"]),
+            helper.make_node("Gather", ["x_shape", "two"], ["length"], axis=0),
+            helper.make_node("Unsqueeze", ["length", "axis0"], ["length_1d"]),
+            helper.make_node(
+                "Concat", ["heads", "length_1d", "head_dim"], ["target_raw"], axis=0
+            ),
+            helper.make_node("Equal", ["target_raw", "minus_ones"], ["is_unset"]),
+            helper.make_node("Where", ["is_unset", "ones", "target_raw"], ["target"]),
+            helper.make_node("Expand", ["x", "target"], ["expanded"]),
+            helper.make_node("Relu", ["expanded"], ["y"]),
+        ],
+        [helper.make_tensor_value_info("x", F, [2, 1, "n", 4])],
+        [
+            _i64("two", 2),
+            _i64("axis0", [0]),
+            _i64("heads", [2, 3]),
+            _i64("head_dim", [4]),
+            _i64("minus_ones", [-1] * 4),
+            _i64("ones", [1] * 4),
+        ],
+    )
+
+
+def _table_prefix_model() -> ModelProto:
+    """``table[:Shape(x)[0]]`` of an 8-row table: length ``min(8, n)``."""
+    return _dim_param_model(
+        [
+            helper.make_node("Shape", ["x"], ["x_shape"]),
+            helper.make_node("Gather", ["x_shape", "zero"], ["length"], axis=0),
+            helper.make_node("Unsqueeze", ["length", "axis0"], ["ends"]),
+            helper.make_node("Slice", ["table", "axis0", "ends", "axis0"], ["prefix"]),
+            helper.make_node("Add", ["x", "prefix"], ["y"]),
+        ],
+        [helper.make_tensor_value_info("x", F, ["n", 4])],
+        [
+            numpy_helper.from_array(np.zeros((8, 4), dtype=np.float32), "table"),
+            _i64("zero", 0),
+            _i64("axis0", [0]),
+        ],
+    )
+
+
+@ENGINES
+@pytest.mark.parametrize(
+    ("builder", "expected"),
+    [
+        (_range_over_mask_length_model, ["n + 1"]),
+        (_slice_to_shape_value_model, [1, "n + 1"]),
+        (_repeat_kv_model, [2, 3, "n", 4]),
+        # Only n <= 8 makes the prefix n rows long: the length stays unknown.
+        (_table_prefix_model, ["?", 4]),
+    ],
+    ids=["range_over_mask_length", "slice_to_shape_value", "repeat_kv", "table_prefix"],
+)
+def test_dim_param_travels_through_shape_values(
+    infer_shapes: Callable, builder: Callable, expected: list
+) -> None:
+    assert _output_shapes(infer_shapes(builder())) == {"y": expected}
+
+
+@pytest.mark.parametrize(
+    ("op", "values", "shapes", "expected"),
+    [
+        # A dimension name is a non-negative size: it equals itself and no
+        # negative number; other comparisons are not decidable.
+        ("equal", [["n", 3], [-1, 3]], [[2], [2]], [False, True]),
+        ("equal", [["n"], ["n"]], [[1], [1]], [True]),
+        ("equal", [["n"], [3]], [[1], [1]], None),
+        ("equal", [["n"], ["m"]], [[1], [1]], None),
+        ("where", [[True, False], [1, 1], ["n", 4]], [[2], [2], [2]], [1, 4]),
+        ("where", [[False], ["n"], [1]], [[1], [1], [1]], [1]),
+        ("where", [[False, True], [1, 1], ["n", 4]], [[2], [2], [2]], ["n", 1]),
+        # Other operations do not accept dimension names.
+        ("less", [["n"], [3]], [[1], [1]], None),
+        ("not", [["n"]], [[1]], None),
+        ("or", [["n"], [0]], [[1], [1]], None),
+    ],
+)
+def test_elementwise_values_with_dim_names(
+    op: str, values: list, shapes: list, expected: list | None
+) -> None:
+    assert _builtin_elementwise_values([op, values, shapes]) == expected
+
+
+@pytest.mark.parametrize(
+    ("dim", "end", "start", "step", "expected"),
+    [
+        ("n", "n", 0, 1, "n"),
+        ("n", 2**63 - 1, 0, 1, "n"),
+        (None, 2**63 - 1, 0, 1, None),
+        ("n", "m", 0, 1, None),
+        ("n", "n", 1, 1, None),
+        ("n", "n", 0, 2, None),
+        ("n", 2**31 - 1, 0, 1, None),
+        (8, "n", 0, 1, None),
+    ],
+)
+def test_slice_keeps_a_whole_symbolic_axis(
+    dim: Any, end: Any, start: int, step: int, expected: Any
+) -> None:
+    assert _builtin_slice_shape([[3, dim], [start], [end], [1], [step]]) == [3, expected]
+
+
+@pytest.mark.parametrize(
+    ("args", "expected"),
+    [
+        ([[0], ["n"], [1]], ["n"]),
+        ([[1], ["n"], [1]], [None]),
+        ([[0], ["n"], [2]], [None]),
+        ([[0], [5], [2]], [3]),
+    ],
+)
+def test_range_output_shape_of_a_dim_name(args: list, expected: list) -> None:
+    assert _builtin_range_output_shape(args) == expected
+
+
+@ENGINES
+@pytest.mark.parametrize("op", ["Unsqueeze", "Squeeze", "Reshape", "Flatten"])
+def test_reshaping_ops_keep_shape_values(infer_shapes: Callable, op: str) -> None:
+    # Shape(x) -> <op> -> Reshape target: the contents (with the name N) reach
+    # the final Reshape unchanged.
+    nodes = [helper.make_node("Shape", ["x"], ["s"])]
+    if op == "Unsqueeze":
+        nodes.append(helper.make_node("Unsqueeze", ["s", "zero"], ["t2"]))
+    elif op == "Squeeze":
+        nodes.append(helper.make_node("Unsqueeze", ["s", "zero"], ["t1"]))
+        nodes.append(helper.make_node("Squeeze", ["t1", "zero"], ["t2"]))
+    elif op == "Reshape":
+        nodes.append(helper.make_node("Reshape", ["s", "minus_one"], ["t2"]))
+    else:
+        nodes.append(helper.make_node("Flatten", ["s"], ["t2"], axis=0))
+    nodes.append(helper.make_node("Reshape", ["t2", "two_one"], ["t"]))
+    nodes.append(helper.make_node("Reshape", ["y_in", "t"], ["y"]))
+    model = _model(
+        nodes,
+        [("x", F, ["N", 3]), ("y_in", F, ["N", 3])],
+        [("y", F)],
+        opset=14,
+        initializers={"zero": [0], "minus_one": [-1], "two_one": [2]},
+    )
+    assert _output_shapes(infer_shapes(model)) == {"y": ["N", 3]}
+
+
+@ENGINES
+@pytest.mark.parametrize("opset", [13, 18])
+def test_split_of_a_symbolic_axis_keeps_the_other_dims(
+    infer_shapes: Callable, opset: int
+) -> None:
+    attrs = {"num_outputs": 2} if opset >= 18 else {}
+    model = _model(
+        [helper.make_node("Split", ["x"], ["a", "b"], axis=0, **attrs)],
+        [("x", F, ["N", 3])],
+        [("a", F), ("b", F)],
+        opset=opset,
+    )
+    assert _output_shapes(infer_shapes(model)) == {"a": ["?", 3], "b": ["?", 3]}
