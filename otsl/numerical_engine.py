@@ -190,6 +190,18 @@ def _builtin_broadcast(args: list[Any]) -> list[int | None]:
     return _broadcast_two(_to_shape(s1), _to_shape(s2))
 
 
+def _builtin_broadcast_all(args: list[Any]) -> list[int | None]:
+    """``broadcast_all(Xs)`` - multidirectional broadcast of a variadic family."""
+    (shapes,) = args
+    shapes = list(shapes)
+    if not shapes:
+        raise ValueError("broadcast_all needs at least one shape")
+    result = _to_shape(shapes[0])
+    for other in shapes[1:]:
+        result = _broadcast_two(result, _to_shape(other))
+    return result
+
+
 def _builtin_concat(args: list[Any]) -> list[int | None]:
     """``concat(s1, s2)`` - concatenate two shapes."""
     s1, s2 = args
@@ -403,11 +415,20 @@ def _builtin_resolve_reshape(args: list[Any]) -> list[int | None]:
 
 
 def _builtin_squeeze_shape(args: list[Any]) -> list[int | None]:
-    """``squeeze_shape(shape, axes)`` - remove dimensions at *axes*."""
+    """``squeeze_shape(shape, axes)`` - remove dimensions at *axes*.
+
+    Empty *axes* removes every dimension of size 1.  That needs every
+    dimension to be known: an unknown one may or may not be 1, so the output
+    rank cannot be determined and a ``ValueError`` is raised.
+    """
     shape, axes = args
     shape = _to_shape(shape)
     axes = list(axes)
     rank = len(shape)
+    if not axes:
+        if not all(_is_known_int(d) for d in shape):
+            raise ValueError("squeeze without axes needs fully known dimensions")
+        return [d for d in shape if d != 1]
     normalised = {(a + rank if a < 0 else a) for a in axes}
     return [d for i, d in enumerate(shape) if i not in normalised]
 
@@ -854,24 +875,76 @@ def _builtin_nll_loss_shape(args: list[Any]) -> list[int | None]:
 
 
 def _builtin_resize_shape(args: list[Any]) -> list[int | None]:
-    """``resize_shape(input_shape, scales, sizes)``."""
-    input_shape, scales, sizes = args
+    """``resize_shape(input_shape, scales, sizes[, policy, axes])``.
+
+    *sizes* is the full output shape (already overlaid onto the input shape
+    at *axes*).  With ``policy`` ``"not_larger"`` / ``"not_smaller"`` the
+    sizes of the resized *axes* (all axes when empty) only bound the output:
+    one common scale, the minimum / maximum of ``size / input`` over those
+    axes, is applied and rounded half up.
+    """
+    input_shape, scales, sizes = args[:3]
+    policy = args[3] if len(args) > 3 else "stretch"
+    axes = list(args[4]) if len(args) > 4 else []
+    if isinstance(policy, bytes):
+        policy = policy.decode("utf-8")
     input_shape = _to_shape(input_shape)
 
     if isinstance(sizes, list) and sizes:
-        return list(sizes)
+        sizes = list(sizes)
+        if policy == "stretch":
+            return sizes
+        if policy not in ("not_larger", "not_smaller"):
+            raise ValueError(f"unknown keep_aspect_ratio_policy {policy!r}")
+        rank = len(input_shape)
+        resized = sorted({int(a) + rank if int(a) < 0 else int(a) for a in axes}) or list(range(rank))
+        known = all(
+            _is_known_int(input_shape[i]) and input_shape[i] > 0 and _is_known_int(sizes[i])
+            for i in resized
+        )
+        if not known:
+            return [_UNKNOWN if i in resized else d for i, d in enumerate(sizes)]
+        ratios = [sizes[i] / input_shape[i] for i in resized]
+        scale = min(ratios) if policy == "not_larger" else max(ratios)
+        return [
+            int(scale * input_shape[i] + 0.5) if i in resized else d
+            for i, d in enumerate(sizes)
+        ]
 
     if isinstance(scales, list) and scales:
         result = []
         for i, d in enumerate(input_shape):
-            if d is None or i >= len(scales):
-                result.append(None)
-            else:
-                s = scales[i]
+            s = scales[i] if i < len(scales) else None
+            if _is_known_int(d) and s is not None:
                 result.append(int(math.floor(d * s)))
+            elif s == 1:
+                result.append(d)
+            else:
+                result.append(None)
         return result
 
     return input_shape
+
+
+def _builtin_maxunpool_shape(args: list[Any]) -> list[int | None]:
+    """``maxunpool_shape(x_shape, kernel_shape, strides, pads)``.
+
+    Default MaxUnpool output shape (no ``output_shape`` input): every spatial
+    dimension is ``(in - 1) * stride + kernel - pad_begin - pad_end``.
+    """
+    x_shape, kernel_shape, strides, pads = args
+    x_shape = _to_shape(x_shape)
+    spatial = len(x_shape) - 2
+    kernel_shape = list(kernel_shape)
+    if spatial < 1 or len(kernel_shape) != spatial:
+        raise ValueError("maxunpool kernel_shape must match the spatial rank")
+    strides = list(strides) or [1] * spatial
+    pads = list(pads) or [0] * (2 * spatial)
+    result = list(x_shape[:2])
+    for i in range(spatial):
+        span = _dim_add(_dim_mul(_dim_sub(x_shape[i + 2], 1), strides[i]), kernel_shape[i])
+        result.append(_dim_sub(_dim_sub(span, pads[i]), pads[i + spatial]))
+    return result
 
 
 def _builtin_rnn_shape(args: list[Any]) -> list[int | None]:
@@ -908,55 +981,69 @@ def _builtin_gridsample_shape(args: list[Any]) -> list[int | None]:
 
 
 def _builtin_einsum_shape(args: list[Any]) -> list[int | None]:
-    """``einsum_shape(Xs, equation)`` - compute output shape from einsum equation."""
+    """``einsum_shape(Xs, equation)`` - output shape of an einsum equation.
+
+    Supports explicit (``->``) and implicit output, and ``...`` ellipsis
+    dimensions, which broadcast across the inputs.  In implicit mode the
+    output is the ellipsis dimensions followed by the labels that occur
+    exactly once, in alphabetical order.
+    """
     xs, equation = args
     if isinstance(equation, bytes):
         equation = equation.decode("utf-8")
-    # Parse equation: "ij,jk->ik"
-    if "->" not in equation:
-        return [_UNKNOWN]
-    lhs, rhs = equation.split("->")
-    input_specs = lhs.split(",")
+    equation = equation.replace(" ", "")
+    explicit = "->" in equation
+    lhs, rhs = equation.split("->", 1) if explicit else (equation, "")
+    terms = lhs.split(",")
+    if len(terms) != len(xs):
+        raise ValueError("einsum equation and input count differ")
 
-    # Build dimension mapping
-    dim_map: dict[str, int | None] = {}
-    for spec_idx, spec in enumerate(input_specs):
-        spec = spec.strip()
-        if spec_idx < len(xs):
-            shape = _to_shape(xs[spec_idx])
-        else:
-            continue
-        ellipsis_pos = spec.find("...")
-        if ellipsis_pos >= 0:
-            # Handle ellipsis - skip for now
-            prefix_chars = spec[:ellipsis_pos]
-            suffix_chars = spec[ellipsis_pos + 3:]
-            for ci, c in enumerate(prefix_chars):
-                if ci < len(shape):
-                    dim_map[c] = shape[ci]
-            for ci, c in enumerate(reversed(suffix_chars)):
-                if ci < len(shape):
-                    dim_map[c] = shape[len(shape) - 1 - ci]
-        else:
-            for ci, c in enumerate(spec):
-                if ci < len(shape):
-                    dim_map[c] = shape[ci]
+    def labels(term: str) -> tuple[str, str]:
+        if term.count("...") > 1:
+            raise ValueError("einsum term has more than one ellipsis")
+        head, _, tail = term.partition("...")
+        return head, tail
 
-    rhs = rhs.strip()
-    result: list[int | None] = []
-    i = 0
-    while i < len(rhs):
-        if rhs[i:i + 3] == "...":
-            # Ellipsis in output - find broadcast dims
-            i += 3
-            continue
-        c = rhs[i]
-        if c in dim_map:
-            result.append(dim_map[c])
-        else:
-            result.append(None)
-        i += 1
-    return result
+    dim_map: dict[str, DimValue] = {}
+    counts: dict[str, int] = {}
+    ellipsis: list[DimValue] | None = None
+    for term, x in zip(terms, xs):
+        shape = _to_shape(x)
+        head, tail = labels(term)
+        has_ellipsis = "..." in term
+        n_ell = len(shape) - len(head) - len(tail)
+        if n_ell < 0 or (n_ell > 0 and not has_ellipsis):
+            raise ValueError("einsum term does not match input rank")
+        ell_dims = shape[len(head):len(head) + n_ell]
+        if has_ellipsis:
+            ellipsis = ell_dims if ellipsis is None else _broadcast_two(ellipsis, ell_dims)
+        for label, d in zip(head + tail, shape[:len(head)] + shape[len(head) + n_ell:]):
+            counts[label] = counts.get(label, 0) + 1
+            if label not in dim_map:
+                dim_map[label] = d
+                continue
+            prev = dim_map[label]
+            if _is_known_int(prev) and _is_known_int(d):
+                if prev != d and 1 not in (prev, d):
+                    raise ValueError(f"einsum label {label!r} has sizes {prev} and {d}")
+                dim_map[label] = max(prev, d) if 1 in (prev, d) else prev
+            elif prev == 1 or (not _is_known_int(prev) and _is_known_int(d) and d != 1):
+                # A size-1 label broadcasts; a known size beats an unknown one.
+                dim_map[label] = d
+
+    if explicit:
+        head, tail = labels(rhs)
+        out_labels = head + tail
+        if "..." not in rhs and ellipsis:
+            raise ValueError("einsum output drops ellipsis dimensions")
+    else:
+        head, tail = "", "".join(sorted(c for c, n in counts.items() if n == 1))
+        out_labels = tail
+    for label in out_labels:
+        if label not in dim_map:
+            raise ValueError(f"einsum output label {label!r} not in inputs")
+    ell_out = list(ellipsis or []) if (not explicit or "..." in rhs) else []
+    return [dim_map[c] for c in head] + ell_out + [dim_map[c] for c in tail]
 
 
 def _builtin_affinegrid_shape(args: list[Any]) -> list[int | None]:
@@ -973,23 +1060,35 @@ def _builtin_affinegrid_shape(args: list[Any]) -> list[int | None]:
 
 
 def _builtin_dft_shape(args: list[Any]) -> list[int | None]:
-    """``dft_shape(input_shape, axis, onesided)``."""
-    input_shape, axis, onesided = args
-    input_shape = _to_shape(input_shape)
-    result = list(input_shape)
+    """``dft_shape(input_shape, axis, onesided, inverse, dft_length)``.
+
+    A negative *dft_length* means the input is absent.  The last input
+    dimension holds the real (1) or complex (2) components.  The output is
+    complex (last dimension 2) except for the inverse one-sided transform
+    (IRFFT), which returns a real signal (last dimension 1).
+    """
+    input_shape, axis, onesided, inverse, dft_length = args
+    result = list(_to_shape(input_shape))
     rank = len(result)
+    if rank < 2:
+        raise ValueError("DFT input needs a signal and a component dimension")
+    if not _is_known_int(axis):
+        return [_UNKNOWN] * (rank - 1) + [_UNKNOWN if inverse and onesided else 2]
+    axis = int(axis)
     if axis < 0:
         axis += rank
-    # The last dim encodes real (1) or complex (2).
-    # Output is always complex, so last dim becomes 2.
-    if result and result[-1] == 1:
-        result[-1] = 2
-    elif not result or result[-1] != 2:
-        result.append(2)
-    if onesided and 0 <= axis < len(result):
-        d = result[axis]
-        if d is not None:
-            result[axis] = d // 2 + 1
+    if not 0 <= axis < rank - 1:
+        raise ValueError(f"DFT axis {axis} out of range for rank {rank}")
+    signal = result[axis]
+    irfft = bool(onesided) and bool(inverse)
+    if _is_known_int(dft_length) and dft_length < 0:
+        length = _dim_mul(_dim_sub(signal, 1), 2) if irfft else signal
+    else:
+        length = dft_length
+    if onesided and not inverse:
+        length = _dim_add(_dim_floordiv(length, 2), 1)
+    result[axis] = length
+    result[-1] = 1 if irfft else 2
     return result
 
 
@@ -1067,6 +1166,7 @@ _BUILTINS: dict[str, Any] = {
     "prefix": _builtin_prefix,
     "suffix": _builtin_suffix,
     "broadcast": _builtin_broadcast,
+    "broadcast_all": _builtin_broadcast_all,
     "concat": _builtin_concat,
     "concat_shape": _builtin_concat_shape,
     "permute": _builtin_permute,
@@ -1103,6 +1203,7 @@ _BUILTINS: dict[str, Any] = {
     "gathernd_shape": _builtin_gathernd_shape,
     "nll_loss_shape": _builtin_nll_loss_shape,
     "resize_shape": _builtin_resize_shape,
+    "maxunpool_shape": _builtin_maxunpool_shape,
     "rnn_shape": _builtin_rnn_shape,
     "roialign_shape": _builtin_roialign_shape,
     "gridsample_shape": _builtin_gridsample_shape,
@@ -1187,6 +1288,22 @@ class UnknownDimNamer:
         self._next_index = next_index
 
 
+def _present_spec_inputs(spec: ShapeSpec, node: Any) -> set[str] | None:
+    """Return the spec inputs that *node* actually provides.
+
+    Spec inputs map positionally onto ``node.input``; an optional input is
+    absent when the node has fewer inputs or an empty name at that position.
+    Variadic families are not tracked (``None``).
+    """
+    if spec.inputs and spec.inputs[0].variadic:
+        return None
+    return {
+        decl.name
+        for i, decl in enumerate(spec.inputs)
+        if i < len(node.input) and node.input[i]
+    }
+
+
 def _present_spec_outputs(spec: ShapeSpec, node: Any) -> set[str] | None:
     """Return the spec outputs that *node* actually produces.
 
@@ -1254,8 +1371,16 @@ class _EvalEnv:
         node_input_types: list[Any] | None = None,
         node_output_types: list[Any] | None = None,
         unknown_namer: UnknownDimNamer | None = None,
+        present_inputs: set[str] | None = None,
     ) -> None:
         self.shapes = dict(shapes)
+        # Without explicit information an input counts as present when
+        # anything about it is known.
+        self.present_inputs: set[str] = (
+            set(present_inputs)
+            if present_inputs is not None
+            else set(shapes) | set(tensor_values or {}) | set(full_types or {})
+        )
         self.attributes = dict(attributes)
         self.tensor_values = dict(tensor_values or {})
         self.elem_types: dict[str, Any] = dict(elem_types or {})
@@ -1443,6 +1568,40 @@ def _typeproto_equal(left: TypeProto, right: TypeProto) -> bool:
     )
 
 
+def _input_arg_name(call: FuncCall) -> str:
+    arg = call.args[0] if call.args else None
+    if not isinstance(arg, Identifier):
+        raise TypeError(f"{call.name}() expects an input name")
+    return arg.name
+
+
+def _eval_input_present_func(call: FuncCall, env: _EvalEnv) -> bool:
+    """``input_present(x)`` - whether the node provides optional input *x*."""
+    return _input_arg_name(call) in env.present_inputs
+
+
+def _eval_value_known_func(call: FuncCall, env: _EvalEnv) -> bool:
+    """``value_known(x)`` - whether the contents of input *x* are known.
+
+    ``False`` for an absent input, so specs can tell an absent optional
+    input from a provided one whose value is not available.
+    """
+    return _input_arg_name(call) in env.tensor_values
+
+
+def _eval_known_value_func(call: FuncCall, env: _EvalEnv) -> list[Any]:
+    """``known_value(x)`` - the contents of input *x*.
+
+    Unlike ``shape_value``, an unknown or absent value is not replaced by
+    ``[]``: the call fails (``ValueError``), so the node is left uninferred
+    instead of being inferred from a wrong value.
+    """
+    name = _input_arg_name(call)
+    if name not in env.tensor_values:
+        raise ValueError(f"value of input {name!r} is not known")
+    return list(env.tensor_values[name])
+
+
 def _eval_attribute_func(call: FuncCall, env: _EvalEnv) -> Any:
     """Evaluate ``attribute(name, default)`` against runtime attributes."""
     name = _eval_expr(call.args[0], env)
@@ -1597,6 +1756,9 @@ _SPECIAL_FUNC_DISPATCH: dict[str, Any] = {
     "loop_output_types": lambda call, env: _eval_loop_output_types_func(env),
     "output_count": lambda call, env: _eval_output_count_func(env),
     "attribute": _eval_attribute_func,
+    "input_present": _eval_input_present_func,
+    "value_known": _eval_value_known_func,
+    "known_value": _eval_known_value_func,
     "input_type": _eval_input_type_func,
     "tensor_attribute_type": _eval_tensor_attribute_type_func,
     "tensor_attribute_shape": _eval_tensor_attribute_shape_func,
@@ -1631,6 +1793,7 @@ def _execute_spec(
     node_output_types: list[Any] | None = None,
     unknown_namer: UnknownDimNamer | None = None,
     present_outputs: set[str] | None = None,
+    present_inputs: set[str] | None = None,
 ) -> tuple[dict[str, list[int | None]], dict[str, int], dict[str, list[Any]], dict[str, Any]]:
     """Execute an OTSL spec and return the output shapes and element types.
 
@@ -1677,6 +1840,7 @@ def _execute_spec(
         node_input_types,
         node_output_types,
         unknown_namer,
+        present_inputs,
     )
     shape_results: dict[str, list[int | None]] = {}
     type_results: dict[str, int] = {}
@@ -1801,7 +1965,6 @@ _DEFAULT_ATTRS: dict[str, dict[str, Any]] = {
     "NegativeLogLikelihoodLoss": {"reduction": "mean"},
     "SoftmaxCrossEntropyLoss": {"reduction": "mean"},
     "RoiAlign": {"output_height": 1, "output_width": 1},
-    "DFT": {"axis": 1, "onesided": 0},
     "STFT": {"onesided": 1},
 }
 
@@ -2319,10 +2482,13 @@ class OtslNumericalShapeInferenceEngine:
                 var_shapes = []
                 var_types: list[int] = []
                 for onnx_in in node.input:
-                    if onnx_in and onnx_in in known_shapes:
-                        var_shapes.append(known_shapes[onnx_in])
-                    else:
-                        var_shapes.append([])
+                    # ``None`` marks an unknown shape; shape built-ins reject
+                    # it instead of mistaking it for a scalar.
+                    var_shapes.append(
+                        known_shapes[onnx_in]
+                        if onnx_in and onnx_in in known_shapes
+                        else None
+                    )
                     if onnx_in:
                         var_types.append(
                             known_elem_types.get(onnx_in, TensorProto.UNDEFINED)
@@ -2385,6 +2551,7 @@ class OtslNumericalShapeInferenceEngine:
                     node_output_types=node_output_types,
                     unknown_namer=unknown_namer,
                     present_outputs=_present_spec_outputs(spec, node),
+                    present_inputs=_present_spec_inputs(spec, node),
                 )
             except (
                 ConstraintViolation,

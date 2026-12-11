@@ -1,8 +1,11 @@
 rules {
   inputs data, axes;
   outputs expanded;
+  attributes axes;
 
-  let target_axes = shape_value(axes);
+  # Opset 13 moved ``axes`` from an attribute to an input; provided axes with
+  # unknown contents leave the node uninferred.
+  let target_axes = if input_present(axes) then known_value(axes) else attribute("axes", []);
 
   result expanded.shape = unsqueeze_shape(shape(data), target_axes);
   result expanded.type = type(data);

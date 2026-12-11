@@ -2,6 +2,6 @@ rules {
   inputs Xs[];
   outputs Y;
 
-  result Y.shape = shape(Xs[0]);
+  result Y.shape = broadcast_all(Xs);
   result Y.type = type(Xs[0]);
 }

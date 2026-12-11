@@ -1,7 +1,16 @@
 rules {
   inputs input, condition;
   outputs output;
+  attributes axis;
 
-  result output.shape = [unknown_nonnegative()];
+  # Without ``axis`` the input is flattened; the selected extent depends on
+  # the condition values either way.
+  let has_axis = attribute("axis", "none") != "none";
+  let ax = if has_axis then normalize_axis(attribute("axis", 0), rank(input)) else 0;
+
+  result output.shape =
+    if has_axis
+    then concat(prefix(shape(input), ax), concat([unknown_nonnegative()], suffix(shape(input), ax + 1)))
+    else [unknown_nonnegative()];
   result output.type = type(input);
 }

@@ -1714,9 +1714,6 @@
         "missing": [
           "Attention_test_attention_4d_causal_nonpad_attn_mask_composition_expanded_function_YPreReshape",
           "Y"
-        ],
-        "rank": [
-          "Attention_test_attention_4d_causal_nonpad_attn_mask_composition_expanded_function_KVSeqLen0D"
         ]
       },
       "numpy": {
@@ -1751,9 +1748,6 @@
         "missing": [
           "Attention_test_attention_4d_causal_nonpad_attn_mask_composition_expanded_function_YPreReshape",
           "Y"
-        ],
-        "rank": [
-          "Attention_test_attention_4d_causal_nonpad_attn_mask_composition_expanded_function_KVSeqLen0D"
         ]
       }
     },
@@ -1794,9 +1788,6 @@
         "missing": [
           "Attention_test_attention_4d_causal_nonpad_batch_prefill_expanded_function_YPreReshape",
           "Y"
-        ],
-        "rank": [
-          "Attention_test_attention_4d_causal_nonpad_batch_prefill_expanded_function_KVSeqLen0D"
         ]
       },
       "numpy": {
@@ -1831,9 +1822,6 @@
         "missing": [
           "Attention_test_attention_4d_causal_nonpad_batch_prefill_expanded_function_YPreReshape",
           "Y"
-        ],
-        "rank": [
-          "Attention_test_attention_4d_causal_nonpad_batch_prefill_expanded_function_KVSeqLen0D"
         ]
       }
     },
@@ -1874,9 +1862,6 @@
         "missing": [
           "Attention_test_attention_4d_causal_nonpad_continued_prefill_expanded_function_YPreReshape",
           "Y"
-        ],
-        "rank": [
-          "Attention_test_attention_4d_causal_nonpad_continued_prefill_expanded_function_KVSeqLen0D"
         ]
       },
       "numpy": {
@@ -1911,9 +1896,6 @@
         "missing": [
           "Attention_test_attention_4d_causal_nonpad_continued_prefill_expanded_function_YPreReshape",
           "Y"
-        ],
-        "rank": [
-          "Attention_test_attention_4d_causal_nonpad_continued_prefill_expanded_function_KVSeqLen0D"
         ]
       }
     },
@@ -1954,9 +1936,6 @@
         "missing": [
           "Attention_test_attention_4d_causal_nonpad_negative_offset_structural_empty_expanded_function_YPreReshape",
           "Y"
-        ],
-        "rank": [
-          "Attention_test_attention_4d_causal_nonpad_negative_offset_structural_empty_expanded_function_KVSeqLen0D"
         ]
       },
       "numpy": {
@@ -1991,9 +1970,6 @@
         "missing": [
           "Attention_test_attention_4d_causal_nonpad_negative_offset_structural_empty_expanded_function_YPreReshape",
           "Y"
-        ],
-        "rank": [
-          "Attention_test_attention_4d_causal_nonpad_negative_offset_structural_empty_expanded_function_KVSeqLen0D"
         ]
       }
     },
@@ -2034,9 +2010,6 @@
         "missing": [
           "Attention_test_attention_4d_causal_padded_kv_bf16_expanded_function_YPreReshape",
           "Y"
-        ],
-        "rank": [
-          "Attention_test_attention_4d_causal_padded_kv_bf16_expanded_function_KVSeqLen0D"
         ]
       },
       "numpy": {
@@ -2071,9 +2044,6 @@
         "missing": [
           "Attention_test_attention_4d_causal_padded_kv_bf16_expanded_function_YPreReshape",
           "Y"
-        ],
-        "rank": [
-          "Attention_test_attention_4d_causal_padded_kv_bf16_expanded_function_KVSeqLen0D"
         ]
       }
     },
@@ -2169,9 +2139,6 @@
         "missing": [
           "Attention_test_attention_4d_diff_heads_mask4d_padded_kv_expanded_function_YPreReshape",
           "Y"
-        ],
-        "rank": [
-          "Attention_test_attention_4d_diff_heads_mask4d_padded_kv_expanded_function_KVSeqLen0D"
         ]
       },
       "numpy": {
@@ -2193,9 +2160,6 @@
         "missing": [
           "Attention_test_attention_4d_diff_heads_mask4d_padded_kv_expanded_function_YPreReshape",
           "Y"
-        ],
-        "rank": [
-          "Attention_test_attention_4d_diff_heads_mask4d_padded_kv_expanded_function_KVSeqLen0D"
         ]
       }
     },
@@ -2528,9 +2492,6 @@
           "Attention_test_attention_4d_gqa_causal_nonpad_decode_expanded_function_SoftmaxOutSafe",
           "Attention_test_attention_4d_gqa_causal_nonpad_decode_expanded_function_YPreReshape",
           "Y"
-        ],
-        "rank": [
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_expanded_function_KVSeqLen0D"
         ]
       },
       "numpy": {
@@ -2575,9 +2536,6 @@
           "Attention_test_attention_4d_gqa_causal_nonpad_decode_expanded_function_SoftmaxOutSafe",
           "Attention_test_attention_4d_gqa_causal_nonpad_decode_expanded_function_YPreReshape",
           "Y"
-        ],
-        "rank": [
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_expanded_function_KVSeqLen0D"
         ]
       }
     },
@@ -2631,9 +2589,6 @@
           "Attention_test_attention_4d_gqa_causal_nonpad_decode_fp16_expanded_function_SoftmaxOutSafe",
           "Attention_test_attention_4d_gqa_causal_nonpad_decode_fp16_expanded_function_YPreReshape",
           "Y"
-        ],
-        "rank": [
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_fp16_expanded_function_KVSeqLen0D"
         ]
       },
       "numpy": {
@@ -2681,9 +2636,6 @@
           "Attention_test_attention_4d_gqa_causal_nonpad_decode_fp16_expanded_function_SoftmaxOutSafe",
           "Attention_test_attention_4d_gqa_causal_nonpad_decode_fp16_expanded_function_YPreReshape",
           "Y"
-        ],
-        "rank": [
-          "Attention_test_attention_4d_gqa_causal_nonpad_decode_fp16_expanded_function_KVSeqLen0D"
         ]
       }
     },
@@ -2979,9 +2931,6 @@
         "missing": [
           "Attention_test_attention_4d_padded_kv_bf16_expanded_function_YPreReshape",
           "Y"
-        ],
-        "rank": [
-          "Attention_test_attention_4d_padded_kv_bf16_expanded_function_KVSeqLen0D"
         ]
       },
       "numpy": {
@@ -3003,9 +2952,6 @@
         "missing": [
           "Attention_test_attention_4d_padded_kv_bf16_expanded_function_YPreReshape",
           "Y"
-        ],
-        "rank": [
-          "Attention_test_attention_4d_padded_kv_bf16_expanded_function_KVSeqLen0D"
         ]
       }
     },
@@ -3602,9 +3548,6 @@
         "missing": [
           "Attention_test_attention_local_window_ext_cache_float16_mask_expanded_function_YPreReshape",
           "Y"
-        ],
-        "rank": [
-          "Attention_test_attention_local_window_ext_cache_float16_mask_expanded_function_KVSeqLen0D"
         ]
       },
       "numpy": {
@@ -3651,9 +3594,6 @@
         "missing": [
           "Attention_test_attention_local_window_ext_cache_float16_mask_expanded_function_YPreReshape",
           "Y"
-        ],
-        "rank": [
-          "Attention_test_attention_local_window_ext_cache_float16_mask_expanded_function_KVSeqLen0D"
         ]
       }
     },
@@ -3706,9 +3646,6 @@
         "missing": [
           "Attention_test_attention_local_window_ext_cache_rank2_mask_expanded_function_YPreReshape",
           "Y"
-        ],
-        "rank": [
-          "Attention_test_attention_local_window_ext_cache_rank2_mask_expanded_function_KVSeqLen0D"
         ]
       },
       "numpy": {
@@ -3755,9 +3692,6 @@
         "missing": [
           "Attention_test_attention_local_window_ext_cache_rank2_mask_expanded_function_YPreReshape",
           "Y"
-        ],
-        "rank": [
-          "Attention_test_attention_local_window_ext_cache_rank2_mask_expanded_function_KVSeqLen0D"
         ]
       }
     },
@@ -3810,9 +3744,6 @@
         "missing": [
           "Attention_test_attention_local_window_ext_cache_rank3_head_mask_expanded_function_YPreReshape",
           "Y"
-        ],
-        "rank": [
-          "Attention_test_attention_local_window_ext_cache_rank3_head_mask_expanded_function_KVSeqLen0D"
         ]
       },
       "numpy": {
@@ -3859,9 +3790,6 @@
         "missing": [
           "Attention_test_attention_local_window_ext_cache_rank3_head_mask_expanded_function_YPreReshape",
           "Y"
-        ],
-        "rank": [
-          "Attention_test_attention_local_window_ext_cache_rank3_head_mask_expanded_function_KVSeqLen0D"
         ]
       }
     },
@@ -3914,9 +3842,6 @@
         "missing": [
           "Attention_test_attention_local_window_ext_cache_rank4_batch_mask_expanded_function_YPreReshape",
           "Y"
-        ],
-        "rank": [
-          "Attention_test_attention_local_window_ext_cache_rank4_batch_mask_expanded_function_KVSeqLen0D"
         ]
       },
       "numpy": {
@@ -3963,9 +3888,6 @@
         "missing": [
           "Attention_test_attention_local_window_ext_cache_rank4_batch_mask_expanded_function_YPreReshape",
           "Y"
-        ],
-        "rank": [
-          "Attention_test_attention_local_window_ext_cache_rank4_batch_mask_expanded_function_KVSeqLen0D"
         ]
       }
     },
@@ -5710,56 +5632,24 @@
       "numpy": "OK"
     },
     "node::test_compress_0": {
-      "numerical": {
-        "rank": [
-          "output"
-        ]
-      },
-      "numpy": {
-        "rank": [
-          "output"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_compress_1": {
-      "numerical": {
-        "rank": [
-          "output"
-        ]
-      },
-      "numpy": {
-        "rank": [
-          "output"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_compress_bfloat16": {
-      "numerical": {
-        "rank": [
-          "output"
-        ]
-      },
-      "numpy": {
-        "rank": [
-          "output"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_compress_default_axis": {
       "numerical": "OK",
       "numpy": "OK"
     },
     "node::test_compress_negative_axis": {
-      "numerical": {
-        "rank": [
-          "output"
-        ]
-      },
-      "numpy": {
-        "rank": [
-          "output"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_concat_1d_axis_0": {
       "numerical": "OK",
@@ -6114,28 +6004,12 @@
       "numpy": "OK"
     },
     "node::test_dft_irfft": {
-      "numerical": {
-        "conflict": [
-          "y"
-        ]
-      },
-      "numpy": {
-        "conflict": [
-          "y"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_dft_irfft_opset19": {
-      "numerical": {
-        "conflict": [
-          "y"
-        ]
-      },
-      "numpy": {
-        "conflict": [
-          "y"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_dft_opset19": {
       "numerical": "OK",
@@ -6242,16 +6116,8 @@
       "numpy": "OK"
     },
     "node::test_einsum_batch_diagonal": {
-      "numerical": {
-        "rank": [
-          "y"
-        ]
-      },
-      "numpy": {
-        "rank": [
-          "y"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_einsum_batch_matmul": {
       "numerical": "OK",
@@ -6262,16 +6128,8 @@
       "numpy": "OK"
     },
     "node::test_einsum_inner_prod": {
-      "numerical": {
-        "rank": [
-          "z"
-        ]
-      },
-      "numpy": {
-        "rank": [
-          "z"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_einsum_scalar": {
       "numerical": "OK",
@@ -6571,64 +6429,32 @@
       "numpy": "OK"
     },
     "node::test_gelu_default_1_expanded": {
-      "numerical": {
-        "rank": [
-          "Gelu_test_gelu_default_1_expanded_function_Phi"
-        ]
-      },
-      "numpy": {
-        "rank": [
-          "Gelu_test_gelu_default_1_expanded_function_Phi"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_gelu_default_2": {
       "numerical": "OK",
       "numpy": "OK"
     },
     "node::test_gelu_default_2_expanded": {
-      "numerical": {
-        "rank": [
-          "Gelu_test_gelu_default_2_expanded_function_Phi"
-        ]
-      },
-      "numpy": {
-        "rank": [
-          "Gelu_test_gelu_default_2_expanded_function_Phi"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_gelu_tanh_1": {
       "numerical": "OK",
       "numpy": "OK"
     },
     "node::test_gelu_tanh_1_expanded": {
-      "numerical": {
-        "rank": [
-          "Gelu_test_gelu_tanh_1_expanded_function_PhiApprox"
-        ]
-      },
-      "numpy": {
-        "rank": [
-          "Gelu_test_gelu_tanh_1_expanded_function_PhiApprox"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_gelu_tanh_2": {
       "numerical": "OK",
       "numpy": "OK"
     },
     "node::test_gelu_tanh_2_expanded": {
-      "numerical": {
-        "rank": [
-          "Gelu_test_gelu_tanh_2_expanded_function_PhiApprox"
-        ]
-      },
-      "numpy": {
-        "rank": [
-          "Gelu_test_gelu_tanh_2_expanded_function_PhiApprox"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_gemm_all_attributes": {
       "numerical": "OK",
@@ -7900,12 +7726,6 @@
           "LinearAttention_test_linear_attention_decode_step_expanded_function_OutputTransposed",
           "output",
           "present_state"
-        ],
-        "rank": [
-          "LinearAttention_test_linear_attention_decode_step_expanded_function_DkScalar",
-          "LinearAttention_test_linear_attention_decode_step_expanded_function_DkFloat",
-          "LinearAttention_test_linear_attention_decode_step_expanded_function_SqrtDk",
-          "LinearAttention_test_linear_attention_decode_step_expanded_function_ScaleFactor"
         ]
       },
       "numpy": {
@@ -7915,12 +7735,6 @@
           "LinearAttention_test_linear_attention_decode_step_expanded_function_OutputTransposed",
           "output",
           "present_state"
-        ],
-        "rank": [
-          "LinearAttention_test_linear_attention_decode_step_expanded_function_DkScalar",
-          "LinearAttention_test_linear_attention_decode_step_expanded_function_DkFloat",
-          "LinearAttention_test_linear_attention_decode_step_expanded_function_SqrtDk",
-          "LinearAttention_test_linear_attention_decode_step_expanded_function_ScaleFactor"
         ]
       }
     },
@@ -7936,12 +7750,6 @@
           "LinearAttention_test_linear_attention_delta_expanded_function_OutputTransposed",
           "output",
           "present_state"
-        ],
-        "rank": [
-          "LinearAttention_test_linear_attention_delta_expanded_function_DkScalar",
-          "LinearAttention_test_linear_attention_delta_expanded_function_DkFloat",
-          "LinearAttention_test_linear_attention_delta_expanded_function_SqrtDk",
-          "LinearAttention_test_linear_attention_delta_expanded_function_ScaleFactor"
         ]
       },
       "numpy": {
@@ -7954,12 +7762,6 @@
           "LinearAttention_test_linear_attention_delta_expanded_function_OutputTransposed",
           "output",
           "present_state"
-        ],
-        "rank": [
-          "LinearAttention_test_linear_attention_delta_expanded_function_DkScalar",
-          "LinearAttention_test_linear_attention_delta_expanded_function_DkFloat",
-          "LinearAttention_test_linear_attention_delta_expanded_function_SqrtDk",
-          "LinearAttention_test_linear_attention_delta_expanded_function_ScaleFactor"
         ]
       }
     },
@@ -8002,12 +7804,6 @@
           "LinearAttention_test_linear_attention_fp16_expanded_function_OutputTransposed",
           "output",
           "present_state"
-        ],
-        "rank": [
-          "LinearAttention_test_linear_attention_fp16_expanded_function_DkScalar",
-          "LinearAttention_test_linear_attention_fp16_expanded_function_DkFloat",
-          "LinearAttention_test_linear_attention_fp16_expanded_function_SqrtDk",
-          "LinearAttention_test_linear_attention_fp16_expanded_function_ScaleFactor"
         ]
       },
       "numpy": {
@@ -8020,12 +7816,6 @@
           "LinearAttention_test_linear_attention_fp16_expanded_function_OutputTransposed",
           "output",
           "present_state"
-        ],
-        "rank": [
-          "LinearAttention_test_linear_attention_fp16_expanded_function_DkScalar",
-          "LinearAttention_test_linear_attention_fp16_expanded_function_DkFloat",
-          "LinearAttention_test_linear_attention_fp16_expanded_function_SqrtDk",
-          "LinearAttention_test_linear_attention_fp16_expanded_function_ScaleFactor"
         ]
       }
     },
@@ -8049,12 +7839,6 @@
           "LinearAttention_test_linear_attention_gated_delta_beta_scalar_expanded_function_OutputTransposed",
           "output",
           "present_state"
-        ],
-        "rank": [
-          "LinearAttention_test_linear_attention_gated_delta_beta_scalar_expanded_function_DkScalar",
-          "LinearAttention_test_linear_attention_gated_delta_beta_scalar_expanded_function_DkFloat",
-          "LinearAttention_test_linear_attention_gated_delta_beta_scalar_expanded_function_SqrtDk",
-          "LinearAttention_test_linear_attention_gated_delta_beta_scalar_expanded_function_ScaleFactor"
         ]
       },
       "numpy": {
@@ -8067,12 +7851,6 @@
           "LinearAttention_test_linear_attention_gated_delta_beta_scalar_expanded_function_OutputTransposed",
           "output",
           "present_state"
-        ],
-        "rank": [
-          "LinearAttention_test_linear_attention_gated_delta_beta_scalar_expanded_function_DkScalar",
-          "LinearAttention_test_linear_attention_gated_delta_beta_scalar_expanded_function_DkFloat",
-          "LinearAttention_test_linear_attention_gated_delta_beta_scalar_expanded_function_SqrtDk",
-          "LinearAttention_test_linear_attention_gated_delta_beta_scalar_expanded_function_ScaleFactor"
         ]
       }
     },
@@ -8084,12 +7862,6 @@
           "LinearAttention_test_linear_attention_gated_delta_expanded_function_OutputTransposed",
           "output",
           "present_state"
-        ],
-        "rank": [
-          "LinearAttention_test_linear_attention_gated_delta_expanded_function_DkScalar",
-          "LinearAttention_test_linear_attention_gated_delta_expanded_function_DkFloat",
-          "LinearAttention_test_linear_attention_gated_delta_expanded_function_SqrtDk",
-          "LinearAttention_test_linear_attention_gated_delta_expanded_function_ScaleFactor"
         ]
       },
       "numpy": {
@@ -8102,12 +7874,6 @@
           "LinearAttention_test_linear_attention_gated_delta_expanded_function_OutputTransposed",
           "output",
           "present_state"
-        ],
-        "rank": [
-          "LinearAttention_test_linear_attention_gated_delta_expanded_function_DkScalar",
-          "LinearAttention_test_linear_attention_gated_delta_expanded_function_DkFloat",
-          "LinearAttention_test_linear_attention_gated_delta_expanded_function_SqrtDk",
-          "LinearAttention_test_linear_attention_gated_delta_expanded_function_ScaleFactor"
         ]
       }
     },
@@ -8123,12 +7889,6 @@
           "LinearAttention_test_linear_attention_gated_delta_gqa_expanded_function_OutputTransposed",
           "output",
           "present_state"
-        ],
-        "rank": [
-          "LinearAttention_test_linear_attention_gated_delta_gqa_expanded_function_DkScalar",
-          "LinearAttention_test_linear_attention_gated_delta_gqa_expanded_function_DkFloat",
-          "LinearAttention_test_linear_attention_gated_delta_gqa_expanded_function_SqrtDk",
-          "LinearAttention_test_linear_attention_gated_delta_gqa_expanded_function_ScaleFactor"
         ]
       },
       "numpy": {
@@ -8141,12 +7901,6 @@
           "LinearAttention_test_linear_attention_gated_delta_gqa_expanded_function_OutputTransposed",
           "output",
           "present_state"
-        ],
-        "rank": [
-          "LinearAttention_test_linear_attention_gated_delta_gqa_expanded_function_DkScalar",
-          "LinearAttention_test_linear_attention_gated_delta_gqa_expanded_function_DkFloat",
-          "LinearAttention_test_linear_attention_gated_delta_gqa_expanded_function_SqrtDk",
-          "LinearAttention_test_linear_attention_gated_delta_gqa_expanded_function_ScaleFactor"
         ]
       }
     },
@@ -8162,12 +7916,6 @@
           "LinearAttention_test_linear_attention_gated_delta_mqa_expanded_function_OutputTransposed",
           "output",
           "present_state"
-        ],
-        "rank": [
-          "LinearAttention_test_linear_attention_gated_delta_mqa_expanded_function_DkScalar",
-          "LinearAttention_test_linear_attention_gated_delta_mqa_expanded_function_DkFloat",
-          "LinearAttention_test_linear_attention_gated_delta_mqa_expanded_function_SqrtDk",
-          "LinearAttention_test_linear_attention_gated_delta_mqa_expanded_function_ScaleFactor"
         ]
       },
       "numpy": {
@@ -8180,12 +7928,6 @@
           "LinearAttention_test_linear_attention_gated_delta_mqa_expanded_function_OutputTransposed",
           "output",
           "present_state"
-        ],
-        "rank": [
-          "LinearAttention_test_linear_attention_gated_delta_mqa_expanded_function_DkScalar",
-          "LinearAttention_test_linear_attention_gated_delta_mqa_expanded_function_DkFloat",
-          "LinearAttention_test_linear_attention_gated_delta_mqa_expanded_function_SqrtDk",
-          "LinearAttention_test_linear_attention_gated_delta_mqa_expanded_function_ScaleFactor"
         ]
       }
     },
@@ -8197,12 +7939,6 @@
           "LinearAttention_test_linear_attention_gated_expanded_function_OutputTransposed",
           "output",
           "present_state"
-        ],
-        "rank": [
-          "LinearAttention_test_linear_attention_gated_expanded_function_DkScalar",
-          "LinearAttention_test_linear_attention_gated_expanded_function_DkFloat",
-          "LinearAttention_test_linear_attention_gated_expanded_function_SqrtDk",
-          "LinearAttention_test_linear_attention_gated_expanded_function_ScaleFactor"
         ]
       },
       "numpy": {
@@ -8215,12 +7951,6 @@
           "LinearAttention_test_linear_attention_gated_expanded_function_OutputTransposed",
           "output",
           "present_state"
-        ],
-        "rank": [
-          "LinearAttention_test_linear_attention_gated_expanded_function_DkScalar",
-          "LinearAttention_test_linear_attention_gated_expanded_function_DkFloat",
-          "LinearAttention_test_linear_attention_gated_expanded_function_SqrtDk",
-          "LinearAttention_test_linear_attention_gated_expanded_function_ScaleFactor"
         ]
       }
     },
@@ -8236,12 +7966,6 @@
           "LinearAttention_test_linear_attention_gated_per_head_decay_expanded_function_OutputTransposed",
           "output",
           "present_state"
-        ],
-        "rank": [
-          "LinearAttention_test_linear_attention_gated_per_head_decay_expanded_function_DkScalar",
-          "LinearAttention_test_linear_attention_gated_per_head_decay_expanded_function_DkFloat",
-          "LinearAttention_test_linear_attention_gated_per_head_decay_expanded_function_SqrtDk",
-          "LinearAttention_test_linear_attention_gated_per_head_decay_expanded_function_ScaleFactor"
         ]
       },
       "numpy": {
@@ -8254,12 +7978,6 @@
           "LinearAttention_test_linear_attention_gated_per_head_decay_expanded_function_OutputTransposed",
           "output",
           "present_state"
-        ],
-        "rank": [
-          "LinearAttention_test_linear_attention_gated_per_head_decay_expanded_function_DkScalar",
-          "LinearAttention_test_linear_attention_gated_per_head_decay_expanded_function_DkFloat",
-          "LinearAttention_test_linear_attention_gated_per_head_decay_expanded_function_SqrtDk",
-          "LinearAttention_test_linear_attention_gated_per_head_decay_expanded_function_ScaleFactor"
         ]
       }
     },
@@ -8275,12 +7993,6 @@
           "LinearAttention_test_linear_attention_linear_expanded_function_OutputTransposed",
           "output",
           "present_state"
-        ],
-        "rank": [
-          "LinearAttention_test_linear_attention_linear_expanded_function_DkScalar",
-          "LinearAttention_test_linear_attention_linear_expanded_function_DkFloat",
-          "LinearAttention_test_linear_attention_linear_expanded_function_SqrtDk",
-          "LinearAttention_test_linear_attention_linear_expanded_function_ScaleFactor"
         ]
       },
       "numpy": {
@@ -8293,12 +8005,6 @@
           "LinearAttention_test_linear_attention_linear_expanded_function_OutputTransposed",
           "output",
           "present_state"
-        ],
-        "rank": [
-          "LinearAttention_test_linear_attention_linear_expanded_function_DkScalar",
-          "LinearAttention_test_linear_attention_linear_expanded_function_DkFloat",
-          "LinearAttention_test_linear_attention_linear_expanded_function_SqrtDk",
-          "LinearAttention_test_linear_attention_linear_expanded_function_ScaleFactor"
         ]
       }
     },
@@ -8314,12 +8020,6 @@
           "LinearAttention_test_linear_attention_linear_t1_no_past_expanded_function_OutputTransposed",
           "output",
           "present_state"
-        ],
-        "rank": [
-          "LinearAttention_test_linear_attention_linear_t1_no_past_expanded_function_DkScalar",
-          "LinearAttention_test_linear_attention_linear_t1_no_past_expanded_function_DkFloat",
-          "LinearAttention_test_linear_attention_linear_t1_no_past_expanded_function_SqrtDk",
-          "LinearAttention_test_linear_attention_linear_t1_no_past_expanded_function_ScaleFactor"
         ]
       },
       "numpy": {
@@ -8332,12 +8032,6 @@
           "LinearAttention_test_linear_attention_linear_t1_no_past_expanded_function_OutputTransposed",
           "output",
           "present_state"
-        ],
-        "rank": [
-          "LinearAttention_test_linear_attention_linear_t1_no_past_expanded_function_DkScalar",
-          "LinearAttention_test_linear_attention_linear_t1_no_past_expanded_function_DkFloat",
-          "LinearAttention_test_linear_attention_linear_t1_no_past_expanded_function_SqrtDk",
-          "LinearAttention_test_linear_attention_linear_t1_no_past_expanded_function_ScaleFactor"
         ]
       }
     },
@@ -8353,12 +8047,6 @@
           "LinearAttention_test_linear_attention_no_past_explicit_zeros_expanded_function_OutputTransposed",
           "output",
           "present_state"
-        ],
-        "rank": [
-          "LinearAttention_test_linear_attention_no_past_explicit_zeros_expanded_function_DkScalar",
-          "LinearAttention_test_linear_attention_no_past_explicit_zeros_expanded_function_DkFloat",
-          "LinearAttention_test_linear_attention_no_past_explicit_zeros_expanded_function_SqrtDk",
-          "LinearAttention_test_linear_attention_no_past_explicit_zeros_expanded_function_ScaleFactor"
         ]
       },
       "numpy": {
@@ -8368,12 +8056,6 @@
           "LinearAttention_test_linear_attention_no_past_explicit_zeros_expanded_function_OutputTransposed",
           "output",
           "present_state"
-        ],
-        "rank": [
-          "LinearAttention_test_linear_attention_no_past_explicit_zeros_expanded_function_DkScalar",
-          "LinearAttention_test_linear_attention_no_past_explicit_zeros_expanded_function_DkFloat",
-          "LinearAttention_test_linear_attention_no_past_explicit_zeros_expanded_function_SqrtDk",
-          "LinearAttention_test_linear_attention_no_past_explicit_zeros_expanded_function_ScaleFactor"
         ]
       }
     },
@@ -8389,12 +8071,6 @@
           "LinearAttention_test_linear_attention_prefill_with_past_expanded_function_OutputTransposed",
           "output",
           "present_state"
-        ],
-        "rank": [
-          "LinearAttention_test_linear_attention_prefill_with_past_expanded_function_DkScalar",
-          "LinearAttention_test_linear_attention_prefill_with_past_expanded_function_DkFloat",
-          "LinearAttention_test_linear_attention_prefill_with_past_expanded_function_SqrtDk",
-          "LinearAttention_test_linear_attention_prefill_with_past_expanded_function_ScaleFactor"
         ]
       },
       "numpy": {
@@ -8404,12 +8080,6 @@
           "LinearAttention_test_linear_attention_prefill_with_past_expanded_function_OutputTransposed",
           "output",
           "present_state"
-        ],
-        "rank": [
-          "LinearAttention_test_linear_attention_prefill_with_past_expanded_function_DkScalar",
-          "LinearAttention_test_linear_attention_prefill_with_past_expanded_function_DkFloat",
-          "LinearAttention_test_linear_attention_prefill_with_past_expanded_function_SqrtDk",
-          "LinearAttention_test_linear_attention_prefill_with_past_expanded_function_ScaleFactor"
         ]
       }
     },
@@ -8830,16 +8500,8 @@
       "numpy": "OK"
     },
     "node::test_maxunpool_export_without_output_shape": {
-      "numerical": {
-        "rank": [
-          "y"
-        ]
-      },
-      "numpy": {
-        "rank": [
-          "y"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_mean_example": {
       "numerical": "OK",
@@ -10248,28 +9910,12 @@
       "numpy": "OK"
     },
     "node::test_resize_downsample_sizes_nearest_not_larger": {
-      "numerical": {
-        "conflict": [
-          "Y"
-        ]
-      },
-      "numpy": {
-        "conflict": [
-          "Y"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_resize_downsample_sizes_nearest_not_smaller": {
-      "numerical": {
-        "conflict": [
-          "Y"
-        ]
-      },
-      "numpy": {
-        "conflict": [
-          "Y"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_resize_tf_crop_and_resize": {
       "numerical": "OK",
@@ -10352,28 +9998,12 @@
       "numpy": "OK"
     },
     "node::test_resize_upsample_sizes_nearest_not_larger": {
-      "numerical": {
-        "conflict": [
-          "Y"
-        ]
-      },
-      "numpy": {
-        "conflict": [
-          "Y"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_resize_upsample_sizes_nearest_not_smaller": {
-      "numerical": {
-        "conflict": [
-          "Y"
-        ]
-      },
-      "numpy": {
-        "conflict": [
-          "Y"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_resize_upsample_sizes_nearest_round_prefer_ceil_asymmetric": {
       "numerical": "OK",
