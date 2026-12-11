@@ -1063,16 +1063,22 @@ def _scan_model(
     scan_names = [f"x{j}" for j in range(len(scan_shapes))]
     node = helper.make_node(
         "Scan",
-        ([""] if opset == 8 else []) + ["s"] + scan_names,
+        ([attrs.pop("sequence_lens", "")] if opset == 8 else []) + ["s"] + scan_names,
         ["s_final", "z"],
         body=body,
         num_scan_inputs=len(scan_shapes),
         **attrs,
     )
+    extra_inputs = (
+        [helper.make_tensor_value_info(node.input[0], TensorProto.INT32, [state_shape[0]])]
+        if opset == 8 and node.input[0]
+        else []
+    )
     graph = helper.make_graph(
         [node],
         "g",
-        [helper.make_tensor_value_info("s", F, state_shape)]
+        extra_inputs
+        + [helper.make_tensor_value_info("s", F, state_shape)]
         + [helper.make_tensor_value_info(n, F, sh) for n, sh in zip(scan_names, scan_shapes)],
         [helper.make_tensor_value_info(n, F, None) for n in ("s_final", "z")],
     )
@@ -1105,8 +1111,9 @@ def test_scan_outputs_insert_the_sequence_length(
 
 
 @ENGINES
-def test_scan8_keeps_the_batch_axis(infer_shapes: Callable) -> None:
-    model = _scan_model(8, ["B", "N"], [["B", "T", 4]], ["N"])
+@pytest.mark.parametrize("sequence_lens", ["", "lens"])
+def test_scan8_keeps_the_batch_axis(infer_shapes: Callable, sequence_lens: str) -> None:
+    model = _scan_model(8, ["B", "N"], [["B", "T", 4]], ["N"], sequence_lens=sequence_lens)
     shapes = _output_shapes(infer_shapes(model))
     assert shapes == {"s_final": ["B", "N"], "z": ["B", "T", "N"]}
 
@@ -1116,3 +1123,9 @@ def test_scan_output_without_rank_stays_unshaped(infer_shapes: Callable) -> None
     model = _scan_model(16, ["N"], [["T", 4]], None)
     shapes = _output_shapes(infer_shapes(model))
     assert shapes == {"s_final": ["N"], "z": None}
+
+
+@ENGINES
+def test_scan_rejects_conflicting_sequence_lengths(infer_shapes: Callable) -> None:
+    model = _scan_model(16, ["N"], [[5, 4], [7, 4]], ["N"])
+    assert _output_shapes(infer_shapes(model)) == {"s_final": None, "z": None}

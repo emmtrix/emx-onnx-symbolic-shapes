@@ -1740,7 +1740,7 @@ def _eval_scan_output_types_func(call: FuncCall, env: _EvalEnv) -> list[TypeProt
     type. Scan outputs insert the sequence length at ``scan_output_axes[k]``
     (default 0) of the body output shape; the sequence length is the dimension
     ``scan_input_axes[j]`` (default 0) of the scan inputs, a known integer
-    from any of them winning. Scan-8 uses axis 1 and prepends the batch
+    from any of them winning; different known lengths are an error. Scan-8 uses axis 1 and prepends the batch
     dimension. A body output without a known rank stays unshaped.
     """
     body_attr = env.attribute_protos.get("body")
@@ -1767,6 +1767,9 @@ def _eval_scan_output_types_func(call: FuncCall, env: _EvalEnv) -> list[TypeProt
 
     def pick(current: DimValue, candidate: DimValue) -> DimValue:
         # The first known dimension wins; a known integer beats a name.
+        # Two different known integers make the Scan invalid.
+        if _is_known_int(current) and _is_known_int(candidate) and current != candidate:
+            raise ValueError(f"Scan dimension mismatch: {current} vs {candidate}")
         if current is None or (
             not _is_known_int(current) and _is_known_int(candidate)
         ):
