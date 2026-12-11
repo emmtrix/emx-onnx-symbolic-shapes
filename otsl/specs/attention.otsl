@@ -1,8 +1,11 @@
 rules {
-  inputs Q, K, V;
-  outputs Y, present_key, present_value;
+  inputs Q, K, V, attn_mask, past_key, past_value;
+  outputs Y, present_key, present_value, qk_matmul_output;
   attributes q_num_heads, kv_num_heads;
 
+  # Q, K and V are either 4D [batch, heads, sequence, head_size] or packed
+  # 3D [batch, sequence, heads * head_size], with the head counts given by
+  # q_num_heads and kv_num_heads.
   let q_heads = attribute("q_num_heads", 0);
   let kv_heads = attribute("kv_num_heads", 0);
 
@@ -13,4 +16,24 @@ rules {
 
   result Y.shape = concat(prefix(shape(Q), rank(Q) - 1), [y_last]);
   result Y.type = type(Q);
+
+  let packed_kv = rank(K) == 3;
+  let heads_kv = if packed_kv then kv_heads else dim(K, 1);
+  let seq_kv = if packed_kv then dim(K, 1) else dim(K, 2);
+  let past_seq = if input_present(past_key) then dim(past_key, 2) else 0;
+  let total_seq = past_seq + seq_kv;
+  let head_k = if packed_kv then floordiv(dim(K, -1), heads_kv) else dim(K, 3);
+  let head_v = if rank(V) == 3 then floordiv(dim(V, -1), heads_kv) else dim(V, 3);
+
+  # The cache holds the past keys/values followed by the new ones.
+  result present_key.shape = [dim(K, 0), heads_kv, total_seq, head_k];
+  result present_key.type = type(K);
+  result present_value.shape = [dim(V, 0), heads_kv, total_seq, head_v];
+  result present_value.type = type(V);
+
+  let heads_q = if rank(Q) == 3 then q_heads else dim(Q, 1);
+  let seq_q = if rank(Q) == 3 then dim(Q, 1) else dim(Q, 2);
+
+  result qk_matmul_output.shape = [dim(Q, 0), heads_q, seq_q, total_seq];
+  result qk_matmul_output.type = type(Q);
 }

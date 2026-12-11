@@ -1,7 +1,17 @@
 rules {
   inputs X;
-  outputs Y;
+  outputs Y, Mean, InvStdDev;
+  attributes axis, stash_type;
+
+  # The statistics keep the leading dimensions and reduce the others to 1.
+  let ax = normalize_axis(attribute("axis", -1), rank(X));
+  let stats = concat(prefix(shape(X), ax), ones(rank(X) - ax));
+  let stats_type = attribute("stash_type", float);
 
   result Y.shape = shape(X);
   result Y.type = type(X);
+  result Mean.shape = stats;
+  result Mean.type = stats_type;
+  result InvStdDev.shape = stats;
+  result InvStdDev.type = stats_type;
 }

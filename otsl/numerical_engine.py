@@ -985,17 +985,6 @@ def _builtin_maxunpool_shape(args: list[Any]) -> list[int | None]:
     return result
 
 
-def _builtin_rnn_shape(args: list[Any]) -> list[int | None]:
-    """``rnn_shape(X_shape, hidden_size, num_directions)``."""
-    x_shape, hidden_size, num_directions = args
-    x_shape = _to_shape(x_shape)
-    # X: [seq_length, batch_size, input_size]
-    seq_length = x_shape[0] if len(x_shape) > 0 else None
-    batch_size = x_shape[1] if len(x_shape) > 1 else None
-    # Y: [seq_length, num_directions, batch_size, hidden_size]
-    return [seq_length, num_directions, batch_size, hidden_size]
-
-
 def _builtin_roialign_shape(args: list[Any]) -> list[int | None]:
     """``roialign_shape(X_shape, rois_shape, output_height, output_width)``."""
     x_shape, rois_shape, out_h, out_w = args
@@ -1410,7 +1399,6 @@ _BUILTINS: dict[str, Any] = {
     "nll_loss_shape": _builtin_nll_loss_shape,
     "resize_shape": _builtin_resize_shape,
     "maxunpool_shape": _builtin_maxunpool_shape,
-    "rnn_shape": _builtin_rnn_shape,
     "roialign_shape": _builtin_roialign_shape,
     "gridsample_shape": _builtin_gridsample_shape,
     "einsum_shape": _builtin_einsum_shape,

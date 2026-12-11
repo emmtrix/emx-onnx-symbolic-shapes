@@ -406,7 +406,6 @@ Many operators are intentionally specified as thin wrappers around reusable help
 - `resize_shape` (including `keep_aspect_ratio_policy`)
 - `einsum_shape` (explicit and implicit output, `...` ellipsis dimensions broadcast across inputs)
 - `maxunpool_shape` (default output shape when `output_shape` is absent)
-- `rnn_shape`
 - `stft_shape`
 - `dft_shape` (`axis` and `dft_length` from inputs since opset 20, one-sided inverse transform)
 - `col2im_shape`
@@ -548,14 +547,21 @@ rules {
   inputs A, B;
   outputs Y;
 
-  require dim(A,-1) == dim(B,-2);
-  let batch = broadcast(prefix(A,-2), prefix(B,-2));
-  result Y.shape = concat(batch, [dim(A,-2), dim(B,-1)]);
+  let a = if rank(A) == 1 then concat([1], shape(A)) else shape(A);
+  let b = if rank(B) == 1 then concat(shape(B), [1]) else shape(B);
+
+  require dim(a,-1) == dim(b,-2);
+
+  let batch = broadcast(prefix(a,-2), prefix(b,-2));
+  let rows = if rank(A) == 1 then [] else [dim(a,-2)];
+  let cols = if rank(B) == 1 then [] else [dim(b,-1)];
+
+  result Y.shape = concat(batch, concat(rows, cols));
   result Y.type = type(A);
 }
 ```
 
-The shipped `MatMul` spec is intentionally small and expresses the implemented batch-broadcasting rule directly in the DSL.
+The shipped `MatMul` spec expresses the numpy `matmul` rule directly in the DSL: batch dimensions broadcast, and a 1-D operand is promoted to a matrix whose added dimension is removed from the result again.
 
 ### Concat
 

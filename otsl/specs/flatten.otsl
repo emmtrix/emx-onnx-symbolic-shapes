@@ -3,7 +3,8 @@ rules {
   outputs output;
   attributes axis;
 
-  let ax = normalize_axis(axis, rank(input));
+  # axis may also equal the rank: the result is then [prod(shape), 1].
+  let ax = if axis == rank(input) then axis else normalize_axis(axis, rank(input));
 
   result output.shape = [prod(prefix(input, ax)), prod(suffix(input, ax))];
   result output.type = type(input);

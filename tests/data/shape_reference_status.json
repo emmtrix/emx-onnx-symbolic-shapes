@@ -500,48 +500,24 @@
       "numpy": "OK"
     },
     "node::test_attention_23_fullymasked_qk_matmul_output_mode3_zero": {
-      "numerical": {
-        "missing": [
-          "qk_matmul_output"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "qk_matmul_output"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_attention_23_fullymasked_qk_matmul_output_mode3_zero_expanded": {
       "numerical": "OK",
       "numpy": "OK"
     },
     "node::test_attention_24_fullymasked_qk_matmul_output_mode3_zero": {
-      "numerical": {
-        "missing": [
-          "qk_matmul_output"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "qk_matmul_output"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_attention_24_fullymasked_qk_matmul_output_mode3_zero_expanded": {
       "numerical": "OK",
       "numpy": "OK"
     },
     "node::test_attention_24_qk_matmul_output_mode3_softmax_precision": {
-      "numerical": {
-        "missing": [
-          "qk_matmul_output"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "qk_matmul_output"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_attention_24_qk_matmul_output_mode3_softmax_precision_expanded": {
       "numerical": "OK",
@@ -616,18 +592,8 @@
       "numpy": "OK"
     },
     "node::test_attention_3d_diff_heads_with_past_and_present": {
-      "numerical": {
-        "missing": [
-          "present_key",
-          "present_value"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "present_key",
-          "present_value"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_attention_3d_diff_heads_with_past_and_present_expanded": {
       "numerical": "OK",
@@ -678,18 +644,8 @@
       "numpy": "OK"
     },
     "node::test_attention_3d_gqa_with_past_and_present": {
-      "numerical": {
-        "missing": [
-          "present_key",
-          "present_value"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "present_key",
-          "present_value"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_attention_3d_gqa_with_past_and_present_expanded": {
       "numerical": "OK",
@@ -728,54 +684,20 @@
       "numpy": "OK"
     },
     "node::test_attention_3d_with_past_and_present": {
-      "numerical": {
-        "missing": [
-          "present_key",
-          "present_value"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "present_key",
-          "present_value"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_attention_3d_with_past_and_present_expanded": {
       "numerical": "OK",
       "numpy": "OK"
     },
     "node::test_attention_3d_with_past_and_present_qk_matmul": {
-      "numerical": {
-        "missing": [
-          "present_key",
-          "present_value",
-          "qk_matmul_output"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "present_key",
-          "present_value",
-          "qk_matmul_output"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_attention_3d_with_past_and_present_qk_matmul_bias": {
-      "numerical": {
-        "missing": [
-          "present_key",
-          "present_value",
-          "qk_matmul_output"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "present_key",
-          "present_value",
-          "qk_matmul_output"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_attention_3d_with_past_and_present_qk_matmul_bias_expanded": {
       "numerical": "OK",
@@ -786,40 +708,16 @@
       "numpy": "OK"
     },
     "node::test_attention_3d_with_past_and_present_qk_matmul_softcap": {
-      "numerical": {
-        "missing": [
-          "present_key",
-          "present_value",
-          "qk_matmul_output"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "present_key",
-          "present_value",
-          "qk_matmul_output"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_attention_3d_with_past_and_present_qk_matmul_softcap_expanded": {
       "numerical": "OK",
       "numpy": "OK"
     },
     "node::test_attention_3d_with_past_and_present_qk_matmul_softmax": {
-      "numerical": {
-        "missing": [
-          "present_key",
-          "present_value",
-          "qk_matmul_output"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "present_key",
-          "present_value",
-          "qk_matmul_output"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_attention_3d_with_past_and_present_qk_matmul_softmax_expanded": {
       "numerical": "OK",
@@ -958,18 +856,8 @@
       "numpy": "OK"
     },
     "node::test_attention_4d_causal_with_past_and_present": {
-      "numerical": {
-        "missing": [
-          "present_key",
-          "present_value"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "present_key",
-          "present_value"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_attention_4d_causal_with_past_and_present_expanded": {
       "numerical": "OK",
@@ -1024,54 +912,24 @@
       "numpy": "OK"
     },
     "node::test_attention_4d_diff_heads_with_past_and_present": {
-      "numerical": {
-        "missing": [
-          "present_key",
-          "present_value"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "present_key",
-          "present_value"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_attention_4d_diff_heads_with_past_and_present_expanded": {
       "numerical": "OK",
       "numpy": "OK"
     },
     "node::test_attention_4d_diff_heads_with_past_and_present_mask3d": {
-      "numerical": {
-        "missing": [
-          "present_key",
-          "present_value"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "present_key",
-          "present_value"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_attention_4d_diff_heads_with_past_and_present_mask3d_expanded": {
       "numerical": "OK",
       "numpy": "OK"
     },
     "node::test_attention_4d_diff_heads_with_past_and_present_mask4d": {
-      "numerical": {
-        "missing": [
-          "present_key",
-          "present_value"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "present_key",
-          "present_value"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_attention_4d_diff_heads_with_past_and_present_mask4d_expanded": {
       "numerical": "OK",
@@ -1146,36 +1004,16 @@
       "numpy": "OK"
     },
     "node::test_attention_4d_gqa_with_past_and_present": {
-      "numerical": {
-        "missing": [
-          "present_key",
-          "present_value"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "present_key",
-          "present_value"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_attention_4d_gqa_with_past_and_present_expanded": {
       "numerical": "OK",
       "numpy": "OK"
     },
     "node::test_attention_4d_gqa_with_past_and_present_fp16": {
-      "numerical": {
-        "missing": [
-          "present_key",
-          "present_value"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "present_key",
-          "present_value"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_attention_4d_gqa_with_past_and_present_fp16_expanded": {
       "numerical": "OK",
@@ -1222,86 +1060,28 @@
       "numpy": "OK"
     },
     "node::test_attention_4d_with_past_and_present": {
-      "numerical": {
-        "missing": [
-          "present_key",
-          "present_value"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "present_key",
-          "present_value"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_attention_4d_with_past_and_present_expanded": {
       "numerical": "OK",
       "numpy": "OK"
     },
     "node::test_attention_4d_with_past_and_present_qk_matmul": {
-      "numerical": {
-        "missing": [
-          "present_key",
-          "present_value",
-          "qk_matmul_output"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "present_key",
-          "present_value",
-          "qk_matmul_output"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_attention_4d_with_past_and_present_qk_matmul_bias": {
-      "numerical": {
-        "missing": [
-          "present_key",
-          "present_value",
-          "qk_matmul_output"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "present_key",
-          "present_value",
-          "qk_matmul_output"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_attention_4d_with_past_and_present_qk_matmul_bias_3d_mask": {
-      "numerical": {
-        "missing": [
-          "present_key",
-          "present_value",
-          "qk_matmul_output"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "present_key",
-          "present_value",
-          "qk_matmul_output"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_attention_4d_with_past_and_present_qk_matmul_bias_3d_mask_causal": {
-      "numerical": {
-        "missing": [
-          "present_key",
-          "present_value",
-          "qk_matmul_output"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "present_key",
-          "present_value",
-          "qk_matmul_output"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_attention_4d_with_past_and_present_qk_matmul_bias_3d_mask_causal_expanded": {
       "numerical": "OK",
@@ -1312,36 +1092,12 @@
       "numpy": "OK"
     },
     "node::test_attention_4d_with_past_and_present_qk_matmul_bias_4d_mask": {
-      "numerical": {
-        "missing": [
-          "present_key",
-          "present_value",
-          "qk_matmul_output"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "present_key",
-          "present_value",
-          "qk_matmul_output"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_attention_4d_with_past_and_present_qk_matmul_bias_4d_mask_causal": {
-      "numerical": {
-        "missing": [
-          "present_key",
-          "present_value",
-          "qk_matmul_output"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "present_key",
-          "present_value",
-          "qk_matmul_output"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_attention_4d_with_past_and_present_qk_matmul_bias_4d_mask_causal_expanded": {
       "numerical": "OK",
@@ -1360,28 +1116,12 @@
       "numpy": "OK"
     },
     "node::test_attention_4d_with_qk_matmul": {
-      "numerical": {
-        "missing": [
-          "qk_matmul_output"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "qk_matmul_output"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_attention_4d_with_qk_matmul_bias": {
-      "numerical": {
-        "missing": [
-          "qk_matmul_output"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "qk_matmul_output"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_attention_4d_with_qk_matmul_bias_expanded": {
       "numerical": "OK",
@@ -1392,32 +1132,16 @@
       "numpy": "OK"
     },
     "node::test_attention_4d_with_qk_matmul_softcap": {
-      "numerical": {
-        "missing": [
-          "qk_matmul_output"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "qk_matmul_output"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_attention_4d_with_qk_matmul_softcap_expanded": {
       "numerical": "OK",
       "numpy": "OK"
     },
     "node::test_attention_4d_with_qk_matmul_softmax": {
-      "numerical": {
-        "missing": [
-          "qk_matmul_output"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "qk_matmul_output"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_attention_4d_with_qk_matmul_softmax_expanded": {
       "numerical": "OK",
@@ -1488,16 +1212,8 @@
       "numpy": "OK"
     },
     "node::test_attention_local_window_gqa_rank4_mask": {
-      "numerical": {
-        "missing": [
-          "qk_matmul_output"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "qk_matmul_output"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_attention_local_window_gqa_rank4_mask_expanded": {
       "numerical": "OK",
@@ -1512,18 +1228,8 @@
       "numpy": "OK"
     },
     "node::test_attention_local_window_with_past": {
-      "numerical": {
-        "missing": [
-          "present_key",
-          "present_value"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "present_key",
-          "present_value"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_attention_local_window_with_past_expanded": {
       "numerical": "OK",
@@ -1630,36 +1336,16 @@
       "numpy": "OK"
     },
     "node::test_batchnorm_epsilon_training_mode": {
-      "numerical": {
-        "missing": [
-          "output_mean",
-          "output_var"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "output_mean",
-          "output_var"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_batchnorm_example": {
       "numerical": "OK",
       "numpy": "OK"
     },
     "node::test_batchnorm_example_training_mode": {
-      "numerical": {
-        "missing": [
-          "output_mean",
-          "output_var"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "output_mean",
-          "output_var"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_bernoulli": {
       "numerical": "OK",
@@ -1898,32 +1584,16 @@
       "numpy": "OK"
     },
     "node::test_blackmanwindow": {
-      "numerical": {
-        "missing": [
-          "y"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "y"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_blackmanwindow_expanded": {
       "numerical": "OK",
       "numpy": "OK"
     },
     "node::test_blackmanwindow_symmetric": {
-      "numerical": {
-        "missing": [
-          "y"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "y"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_blackmanwindow_symmetric_expanded": {
       "numerical": "OK",
@@ -4018,136 +3688,56 @@
       "numpy": "OK"
     },
     "node::test_gru_batchwise": {
-      "numerical": {
-        "missing": [
-          "Y_h"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "Y_h"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_gru_bidirectional": {
-      "numerical": {
-        "missing": [
-          "Y_h"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "Y_h"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_gru_defaults": {
-      "numerical": {
-        "missing": [
-          "Y_h"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "Y_h"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_gru_reverse": {
-      "numerical": {
-        "missing": [
-          "Y_h"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "Y_h"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_gru_seq_length": {
-      "numerical": {
-        "missing": [
-          "Y_h"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "Y_h"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_gru_with_initial_bias": {
-      "numerical": {
-        "missing": [
-          "Y_h"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "Y_h"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_hammingwindow": {
-      "numerical": {
-        "missing": [
-          "y"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "y"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_hammingwindow_expanded": {
       "numerical": "OK",
       "numpy": "OK"
     },
     "node::test_hammingwindow_symmetric": {
-      "numerical": {
-        "missing": [
-          "y"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "y"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_hammingwindow_symmetric_expanded": {
       "numerical": "OK",
       "numpy": "OK"
     },
     "node::test_hannwindow": {
-      "numerical": {
-        "missing": [
-          "y"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "y"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_hannwindow_expanded": {
       "numerical": "OK",
       "numpy": "OK"
     },
     "node::test_hannwindow_symmetric": {
-      "numerical": {
-        "missing": [
-          "y"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "y"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_hannwindow_symmetric_expanded": {
       "numerical": "OK",
@@ -4334,18 +3924,8 @@
       "numpy": "OK"
     },
     "node::test_layer_normalization_2d_axis0": {
-      "numerical": {
-        "missing": [
-          "Mean",
-          "InvStdDev"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "Mean",
-          "InvStdDev"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_layer_normalization_2d_axis0_expanded": {
       "numerical": "OK",
@@ -4356,18 +3936,8 @@
       "numpy": "OK"
     },
     "node::test_layer_normalization_2d_axis1": {
-      "numerical": {
-        "missing": [
-          "Mean",
-          "InvStdDev"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "Mean",
-          "InvStdDev"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_layer_normalization_2d_axis1_expanded": {
       "numerical": "OK",
@@ -4378,18 +3948,8 @@
       "numpy": "OK"
     },
     "node::test_layer_normalization_2d_axis_negative_1": {
-      "numerical": {
-        "missing": [
-          "Mean",
-          "InvStdDev"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "Mean",
-          "InvStdDev"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_layer_normalization_2d_axis_negative_1_expanded": {
       "numerical": "OK",
@@ -4400,18 +3960,8 @@
       "numpy": "OK"
     },
     "node::test_layer_normalization_2d_axis_negative_2": {
-      "numerical": {
-        "missing": [
-          "Mean",
-          "InvStdDev"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "Mean",
-          "InvStdDev"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_layer_normalization_2d_axis_negative_2_expanded": {
       "numerical": "OK",
@@ -4422,18 +3972,8 @@
       "numpy": "OK"
     },
     "node::test_layer_normalization_3d_axis0_epsilon": {
-      "numerical": {
-        "missing": [
-          "Mean",
-          "InvStdDev"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "Mean",
-          "InvStdDev"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_layer_normalization_3d_axis0_epsilon_expanded": {
       "numerical": "OK",
@@ -4444,18 +3984,8 @@
       "numpy": "OK"
     },
     "node::test_layer_normalization_3d_axis1_epsilon": {
-      "numerical": {
-        "missing": [
-          "Mean",
-          "InvStdDev"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "Mean",
-          "InvStdDev"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_layer_normalization_3d_axis1_epsilon_expanded": {
       "numerical": "OK",
@@ -4466,18 +3996,8 @@
       "numpy": "OK"
     },
     "node::test_layer_normalization_3d_axis2_epsilon": {
-      "numerical": {
-        "missing": [
-          "Mean",
-          "InvStdDev"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "Mean",
-          "InvStdDev"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_layer_normalization_3d_axis2_epsilon_expanded": {
       "numerical": "OK",
@@ -4488,18 +4008,8 @@
       "numpy": "OK"
     },
     "node::test_layer_normalization_3d_axis_negative_1_epsilon": {
-      "numerical": {
-        "missing": [
-          "Mean",
-          "InvStdDev"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "Mean",
-          "InvStdDev"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_layer_normalization_3d_axis_negative_1_epsilon_expanded": {
       "numerical": "OK",
@@ -4510,18 +4020,8 @@
       "numpy": "OK"
     },
     "node::test_layer_normalization_3d_axis_negative_2_epsilon": {
-      "numerical": {
-        "missing": [
-          "Mean",
-          "InvStdDev"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "Mean",
-          "InvStdDev"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_layer_normalization_3d_axis_negative_2_epsilon_expanded": {
       "numerical": "OK",
@@ -4532,18 +4032,8 @@
       "numpy": "OK"
     },
     "node::test_layer_normalization_3d_axis_negative_3_epsilon": {
-      "numerical": {
-        "missing": [
-          "Mean",
-          "InvStdDev"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "Mean",
-          "InvStdDev"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_layer_normalization_3d_axis_negative_3_epsilon_expanded": {
       "numerical": "OK",
@@ -4554,18 +4044,8 @@
       "numpy": "OK"
     },
     "node::test_layer_normalization_4d_axis0": {
-      "numerical": {
-        "missing": [
-          "Mean",
-          "InvStdDev"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "Mean",
-          "InvStdDev"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_layer_normalization_4d_axis0_expanded": {
       "numerical": "OK",
@@ -4576,18 +4056,8 @@
       "numpy": "OK"
     },
     "node::test_layer_normalization_4d_axis1": {
-      "numerical": {
-        "missing": [
-          "Mean",
-          "InvStdDev"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "Mean",
-          "InvStdDev"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_layer_normalization_4d_axis1_expanded": {
       "numerical": "OK",
@@ -4598,18 +4068,8 @@
       "numpy": "OK"
     },
     "node::test_layer_normalization_4d_axis2": {
-      "numerical": {
-        "missing": [
-          "Mean",
-          "InvStdDev"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "Mean",
-          "InvStdDev"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_layer_normalization_4d_axis2_expanded": {
       "numerical": "OK",
@@ -4620,18 +4080,8 @@
       "numpy": "OK"
     },
     "node::test_layer_normalization_4d_axis3": {
-      "numerical": {
-        "missing": [
-          "Mean",
-          "InvStdDev"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "Mean",
-          "InvStdDev"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_layer_normalization_4d_axis3_expanded": {
       "numerical": "OK",
@@ -4642,18 +4092,8 @@
       "numpy": "OK"
     },
     "node::test_layer_normalization_4d_axis_negative_1": {
-      "numerical": {
-        "missing": [
-          "Mean",
-          "InvStdDev"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "Mean",
-          "InvStdDev"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_layer_normalization_4d_axis_negative_1_expanded": {
       "numerical": "OK",
@@ -4664,18 +4104,8 @@
       "numpy": "OK"
     },
     "node::test_layer_normalization_4d_axis_negative_2": {
-      "numerical": {
-        "missing": [
-          "Mean",
-          "InvStdDev"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "Mean",
-          "InvStdDev"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_layer_normalization_4d_axis_negative_2_expanded": {
       "numerical": "OK",
@@ -4686,18 +4116,8 @@
       "numpy": "OK"
     },
     "node::test_layer_normalization_4d_axis_negative_3": {
-      "numerical": {
-        "missing": [
-          "Mean",
-          "InvStdDev"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "Mean",
-          "InvStdDev"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_layer_normalization_4d_axis_negative_3_expanded": {
       "numerical": "OK",
@@ -4708,18 +4128,8 @@
       "numpy": "OK"
     },
     "node::test_layer_normalization_4d_axis_negative_4": {
-      "numerical": {
-        "missing": [
-          "Mean",
-          "InvStdDev"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "Mean",
-          "InvStdDev"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_layer_normalization_4d_axis_negative_4_expanded": {
       "numerical": "OK",
@@ -4730,18 +4140,8 @@
       "numpy": "OK"
     },
     "node::test_layer_normalization_default_axis": {
-      "numerical": {
-        "missing": [
-          "Mean",
-          "InvStdDev"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "Mean",
-          "InvStdDev"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_layer_normalization_default_axis_expanded": {
       "numerical": "OK",
@@ -5132,104 +4532,36 @@
       "numpy": "OK"
     },
     "node::test_lstm_batchwise": {
-      "numerical": {
-        "missing": [
-          "Y_h"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "Y_h"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_lstm_bidirectional": {
-      "numerical": {
-        "missing": [
-          "Y_h",
-          "Y_c"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "Y_h",
-          "Y_c"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_lstm_defaults": {
-      "numerical": {
-        "missing": [
-          "Y_h"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "Y_h"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_lstm_reverse": {
-      "numerical": {
-        "missing": [
-          "Y_h",
-          "Y_c"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "Y_h",
-          "Y_c"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_lstm_with_initial_bias": {
-      "numerical": {
-        "missing": [
-          "Y_h"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "Y_h"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_lstm_with_peepholes": {
-      "numerical": {
-        "missing": [
-          "Y_h"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "Y_h"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_matmul_1d_1d": {
-      "numerical": {
-        "missing": [
-          "c"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "c"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_matmul_1d_3d": {
-      "numerical": {
-        "missing": [
-          "c"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "c"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_matmul_2d": {
       "numerical": "OK",
@@ -5244,16 +4576,8 @@
       "numpy": "OK"
     },
     "node::test_matmul_4d_1d": {
-      "numerical": {
-        "missing": [
-          "c"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "c"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_matmul_bcast": {
       "numerical": "OK",
@@ -7074,16 +6398,8 @@
       "numpy": "OK"
     },
     "node::test_rnn_seq_length": {
-      "numerical": {
-        "missing": [
-          "Y_h"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "Y_h"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_roialign_aligned_false": {
       "numerical": "OK",
@@ -7670,64 +6986,24 @@
       "numpy": "OK"
     },
     "node::test_simple_rnn_batchwise": {
-      "numerical": {
-        "missing": [
-          "Y_h"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "Y_h"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_simple_rnn_bidirectional": {
-      "numerical": {
-        "missing": [
-          "Y_h"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "Y_h"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_simple_rnn_defaults": {
-      "numerical": {
-        "missing": [
-          "Y_h"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "Y_h"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_simple_rnn_reverse": {
-      "numerical": {
-        "missing": [
-          "Y_h"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "Y_h"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_simple_rnn_with_initial_bias": {
-      "numerical": {
-        "missing": [
-          "Y_h"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "Y_h"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_sin": {
       "numerical": "OK",
@@ -8934,48 +8210,24 @@
       "numpy": "OK"
     },
     "pytorch-converted::test_PReLU_1d_multiparam": {
-      "numerical": {
-        "missing": [
-          "2"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "2"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "pytorch-converted::test_PReLU_2d": {
       "numerical": "OK",
       "numpy": "OK"
     },
     "pytorch-converted::test_PReLU_2d_multiparam": {
-      "numerical": {
-        "missing": [
-          "2"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "2"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "pytorch-converted::test_PReLU_3d": {
       "numerical": "OK",
       "numpy": "OK"
     },
     "pytorch-converted::test_PReLU_3d_multiparam": {
-      "numerical": {
-        "missing": [
-          "2"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "2"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "pytorch-converted::test_PixelShuffle": {
       "numerical": "OK",
@@ -9182,16 +8434,8 @@
       "numpy": "OK"
     },
     "pytorch-operator::test_operator_view": {
-      "numerical": {
-        "missing": [
-          "1"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "1"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "real::test_bvlc_alexnet": {
       "numerical": "OK",
