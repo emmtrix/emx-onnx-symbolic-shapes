@@ -221,7 +221,7 @@ The reference implementation additionally supports full ONNX `TypeProto` values 
 - `sequence_type(...)`
 - `unwrap_optional_type(...)`
 - `if_output_types()`
-- `loop_output_types()`
+- `loop_output_types([iterations])`
 
 Composite ONNX types are therefore not structurally authorable in the core expression grammar, but they are part of the implemented language surface via these built-ins and result fields.
 
@@ -375,11 +375,11 @@ The OTSL surface language is intentionally minimal. Most operator-specific behav
 
 The current reference implementation ships a fixed built-in library in `otsl.numerical_engine` and `otsl.numpy_engine`. These built-ins fall into five rough groups:
 
-- core shape helpers such as `shape`, `dim`, `rank`, `prefix`, `suffix`, `concat`, `broadcast`, `broadcast_all` (multidirectional broadcast of a whole variadic input family, e.g. `Sum`, `Max`, `Min`, `Mean`), and `normalize_axis`. Broadcasting a known dimension other than 1 against a symbolic or unknown one yields the known dimension, since the other must be 1 or equal to it.
+- core shape helpers such as `shape`, `dim`, `rank`, `dim_known` (whether a dimension value is a concrete integer, e.g. before comparing it), `prefix`, `suffix`, `concat`, `broadcast`, `broadcast_all` (multidirectional broadcast of a whole variadic input family, e.g. `Sum`, `Max`, `Min`, `Mean`), and `normalize_axis`. Broadcasting a known dimension other than 1 against a symbolic or unknown one yields the known dimension, since the other must be 1 or equal to it.
 - shape-input helpers such as `shape_value`, `known_value`, `value_known`, `input_present`, `tensor_value`, `resolve_reshape`, `slice_shape`, `resize_shape`, `split_shapes`, and `pad_shape`
 - value helpers for `result <output>.value` rules: `elementwise_values(op, values, shapes)` applies an element-wise operation (`neg`, `abs`, `not`, `and`, `or`, `xor`, `equal`, `less`, `less_or_equal`, `greater`, `greater_or_equal`, `mod`, `fmod`, `where`) to operand contents broadcast by their static shapes, and `range_values(start, limit, delta)` enumerates a `Range`. Both return unknown instead of failing when an operand is unknown, an element is not a concrete number, a shape is not fully known, the operation fails on the elements (e.g. a division by zero), or the result has more than 64 elements
 - type and attribute helpers such as `type`, `attribute`, `input_type`, `attribute_value_type`, `attribute_value_shape`, and `attribute_values`
-- composite-type helpers such as `sequence_type`, `sequence_elem_shape`, `sequence_elem_type`, `unwrap_optional_type`, `if_output_types`, and `loop_output_types`
+- composite-type helpers such as `sequence_type`, `sequence_elem_shape`, `sequence_elem_type`, `unwrap_optional_type`, `if_output_types`, and `loop_output_types`. `loop_output_types([iterations])` takes the iteration count as an optional dimension: loop-carried outputs keep the body output type merged with the carried input type, and scan outputs get *iterations* prepended to the body output shape (a body output without a known rank stays unshaped). Without *iterations*, the count is one fresh `unk__N` name shared by all scan outputs of the node, issued only when a scan output has a known rank. The `Loop` spec passes `0` when the loop cannot start (a known `M <= 0` or a false initial `cond`), the value of `M` (which may be a dimension name) for a plain for loop (`M` known and no `cond` input, so the body condition is ignored), and omits *iterations* otherwise
 
 Built-ins may be implemented either as pure argument-to-value functions or as environment-aware helpers that inspect known input types, ONNX attributes, or graph substructures.
 

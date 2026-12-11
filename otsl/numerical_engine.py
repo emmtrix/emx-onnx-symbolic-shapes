@@ -10,7 +10,7 @@ from __future__ import annotations
 import copy
 import math
 import operator
-from typing import Any
+from typing import Any, Callable
 
 import numpy as np
 import onnx
@@ -1329,6 +1329,7 @@ _BUILTINS: dict[str, Any] = {
     "prod": _builtin_prod,
     "subshape": _builtin_subshape,
     "unknown_nonnegative": _builtin_unknown_nonnegative,
+    "dim_known": lambda args: _is_known_int(args[0]),
     # --- new built-ins ---
     "reduce_shape": _builtin_reduce_shape,
     "tile_shape": _builtin_tile_shape,
@@ -1667,8 +1668,25 @@ def _eval_if_output_types_func(env: _EvalEnv) -> list[TypeProto]:
     return result
 
 
-def _eval_loop_output_types_func(env: _EvalEnv) -> list[TypeProto]:
-    """Evaluate Loop output types from the body graph and carried inputs."""
+def _eval_loop_output_types_func(call: FuncCall, env: _EvalEnv) -> list[TypeProto]:
+    """``loop_output_types([iterations])`` - Loop output types.
+
+    Loop-carried outputs take the body output type merged with the carried
+    input type. Scan outputs stack one body output per iteration, so their
+    tensor shape is the body output shape with the iteration count
+    *iterations* (a dimension value) prepended. Without *iterations*, the
+    count is one fresh ``unk__N`` name shared by all scan outputs, issued only
+    when a scan output has a known rank.
+    """
+    if call.args:
+        iterations: DimValue = _eval_expr(call.args[0], env)
+    else:
+        fresh: list[str] = []
+
+        def iterations_dim() -> str:
+            if not fresh:
+                fresh.append(env.fresh_unknown())
+            return fresh[0]
     body_attr = env.attribute_protos.get("body")
     if body_attr is None:
         return []
@@ -1701,8 +1719,32 @@ def _eval_loop_output_types_func(env: _EvalEnv) -> list[TypeProto]:
             ):
                 carried_tp = _unwrap_optional_type_proto(carried_input_tp)
                 output_tp = _merge_type_protos(output_tp, carried_tp)
+        elif index >= len(carried_input_types):
+            _prepend_scan_dim(
+                output_tp, iterations if call.args else iterations_dim
+            )
         result.append(output_tp)
     return result
+
+
+def _prepend_scan_dim(
+    tp: TypeProto, iterations: DimValue | Callable[[], DimValue]
+) -> None:
+    """Prepend the stacking dimension *iterations* to a scan output tensor type.
+
+    *iterations* may be a callable that produces the dimension; it is only
+    called for a type with a known rank. A type without one stays as it is.
+    """
+    if not (tp.HasField("tensor_type") and tp.tensor_type.HasField("shape")):
+        return
+    if callable(iterations):
+        iterations = iterations()
+    dims = list(tp.tensor_type.shape.dim)
+    tp.tensor_type.shape.ClearField("dim")
+    if _is_known_int(iterations):
+        iterations = int(iterations)
+    _set_dim_proto(tp.tensor_type.shape.dim.add(), iterations, 0)
+    tp.tensor_type.shape.dim.extend(dims)
 
 
 def _typeproto_equal(left: TypeProto, right: TypeProto) -> bool:
@@ -1928,7 +1970,7 @@ _SPECIAL_FUNC_DISPATCH: dict[str, Any] = {
     "full_type": lambda call, env: _eval_full_type_func(call.args[0], env),
     "unwrap_optional_type": _eval_unwrap_optional_type_func,
     "if_output_types": lambda call, env: _eval_if_output_types_func(env),
-    "loop_output_types": lambda call, env: _eval_loop_output_types_func(env),
+    "loop_output_types": _eval_loop_output_types_func,
     "output_count": lambda call, env: _eval_output_count_func(env),
     "attribute": _eval_attribute_func,
     "input_present": _eval_input_present_func,

@@ -5,6 +5,6 @@
   "tensors": {
     "cond": {"kind": "input", "dtype": "bool", "dims": []},
     "res_y": {"kind": "output", "dtype": "float", "dims": [1]},
-    "res_scan": {"kind": "output", "dtype": "float", "dims": [1]}
+    "res_scan": {"kind": "output", "dtype": "float", "dims": ["unk__0", 1]}
   }
 }

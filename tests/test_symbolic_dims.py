@@ -902,3 +902,128 @@ def test_value_rules_feed_shape_inputs(
     else:
         expected_shape = [abs(v) for v in expected]
     assert _output_shapes(infer_shapes(model)) == {"out": expected_shape}
+
+
+# ---------------------------------------------------------------------------
+# Loop scan outputs stack one body output per iteration
+# ---------------------------------------------------------------------------
+
+
+def _loop_model(
+    trip_count: int | None,
+    cond: bool | None,
+    cond_present: bool = True,
+    scan_shape: list[int | str] | None = None,
+) -> ModelProto:
+    """Loop with one carried value ``y`` (``[N]``) and two scan outputs.
+
+    *trip_count* / *cond*: an initializer value, or ``None`` for a graph input
+    whose value is unknown. ``cond_present=False`` omits the cond input.
+    """
+    b = TensorProto.BOOL
+    body = helper.make_graph(
+        [
+            helper.make_node("Identity", ["cond_in"], ["cond_out"]),
+            helper.make_node("Identity", ["y_in"], ["y_out"]),
+            helper.make_node("Identity", ["s_in"], ["scan_a"]),
+            helper.make_node("Identity", ["s_in"], ["scan_b"]),
+        ],
+        "body",
+        [
+            helper.make_tensor_value_info("i", TensorProto.INT64, []),
+            helper.make_tensor_value_info("cond_in", b, []),
+            helper.make_tensor_value_info("y_in", F, ["N"]),
+        ],
+        [
+            helper.make_tensor_value_info("cond_out", b, []),
+            helper.make_tensor_value_info("y_out", F, ["N"]),
+            helper.make_tensor_value_info("scan_a", F, scan_shape),
+            helper.make_tensor_value_info("scan_b", F, scan_shape),
+        ],
+    )
+    # ``s_in`` is an outer-scope value the body reads.
+    inputs = [
+        helper.make_tensor_value_info("y", F, ["N"]),
+        helper.make_tensor_value_info("s_in", F, scan_shape),
+    ]
+    initializers = []
+    if trip_count is None:
+        inputs.append(helper.make_tensor_value_info("M", TensorProto.INT64, []))
+    else:
+        initializers.append(numpy_helper.from_array(np.array(trip_count, np.int64), "M"))
+    if cond_present and cond is None:
+        inputs.append(helper.make_tensor_value_info("c", b, []))
+    elif cond_present:
+        initializers.append(numpy_helper.from_array(np.array(cond), "c"))
+    loop = helper.make_node(
+        "Loop", ["M", "c" if cond_present else "", "y"], ["y_final", "a", "b"], body=body
+    )
+    graph = helper.make_graph(
+        [loop],
+        "g",
+        inputs,
+        [helper.make_tensor_value_info(n, F, None) for n in ("y_final", "a", "b")],
+        initializer=initializers,
+    )
+    return helper.make_model(graph, opset_imports=[helper.make_opsetid("", 21)])
+
+
+@ENGINES
+@pytest.mark.parametrize(
+    ("trip_count", "cond", "cond_present", "iterations"),
+    [
+        (5, None, False, 5),  # for loop: M known, cond input absent
+        (0, None, True, 0),  # the loop cannot start
+        (-3, None, True, 0),
+        (5, False, True, 0),  # initial cond false
+        (5, None, True, "?"),  # the body condition may stop the loop early
+        (None, True, True, "?"),
+        (None, None, False, "?"),
+    ],
+)
+def test_loop_scan_outputs_prepend_iteration_count(
+    infer_shapes: Callable,
+    trip_count: int | None,
+    cond: bool | None,
+    cond_present: bool,
+    iterations: int | str,
+) -> None:
+    model = infer_shapes(_loop_model(trip_count, cond, cond_present, ["N", 3]))
+    shapes = _output_shapes(model)
+    assert shapes["y_final"] == ["N"]
+    if iterations == "?":
+        # A fresh name, shared by all scan outputs of the same Loop.
+        first = shapes["a"][0]
+        assert first.startswith("unk__")
+        assert shapes["a"] == shapes["b"] == [first, "N", 3]
+    else:
+        assert shapes["a"] == shapes["b"] == [iterations, "N", 3]
+
+
+@ENGINES
+def test_loop_scan_output_without_rank_stays_unshaped(infer_shapes: Callable) -> None:
+    model = infer_shapes(_loop_model(5, None, False, None))
+    shapes = _output_shapes(model)
+    assert shapes["a"] is None and shapes["b"] is None
+
+
+@ENGINES
+@pytest.mark.parametrize("cond_present", [False, True])
+def test_loop_symbolic_trip_count(infer_shapes: Callable, cond_present: bool) -> None:
+    # M = Shape(x)[0] = "T": a for loop runs T times; with a cond input the
+    # count stays unknown. Either way the carried output is still inferred.
+    model = _loop_model(5, None, cond_present, ["N", 3])
+    graph = model.graph
+    del graph.initializer[0]  # M
+    graph.input.append(helper.make_tensor_value_info("x", F, ["T", 2]))
+    graph.initializer.append(numpy_helper.from_array(np.array(0, np.int64), "zero"))
+    graph.node.insert(0, helper.make_node("Shape", ["x"], ["sx"]))
+    graph.node.insert(1, helper.make_node("Gather", ["sx", "zero"], ["M"]))
+    shapes = _output_shapes(infer_shapes(model))
+    assert shapes["y_final"] == ["N"]
+    first = shapes["a"][0]
+    if cond_present:
+        assert first.startswith("unk__")
+    else:
+        assert first == "T"
+    assert shapes["a"] == shapes["b"] == [first, "N", 3]
