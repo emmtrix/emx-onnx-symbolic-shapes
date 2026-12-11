@@ -16,7 +16,7 @@
     "Range_test_range_bfloat16_type_positive_delta_expanded_function_n": {"kind": "internal", "dtype": "int64", "dims": []},
     "Range_test_range_bfloat16_type_positive_delta_expanded_function_loop_cond": {"kind": "internal", "dtype": "bool", "dims": []},
     "Range_test_range_bfloat16_type_positive_delta_expanded_function_variadic_output": {"kind": "internal", "dtype": "float", "dims": []},
-    "Range_test_range_bfloat16_type_positive_delta_expanded_function_output_s": {"kind": "internal"},
-    "output": {"kind": "output"}
+    "Range_test_range_bfloat16_type_positive_delta_expanded_function_output_s": {"kind": "internal", "dtype": "float", "dims": ["unk__0"]},
+    "output": {"kind": "output", "dtype": "bfloat16", "dims": ["unk__0"]}
   }
 }

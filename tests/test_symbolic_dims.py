@@ -10,7 +10,7 @@ from typing import Any, Callable
 
 import numpy as np
 import pytest
-from onnx import ModelProto, TensorProto, helper, numpy_helper
+from onnx import ModelProto, TensorProto, TypeProto, helper, numpy_helper
 
 from otsl.numerical_engine import (
     OtslNumericalShapeInferenceEngine,
@@ -1122,7 +1122,13 @@ def test_scan8_keeps_the_batch_axis(infer_shapes: Callable, sequence_lens: str) 
 
 @ENGINES
 def test_scan_output_without_rank_stays_unshaped(infer_shapes: Callable) -> None:
+    # The undeclared body output comes from an operator without a spec, so
+    # body inference cannot give it a rank either.
     model = _scan_model(16, ["N"], [["T", 4]], None)
+    body = model.graph.node[0].attribute[0].g
+    body.node[1].op_type = "Opaque"
+    body.node[1].domain = "test.custom"
+    model.opset_import.append(helper.make_opsetid("test.custom", 1))
     shapes = _output_shapes(infer_shapes(model))
     assert shapes == {"s_final": ["N"], "z": None}
 
@@ -1352,3 +1358,179 @@ def test_split_of_a_symbolic_axis_keeps_the_other_dims(
         opset=opset,
     )
     assert _output_shapes(infer_shapes(model)) == {"a": ["?", 3], "b": ["?", 3]}
+
+
+# ---------------------------------------------------------------------------
+# Control-flow bodies are inferred in the scope of their node
+# ---------------------------------------------------------------------------
+
+
+def _untyped(name: str) -> Any:
+    return helper.make_value_info(name, TypeProto())
+
+
+@ENGINES
+def test_scan_body_without_types_is_inferred(infer_shapes: Callable) -> None:
+    # Neither the body inputs nor its outputs declare types.
+    body = helper.make_graph(
+        [
+            helper.make_node("Add", ["s_in", "x_in"], ["s_out"]),
+            helper.make_node("Relu", ["x_in"], ["z_out"]),
+        ],
+        "body",
+        [_untyped("s_in"), _untyped("x_in")],
+        [_untyped("s_out"), _untyped("z_out")],
+    )
+    node = helper.make_node(
+        "Scan", ["s", "x"], ["s_final", "z"], body=body, num_scan_inputs=1,
+        scan_input_axes=[1],
+    )
+    model = _model([node], [("s", F, ["N", 3]), ("x", F, ["N", "T", 3])], [("s_final", F), ("z", F)])
+    assert _output_shapes(infer_shapes(model)) == {
+        "s_final": ["N", 3],
+        "z": ["T", "N", 3],
+    }
+
+
+def _if_model(then_shape: list | None, else_shape: list | None) -> ModelProto:
+    """If whose branches Identity outer values ``a`` / ``b`` (undeclared outputs)."""
+    then_branch = helper.make_graph(
+        [helper.make_node("Identity", ["a"], ["t"])], "then", [], [_untyped("t")]
+    )
+    else_branch = helper.make_graph(
+        [helper.make_node("Identity", ["b"], ["e"])], "else", [], [_untyped("e")]
+    )
+    node = helper.make_node(
+        "If", ["c"], ["y"], then_branch=then_branch, else_branch=else_branch
+    )
+    return _model(
+        [node],
+        [("c", TensorProto.BOOL, []), ("a", F, then_shape), ("b", F, else_shape)],
+        [("y", F)],
+    )
+
+
+@ENGINES
+@pytest.mark.parametrize(
+    ("then_shape", "else_shape", "expected"),
+    [
+        (["N", 3], ["N", 3], ["N", 3]),
+        (["N", 3], ["N", 4], ["N", "?"]),
+        (["N", 3], ["M", 3], ["?", 3]),
+        (["N", 3], ["N"], None),
+        (["N", 3], None, None),
+    ],
+)
+def test_if_output_is_the_union_of_the_inferred_branches(
+    infer_shapes: Callable, then_shape: list, else_shape: list | None, expected: list | None
+) -> None:
+    shapes = _output_shapes(infer_shapes(_if_model(then_shape, else_shape)))
+    assert shapes == {"y": expected}
+
+
+def _loop_carried_model(body_nodes: list, carried_shape: list) -> ModelProto:
+    """Loop(M, "", y) whose body maps ``y_in`` to ``y_out`` and also scans it."""
+    body = helper.make_graph(
+        [helper.make_node("Identity", ["cond_in"], ["cond_out"])]
+        + body_nodes
+        + [helper.make_node("Identity", ["y_out"], ["scan"])],
+        "body",
+        [_untyped("i"), _untyped("cond_in"), _untyped("y_in")],
+        [_untyped("cond_out"), _untyped("y_out"), _untyped("scan")],
+    )
+    node = helper.make_node("Loop", ["M", "", "y"], ["y_final", "scans"], body=body)
+    return _model(
+        [node],
+        [("M", TensorProto.INT64, []), ("y", F, carried_shape), ("x", F, ["N", 3])],
+        [("y_final", F), ("scans", F)],
+    )
+
+
+@ENGINES
+@pytest.mark.parametrize(
+    ("body_nodes", "expected_final"),
+    [
+        # The carried value keeps its shape: it is a fixed point.
+        ([helper.make_node("Relu", ["y_in"], ["y_out"])], ["N", 3]),
+        # It grows by N rows per iteration: the rows become unknown.
+        (
+            [helper.make_node("Concat", ["y_in", "x"], ["y_out"], axis=0)],
+            ["?", 3],
+        ),
+        # It gains a dimension: the rank becomes unknown.
+        (
+            [helper.make_node("Unsqueeze", ["y_in", "zero"], ["y_out"])],
+            None,
+        ),
+    ],
+)
+def test_loop_carried_shapes_are_widened_to_a_fixed_point(
+    infer_shapes: Callable, body_nodes: list, expected_final: list | None
+) -> None:
+    model = _loop_carried_model(body_nodes, ["N", 3])
+    model.graph.initializer.append(numpy_helper.from_array(np.array([0], np.int64), "zero"))
+    shapes = _output_shapes(infer_shapes(model))
+    assert shapes["y_final"] == expected_final
+    if expected_final is None:
+        assert shapes["scans"] is None
+    else:
+        # One body output per iteration, stacked in front.
+        assert shapes["scans"][1:] == expected_final
+        assert shapes["scans"][0].startswith("unk__")
+
+
+@ENGINES
+def test_subgraph_input_shadows_an_outer_name(infer_shapes: Callable) -> None:
+    # The body input "x" (one slice, [3]) hides the outer "x" ([N, T, 3]).
+    body = helper.make_graph(
+        [
+            helper.make_node("Identity", ["x"], ["s_out"]),
+            helper.make_node("Identity", ["x"], ["z_out"]),
+        ],
+        "body",
+        [_untyped("s_in"), _untyped("x")],
+        [_untyped("s_out"), _untyped("z_out")],
+    )
+    node = helper.make_node(
+        "Scan", ["s", "x"], ["s_final", "z"], body=body, num_scan_inputs=1
+    )
+    model = _model(
+        [node], [("s", F, ["T", 3]), ("x", F, ["N", "T", 3])], [("s_final", F), ("z", F)]
+    )
+    assert _output_shapes(infer_shapes(model))["z"] == ["N", "T", 3]
+
+
+@ENGINES
+def test_names_written_into_a_body_stay_reserved(infer_shapes: Callable) -> None:
+    # The Scan fails after its body was inferred (scan_output_axes out of
+    # range); the fresh name of the body's Unique must not be reused.
+    body = helper.make_graph(
+        [
+            helper.make_node("Identity", ["s_in"], ["s_out"]),
+            helper.make_node("Unique", ["x_in"], ["z_out"]),
+        ],
+        "body",
+        [_untyped("s_in"), _untyped("x_in")],
+        [_untyped("s_out"), _untyped("z_out")],
+    )
+    scan = helper.make_node(
+        "Scan", ["s", "x"], ["s_final", "z"], body=body, num_scan_inputs=1,
+        scan_output_axes=[5],
+    )
+    later = helper.make_node("Unique", ["x"], ["nz"])
+    model = infer_shapes(
+        _model([scan, later], [("s", F, [3]), ("x", F, ["T", 4])], [("s_final", F), ("z", F), ("nz", F)])
+    )
+    body_names = {
+        d.dim_param
+        for vi in model.graph.node[0].attribute[0].g.value_info
+        for d in vi.type.tensor_type.shape.dim
+        if d.dim_param.startswith("unk__")
+    }
+    later_names = {
+        d.dim_param
+        for out in model.graph.output if out.name == "nz"
+        for d in out.type.tensor_type.shape.dim
+        if d.dim_param.startswith("unk__")
+    }
+    assert body_names and later_names and not body_names & later_names

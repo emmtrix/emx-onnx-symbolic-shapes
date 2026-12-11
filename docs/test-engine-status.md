@@ -24,8 +24,8 @@ Every named tensor compared against `tests/reference` (see `tests/reference/READ
 
 | Engine | Cases OK | missing | extra | type | dtype | rank | conflict | less_precise | more_precise | naming | error |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| numerical | 1892 / 2033 | 253 | 0 | 0 | 0 | 0 | 0 | 7 | 0 | 14 | 0 |
-| numpy | 1892 / 2033 | 253 | 0 | 0 | 0 | 0 | 0 | 7 | 0 | 14 | 0 |
+| numerical | 1906 / 2033 | 211 | 0 | 0 | 0 | 0 | 0 | 7 | 0 | 14 | 0 |
+| numpy | 1906 / 2033 | 211 | 0 | 0 | 0 | 0 | 0 | 7 | 0 | 14 | 0 |
 
 ### Reference Mismatches
 
@@ -115,20 +115,6 @@ Every named tensor compared against `tests/reference` (see `tests/reference/READ
 | node::test_layer_normalization_4d_axis_negative_3 | missing 2 | missing 2 |
 | node::test_layer_normalization_4d_axis_negative_4 | missing 2 | missing 2 |
 | node::test_layer_normalization_default_axis | missing 2 | missing 2 |
-| node::test_linear_attention_decode_step_expanded | missing 3 | missing 3 |
-| node::test_linear_attention_delta_expanded | missing 3 | missing 3 |
-| node::test_linear_attention_explicit_scale_expanded | missing 3 | missing 3 |
-| node::test_linear_attention_fp16_expanded | missing 3 | missing 3 |
-| node::test_linear_attention_gated_delta_beta_scalar_expanded | missing 3 | missing 3 |
-| node::test_linear_attention_gated_delta_expanded | missing 3 | missing 3 |
-| node::test_linear_attention_gated_delta_gqa_expanded | missing 3 | missing 3 |
-| node::test_linear_attention_gated_delta_mqa_expanded | missing 3 | missing 3 |
-| node::test_linear_attention_gated_expanded | missing 3 | missing 3 |
-| node::test_linear_attention_gated_per_head_decay_expanded | missing 3 | missing 3 |
-| node::test_linear_attention_linear_expanded | missing 3 | missing 3 |
-| node::test_linear_attention_linear_t1_no_past_expanded | missing 3 | missing 3 |
-| node::test_linear_attention_no_past_explicit_zeros_expanded | missing 3 | missing 3 |
-| node::test_linear_attention_prefill_with_past_expanded | missing 3 | missing 3 |
 | node::test_lstm_batchwise | missing 1 | missing 1 |
 | node::test_lstm_bidirectional | missing 2 | missing 2 |
 | node::test_lstm_defaults | missing 1 | missing 1 |
