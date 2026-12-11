@@ -9,6 +9,8 @@ rules {
     if value_known(shape) then known_value(shape)
     else repeat(unknown_nonnegative(), length(target_axes));
 
+  require length(sizes) == length(target_axes);
+
   result output.shape = overlay(sizes, shape(input_data), target_axes);
   result output.type = type(input_data);
 }

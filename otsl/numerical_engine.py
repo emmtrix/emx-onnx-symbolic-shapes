@@ -3420,7 +3420,7 @@ class OtslNumericalShapeInferenceEngine:
                         _merge_or_set_type(known_types, onnx_out, tp)
                         shape = _get_shape_from_type(tp)
                         if shape is not None:
-                            _merge_or_set_shape(known_shapes, onnx_out, shape)
+                            _merge_or_set_shape(known_shapes, onnx_out, self._shape(shape))
                         elem_type = _get_elem_type(tp)
                         if elem_type != TensorProto.UNDEFINED:
                             known_elem_types[onnx_out] = elem_type
@@ -3467,7 +3467,7 @@ class OtslNumericalShapeInferenceEngine:
                         _merge_or_set_type(known_types, onnx_out, output_tp)
                         shape = _get_shape_from_type(output_tp)
                         if shape is not None:
-                            _merge_or_set_shape(known_shapes, onnx_out, shape)
+                            _merge_or_set_shape(known_shapes, onnx_out, self._shape(shape))
                         elem_type = _get_elem_type(output_tp)
                         if elem_type != TensorProto.UNDEFINED:
                             known_elem_types[onnx_out] = elem_type

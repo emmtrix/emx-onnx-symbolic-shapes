@@ -2014,3 +2014,31 @@ def test_image_decoder_channels(infer_shapes: Callable, pixel_format: str, chann
     inferred = infer_shapes(model)
     assert _output_shapes(inferred) == {"image": ["?", "?", channels]}
     assert _output_elem_types(inferred) == {"image": TensorProto.UINT8}
+
+
+@ENGINES
+def test_center_crop_pad_rejects_a_size_count_mismatch(infer_shapes: Callable) -> None:
+    node = helper.make_node("CenterCropPad", ["x", "s"], ["y"], axes=[0, 1])
+    model = _model(
+        [node],
+        [("x", F, ["H", "W", "C"]), ("s", TensorProto.INT64, [3])],
+        [("y", F)],
+        opset=18,
+        initializers={"s": [4, 5, 6]},
+    )
+    assert _output_shapes(infer_shapes(model)) == {"y": None}
+
+
+@ENGINES
+def test_sequence_at_shape_uses_the_engine_representation(infer_shapes: Callable) -> None:
+    # A tensor taken from a sequence feeds later specs like any other tensor.
+    nodes = [
+        helper.make_node("SequenceAt", ["s", "pos"], ["e"]),
+        helper.make_node("Flatten", ["e"], ["f"], axis=1),
+    ]
+    model = _seq_model(
+        nodes,
+        [_seq_info("s", F, ["N", 3, 4]), helper.make_tensor_value_info("pos", TensorProto.INT64, [])],
+        ["f"],
+    )
+    assert _output_shapes(infer_shapes(model)) == {"f": ["N", 12]}
