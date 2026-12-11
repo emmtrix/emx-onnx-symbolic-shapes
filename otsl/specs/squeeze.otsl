@@ -10,4 +10,6 @@ rules {
 
   result squeezed.shape = squeeze_shape(shape(data), target_axes);
   result squeezed.type = type(data);
+  # The row-major contents are unchanged.
+  result squeezed.value = tensor_value(data);
 }

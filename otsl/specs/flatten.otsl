@@ -7,4 +7,6 @@ rules {
 
   result output.shape = [prod(prefix(input, ax)), prod(suffix(input, ax))];
   result output.type = type(input);
+  # The row-major contents are unchanged.
+  result output.value = tensor_value(input);
 }

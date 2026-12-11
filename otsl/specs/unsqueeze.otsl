@@ -9,4 +9,6 @@ rules {
 
   result expanded.shape = unsqueeze_shape(shape(data), target_axes);
   result expanded.type = type(data);
+  # The row-major contents are unchanged.
+  result expanded.value = tensor_value(data);
 }

@@ -46,6 +46,9 @@ DimValue = int | str | None
 # ---------------------------------------------------------------------------
 
 
+_INT64_MAX = 2**63 - 1
+
+
 def _is_known_int(value: Any) -> bool:
     """Return ``True`` when *value* is a concrete integer dimension."""
     return isinstance(value, (int, np.integer)) and not isinstance(value, bool)
@@ -563,7 +566,13 @@ def _builtin_slice_shape(args: list[Any]) -> list[int | None]:
         st = steps[i] if i < len(steps) else 1
         dim_size = shape[ax]
         if not all(_is_known_int(v) for v in (dim_size, s, e, st)):
-            result[ax] = _UNKNOWN
+            # x[0:end] with step 1 keeps a whole axis whose size is not a
+            # known integer when *end* provably reaches past its end.
+            whole_axis = (
+                s == 0 and st == 1 and dim_size is not None
+                and (e == dim_size or (_is_known_int(e) and e >= _INT64_MAX))
+            )
+            result[ax] = dim_size if whole_axis else _UNKNOWN
             continue
         if st > 0:
             # Clamp for positive step
@@ -1182,6 +1191,10 @@ def _builtin_range_output_shape(args: list[Any]) -> list[int | None]:
         limit = limit_vals[0]
         delta = delta_vals[0]
         if not all(_is_known_number(v) for v in (start, limit, delta)):
+            # A dimension name stands for a non-negative size n, and
+            # Range(0, n, 1) has exactly n elements.
+            if isinstance(limit, str) and start == 0 and delta == 1:
+                return [limit]
             return [_UNKNOWN]
         if delta != 0:
             return [max(0, math.ceil((limit - start) / delta))]
@@ -1222,6 +1235,41 @@ _VALUE_OPS: dict[str, Any] = {
 }
 
 
+class _UnknownElement(ArithmeticError):
+    """An element of an element-wise value operation is not decidable."""
+
+
+def _equal_with_dim_names(a: Any, b: Any) -> bool:
+    """``equal`` where an element may be a dimension name.
+
+    A dimension name stands for a non-negative size: it equals itself and
+    differs from every negative number; anything else is not decidable.
+    """
+    if isinstance(a, str) or isinstance(b, str):
+        if a == b:
+            return True
+        other = b if isinstance(a, str) else a
+        if _is_known_number(other) and other < 0:
+            return False
+        raise _UnknownElement(f"cannot compare {a!r} with {b!r}")
+    return a == b
+
+
+# Value operations that accept dimension names (``str``) as elements, e.g.
+# the contents of a ``Shape`` output: ``where`` only moves elements.
+def _where_with_dim_names(c: Any, x: Any, y: Any) -> Any:
+    """``where`` that moves dimension names; the condition must be known."""
+    if isinstance(c, str):
+        raise _UnknownElement(f"condition {c!r} is not a boolean")
+    return x if c else y
+
+
+_DIM_NAME_VALUE_OPS: dict[str, Any] = {
+    "equal": _equal_with_dim_names,
+    "where": _where_with_dim_names,
+}
+
+
 def _builtin_elementwise_values(args: list[Any]) -> list[Any] | None:
     """``elementwise_values(op, values, shapes)`` - element-wise tensor values.
 
@@ -1229,8 +1277,12 @@ def _builtin_elementwise_values(args: list[Any]) -> list[Any] | None:
     contents *values* of the operands, broadcast multidirectionally by their
     static *shapes*, and returns the flattened result in row-major order.
 
+    Elements may be dimension names (from ``Shape``) for ``equal`` and
+    ``where`` only (``_DIM_NAME_VALUE_OPS``).
+
     The result is unknown (``None``) - never an error - when an operand value
-    is unknown, an element is not a concrete number, a shape is not fully
+    is unknown, an element is not a concrete number (or an undecidable
+    dimension name), a shape is not fully
     known, a value does not match its shape, the result would be larger than
     the propagation limit, or the operation fails on the elements (e.g. a
     division by zero).
@@ -1249,7 +1301,14 @@ def _builtin_elementwise_values(args: list[Any]) -> list[Any] | None:
         if not all(_is_known_int(d) for s in shapes for d in s):
             return _UNKNOWN
         flats = [list(v) for v in values]
-        if not all(_is_known_number(e) for flat in flats for e in flat):
+        has_dim_names = any(isinstance(e, str) for flat in flats for e in flat)
+        if has_dim_names:
+            fn = _DIM_NAME_VALUE_OPS.get(op)
+            if fn is None:
+                return _UNKNOWN
+        if not all(
+            _is_known_number(e) or isinstance(e, str) for flat in flats for e in flat
+        ):
             return _UNKNOWN
         # Plain Python scalars: numpy integers would wrap or warn instead of
         # raising (e.g. on a modulo by zero).
