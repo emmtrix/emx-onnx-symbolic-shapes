@@ -3135,6 +3135,9 @@ class OtslNumericalShapeInferenceEngine:
 
         # Forward pass: infer shapes node by node -----------------------------
         value_info_names = {vi.name for vi in graph.value_info}
+        # Whether the current node has written inferred types into a body:
+        # its fresh names must then stay reserved even if the node fails.
+        committed_subgraph = [False]
 
         def infer_subgraph(
             body: onnx.GraphProto, input_types: list, commit: bool
@@ -3151,7 +3154,9 @@ class OtslNumericalShapeInferenceEngine:
                     known_shapes, known_elem_types, known_types, known_tensor_values
                 ),
             )
-            if not commit:
+            if commit:
+                committed_subgraph[0] = True
+            else:
                 unknown_namer.rollback(checkpoint)
             return [copy.deepcopy(out.type) for out in target.output]
 
@@ -3236,6 +3241,7 @@ class OtslNumericalShapeInferenceEngine:
                     attrs[attr_name] = _get_attribute_value(node_attr_map[attr_name])
             # Execute the spec --------------------------------------------------
             namer_checkpoint = unknown_namer.checkpoint()
+            committed_subgraph[0] = False
             try:
                 node_input_types = [
                     copy.deepcopy(known_types[name]) if name in known_types else None
@@ -3267,7 +3273,8 @@ class OtslNumericalShapeInferenceEngine:
                 ZeroDivisionError,
                 AttributeError,
             ):
-                unknown_namer.rollback(namer_checkpoint)
+                if not committed_subgraph[0]:
+                    unknown_namer.rollback(namer_checkpoint)
                 continue  # graceful degradation for unsupported edge cases
 
             # Store results back ------------------------------------------------

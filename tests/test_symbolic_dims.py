@@ -1498,3 +1498,39 @@ def test_subgraph_input_shadows_an_outer_name(infer_shapes: Callable) -> None:
         [node], [("s", F, ["T", 3]), ("x", F, ["N", "T", 3])], [("s_final", F), ("z", F)]
     )
     assert _output_shapes(infer_shapes(model))["z"] == ["N", "T", 3]
+
+
+@ENGINES
+def test_names_written_into_a_body_stay_reserved(infer_shapes: Callable) -> None:
+    # The Scan fails after its body was inferred (scan_output_axes out of
+    # range); the fresh name of the body's Unique must not be reused.
+    body = helper.make_graph(
+        [
+            helper.make_node("Identity", ["s_in"], ["s_out"]),
+            helper.make_node("Unique", ["x_in"], ["z_out"]),
+        ],
+        "body",
+        [_untyped("s_in"), _untyped("x_in")],
+        [_untyped("s_out"), _untyped("z_out")],
+    )
+    scan = helper.make_node(
+        "Scan", ["s", "x"], ["s_final", "z"], body=body, num_scan_inputs=1,
+        scan_output_axes=[5],
+    )
+    later = helper.make_node("Unique", ["x"], ["nz"])
+    model = infer_shapes(
+        _model([scan, later], [("s", F, [3]), ("x", F, ["T", 4])], [("s_final", F), ("z", F), ("nz", F)])
+    )
+    body_names = {
+        d.dim_param
+        for vi in model.graph.node[0].attribute[0].g.value_info
+        for d in vi.type.tensor_type.shape.dim
+        if d.dim_param.startswith("unk__")
+    }
+    later_names = {
+        d.dim_param
+        for out in model.graph.output if out.name == "nz"
+        for d in out.type.tensor_type.shape.dim
+        if d.dim_param.startswith("unk__")
+    }
+    assert body_names and later_names and not body_names & later_names
