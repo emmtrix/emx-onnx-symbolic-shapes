@@ -86,19 +86,29 @@ class _Parser:
         outputs: list[str] = []
         attributes: list[str] = []
         statements: list[Statement] = []
+        variadic_output = False
 
         while not self._peek(TokenType.RBRACE) and not self._peek(TokenType.EOF):
             if self._peek(TokenType.INPUTS):
                 inputs.extend(self._parse_input_decl())
             elif self._peek(TokenType.OUTPUTS):
-                outputs.extend(self._parse_name_list(TokenType.OUTPUTS))
+                tok = self._cur()
+                names, variadic = self._parse_output_decl()
+                outputs.extend(names)
+                variadic_output = variadic_output or variadic
+                if variadic_output and len(outputs) != 1:
+                    raise ParseError(
+                        "A variadic output must be the only output",
+                        tok.line,
+                        tok.col,
+                    )
             elif self._peek(TokenType.ATTRIBUTES):
                 attributes.extend(self._parse_name_list(TokenType.ATTRIBUTES))
             else:
                 statements.append(self._parse_statement())
 
         self._expect(TokenType.RBRACE)
-        return ShapeSpec(inputs, outputs, attributes, statements)
+        return ShapeSpec(inputs, outputs, attributes, statements, variadic_output)
 
     # -----------------------------------------------------------------
     # Declarations
@@ -123,6 +133,30 @@ class _Parser:
             self._expect(TokenType.RBRACKET)
             variadic = True
         return InputDecl(name_tok.value, variadic)
+
+    def _parse_output_decl(self) -> tuple[list[str], bool]:
+        """Parse ``outputs name, name, ...;`` or ``outputs name[];``."""
+        self._expect(TokenType.OUTPUTS)
+        names = [self._expect(TokenType.IDENT).value]
+        variadic = False
+        if self._peek(TokenType.LBRACKET):
+            self._advance()
+            self._expect(TokenType.RBRACKET)
+            variadic = True
+        while self._peek(TokenType.COMMA):
+            tok = self._advance()
+            if variadic:
+                raise ParseError(
+                    "A variadic output must be the only output", tok.line, tok.col
+                )
+            names.append(self._expect(TokenType.IDENT).value)
+            if self._peek(TokenType.LBRACKET):
+                tok = self._cur()
+                raise ParseError(
+                    "A variadic output must be the only output", tok.line, tok.col
+                )
+        self._expect(TokenType.SEMICOLON)
+        return names, variadic
 
     def _parse_name_list(self, keyword: TokenType) -> list[str]:
         """Parse ``keyword name, name, ...; `` (used for outputs and attributes)."""

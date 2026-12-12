@@ -253,6 +253,8 @@ rules {
 }
 ```
 
+A variadic output is declared as `outputs Ys[];` and must be the only output; it stands for every output of the node (section 7).
+
 The core DSL does not include statement-level conditionals, shape-tensor declarations, or structural iteration constructs. These semantics are provided by expressions and built-ins.
 
 ---
@@ -304,6 +306,23 @@ result Y.shape = if rank(X) == 0 then [] else shape(X);
 ```
 
 There is no `when` statement.
+
+For a variadic output (`outputs Ys[];`), `result Ys.shape` takes a list with one shape per node output, where an unknown entry leaves that output unshaped, and `result Ys.type` takes one element type for all node outputs or a list with one per output. A list with a different number of entries than the node has outputs makes spec execution `invalid`; other fields are not supported for a variadic output. An output with an unknown shape but a known element type gets that element type. The training operators use this: `Adam`, `Adagrad` and `Momentum` take the shapes and types of the tensors they update, and `Gradient` those of the tensors named by `xs`:
+
+```
+rules {
+  inputs Inputs[];
+  outputs Outputs[];
+  attributes xs;
+
+  let count = length(attribute("xs", []));
+  require count >= 1;
+  require count <= length(Inputs);
+  require output_count() == count;
+  result Outputs.shape = subshape(Inputs, 0, count);
+  result Outputs.type = subshape(type(Inputs), 0, count);
+}
+```
 
 `result <output>.value` records the flattened contents of an output for later shape-carrying inputs (section 11). When its expression evaluates to unknown (for example `tensor_value(x)` of an input whose contents are not known), no value is recorded; this is not an error.
 
@@ -378,7 +397,7 @@ The OTSL surface language is intentionally minimal. Most operator-specific behav
 
 The current reference implementation ships a fixed built-in library in `otsl.numerical_engine` and `otsl.numpy_engine`. These built-ins fall into five rough groups:
 
-- core shape helpers such as `shape`, `dim`, `rank`, `dim_known` (whether a dimension value is a concrete integer, e.g. before comparing it), `prefix`, `suffix`, `concat`, `broadcast`, `broadcast_all` (multidirectional broadcast of a whole variadic input family, e.g. `Sum`, `Max`, `Min`, `Mean`), and `normalize_axis`. Broadcasting a known dimension other than 1 against a symbolic or unknown one yields the known dimension, since the other must be 1 or equal to it.
+- core shape helpers such as `shape`, `dim`, `rank`, `dim_known` (whether a dimension value is a concrete integer, e.g. before comparing it), `prefix`, `suffix`, `concat`, `subshape(list, start, end)`, `broadcast`, `broadcast_all` (multidirectional broadcast of a whole variadic input family, e.g. `Sum`, `Max`, `Min`, `Mean`), and `normalize_axis`. `subshape`, `concat` and `length` also slice, join and count other lists, such as the shapes of a variadic input family or the element types `type(Xs)` gives for one. Broadcasting a known dimension other than 1 against a symbolic or unknown one yields the known dimension, since the other must be 1 or equal to it.
 - shape-input helpers such as `shape_value`, `known_value`, `value_known`, `input_present`, `tensor_value`, `resolve_reshape`, `slice_shape`, `resize_shape`, `split_shapes`, and `pad_shape`
 - value helpers for `result <output>.value` rules: `elementwise_values(op, values, shapes)` applies an element-wise operation (`neg`, `abs`, `not`, `and`, `or`, `xor`, `equal`, `less`, `less_or_equal`, `greater`, `greater_or_equal`, `mod`, `fmod`, `where`) to operand contents broadcast by their static shapes, and `range_values(start, limit, delta)` enumerates a `Range`. `equal` and `where` also accept dimension names as elements (see section 11). Both return unknown instead of failing when an operand is unknown, an element is not a concrete number (or an undecidable dimension name), a shape is not fully known, the operation fails on the elements (e.g. a division by zero), or the result has more than 64 elements
 - type and attribute helpers such as `type`, `attribute`, `input_type`, `attribute_value_type`, `attribute_value_shape`, and `attribute_values`; `maximum(values)` gives the largest element of a non-empty list (unknown if an element is not a known integer), e.g. the width of `TfIdfVectorizer` from `ngram_indexes`
@@ -468,7 +487,7 @@ Values propagate between nodes through `result <output>.value` rules: `Shape` an
 
 For example, `Squeeze` removes every dimension of size 1 only when `axes` is absent (`squeeze_shape` with empty axes), and fails when one of those dimensions is unknown, because it may or may not be 1.
 
-In a variadic input family, an input whose shape is unknown is bound as unknown (not as a rank-0 shape), so shape built-ins over the family fail rather than treating it as a scalar.
+In a variadic input family, an input whose shape is unknown is bound as unknown (not as a rank-0 shape), so shape built-ins over the family fail rather than treating it as a scalar. Its element type is still bound when it is known.
 
 ---
 
@@ -493,6 +512,7 @@ Missing information is handled conservatively:
 
 - a built-in may return a shape containing anonymous unknown dimensions
 - a node may omit output inference for some fields
+- when two types of the same value are merged and no shape survives (neither has one, or their ranks differ), a known element type is still kept
 - model-level inference may skip a node entirely when the spec cannot be executed with the information currently available
 
 The current implementation does not perform global equality propagation from `require` into earlier or later expressions.
@@ -619,7 +639,7 @@ For this repository, the authoritative in-memory representation is the Python AS
 
 The current AST includes:
 
-- top-level declarations: `InputDecl` and `ShapeSpec`
+- top-level declarations: `InputDecl` and `ShapeSpec` (whose `variadic_output` flag marks an `outputs Ys[];` declaration)
 - statement nodes: `RequireStmt`, `LetStmt`, `ResultStmt`
 - expression nodes: `NumberLit`, `UnknownDim`, `Identifier`, `StringLit`, `BinOp`, `FuncCall`, `ShapeLiteral`, `IndexExpr`, `IfExpr`
 

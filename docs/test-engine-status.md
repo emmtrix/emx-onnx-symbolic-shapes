@@ -24,25 +24,18 @@ Every named tensor compared against `tests/reference` (see `tests/reference/READ
 
 | Engine | Cases OK | missing | extra | type | dtype | rank | conflict | less_precise | more_precise | naming | error |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| numerical | 2012 / 2033 | 44 | 0 | 0 | 0 | 0 | 0 | 7 | 0 | 14 | 0 |
-| numpy | 2012 / 2033 | 44 | 0 | 0 | 0 | 0 | 0 | 7 | 0 | 14 | 0 |
+| numerical | 2021 / 2033 | 17 | 0 | 0 | 0 | 0 | 0 | 7 | 0 | 14 | 0 |
+| numpy | 2021 / 2033 | 17 | 0 | 0 | 0 | 0 | 0 | 7 | 0 | 14 | 0 |
 
 ### Reference Mismatches
 
 | Case ID | numerical | numpy |
 | --- | --- | --- |
-| node::test_adagrad | missing 2 | missing 2 |
-| node::test_adagrad_multiple | missing 4 | missing 4 |
-| node::test_adam | missing 3 | missing 3 |
-| node::test_adam_multiple | missing 6 | missing 6 |
 | node::test_affine_grid_2d_align_corners_expanded | missing 4 | missing 4 |
 | node::test_affine_grid_2d_expanded | missing 4 | missing 4 |
 | node::test_affine_grid_3d_align_corners_expanded | missing 4 | missing 4 |
 | node::test_affine_grid_3d_expanded | missing 4 | missing 4 |
 | node::test_identity_opt | missing 1 | missing 1 |
-| node::test_momentum | missing 2 | missing 2 |
-| node::test_momentum_multiple | missing 4 | missing 4 |
-| node::test_nesterov_momentum | missing 2 | missing 2 |
 | node::test_unique_bfloat16_sorted_without_axis | less_precise 1, naming 2 | less_precise 1, naming 2 |
 | node::test_unique_length_1 | less_precise 1, naming 2 | less_precise 1, naming 2 |
 | node::test_unique_not_sorted_without_axis | less_precise 1, naming 2 | less_precise 1, naming 2 |
@@ -50,8 +43,6 @@ Every named tensor compared against `tests/reference` (see `tests/reference/READ
 | node::test_unique_sorted_with_axis_3d | less_precise 1, naming 2 | less_precise 1, naming 2 |
 | node::test_unique_sorted_with_negative_axis | less_precise 1, naming 2 | less_precise 1, naming 2 |
 | node::test_unique_sorted_without_axis | less_precise 1, naming 2 | less_precise 1, naming 2 |
-| simple::test_gradient_of_add | missing 2 | missing 2 |
-| simple::test_gradient_of_add_and_mul | missing 2 | missing 2 |
 
 ## Test Cases
 

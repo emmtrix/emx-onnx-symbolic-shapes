@@ -1,4 +1,14 @@
 rules {
-  inputs;
-  outputs output;
+  # The inputs feed the tensors named by xs followed by those named by zs;
+  # output i is the gradient of y with respect to xs[i], shaped like it.
+  inputs Inputs[];
+  outputs Outputs[];
+  attributes xs;
+
+  let count = length(attribute("xs", []));
+  require count >= 1;
+  require count <= length(Inputs);
+  require output_count() == count;
+  result Outputs.shape = subshape(Inputs, 0, count);
+  result Outputs.type = subshape(type(Inputs), 0, count);
 }

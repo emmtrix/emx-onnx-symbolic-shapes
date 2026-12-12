@@ -22,74 +22,20 @@
       "numpy": "OK"
     },
     "node::test_adagrad": {
-      "numerical": {
-        "missing": [
-          "X_new",
-          "H_new"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "X_new",
-          "H_new"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_adagrad_multiple": {
-      "numerical": {
-        "missing": [
-          "X1_new",
-          "X2_new",
-          "H1_new",
-          "H2_new"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "X1_new",
-          "X2_new",
-          "H1_new",
-          "H2_new"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_adam": {
-      "numerical": {
-        "missing": [
-          "X_new",
-          "V_new",
-          "H_new"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "X_new",
-          "V_new",
-          "H_new"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_adam_multiple": {
-      "numerical": {
-        "missing": [
-          "X1_new",
-          "X2_new",
-          "V1_new",
-          "V2_new",
-          "H1_new",
-          "H2_new"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "X1_new",
-          "X2_new",
-          "V1_new",
-          "V2_new",
-          "H1_new",
-          "H2_new"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_add": {
       "numerical": "OK",
@@ -4780,36 +4726,12 @@
       "numpy": "OK"
     },
     "node::test_momentum": {
-      "numerical": {
-        "missing": [
-          "X_new",
-          "V_new"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "X_new",
-          "V_new"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_momentum_multiple": {
-      "numerical": {
-        "missing": [
-          "X1_new",
-          "X2_new",
-          "V1_new",
-          "V2_new"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "X1_new",
-          "X2_new",
-          "V1_new",
-          "V2_new"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_mul": {
       "numerical": "OK",
@@ -4868,18 +4790,8 @@
       "numpy": "OK"
     },
     "node::test_nesterov_momentum": {
-      "numerical": {
-        "missing": [
-          "X_new",
-          "V_new"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "X_new",
-          "V_new"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_nllloss_NC": {
       "numerical": "OK",
@@ -8322,32 +8234,12 @@
       "numpy": "OK"
     },
     "simple::test_gradient_of_add": {
-      "numerical": {
-        "missing": [
-          "dc_da",
-          "dc_db"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "dc_da",
-          "dc_db"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "simple::test_gradient_of_add_and_mul": {
-      "numerical": {
-        "missing": [
-          "dd_da",
-          "dd_db"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "dd_da",
-          "dd_db"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "simple::test_sequence_model1": {
       "numerical": "OK",
