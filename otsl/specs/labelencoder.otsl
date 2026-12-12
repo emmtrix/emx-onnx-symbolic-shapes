@@ -1,4 +1,15 @@
 rules {
   inputs X;
   outputs Y;
+
+  # The output type is the type of the mapped values.
+  let value_type =
+    if tensor_attribute_type("values_tensor", undefined) != undefined
+    then tensor_attribute_type("values_tensor", undefined)
+    else if length(attribute("values_strings", [])) > 0 then string
+    else if length(attribute("values_int64s", [])) > 0 then int64
+    else float;
+
+  result Y.shape = shape(X);
+  result Y.type = value_type;
 }

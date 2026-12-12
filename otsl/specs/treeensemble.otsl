@@ -1,4 +1,11 @@
 rules {
   inputs X;
   outputs Y;
+  attributes n_targets;
+
+  # One row of n_targets values per input row.
+  let targets = attribute("n_targets", 0);
+
+  result Y.shape = [dim(X, 0), if targets > 0 then targets else unknown_nonnegative()];
+  result Y.type = type(X);
 }

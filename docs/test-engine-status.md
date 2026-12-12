@@ -24,8 +24,8 @@ Every named tensor compared against `tests/reference` (see `tests/reference/READ
 
 | Engine | Cases OK | missing | extra | type | dtype | rank | conflict | less_precise | more_precise | naming | error |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| numerical | 1987 / 2033 | 76 | 0 | 0 | 0 | 0 | 0 | 7 | 0 | 14 | 0 |
-| numpy | 1987 / 2033 | 76 | 0 | 0 | 0 | 0 | 0 | 7 | 0 | 14 | 0 |
+| numerical | 2012 / 2033 | 44 | 0 | 0 | 0 | 0 | 0 | 7 | 0 | 14 | 0 |
+| numpy | 2012 / 2033 | 44 | 0 | 0 | 0 | 0 | 0 | 7 | 0 | 14 | 0 |
 
 ### Reference Mismatches
 
@@ -39,31 +39,10 @@ Every named tensor compared against `tests/reference` (see `tests/reference/READ
 | node::test_affine_grid_2d_expanded | missing 4 | missing 4 |
 | node::test_affine_grid_3d_align_corners_expanded | missing 4 | missing 4 |
 | node::test_affine_grid_3d_expanded | missing 4 | missing 4 |
-| node::test_ai_onnx_ml_array_feature_extractor | missing 1 | missing 1 |
-| node::test_ai_onnx_ml_label_encoder_string_int | missing 1 | missing 1 |
-| node::test_ai_onnx_ml_label_encoder_string_int_no_default | missing 1 | missing 1 |
-| node::test_ai_onnx_ml_label_encoder_tensor_mapping | missing 1 | missing 1 |
-| node::test_ai_onnx_ml_label_encoder_tensor_value_only_mapping | missing 1 | missing 1 |
-| node::test_ai_onnx_ml_tree_ensemble_set_membership | missing 1 | missing 1 |
-| node::test_ai_onnx_ml_tree_ensemble_single_tree | missing 1 | missing 1 |
-| node::test_center_crop_pad_crop | missing 1 | missing 1 |
-| node::test_center_crop_pad_crop_and_pad | missing 1 | missing 1 |
-| node::test_center_crop_pad_crop_axes_chw | missing 1 | missing 1 |
-| node::test_center_crop_pad_crop_axes_hwc | missing 1 | missing 1 |
-| node::test_center_crop_pad_crop_negative_axes_hwc | missing 1 | missing 1 |
-| node::test_center_crop_pad_pad | missing 1 | missing 1 |
 | node::test_identity_opt | missing 1 | missing 1 |
-| node::test_melweightmatrix | missing 1 | missing 1 |
 | node::test_momentum | missing 2 | missing 2 |
 | node::test_momentum_multiple | missing 4 | missing 4 |
 | node::test_nesterov_momentum | missing 2 | missing 2 |
-| node::test_tfidfvectorizer_tf_batch_onlybigrams_skip0 | missing 1 | missing 1 |
-| node::test_tfidfvectorizer_tf_batch_onlybigrams_skip5 | missing 1 | missing 1 |
-| node::test_tfidfvectorizer_tf_batch_uniandbigrams_skip5 | missing 1 | missing 1 |
-| node::test_tfidfvectorizer_tf_only_bigrams_skip0 | missing 1 | missing 1 |
-| node::test_tfidfvectorizer_tf_onlybigrams_levelempty | missing 1 | missing 1 |
-| node::test_tfidfvectorizer_tf_onlybigrams_skip5 | missing 1 | missing 1 |
-| node::test_tfidfvectorizer_tf_uniandbigrams_skip5 | missing 1 | missing 1 |
 | node::test_unique_bfloat16_sorted_without_axis | less_precise 1, naming 2 | less_precise 1, naming 2 |
 | node::test_unique_length_1 | less_precise 1, naming 2 | less_precise 1, naming 2 |
 | node::test_unique_not_sorted_without_axis | less_precise 1, naming 2 | less_precise 1, naming 2 |
@@ -73,10 +52,6 @@ Every named tensor compared against `tests/reference` (see `tests/reference/READ
 | node::test_unique_sorted_without_axis | less_precise 1, naming 2 | less_precise 1, naming 2 |
 | simple::test_gradient_of_add | missing 2 | missing 2 |
 | simple::test_gradient_of_add_and_mul | missing 2 | missing 2 |
-| simple::test_sequence_model1 | missing 5 | missing 5 |
-| simple::test_sequence_model2 | missing 2 | missing 2 |
-| simple::test_sequence_model3 | missing 3 | missing 3 |
-| simple::test_sequence_model7 | missing 1 | missing 1 |
 
 ## Test Cases
 

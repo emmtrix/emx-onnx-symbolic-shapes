@@ -5,7 +5,7 @@
   "tensors": {
     "x0": {"kind": "input", "sequence": true, "dtype": "float", "dims": ["N"]},
     "x1": {"kind": "input", "sequence": true, "dtype": "float", "dims": ["M"]},
-    "y0": {"kind": "output"},
-    "y1": {"kind": "output"}
+    "y0": {"kind": "output", "sequence": true, "dtype": "float", "dims": ["N"]},
+    "y1": {"kind": "output", "sequence": true, "dtype": "float", "dims": ["M"]}
   }
 }

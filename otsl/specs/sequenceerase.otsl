@@ -1,4 +1,6 @@
 rules {
   inputs input_sequence, position;
   outputs output_sequence;
+
+  result output_sequence.onnx_type = full_type(input_sequence);
 }

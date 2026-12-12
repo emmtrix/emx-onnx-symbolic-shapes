@@ -1778,3 +1778,267 @@ def test_window_without_output_datatype_is_float(
     inferred = infer_shapes(model)
     assert _output_shapes(inferred) == {"y": [10]}
     assert _output_elem_types(inferred) == {"y": TensorProto.FLOAT}
+
+
+# ---------------------------------------------------------------------------
+# Sequence operators
+# ---------------------------------------------------------------------------
+
+
+def _seq_info(name: str, elem_type: int, shape: list | None) -> Any:
+    return helper.make_tensor_sequence_value_info(name, elem_type, shape)
+
+
+def _sequence_outputs(model: ModelProto) -> dict[str, Any]:
+    """Element shape of every sequence output (None: no shape), or "tensor"."""
+    result: dict[str, Any] = {}
+    for out in model.graph.output:
+        tp = out.type
+        if not tp.HasField("sequence_type"):
+            result[out.name] = "untyped" if tp.WhichOneof("value") is None else "tensor"
+            continue
+        elem = tp.sequence_type.elem_type.tensor_type
+        result[out.name] = (
+            [d.dim_value if d.HasField("dim_value") else d.dim_param or "?" for d in elem.shape.dim]
+            if elem.HasField("shape")
+            else None
+        )
+    return result
+
+
+def _seq_model(nodes: list, inputs: list, outputs: list[str], opset: int = 21) -> ModelProto:
+    graph = helper.make_graph(
+        nodes, "g", inputs, [helper.make_value_info(name, TypeProto()) for name in outputs]
+    )
+    return helper.make_model(graph, opset_imports=[helper.make_opsetid("", opset)])
+
+
+@ENGINES
+def test_sequence_insert_erase_and_at(infer_shapes: Callable) -> None:
+    nodes = [
+        helper.make_node("SequenceInsert", ["s", "t"], ["s1"]),
+        helper.make_node("SequenceErase", ["s1"], ["s2"]),
+        helper.make_node("SequenceAt", ["s2", "pos"], ["e"]),
+    ]
+    model = _seq_model(
+        nodes,
+        [
+            _seq_info("s", F, ["N", 3]),
+            helper.make_tensor_value_info("t", F, ["M", 3]),
+            helper.make_tensor_value_info("pos", TensorProto.INT64, []),
+        ],
+        ["s1", "s2", "e"],
+    )
+    inferred = infer_shapes(model)
+    # The inserted tensor joins the elements: dimensions they share remain.
+    assert _sequence_outputs(inferred) == {"s1": ["?", 3], "s2": ["?", 3], "e": "tensor"}
+    assert _output_shapes(inferred)["e"] == ["?", 3]
+
+
+@ENGINES
+def test_sequence_empty_has_no_element_shape(infer_shapes: Callable) -> None:
+    model = _seq_model(
+        [helper.make_node("SequenceEmpty", [], ["s"], dtype=TensorProto.INT32)], [], ["s"]
+    )
+    inferred = infer_shapes(model)
+    assert _sequence_outputs(inferred) == {"s": None}
+    assert inferred.graph.output[0].type.sequence_type.elem_type.tensor_type.elem_type == (
+        TensorProto.INT32
+    )
+
+
+@ENGINES
+def test_concat_from_sequence_needs_the_element_rank(infer_shapes: Callable) -> None:
+    # An element type without a shape is not a scalar.
+    model = _seq_model(
+        [helper.make_node("ConcatFromSequence", ["s"], ["y"], axis=0, new_axis=1)],
+        [_seq_info("s", F, None)],
+        ["y"],
+    )
+    assert _output_shapes(infer_shapes(model)) == {"y": None}
+
+
+@ENGINES
+def test_sequence_map_infers_the_body(infer_shapes: Callable) -> None:
+    body = helper.make_graph(
+        [
+            helper.make_node("Add", ["x", "bias"], ["y"]),
+            helper.make_node("NonZero", ["x"], ["nz"]),
+        ],
+        "body",
+        [helper.make_value_info("x", TypeProto()), helper.make_value_info("bias", TypeProto())],
+        [helper.make_value_info("y", TypeProto()), helper.make_value_info("nz", TypeProto())],
+    )
+    node = helper.make_node("SequenceMap", ["s", "b"], ["ys", "nzs"], body=body)
+    model = _seq_model(
+        [node],
+        [_seq_info("s", F, ["N", 3]), helper.make_tensor_value_info("b", F, [3])],
+        ["ys", "nzs"],
+        opset=17,
+    )
+    # Names of the inputs stay; a name the body creates (the NonZero count)
+    # may differ between elements and becomes unknown.
+    assert _sequence_outputs(infer_shapes(model)) == {"ys": ["N", 3], "nzs": [2, "?"]}
+
+
+# ---------------------------------------------------------------------------
+# ML and signal operators
+# ---------------------------------------------------------------------------
+
+
+def _ml_model(node: Any, inputs: list, outputs: list[tuple[str, int]], opset: int = 21) -> ModelProto:
+    graph = helper.make_graph(
+        [node],
+        "g",
+        inputs,
+        [helper.make_tensor_value_info(n, t, None) for n, t in outputs],
+    )
+    return helper.make_model(
+        graph,
+        opset_imports=[helper.make_opsetid("", opset), helper.make_opsetid("ai.onnx.ml", 5)],
+    )
+
+
+@ENGINES
+@pytest.mark.parametrize(
+    ("attrs", "expected"),
+    [
+        ({"keys_strings": ["a"], "values_int64s": [1]}, TensorProto.INT64),
+        ({"keys_int64s": [1], "values_strings": ["a"]}, TensorProto.STRING),
+        ({"keys_strings": ["a"], "values_floats": [1.0]}, TensorProto.FLOAT),
+        (
+            {
+                "keys_strings": ["a"],
+                "values_tensor": helper.make_tensor("v", TensorProto.INT16, [1], [7]),
+            },
+            TensorProto.INT16,
+        ),
+    ],
+)
+def test_label_encoder_output_type(infer_shapes: Callable, attrs: dict, expected: int) -> None:
+    node = helper.make_node("LabelEncoder", ["x"], ["y"], domain="ai.onnx.ml", **attrs)
+    in_type = TensorProto.STRING if "keys_strings" in attrs else TensorProto.INT64
+    model = _ml_model(node, [helper.make_tensor_value_info("x", in_type, ["N", 2])], [("y", expected)])
+    inferred = infer_shapes(model)
+    assert _output_shapes(inferred) == {"y": ["N", 2]}
+    assert _output_elem_types(inferred) == {"y": expected}
+
+
+@ENGINES
+def test_tree_ensemble_rows_and_targets(infer_shapes: Callable) -> None:
+    node = helper.make_node("TreeEnsemble", ["x"], ["y"], domain="ai.onnx.ml", n_targets=4)
+    model = _ml_model(node, [helper.make_tensor_value_info("x", TensorProto.DOUBLE, ["N", 5])], [("y", TensorProto.DOUBLE)])
+    assert _output_shapes(infer_shapes(model)) == {"y": ["N", 4]}
+
+
+@ENGINES
+@pytest.mark.parametrize(
+    ("x_shape", "expected"), [(["N", 5], ["N", 2]), ([5], [1, 2]), (["B", "N", 5], ["B", "N", 2])]
+)
+def test_array_feature_extractor_selects_the_last_axis(
+    infer_shapes: Callable, x_shape: list, expected: list
+) -> None:
+    node = helper.make_node("ArrayFeatureExtractor", ["x", "i"], ["z"], domain="ai.onnx.ml")
+    model = _ml_model(
+        node,
+        [helper.make_tensor_value_info("x", F, x_shape), helper.make_tensor_value_info("i", TensorProto.INT64, [2])],
+        [("z", F)],
+    )
+    assert _output_shapes(infer_shapes(model)) == {"z": expected}
+
+
+@ENGINES
+@pytest.mark.parametrize(("x_shape", "expected"), [(["N"], [7]), (["B", "N"], ["B", 7])])
+def test_tfidf_vectorizer_width(infer_shapes: Callable, x_shape: list, expected: list) -> None:
+    node = helper.make_node(
+        "TfIdfVectorizer", ["x"], ["y"], mode="TF", min_gram_length=1, max_gram_length=1,
+        max_skip_count=0, ngram_counts=[0], ngram_indexes=[0, 6, 2],
+        pool_int64s=[1, 2, 3],
+    )
+    model = _model([node], [("x", TensorProto.INT64, x_shape)], [("y", F)])
+    inferred = infer_shapes(model)
+    assert _output_shapes(inferred) == {"y": expected}
+    assert _output_elem_types(inferred) == {"y": F}
+
+
+@ENGINES
+@pytest.mark.parametrize(
+    ("axes", "shape_value", "expected"),
+    [
+        (None, [4, 5, 3], [4, 5, 3]),
+        ([0, 1], [4, 5], [4, 5, "C"]),
+        ([-3, -2], [4, 5], [4, 5, "C"]),
+        ([0, 1], None, ["?", "?", "C"]),
+    ],
+)
+def test_center_crop_pad_sizes(
+    infer_shapes: Callable, axes: list | None, shape_value: list | None, expected: list
+) -> None:
+    attrs = {} if axes is None else {"axes": axes}
+    node = helper.make_node("CenterCropPad", ["x", "s"], ["y"], **attrs)
+    count = 3 if axes is None else len(axes)
+    model = _model(
+        [node],
+        [("x", F, ["H", "W", "C"]), ("s", TensorProto.INT64, [count])],
+        [("y", F)],
+        opset=18,
+        initializers=None if shape_value is None else {"s": shape_value},
+    )
+    assert _output_shapes(infer_shapes(model)) == {"y": expected}
+
+
+@ENGINES
+def test_mel_weight_matrix_shape(infer_shapes: Callable) -> None:
+    node = helper.make_node(
+        "MelWeightMatrix", ["bins", "length", "rate", "low", "high"], ["y"],
+        output_datatype=TensorProto.DOUBLE,
+    )
+    model = _model(
+        [node],
+        [("bins", TensorProto.INT64, []), ("length", TensorProto.INT64, []),
+         ("rate", TensorProto.INT64, []), ("low", F, []), ("high", F, [])],
+        [("y", TensorProto.DOUBLE)],
+        opset=17,
+        initializers={"bins": 8, "length": 16},
+    )
+    inferred = infer_shapes(model)
+    assert _output_shapes(inferred) == {"y": [9, 8]}
+    assert _output_elem_types(inferred) == {"y": TensorProto.DOUBLE}
+
+
+@ENGINES
+@pytest.mark.parametrize(("pixel_format", "channels"), [("RGB", 3), ("BGR", 3), ("Grayscale", 1)])
+def test_image_decoder_channels(infer_shapes: Callable, pixel_format: str, channels: int) -> None:
+    node = helper.make_node("ImageDecoder", ["data"], ["image"], pixel_format=pixel_format)
+    model = _model([node], [("data", TensorProto.UINT8, ["L"])], [("image", TensorProto.UINT8)], opset=20)
+    inferred = infer_shapes(model)
+    assert _output_shapes(inferred) == {"image": ["?", "?", channels]}
+    assert _output_elem_types(inferred) == {"image": TensorProto.UINT8}
+
+
+@ENGINES
+def test_center_crop_pad_rejects_a_size_count_mismatch(infer_shapes: Callable) -> None:
+    node = helper.make_node("CenterCropPad", ["x", "s"], ["y"], axes=[0, 1])
+    model = _model(
+        [node],
+        [("x", F, ["H", "W", "C"]), ("s", TensorProto.INT64, [3])],
+        [("y", F)],
+        opset=18,
+        initializers={"s": [4, 5, 6]},
+    )
+    assert _output_shapes(infer_shapes(model)) == {"y": None}
+
+
+@ENGINES
+def test_sequence_at_shape_uses_the_engine_representation(infer_shapes: Callable) -> None:
+    # A tensor taken from a sequence feeds later specs like any other tensor.
+    nodes = [
+        helper.make_node("SequenceAt", ["s", "pos"], ["e"]),
+        helper.make_node("Flatten", ["e"], ["f"], axis=1),
+    ]
+    model = _seq_model(
+        nodes,
+        [_seq_info("s", F, ["N", 3, 4]), helper.make_tensor_value_info("pos", TensorProto.INT64, [])],
+        ["f"],
+    )
+    assert _output_shapes(infer_shapes(model)) == {"f": ["N", 12]}
