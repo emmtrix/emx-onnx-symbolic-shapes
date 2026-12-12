@@ -2139,6 +2139,16 @@ def test_gradient_outputs_are_shaped_like_xs(infer_shapes: Callable) -> None:
     assert _output_elem_types(inferred) == {"da": F, "db": TensorProto.DOUBLE}
 
 
+@ENGINES
+def test_gradient_inputs_must_feed_xs_and_zs(infer_shapes: Callable) -> None:
+    inputs = [("a", F, [2]), ("b", F, [3])]
+    node = helper.make_node(
+        "Gradient", ["a", "b"], ["da"], domain="ai.onnx.preview.training", xs=["a"], y="y"
+    )
+    inferred = infer_shapes(_training_model(node, inputs, ["da"]))
+    assert _output_shapes(inferred) == {"da": None}
+
+
 def test_variadic_output_results_need_one_entry_per_node_output() -> None:
     spec = parse("rules { inputs Xs[]; outputs Ys[]; result Ys.shape = Xs; result Ys.type = 1; }")
     shapes, types, _, _ = _execute_spec(spec, {"Xs": [[2], None]}, {})

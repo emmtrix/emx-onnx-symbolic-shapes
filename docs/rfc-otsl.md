@@ -313,11 +313,11 @@ For a variadic output (`outputs Ys[];`), `result Ys.shape` takes a list with one
 rules {
   inputs Inputs[];
   outputs Outputs[];
-  attributes xs;
+  attributes xs, zs;
 
   let count = length(attribute("xs", []));
   require count >= 1;
-  require count <= length(Inputs);
+  require length(Inputs) == count + length(attribute("zs", []));
   require output_count() == count;
   result Outputs.shape = subshape(Inputs, 0, count);
   result Outputs.type = subshape(type(Inputs), 0, count);
