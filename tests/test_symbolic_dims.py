@@ -2158,8 +2158,10 @@ def test_variadic_output_results_need_one_entry_per_node_output() -> None:
     shapes, types, _, _ = _execute_spec(spec, {"Xs": [[2], None]}, {})
     assert shapes == {"Ys": [[2], None]}
     assert types == {"Ys": 1}
-    with pytest.raises(ValueError):
-        _execute_spec(spec, {"Xs": [[2], None]}, {}, node_output_types=[None])
+    with pytest.raises(ConstraintViolation):
+        _execute_spec(
+            spec, {"Xs": [[2], None]}, {}, node_output_types=[None], partial_results=True
+        )
     value_spec = parse("rules { inputs Xs[]; outputs Ys[]; result Ys.value = [1]; }")
     with pytest.raises(TypeError):
         _execute_spec(value_spec, {"Xs": []}, {})

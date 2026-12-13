@@ -2538,7 +2538,8 @@ def _store_variadic_result(
     ``shape`` takes a list with one shape per node output, ``None`` marking an
     unknown shape; ``type`` takes one element type for all node outputs or a
     list with one per output. Other fields are not supported. When the node
-    is known (*output_count*), a list must have one entry per node output.
+    is known (*output_count*), a list must have one entry per node output;
+    otherwise the node is invalid (``ConstraintViolation``).
     """
     if stmt.field == "shape":
         if not isinstance(val, (list, tuple)):
@@ -2560,7 +2561,7 @@ def _store_variadic_result(
         and output_count is not None
         and len(new_value) != output_count
     ):
-        raise ValueError(
+        raise ConstraintViolation(
             f"{stmt.target}.{stmt.field} has {len(new_value)} entries for "
             f"{output_count} node outputs"
         )

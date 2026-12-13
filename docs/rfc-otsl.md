@@ -272,7 +272,7 @@ require dim(A,1) == dim(B,0);
 require type(X) == type(Y);
 ```
 
-In the reference implementation, `require` is evaluated eagerly. A falsy result makes the current spec execution `invalid`. During model-level inference, a `require` whose predicate cannot be evaluated (for example because it reads the shape of an input whose shape is unknown) is skipped, since it can be neither confirmed nor refuted (section 12).
+In the reference implementation, `require` is evaluated eagerly. A falsy result makes the current spec execution `invalid`. During model-level inference, a `require` whose predicate cannot be evaluated (for example because it reads the shape of an input whose shape is unknown) is skipped, since it can be neither confirmed nor refuted (section 12). A `require` should therefore only guard results that read the same values, so that those results fail as well when it cannot be decided.
 
 ### `let`
 
@@ -307,7 +307,7 @@ result Y.shape = if rank(X) == 0 then [] else shape(X);
 
 There is no `when` statement.
 
-For a variadic output (`outputs Ys[];`), `result Ys.shape` takes a list with one shape per node output, where an unknown entry leaves that output unshaped, and `result Ys.type` takes one element type for all node outputs or a list with one per output. A list with a different number of entries than the node has outputs is an error, as is any other field for a variadic output, so such a result is not recorded (section 12). An output with an unknown shape but a known element type gets that element type. The training operators use this: `Adam`, `Adagrad` and `Momentum` take the shapes and types of the tensors they update, and `Gradient` those of the tensors named by `xs`:
+For a variadic output (`outputs Ys[];`), `result Ys.shape` takes a list with one shape per node output, where an unknown entry leaves that output unshaped, and `result Ys.type` takes one element type for all node outputs or a list with one per output. A list with a different number of entries than the node has outputs makes spec execution `invalid` (the whole node is left uninferred); any other field is not supported for a variadic output, so such a result is not recorded. An output with an unknown shape but a known element type gets that element type. The training operators use this: `Adam`, `Adagrad` and `Momentum` take the shapes and types of the tensors they update, and `Gradient` those of the tensors named by `xs`:
 
 ```
 rules {
@@ -480,7 +480,7 @@ Specs that must tell an absent input from a provided one with unknown contents u
 
 - `input_present(x)`: whether the node provides the optional input `x`
 - `value_known(x)`: whether the contents of `x` are known (false for an absent input)
-- `known_value(x)`: the contents of `x`; the call fails when they are unknown, so the node is left uninferred instead of being inferred from a wrong value
+- `known_value(x)`: the contents of `x`; the call fails when they are unknown, so the statements that depend on it are not inferred instead of being inferred from a wrong value
 - `tensor_value(x)`: the contents of `x`, or unknown when they are not known; the call never fails
 
 Values propagate between nodes through `result <output>.value` rules: `Shape` and `Size` record the dimensions they read; element-wise logic, comparison and arithmetic operators (`Neg`, `Abs`, `Not`, `And`, `Or`, `Xor`, `Equal`, `Less`, `LessOrEqual`, `Greater`, `GreaterOrEqual`, `Mod`, `Where`) and `Range` record their result when their operands are known, and `Unsqueeze`, `Squeeze`, `Reshape` and `Flatten` pass their input contents on unchanged. Shape values may hold dimension names: `Equal` decides a name only against itself (true) and against negative numbers (false, a name is a non-negative size), and `Where` moves names when its condition is known; all other value operations give no value for them. Constants, initializers with at most 64 elements, and a fixed set of operators handled by the engine itself (`Identity`, `Cast`, `ConstantOfShape`, `Gather`, `Add`, `Sub`, `Mul`, `Div`, two-input `Max` and `Min`, `Concat`, `Slice`) also provide values; integer `Div` truncates toward zero, and two multi-element operands of those binary operators must have the same layout (no value is recorded for a real broadcast). Values read from a shape may hold symbolic or unknown dimensions; arithmetic on them follows section 8.
