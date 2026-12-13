@@ -2042,3 +2042,120 @@ def test_sequence_at_shape_uses_the_engine_representation(infer_shapes: Callable
         ["f"],
     )
     assert _output_shapes(infer_shapes(model)) == {"f": ["N", 12]}
+
+
+# ---------------------------------------------------------------------------
+# Variadic outputs: training operators
+# ---------------------------------------------------------------------------
+
+
+def _training_model(
+    node: Any,
+    inputs: list[tuple[str, int, list[int | str] | None]],
+    outputs: list[str],
+) -> ModelProto:
+    graph = helper.make_graph(
+        [node],
+        "g",
+        [helper.make_tensor_value_info(n, t, s) for n, t, s in inputs],
+        [helper.make_tensor_value_info(n, TensorProto.UNDEFINED, None) for n in outputs],
+    )
+    return helper.make_model(
+        graph,
+        opset_imports=[
+            helper.make_opsetid("", 21),
+            helper.make_opsetid("ai.onnx.preview.training", 1),
+        ],
+    )
+
+
+@ENGINES
+@pytest.mark.parametrize(
+    ("op_type", "groups", "updated"),
+    [
+        ("Adagrad", ["X", "G", "H"], ["X", "H"]),
+        ("Momentum", ["X", "G", "V"], ["X", "V"]),
+        ("Adam", ["X", "G", "V", "H"], ["X", "V", "H"]),
+    ],
+)
+def test_optimizer_outputs_follow_the_updated_inputs(
+    infer_shapes: Callable, op_type: str, groups: list[str], updated: list[str]
+) -> None:
+    # Two tensors per group; the last tensor of the last group has no shape,
+    # so its output keeps only the element type.
+    shapes: dict[str, list[int | str] | None] = {"1": ["N"], "2": [3, "M"]}
+    inputs: list[tuple[str, int, list[int | str] | None]] = [
+        ("R", F, []),
+        ("T", TensorProto.INT64, []),
+    ]
+    for group in groups:
+        for k in ("1", "2"):
+            unknown = group == groups[-1] and k == "2"
+            inputs.append((group + k, TensorProto.DOUBLE, None if unknown else shapes[k]))
+    outputs = [f"{group}{k}_new" for group in updated for k in ("1", "2")]
+    node = helper.make_node(
+        op_type,
+        [name for name, _, _ in inputs],
+        outputs,
+        domain="ai.onnx.preview.training",
+    )
+    inferred = infer_shapes(_training_model(node, inputs, outputs))
+    expected = {name: shapes[name[-5]] for name in outputs}
+    expected[outputs[-1]] = None
+    assert _output_shapes(inferred) == expected
+    assert _output_elem_types(inferred) == {name: TensorProto.DOUBLE for name in outputs}
+
+
+@ENGINES
+def test_optimizer_with_a_wrong_input_count_is_not_inferred(infer_shapes: Callable) -> None:
+    inputs = [("R", F, []), ("T", TensorProto.INT64, []), ("X", F, [2]), ("G", F, [2])]
+    node = helper.make_node(
+        "Momentum", ["R", "T", "X", "G"], ["X_new"], domain="ai.onnx.preview.training"
+    )
+    inferred = infer_shapes(_training_model(node, inputs, ["X_new"]))
+    assert _output_shapes(inferred) == {"X_new": None}
+    assert _output_elem_types(inferred) == {"X_new": TensorProto.UNDEFINED}
+
+
+@ENGINES
+def test_gradient_outputs_are_shaped_like_xs(infer_shapes: Callable) -> None:
+    # The inputs feed xs followed by zs; zs get no gradient.
+    inputs = [
+        ("a", F, ["N", 3]),
+        ("b", TensorProto.DOUBLE, ["N"]),
+        ("c", F, [7]),
+    ]
+    node = helper.make_node(
+        "Gradient",
+        ["a", "b", "c"],
+        ["da", "db"],
+        domain="ai.onnx.preview.training",
+        xs=["a", "b"],
+        zs=["c"],
+        y="y",
+    )
+    inferred = infer_shapes(_training_model(node, inputs, ["da", "db"]))
+    assert _output_shapes(inferred) == {"da": ["N", 3], "db": ["N"]}
+    assert _output_elem_types(inferred) == {"da": F, "db": TensorProto.DOUBLE}
+
+
+@ENGINES
+def test_gradient_inputs_must_feed_xs_and_zs(infer_shapes: Callable) -> None:
+    inputs = [("a", F, [2]), ("b", F, [3])]
+    node = helper.make_node(
+        "Gradient", ["a", "b"], ["da"], domain="ai.onnx.preview.training", xs=["a"], y="y"
+    )
+    inferred = infer_shapes(_training_model(node, inputs, ["da"]))
+    assert _output_shapes(inferred) == {"da": None}
+
+
+def test_variadic_output_results_need_one_entry_per_node_output() -> None:
+    spec = parse("rules { inputs Xs[]; outputs Ys[]; result Ys.shape = Xs; result Ys.type = 1; }")
+    shapes, types, _, _ = _execute_spec(spec, {"Xs": [[2], None]}, {})
+    assert shapes == {"Ys": [[2], None]}
+    assert types == {"Ys": 1}
+    with pytest.raises(ValueError):
+        _execute_spec(spec, {"Xs": [[2], None]}, {}, node_output_types=[None])
+    value_spec = parse("rules { inputs Xs[]; outputs Ys[]; result Ys.value = [1]; }")
+    with pytest.raises(TypeError):
+        _execute_spec(value_spec, {"Xs": []}, {})

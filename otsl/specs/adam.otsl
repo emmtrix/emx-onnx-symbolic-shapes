@@ -1,4 +1,14 @@
 rules {
-  inputs;
-  outputs output;
+  # Inputs: R, T, then n tensors each of X, G (gradients), V (first moments)
+  # and H (second moments). Outputs: the n new X, then the n new V and H.
+  inputs Inputs[];
+  outputs Outputs[];
+
+  let n = floordiv(length(Inputs) - 2, 4);
+  require n >= 1;
+  require length(Inputs) == 2 + 4 * n;
+  require output_count() == 3 * n;
+  let types = type(Inputs);
+  result Outputs.shape = concat(subshape(Inputs, 2, 2 + n), subshape(Inputs, 2 + 2 * n, 2 + 4 * n));
+  result Outputs.type = concat(subshape(types, 2, 2 + n), subshape(types, 2 + 2 * n, 2 + 4 * n));
 }

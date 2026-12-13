@@ -140,3 +140,6 @@ class ShapeSpec:
     outputs: list[str] = field(default_factory=list)
     attributes: list[str] = field(default_factory=list)
     statements: list[Statement] = field(default_factory=list)
+    # ``outputs Ys[];`` - the only output stands for every node output; its
+    # ``shape`` / ``type`` results are lists with one entry per node output.
+    variadic_output: bool = False

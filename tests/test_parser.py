@@ -41,6 +41,12 @@ class TestBasicParsing:
         spec = parse("rules { inputs Xs[]; outputs Y; }")
         assert spec.inputs == [InputDecl("Xs", variadic=True)]
 
+    def test_variadic_output(self) -> None:
+        spec = parse("rules { inputs Xs[]; outputs Ys[]; }")
+        assert spec.outputs == ["Ys"]
+        assert spec.variadic_output is True
+        assert parse("rules { outputs Y, Z; }").variadic_output is False
+
     def test_attributes(self) -> None:
         spec = parse("rules { attributes axis, perm; }")
         assert spec.attributes == ["axis", "perm"]
@@ -283,6 +289,19 @@ class TestParseErrors:
     def test_optional_input_marker_is_not_supported(self) -> None:
         with pytest.raises(ParseError):
             parse("rules { inputs X, W, B?; outputs Y; }")
+
+    @pytest.mark.parametrize(
+        "src",
+        [
+            "rules { outputs Ys[], Z; }",
+            "rules { outputs Z, Ys[]; }",
+            "rules { outputs Z; outputs Ys[]; }",
+            "rules { outputs Ys[]; outputs Z; }",
+        ],
+    )
+    def test_variadic_output_must_be_the_only_output(self, src: str) -> None:
+        with pytest.raises(ParseError):
+            parse(src)
 
 
 # ---------------------------------------------------------------

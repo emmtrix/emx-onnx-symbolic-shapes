@@ -2487,6 +2487,51 @@ class ConstraintViolation(Exception):
     """Raised when a ``require`` constraint fails."""
 
 
+def _store_variadic_result(
+    stmt: ResultStmt,
+    val: Any,
+    shape_results: dict[str, Any],
+    type_results: dict[str, Any],
+    output_count: int | None,
+) -> None:
+    """Record a ``result`` of a variadic output (``outputs Ys[];``).
+
+    ``shape`` takes a list with one shape per node output, ``None`` marking an
+    unknown shape; ``type`` takes one element type for all node outputs or a
+    list with one per output. Other fields are not supported. When the node
+    is known (*output_count*), a list must have one entry per node output.
+    """
+    if stmt.field == "shape":
+        if not isinstance(val, (list, tuple)):
+            raise TypeError(f"{stmt.target}.shape needs a list of shapes")
+        new_value: Any = [None if item is None else _to_shape(item) for item in val]
+        results = shape_results
+    elif stmt.field == "type":
+        if isinstance(val, (list, tuple)):
+            new_value = [int(item) for item in val]
+        else:
+            new_value = int(val)
+        results = type_results
+    else:
+        raise TypeError(
+            f"{stmt.target}.{stmt.field} is not supported for a variadic output"
+        )
+    if (
+        isinstance(new_value, list)
+        and output_count is not None
+        and len(new_value) != output_count
+    ):
+        raise ValueError(
+            f"{stmt.target}.{stmt.field} has {len(new_value)} entries for "
+            f"{output_count} node outputs"
+        )
+    if stmt.target in results and results[stmt.target] != new_value:
+        raise ConstraintViolation(
+            f"Conflicting assignments for {stmt.target}.{stmt.field}"
+        )
+    results[stmt.target] = new_value
+
+
 def _execute_spec(
     spec: ShapeSpec,
     shapes: dict[str, list[int | None]],
@@ -2566,6 +2611,15 @@ def _execute_spec(
 
         elif isinstance(stmt, ResultStmt):
             if present_outputs is not None and stmt.target not in present_outputs:
+                continue
+            if spec.variadic_output:
+                _store_variadic_result(
+                    stmt,
+                    _eval_expr(stmt.expr, env),
+                    shape_results,
+                    type_results,
+                    None if node_output_types is None else len(node_output_types),
+                )
                 continue
             if stmt.field == "shape":
                 val = _eval_expr(stmt.expr, env)
@@ -2796,9 +2850,13 @@ def _merge_type_protos(left: TypeProto, right: TypeProto) -> TypeProto:
         left_shape = _get_shape_from_type(left)
         right_shape = _get_shape_from_type(right)
         merged_shape = _merge_tensor_shapes(left_shape, right_shape)
-        if merged_shape is None:
-            return copy.deepcopy(left)
         elem_type = left.tensor_type.elem_type or right.tensor_type.elem_type
+        if merged_shape is None:
+            # No shape survives (neither side has one, or the ranks differ);
+            # a known element type is still kept.
+            merged = copy.deepcopy(left)
+            merged.tensor_type.elem_type = elem_type
+            return merged
         return _make_type_proto(merged_shape, elem_type)
 
     if left.HasField("sequence_type") and right.HasField("sequence_type"):
@@ -2809,11 +2867,13 @@ def _merge_type_protos(left: TypeProto, right: TypeProto) -> TypeProto:
                 _get_shape_from_type(left_elem),
                 _get_shape_from_type(right_elem),
             )
-            if merged_shape is None:
-                return copy.deepcopy(left)
             elem_type = (
                 left_elem.tensor_type.elem_type or right_elem.tensor_type.elem_type
             )
+            if merged_shape is None:
+                merged = copy.deepcopy(left)
+                merged.sequence_type.elem_type.tensor_type.elem_type = elem_type
+                return merged
             return _make_sequence_type_proto(merged_shape, elem_type)
 
     return copy.deepcopy(left)
@@ -3324,10 +3384,10 @@ class OtslNumericalShapeInferenceEngine:
                         if onnx_in and onnx_in in known_shapes
                         else None
                     )
-                    if onnx_in:
-                        var_types.append(
-                            known_elem_types.get(onnx_in, TensorProto.UNDEFINED)
-                        )
+                    if onnx_in in known_elem_types:
+                        var_types.append(known_elem_types[onnx_in])
+                    elif onnx_in in known_types:
+                        var_types.append(_get_elem_type(known_types[onnx_in]))
                     else:
                         var_types.append(TensorProto.UNDEFINED)
                 input_shapes[var_name] = var_shapes  # type: ignore[assignment]
@@ -3405,6 +3465,45 @@ class OtslNumericalShapeInferenceEngine:
                 continue  # graceful degradation for unsupported edge cases
 
             # Store results back ------------------------------------------------
+            if spec.variadic_output:
+                out_name = spec.outputs[0]
+                variadic_shapes = output_shapes.get(out_name)
+                variadic_types = output_types.get(out_name, TensorProto.UNDEFINED)
+                for j, onnx_out in enumerate(node.output):
+                    if not onnx_out:
+                        continue
+                    out_shape = (
+                        variadic_shapes[j]
+                        if variadic_shapes is not None and j < len(variadic_shapes)
+                        else None
+                    )
+                    if isinstance(variadic_types, list):
+                        et = (
+                            variadic_types[j]
+                            if j < len(variadic_types)
+                            else TensorProto.UNDEFINED
+                        )
+                    else:
+                        et = variadic_types
+                    if out_shape is None:
+                        if et == TensorProto.UNDEFINED:
+                            continue
+                        tp = TypeProto()
+                        tp.tensor_type.elem_type = et
+                    else:
+                        out_shape = self._shape(out_shape)
+                        _merge_or_set_shape(known_shapes, onnx_out, out_shape)
+                        tp = _make_type_proto(out_shape, et)
+                    if et != TensorProto.UNDEFINED:
+                        known_elem_types[onnx_out] = et
+                    _merge_or_set_type(known_types, onnx_out, tp)
+                    if onnx_out not in value_info_names:
+                        vi = graph.value_info.add()
+                        vi.name = onnx_out
+                        vi.type.CopyFrom(tp)
+                        value_info_names.add(onnx_out)
+                continue
+
             if len(spec.outputs) == 1:
                 out_name = spec.outputs[0]
                 inferred_onnx_many = output_onnx_types.get(out_name)
