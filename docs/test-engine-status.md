@@ -24,18 +24,13 @@ Every named tensor compared against `tests/reference` (see `tests/reference/READ
 
 | Engine | Cases OK | missing | extra | type | dtype | rank | conflict | less_precise | more_precise | naming | error |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| numerical | 2021 / 2033 | 17 | 0 | 0 | 0 | 0 | 0 | 7 | 0 | 14 | 0 |
-| numpy | 2021 / 2033 | 17 | 0 | 0 | 0 | 0 | 0 | 7 | 0 | 14 | 0 |
+| numerical | 2026 / 2033 | 0 | 0 | 0 | 0 | 0 | 0 | 7 | 0 | 14 | 0 |
+| numpy | 2026 / 2033 | 0 | 0 | 0 | 0 | 0 | 0 | 7 | 0 | 14 | 0 |
 
 ### Reference Mismatches
 
 | Case ID | numerical | numpy |
 | --- | --- | --- |
-| node::test_affine_grid_2d_align_corners_expanded | missing 4 | missing 4 |
-| node::test_affine_grid_2d_expanded | missing 4 | missing 4 |
-| node::test_affine_grid_3d_align_corners_expanded | missing 4 | missing 4 |
-| node::test_affine_grid_3d_expanded | missing 4 | missing 4 |
-| node::test_identity_opt | missing 1 | missing 1 |
 | node::test_unique_bfloat16_sorted_without_axis | less_precise 1, naming 2 | less_precise 1, naming 2 |
 | node::test_unique_length_1 | less_precise 1, naming 2 | less_precise 1, naming 2 |
 | node::test_unique_not_sorted_without_axis | less_precise 1, naming 2 | less_precise 1, naming 2 |

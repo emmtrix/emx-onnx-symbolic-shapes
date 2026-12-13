@@ -24,7 +24,7 @@ The RFC documents the behavior the reference implementation actually ships (RFC 
 - Arithmetic with a symbolic or unknown operand only applies exact identities (`d + 0`, `d * 1`, `d * 0`, `N - N`, `floordiv(d, 1)`); everything else yields `None`. No symbolic expression terms are built.
 - Each evaluation of the `?` literal yields a new `unk__N` name that is unique within the model, so comparing a value against a `?` literal is always false (a name bound once via `let u = ?;` still equals itself). Use `attribute(name, default)` to handle absent attributes.
 - `require` is checked immediately; a falsy predicate raises `ConstraintViolation` (RFC sections 13, 17).
-- Partial inference is conservative: missing information yields unknown dimensions or omitted output fields. At model level, node-local evaluation failures are caught and that node is simply left less inferred (RFC sections 12, 18). There is **no** public `exact` / `symbolic` / `partial` / `unknown` / `invalid` status lattice.
+- Partial inference is conservative: missing information yields unknown dimensions or omitted output fields. At model level, a node-local evaluation failure fails only its statement: an undecidable `require` is skipped, a failing `result` is not recorded, a failing `let` fails the statements that use it, and the other results of the node are kept. A falsy `require` still leaves the whole node uninferred (RFC sections 12, 17, 18). There is **no** public `exact` / `symbolic` / `partial` / `unknown` / `invalid` status lattice.
 
 ## RFC Sections Quick Reference
 

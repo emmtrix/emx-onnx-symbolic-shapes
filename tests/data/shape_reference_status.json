@@ -78,40 +78,12 @@
       "numpy": "OK"
     },
     "node::test_affine_grid_2d_align_corners_expanded": {
-      "numerical": {
-        "missing": [
-          "AffineGrid_test_affine_grid_2d_align_corners_expanded_function_zeros_D_H_W_",
-          "AffineGrid_test_affine_grid_2d_align_corners_expanded_function_zeros_D_H_W",
-          "AffineGrid_test_affine_grid_2d_align_corners_expanded_function_ones_D_H_W",
-          "AffineGrid_test_affine_grid_2d_align_corners_expanded_function_ones_D_H_W_usqzed"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "AffineGrid_test_affine_grid_2d_align_corners_expanded_function_zeros_D_H_W_",
-          "AffineGrid_test_affine_grid_2d_align_corners_expanded_function_zeros_D_H_W",
-          "AffineGrid_test_affine_grid_2d_align_corners_expanded_function_ones_D_H_W",
-          "AffineGrid_test_affine_grid_2d_align_corners_expanded_function_ones_D_H_W_usqzed"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_affine_grid_2d_expanded": {
-      "numerical": {
-        "missing": [
-          "AffineGrid_test_affine_grid_2d_expanded_function_zeros_D_H_W_",
-          "AffineGrid_test_affine_grid_2d_expanded_function_zeros_D_H_W",
-          "AffineGrid_test_affine_grid_2d_expanded_function_ones_D_H_W",
-          "AffineGrid_test_affine_grid_2d_expanded_function_ones_D_H_W_usqzed"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "AffineGrid_test_affine_grid_2d_expanded_function_zeros_D_H_W_",
-          "AffineGrid_test_affine_grid_2d_expanded_function_zeros_D_H_W",
-          "AffineGrid_test_affine_grid_2d_expanded_function_ones_D_H_W",
-          "AffineGrid_test_affine_grid_2d_expanded_function_ones_D_H_W_usqzed"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_affine_grid_3d": {
       "numerical": "OK",
@@ -122,40 +94,12 @@
       "numpy": "OK"
     },
     "node::test_affine_grid_3d_align_corners_expanded": {
-      "numerical": {
-        "missing": [
-          "AffineGrid_test_affine_grid_3d_align_corners_expanded_function_zeros_D_H_W_",
-          "AffineGrid_test_affine_grid_3d_align_corners_expanded_function_zeros_D_H_W",
-          "AffineGrid_test_affine_grid_3d_align_corners_expanded_function_ones_D_H_W",
-          "AffineGrid_test_affine_grid_3d_align_corners_expanded_function_ones_D_H_W_usqzed"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "AffineGrid_test_affine_grid_3d_align_corners_expanded_function_zeros_D_H_W_",
-          "AffineGrid_test_affine_grid_3d_align_corners_expanded_function_zeros_D_H_W",
-          "AffineGrid_test_affine_grid_3d_align_corners_expanded_function_ones_D_H_W",
-          "AffineGrid_test_affine_grid_3d_align_corners_expanded_function_ones_D_H_W_usqzed"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_affine_grid_3d_expanded": {
-      "numerical": {
-        "missing": [
-          "AffineGrid_test_affine_grid_3d_expanded_function_zeros_D_H_W_",
-          "AffineGrid_test_affine_grid_3d_expanded_function_zeros_D_H_W",
-          "AffineGrid_test_affine_grid_3d_expanded_function_ones_D_H_W",
-          "AffineGrid_test_affine_grid_3d_expanded_function_ones_D_H_W_usqzed"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "AffineGrid_test_affine_grid_3d_expanded_function_zeros_D_H_W_",
-          "AffineGrid_test_affine_grid_3d_expanded_function_zeros_D_H_W",
-          "AffineGrid_test_affine_grid_3d_expanded_function_ones_D_H_W",
-          "AffineGrid_test_affine_grid_3d_expanded_function_ones_D_H_W_usqzed"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_ai_onnx_ml_array_feature_extractor": {
       "numerical": "OK",
@@ -3650,16 +3594,8 @@
       "numpy": "OK"
     },
     "node::test_identity_opt": {
-      "numerical": {
-        "missing": [
-          "opt_out"
-        ]
-      },
-      "numpy": {
-        "missing": [
-          "opt_out"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_identity_sequence": {
       "numerical": "OK",
