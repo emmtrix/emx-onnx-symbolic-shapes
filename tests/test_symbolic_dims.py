@@ -635,8 +635,10 @@ def test_dft_axis_input_length_and_irfft(
         # Without a frame length or frame step, the frames are unknown.
         (["x", "step"], {}, [], {}, ["B", "?", "?", 2]),
         (["x", "s", "", "len"], {}, [("s", TensorProto.INT64, [])], {"len": 16}, ["B", "?", 9, 2]),
-        # Window and frame_length disagree, or a frame does not fit.
+        # Window and frame_length disagree, the frame length is not
+        # positive, or a frame does not fit.
         (["x", "step", "w", "len"], {}, [("w", F, [10])], {"len": 16}, None),
+        (["x", "step", "", "len"], {}, [], {"len": 0}, None),
         (["x", "step", "", "len"], {}, [], {"len": 256}, None),
     ],
 )
@@ -656,6 +658,24 @@ def test_stft_frame_length_input_and_window(
         initializers={"step": 8, **initializers},
     )
     assert _output_shapes(infer_shapes(model)) == {"y": expected}
+
+
+@ENGINES
+def test_stft_named_frame_length_is_not_compared_with_the_window(
+    infer_shapes: Callable,
+) -> None:
+    # frame_length holds the dimension name N, which may equal 16.
+    model = _model(
+        [
+            helper.make_node("Shape", ["t"], ["len"]),
+            helper.make_node("STFT", ["x", "step", "w", "len"], ["y"]),
+        ],
+        [("x", F, ["B", 128, 1]), ("w", F, [16]), ("t", F, ["N"])],
+        [("y", F)],
+        opset=17,
+        initializers={"step": 8},
+    )
+    assert _output_shapes(infer_shapes(model)) == {"y": ["B", "?", "?", 2]}
 
 
 @ENGINES
