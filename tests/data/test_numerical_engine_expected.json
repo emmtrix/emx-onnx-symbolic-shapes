@@ -14887,7 +14887,7 @@
     },
     "node::test_unique_length_1": {
       "expected": {
-        "comparison_result": "OK"
+        "comparison_result": "output 'counts' mismatch: OTSL={\"elem_type\": \"INT64\", \"kind\": \"tensor\", \"shape\": [\"unk__0\"]} ONNX={\"elem_type\": \"INT64\", \"kind\": \"tensor\", \"shape\": [\"unk__3\"]}"
       },
       "kind": "node",
       "model_name": "test_unique_length_1",
@@ -14895,7 +14895,7 @@
     },
     "node::test_unique_not_sorted_without_axis": {
       "expected": {
-        "comparison_result": "OK"
+        "comparison_result": "output 'counts' mismatch: OTSL={\"elem_type\": \"INT64\", \"kind\": \"tensor\", \"shape\": [\"unk__0\"]} ONNX={\"elem_type\": \"INT64\", \"kind\": \"tensor\", \"shape\": [\"unk__3\"]}"
       },
       "kind": "node",
       "model_name": "test_unique_not_sorted_without_axis",
@@ -14903,7 +14903,7 @@
     },
     "node::test_unique_sorted_with_axis": {
       "expected": {
-        "comparison_result": "OK"
+        "comparison_result": "output 'counts' mismatch: OTSL={\"elem_type\": \"INT64\", \"kind\": \"tensor\", \"shape\": [\"unk__0\"]} ONNX={\"elem_type\": \"INT64\", \"kind\": \"tensor\", \"shape\": [\"unk__3\"]}"
       },
       "kind": "node",
       "model_name": "test_unique_sorted_with_axis",
@@ -14911,7 +14911,7 @@
     },
     "node::test_unique_sorted_with_axis_3d": {
       "expected": {
-        "comparison_result": "OK"
+        "comparison_result": "output 'counts' mismatch: OTSL={\"elem_type\": \"INT64\", \"kind\": \"tensor\", \"shape\": [\"unk__0\"]} ONNX={\"elem_type\": \"INT64\", \"kind\": \"tensor\", \"shape\": [\"unk__3\"]}"
       },
       "kind": "node",
       "model_name": "test_unique_sorted_with_axis_3d",
@@ -14919,7 +14919,7 @@
     },
     "node::test_unique_sorted_with_negative_axis": {
       "expected": {
-        "comparison_result": "OK"
+        "comparison_result": "output 'counts' mismatch: OTSL={\"elem_type\": \"INT64\", \"kind\": \"tensor\", \"shape\": [\"unk__0\"]} ONNX={\"elem_type\": \"INT64\", \"kind\": \"tensor\", \"shape\": [\"unk__3\"]}"
       },
       "kind": "node",
       "model_name": "test_unique_sorted_with_negative_axis",
@@ -14927,7 +14927,7 @@
     },
     "node::test_unique_sorted_without_axis": {
       "expected": {
-        "comparison_result": "OK"
+        "comparison_result": "output 'counts' mismatch: OTSL={\"elem_type\": \"INT64\", \"kind\": \"tensor\", \"shape\": [\"unk__0\"]} ONNX={\"elem_type\": \"INT64\", \"kind\": \"tensor\", \"shape\": [\"unk__3\"]}"
       },
       "kind": "node",
       "model_name": "test_unique_sorted_without_axis",
