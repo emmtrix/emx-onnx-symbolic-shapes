@@ -1522,6 +1522,7 @@ class UnknownDimNamer:
         self._reserved: set[str] = set(reserved or ())
         self._issued: list[str] = []
         self._next_index = 0
+        self._pinned: tuple[int, int] = (0, 0)
 
     def __call__(self) -> str:
         while True:
@@ -1536,9 +1537,19 @@ class UnknownDimNamer:
         """Return an opaque marker of the current naming state."""
         return self._next_index, len(self._issued)
 
+    def pin(self) -> None:
+        """Keep every name issued so far, even across a later rollback.
+
+        Used once inferred types holding the names have been written into a
+        graph (a committed control-flow body).
+        """
+        self._pinned = (self._next_index, len(self._issued))
+
     def rollback(self, checkpoint: tuple[int, int]) -> None:
-        """Release every name issued since *checkpoint*."""
+        """Release every name issued since *checkpoint* and not pinned."""
         next_index, issued_count = checkpoint
+        if self._pinned[1] > issued_count:
+            next_index, issued_count = self._pinned
         for name in self._issued[issued_count:]:
             self._reserved.discard(name)
         del self._issued[issued_count:]
@@ -1668,7 +1679,10 @@ class _EvalEnv:
 
     def lookup(self, name: str) -> Any:
         if name in self.variables:
-            return self.variables[name]
+            value = self.variables[name]
+            if isinstance(value, _FailedLet):
+                raise value.error
+            return value
         raise NameError(f"Undefined variable: {name!r}")
 
     def fresh_unknown(self) -> str:
@@ -2487,6 +2501,31 @@ class ConstraintViolation(Exception):
     """Raised when a ``require`` constraint fails."""
 
 
+# Errors that make a spec execution fail on a node without aborting model-level
+# inference (RFC sections 17, 18).
+_NODE_LOCAL_ERRORS: tuple[type[Exception], ...] = (
+    ConstraintViolation,
+    ValueError,
+    TypeError,
+    IndexError,
+    KeyError,
+    NameError,
+    ZeroDivisionError,
+    AttributeError,
+)
+
+
+@dataclass(frozen=True)
+class _FailedLet:
+    """Binding of a ``let`` whose expression failed with partial results.
+
+    Using the name raises the original error again, so only the statements
+    that depend on it fail.
+    """
+
+    error: Exception
+
+
 def _store_variadic_result(
     stmt: ResultStmt,
     val: Any,
@@ -2499,7 +2538,8 @@ def _store_variadic_result(
     ``shape`` takes a list with one shape per node output, ``None`` marking an
     unknown shape; ``type`` takes one element type for all node outputs or a
     list with one per output. Other fields are not supported. When the node
-    is known (*output_count*), a list must have one entry per node output.
+    is known (*output_count*), a list must have one entry per node output;
+    otherwise the node is invalid (``ConstraintViolation``).
     """
     if stmt.field == "shape":
         if not isinstance(val, (list, tuple)):
@@ -2521,7 +2561,7 @@ def _store_variadic_result(
         and output_count is not None
         and len(new_value) != output_count
     ):
-        raise ValueError(
+        raise ConstraintViolation(
             f"{stmt.target}.{stmt.field} has {len(new_value)} entries for "
             f"{output_count} node outputs"
         )
@@ -2546,6 +2586,7 @@ def _execute_spec(
     present_outputs: set[str] | None = None,
     present_inputs: set[str] | None = None,
     infer_subgraph: SubgraphInferrer | None = None,
+    partial_results: bool = False,
 ) -> tuple[dict[str, list[int | None]], dict[str, int], dict[str, list[Any]], dict[str, Any]]:
     """Execute an OTSL spec and return the output shapes and element types.
 
@@ -2572,6 +2613,13 @@ def _execute_spec(
         Spec output names the node actually produces.  ``result`` statements
         for other outputs (absent optional outputs) are skipped, so they
         neither fail nor consume fresh ``?`` names.  ``None`` means all.
+    partial_results:
+        Isolate statement failures (model-level inference): a statement that
+        raises one of the node-local errors other than ``ConstraintViolation``
+        fails on its own. A ``require`` is then skipped, a ``result`` is not
+        recorded, and a ``let`` fails every later use of its name. A falsy
+        ``require`` and conflicting results still fail the whole execution.
+        Without it the first error propagates.
 
     Returns
     -------
@@ -2600,7 +2648,7 @@ def _execute_spec(
     value_results: dict[str, list[Any]] = {}
     onnx_type_results: dict[str, Any] = {}
 
-    for stmt in spec.statements:
+    def run_statement(stmt: Any) -> None:
         if isinstance(stmt, LetStmt):
             env.variables[stmt.name] = _eval_expr(stmt.expr, env)
 
@@ -2611,7 +2659,7 @@ def _execute_spec(
 
         elif isinstance(stmt, ResultStmt):
             if present_outputs is not None and stmt.target not in present_outputs:
-                continue
+                return
             if spec.variadic_output:
                 _store_variadic_result(
                     stmt,
@@ -2620,7 +2668,7 @@ def _execute_spec(
                     type_results,
                     None if node_output_types is None else len(node_output_types),
                 )
-                continue
+                return
             if stmt.field == "shape":
                 val = _eval_expr(stmt.expr, env)
                 new_value = _to_shape(val)
@@ -2647,7 +2695,7 @@ def _execute_spec(
                 val = _eval_expr(stmt.expr, env)
                 if val is _UNKNOWN:
                     # The value is not known: record none.
-                    continue
+                    return
                 new_value = list(val) if isinstance(val, (list, tuple)) else [val]
                 if (
                     stmt.target in value_results
@@ -2685,6 +2733,25 @@ def _execute_spec(
                             f"Conflicting assignments for {stmt.target}.onnx_type"
                         )
                     onnx_type_results[stmt.target] = new_value  # type: ignore[assignment]
+
+
+    namer = env._unknown_namer
+    for stmt in spec.statements:
+        if not partial_results:
+            run_statement(stmt)
+            continue
+        checkpoint = namer.checkpoint()
+        try:
+            run_statement(stmt)
+        except ConstraintViolation:
+            raise
+        except _NODE_LOCAL_ERRORS as error:
+            # Only this statement fails: a ``require`` that cannot be decided
+            # is skipped, a ``result`` is not recorded, and a ``let`` makes
+            # every later statement that uses its name fail.
+            namer.rollback(checkpoint)
+            if isinstance(stmt, LetStmt):
+                env.variables[stmt.name] = _FailedLet(error)
 
     return shape_results, type_results, value_results, onnx_type_results
 
@@ -3322,9 +3389,6 @@ class OtslNumericalShapeInferenceEngine:
 
         # Forward pass: infer shapes node by node -----------------------------
         value_info_names = {vi.name for vi in graph.value_info}
-        # Whether the current node has written inferred types into a body:
-        # its fresh names must then stay reserved even if the node fails.
-        committed_subgraph = [False]
 
         def infer_subgraph(
             body: onnx.GraphProto, input_types: list, commit: bool
@@ -3342,7 +3406,9 @@ class OtslNumericalShapeInferenceEngine:
                 ),
             )
             if commit:
-                committed_subgraph[0] = True
+                # The body now holds the fresh names: they stay reserved even
+                # if the node or one of its statements fails.
+                unknown_namer.pin()
             else:
                 unknown_namer.rollback(checkpoint)
             return [copy.deepcopy(out.type) for out in target.output]
@@ -3428,7 +3494,6 @@ class OtslNumericalShapeInferenceEngine:
                     attrs[attr_name] = _get_attribute_value(node_attr_map[attr_name])
             # Execute the spec --------------------------------------------------
             namer_checkpoint = unknown_namer.checkpoint()
-            committed_subgraph[0] = False
             try:
                 node_input_types = [
                     copy.deepcopy(known_types[name]) if name in known_types else None
@@ -3449,19 +3514,10 @@ class OtslNumericalShapeInferenceEngine:
                     present_outputs=_present_spec_outputs(spec, node),
                     present_inputs=_present_spec_inputs(spec, node),
                     infer_subgraph=infer_subgraph,
+                    partial_results=True,
                 )
-            except (
-                ConstraintViolation,
-                ValueError,
-                TypeError,
-                IndexError,
-                KeyError,
-                NameError,
-                ZeroDivisionError,
-                AttributeError,
-            ):
-                if not committed_subgraph[0]:
-                    unknown_namer.rollback(namer_checkpoint)
+            except _NODE_LOCAL_ERRORS:
+                unknown_namer.rollback(namer_checkpoint)
                 continue  # graceful degradation for unsupported edge cases
 
             # Store results back ------------------------------------------------
@@ -3596,6 +3652,21 @@ class OtslNumericalShapeInferenceEngine:
                             vi = graph.value_info.add()
                             vi.name = onnx_out
                             vi.type.CopyFrom(tp)
+                            value_info_names.add(onnx_out)
+                    elif (
+                        output_types.get(out_name, TensorProto.UNDEFINED)
+                        != TensorProto.UNDEFINED
+                    ):
+                        # The shape is not known, but the element type is.
+                        et = output_types[out_name]
+                        known_elem_types[onnx_out] = et
+                        tp = TypeProto()
+                        tp.tensor_type.elem_type = et
+                        _merge_or_set_type(known_types, onnx_out, tp)
+                        if onnx_out not in value_info_names:
+                            vi = graph.value_info.add()
+                            vi.name = onnx_out
+                            vi.type.CopyFrom(known_types[onnx_out])
                             value_info_names.add(onnx_out)
                     if out_name in output_values:
                         known_tensor_values[onnx_out] = self._values(

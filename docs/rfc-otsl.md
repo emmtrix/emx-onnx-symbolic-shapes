@@ -272,7 +272,7 @@ require dim(A,1) == dim(B,0);
 require type(X) == type(Y);
 ```
 
-In the reference implementation, `require` is evaluated eagerly. A falsy result makes the current spec execution `invalid`.
+In the reference implementation, `require` is evaluated eagerly. A falsy result makes the current spec execution `invalid`. During model-level inference, a `require` whose predicate cannot be evaluated (for example because it reads the shape of an input whose shape is unknown) is skipped, since it can be neither confirmed nor refuted (section 12). A `require` should therefore only guard results that read the same values, so that those results fail as well when it cannot be decided.
 
 ### `let`
 
@@ -307,7 +307,7 @@ result Y.shape = if rank(X) == 0 then [] else shape(X);
 
 There is no `when` statement.
 
-For a variadic output (`outputs Ys[];`), `result Ys.shape` takes a list with one shape per node output, where an unknown entry leaves that output unshaped, and `result Ys.type` takes one element type for all node outputs or a list with one per output. A list with a different number of entries than the node has outputs makes spec execution `invalid`; other fields are not supported for a variadic output. An output with an unknown shape but a known element type gets that element type. The training operators use this: `Adam`, `Adagrad` and `Momentum` take the shapes and types of the tensors they update, and `Gradient` those of the tensors named by `xs`:
+For a variadic output (`outputs Ys[];`), `result Ys.shape` takes a list with one shape per node output, where an unknown entry leaves that output unshaped, and `result Ys.type` takes one element type for all node outputs or a list with one per output. A list with a different number of entries than the node has outputs makes spec execution `invalid` (the whole node is left uninferred); any other field is not supported for a variadic output, so such a result is not recorded. An output with an unknown shape but a known element type gets that element type. The training operators use this: `Adam`, `Adagrad` and `Momentum` take the shapes and types of the tensors they update, and `Gradient` those of the tensors named by `xs`:
 
 ```
 rules {
@@ -480,7 +480,7 @@ Specs that must tell an absent input from a provided one with unknown contents u
 
 - `input_present(x)`: whether the node provides the optional input `x`
 - `value_known(x)`: whether the contents of `x` are known (false for an absent input)
-- `known_value(x)`: the contents of `x`; the call fails when they are unknown, so the node is left uninferred instead of being inferred from a wrong value
+- `known_value(x)`: the contents of `x`; the call fails when they are unknown, so the statements that depend on it are not inferred instead of being inferred from a wrong value
 - `tensor_value(x)`: the contents of `x`, or unknown when they are not known; the call never fails
 
 Values propagate between nodes through `result <output>.value` rules: `Shape` and `Size` record the dimensions they read; element-wise logic, comparison and arithmetic operators (`Neg`, `Abs`, `Not`, `And`, `Or`, `Xor`, `Equal`, `Less`, `LessOrEqual`, `Greater`, `GreaterOrEqual`, `Mod`, `Where`) and `Range` record their result when their operands are known, and `Unsqueeze`, `Squeeze`, `Reshape` and `Flatten` pass their input contents on unchanged. Shape values may hold dimension names: `Equal` decides a name only against itself (true) and against negative numbers (false, a name is a non-negative size), and `Where` moves names when its condition is known; all other value operations give no value for them. Constants, initializers with at most 64 elements, and a fixed set of operators handled by the engine itself (`Identity`, `Cast`, `ConstantOfShape`, `Gather`, `Add`, `Sub`, `Mul`, `Div`, two-input `Max` and `Min`, `Concat`, `Slice`) also provide values; integer `Div` truncates toward zero, and two multi-element operands of those binary operators must have the same layout (no value is recorded for a real broadcast). Values read from a shape may hold symbolic or unknown dimensions; arithmetic on them follows section 8.
@@ -505,7 +505,7 @@ Possible dimension forms include:
 
 The implementation distinguishes two common cases:
 
-- `?` evaluates to a fresh symbolic dimension name such as `unk__0`; names are unique across the whole model and skip any `dim_param` the model or its subgraphs already use, so two independent `?` dimensions are never treated as equal. Names issued while evaluating a node whose spec execution fails are released again. Consequently, comparing a value against `?` is always false for `==` and always true for `!=`; specs test for absent attributes via `attribute(name, default)` instead
+- `?` evaluates to a fresh symbolic dimension name such as `unk__0`; names are unique across the whole model and skip any `dim_param` the model or its subgraphs already use, so two independent `?` dimensions are never treated as equal. Names issued while evaluating a node whose spec execution fails, or a statement that fails on its own (see below), are released again, unless they were written into an inferred control-flow body. Consequently, comparing a value against `?` is always false for `==` and always true for `!=`; specs test for absent attributes via `attribute(name, default)` instead
 - operator-specific built-ins may return anonymous unknown dimensions represented without a symbolic name
 
 Missing information is handled conservatively:
@@ -513,7 +513,8 @@ Missing information is handled conservatively:
 - a built-in may return a shape containing anonymous unknown dimensions
 - a node may omit output inference for some fields
 - when two types of the same value are merged and no shape survives (neither has one, or their ranks differ), a known element type is still kept
-- model-level inference may skip a node entirely when the spec cannot be executed with the information currently available
+- during model-level inference, a statement that fails with one of the node-local errors of section 17 fails on its own: a `require` that cannot be evaluated is skipped, a `result` is not recorded (its output field stays unknown), and a `let` makes every later statement that uses its name fail. The other results of the node are still recorded, so for example `result C.type = type(A)` gives the element type of an `Add` whose second input has no known shape. Only a falsy `require` or conflicting assignments to one output field (section 17) fail the whole node; then nothing is recorded for it. When a spec runs on its own, the first failing statement fails the execution
+- an output whose shape is not known but whose element type is gets that element type
 
 The current implementation does not perform global equality propagation from `require` into earlier or later expressions.
 
@@ -529,6 +530,7 @@ Instead:
 2. `require` checks the resulting predicate value immediately
 3. falsy predicates raise `ConstraintViolation`
 4. truthy predicates allow evaluation to continue
+5. during model-level inference, a predicate that cannot be evaluated is skipped (section 12)
 
 Successful `require` statements do not rewrite previously computed values, merge symbolic dimensions, or canonicalize expressions.
 
@@ -666,7 +668,7 @@ Evaluation of an OTSL rule block is deterministic and proceeds as follows:
    - return a symbolic unknown name or anonymous unknown dimension
    - determine that the invocation is `invalid` under its specified error conditions
 10. There is no final normalization pass after all statements have been processed.
-11. In the public graph inference API, node-local execution failures such as `ConstraintViolation`, `ValueError`, `TypeError`, `IndexError`, `KeyError`, `NameError`, `ZeroDivisionError`, or `AttributeError` are caught and treated as conservative degradation: inference for that node is skipped rather than aborting the whole model.
+11. In the public graph inference API, node-local execution failures such as `ConstraintViolation`, `ValueError`, `TypeError`, `IndexError`, `KeyError`, `NameError`, `ZeroDivisionError`, or `AttributeError` are caught and treated as conservative degradation rather than aborting the whole model. They fail only the statement that raised them (section 12), except a `ConstraintViolation`, which skips inference for the whole node.
 
 This algorithm defines the observable behavior of the current reference implementation.
 
@@ -677,7 +679,7 @@ This algorithm defines the observable behavior of the current reference implemen
 The current reference implementation distinguishes two layers:
 
 - spec execution (`_execute_spec`) may either produce output field values or raise an exception such as `ConstraintViolation` or `ValueError`
-- model-level inference (`infer_shapes`) catches a bounded set of node-local evaluation exceptions and degrades conservatively by leaving that node less inferred
+- model-level inference (`infer_shapes`) catches a bounded set of node-local evaluation exceptions per statement and degrades conservatively by leaving the affected output fields unknown; a falsy `require` or conflicting assignments leave the whole node uninferred
 
 The public API does not currently expose a separate `exact` / `symbolic` / `partial` / `unknown` status lattice.
 

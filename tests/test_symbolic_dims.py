@@ -13,6 +13,7 @@ import pytest
 from onnx import ModelProto, TensorProto, TypeProto, helper, numpy_helper
 
 from otsl.numerical_engine import (
+    ConstraintViolation,
     OtslNumericalShapeInferenceEngine,
     UnknownDimNamer,
     _builtin_elementwise_values,
@@ -1855,7 +1856,10 @@ def test_concat_from_sequence_needs_the_element_rank(infer_shapes: Callable) -> 
         [_seq_info("s", F, None)],
         ["y"],
     )
-    assert _output_shapes(infer_shapes(model)) == {"y": None}
+    inferred = infer_shapes(model)
+    assert _output_shapes(inferred) == {"y": None}
+    # The element type does not depend on the rank.
+    assert _output_elem_types(inferred) == {"y": F}
 
 
 @ENGINES
@@ -2154,8 +2158,122 @@ def test_variadic_output_results_need_one_entry_per_node_output() -> None:
     shapes, types, _, _ = _execute_spec(spec, {"Xs": [[2], None]}, {})
     assert shapes == {"Ys": [[2], None]}
     assert types == {"Ys": 1}
-    with pytest.raises(ValueError):
-        _execute_spec(spec, {"Xs": [[2], None]}, {}, node_output_types=[None])
+    with pytest.raises(ConstraintViolation):
+        _execute_spec(
+            spec, {"Xs": [[2], None]}, {}, node_output_types=[None], partial_results=True
+        )
     value_spec = parse("rules { inputs Xs[]; outputs Ys[]; result Ys.value = [1]; }")
     with pytest.raises(TypeError):
         _execute_spec(value_spec, {"Xs": []}, {})
+
+
+# ---------------------------------------------------------------------------
+# Partial results: a failing statement does not fail the whole node
+# ---------------------------------------------------------------------------
+
+
+@ENGINES
+def test_type_is_kept_when_an_input_shape_is_unknown(infer_shapes: Callable) -> None:
+    node = helper.make_node("Add", ["a", "b"], ["c"])
+    model = _model([node], [("a", F, ["N", 3]), ("b", F, None)], [("c", TensorProto.UNDEFINED)])
+    inferred = infer_shapes(model)
+    assert _output_shapes(inferred) == {"c": None}
+    assert _output_elem_types(inferred) == {"c": F}
+
+
+@ENGINES
+def test_type_travels_through_a_chain_without_shapes(infer_shapes: Callable) -> None:
+    nodes = [
+        helper.make_node("Relu", ["x"], ["r"]),
+        helper.make_node("Transpose", ["r"], ["t"], perm=[1, 0]),
+        helper.make_node("CastLike", ["t", "like"], ["y"]),
+    ]
+    model = _model(
+        nodes,
+        [("x", F, None), ("like", TensorProto.DOUBLE, [])],
+        [("y", TensorProto.UNDEFINED)],
+    )
+    inferred = infer_shapes(model)
+    assert _output_shapes(inferred) == {"y": None}
+    assert _output_elem_types(inferred) == {"y": TensorProto.DOUBLE}
+
+
+@ENGINES
+def test_false_require_still_fails_the_node(infer_shapes: Callable) -> None:
+    # MatMul requires matching inner dimensions; the type is not inferred
+    # for a node that is known to be invalid.
+    node = helper.make_node("MatMul", ["a", "b"], ["c"])
+    model = _model([node], [("a", F, [2, 3]), ("b", F, [4, 5])], [("c", TensorProto.UNDEFINED)])
+    inferred = infer_shapes(model)
+    assert _output_shapes(inferred) == {"c": None}
+    assert _output_elem_types(inferred) == {"c": TensorProto.UNDEFINED}
+
+
+@ENGINES
+@pytest.mark.parametrize(
+    ("value_info", "expected"),
+    [
+        (helper.make_tensor_sequence_value_info("x", F, ["N"]), "sequence"),
+        (
+            helper.make_value_info(
+                "x",
+                helper.make_optional_type_proto(
+                    helper.make_tensor_type_proto(F, ["N", 2])
+                ),
+            ),
+            "optional",
+        ),
+    ],
+)
+def test_identity_keeps_composite_types(
+    infer_shapes: Callable, value_info: Any, expected: str
+) -> None:
+    node = helper.make_node("Identity", ["x"], ["y"])
+    graph = helper.make_graph(
+        [node], "g", [value_info], [helper.make_value_info("y", TypeProto())]
+    )
+    model = helper.make_model(graph, opset_imports=[helper.make_opsetid("", 21)])
+    out = infer_shapes(model).graph.output[0].type
+    assert out.WhichOneof("value") == f"{expected}_type"
+    assert out == value_info.type
+
+
+def test_partial_results_isolate_failing_statements() -> None:
+    spec = parse(
+        """rules {
+          inputs X, Y;
+          outputs A, B, C;
+          let d = dim(Y, 0);
+          require dim(Y, 1) == 2;
+          result A.shape = [d, dim(X, 0)];
+          result B.shape = [?, dim(Y, 0)];
+          result C.shape = [?, dim(X, 0)];
+          result C.type = type(X);
+        }"""
+    )
+    namer = UnknownDimNamer()
+    shapes, types, _, _ = _execute_spec(
+        spec, {"X": [4]}, {}, elem_types={"X": F}, unknown_namer=namer, partial_results=True
+    )
+    # A uses the failed let, B the unknown Y; the ``?`` B evaluated first is
+    # released again, so C gets the first name.
+    assert shapes == {"C": ["unk__0", 4]}
+    assert types == {"C": F}
+    with pytest.raises(NameError):
+        _execute_spec(spec, {"X": [4]}, {})
+
+
+def test_partial_results_keep_a_false_require_fatal() -> None:
+    spec = parse("rules { inputs X; outputs Y; require dim(X, 0) == 2; result Y.type = 1; }")
+    with pytest.raises(ConstraintViolation):
+        _execute_spec(spec, {"X": [3]}, {}, partial_results=True)
+
+
+def test_pinned_names_survive_a_rollback() -> None:
+    namer = UnknownDimNamer()
+    checkpoint = namer.checkpoint()
+    assert namer() == "unk__0"
+    namer.pin()
+    assert namer() == "unk__1"
+    namer.rollback(checkpoint)
+    assert namer() == "unk__1"

@@ -4,6 +4,6 @@
   "case": "node::test_stft",
   "tensors": {
     "signal": {"kind": "input", "dtype": "float", "dims": [1, 128, 1]},
-    "output": {"kind": "output"}
+    "output": {"kind": "output", "dtype": "float"}
   }
 }

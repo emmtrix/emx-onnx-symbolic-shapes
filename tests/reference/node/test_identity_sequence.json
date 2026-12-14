@@ -4,6 +4,6 @@
   "case": "node::test_identity_sequence",
   "tensors": {
     "x": {"kind": "input", "sequence": true, "dtype": "float"},
-    "y": {"kind": "output"}
+    "y": {"kind": "output", "sequence": true, "dtype": "float"}
   }
 }
