@@ -1,0 +1,15 @@
+rules {
+  inputs X, scale;
+  outputs Y, inv_std_var;
+  attributes axis, stash_type;
+
+  # ONNX Runtime operator of the default domain: RMS normalization over the
+  # axes from axis on. The statistics keep the leading dimensions and reduce
+  # the others to 1, as for LayerNormalization.
+  let ax = normalize_axis(attribute("axis", -1), rank(X));
+
+  result Y.shape = shape(X);
+  result Y.type = type(scale);
+  result inv_std_var.shape = concat(prefix(shape(X), ax), ones(rank(X) - ax));
+  result inv_std_var.type = attribute("stash_type", float);
+}

@@ -1,0 +1,12 @@
+rules {
+  inputs A, B, scales, zero_points, g_idx, bias;
+  outputs Y;
+  attributes N;
+
+  # A (..., K) times the dequantized (K, N) weight in B.
+  let n = attribute("N", 0);
+  require n > 0;
+
+  result Y.shape = concat(prefix(shape(A), rank(A) - 1), [n]);
+  result Y.type = type(A);
+}

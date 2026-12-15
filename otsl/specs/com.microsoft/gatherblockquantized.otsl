@@ -1,0 +1,20 @@
+rules {
+  inputs data, indices, scales, zero_points;
+  outputs output;
+  attributes bits, gather_axis, quantize_axis;
+
+  # Gather on the dequantized data: the indices replace the gather axis.
+  # Packed uint8 data (bits < 8) holds 8 / bits values per byte along the
+  # quantize axis and is then gathered on axis 0.
+  let r = rank(data);
+  let bits = attribute("bits", 4);
+  let qa = normalize_axis(attribute("quantize_axis", 1), r);
+  let packed = type(data) == uint8 and bits < 8;
+  let dims =
+    if packed then overlay([dim(data, qa) * floordiv(8, bits)], shape(data), [qa])
+    else shape(data);
+  let ga = if packed then 0 else normalize_axis(attribute("gather_axis", 0), r);
+
+  result output.shape = concat(concat(prefix(dims, ga), shape(indices)), suffix(dims, ga + 1));
+  result output.type = type(scales);
+}

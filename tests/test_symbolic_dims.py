@@ -2546,3 +2546,51 @@ def test_pinned_names_survive_a_rollback() -> None:
     assert namer() == "unk__1"
     namer.rollback(checkpoint)
     assert namer() == "unk__1"
+
+
+@ENGINES
+def test_group_query_attention_cache_length_from_the_mask(infer_shapes: Callable) -> None:
+    """The cache is max(past, total_sequence_length) long.
+
+    ``total_sequence_length`` comes from the shape of a mask of length
+    ``P + S``; the sympy engine decides ``max(P, P + S) = P + S``, the
+    numerical engine cannot compare the names.
+    """
+    nodes = [
+        helper.make_node("Shape", ["mask"], ["mask_shape"]),
+        helper.make_node("Gather", ["mask_shape", "one"], ["total64"], axis=0),
+        helper.make_node("Cast", ["total64"], ["total"], to=TensorProto.INT32),
+        helper.make_node(
+            "GroupQueryAttention",
+            ["q", "k", "v", "past_k", "past_v", "seqlens", "total"],
+            ["y", "present_k", "present_v"],
+            domain="com.microsoft",
+            num_heads=4,
+            kv_num_heads=2,
+        ),
+    ]
+    graph = helper.make_graph(
+        nodes,
+        "g",
+        [
+            helper.make_tensor_value_info("q", F, ["B", "S", 32]),
+            helper.make_tensor_value_info("k", F, ["B", "S", 16]),
+            helper.make_tensor_value_info("v", F, ["B", "S", 16]),
+            helper.make_tensor_value_info("past_k", F, ["B", 2, "P", 8]),
+            helper.make_tensor_value_info("past_v", F, ["B", 2, "P", 8]),
+            helper.make_tensor_value_info("seqlens", TensorProto.INT32, ["B"]),
+            helper.make_tensor_value_info("mask", TensorProto.INT64, ["B", "P + S"]),
+        ],
+        [helper.make_tensor_value_info(n, F, None) for n in ("y", "present_k", "present_v")],
+        initializer=[numpy_helper.from_array(np.array(1, dtype=np.int64), name="one")],
+    )
+    model = helper.make_model(
+        graph,
+        opset_imports=[helper.make_opsetid("", 21), helper.make_opsetid("com.microsoft", 1)],
+    )
+    cache = ["B", 2, _expr(infer_shapes, "P + S"), 8]
+    assert _output_shapes(infer_shapes(model)) == {
+        "y": ["B", "S", 32],
+        "present_k": cache,
+        "present_v": cache,
+    }

@@ -1,0 +1,8 @@
+rules {
+  inputs A, B;
+  outputs C;
+
+  # B is a 1-D bias added along the last axis.
+  result C.shape = shape(A);
+  result C.type = type(A);
+}
