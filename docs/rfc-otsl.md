@@ -427,7 +427,6 @@ Many operators are intentionally specified as thin wrappers around reusable help
 - `resize_shape` (including `keep_aspect_ratio_policy`)
 - `einsum_shape` (explicit and implicit output, `...` ellipsis dimensions broadcast across inputs)
 - `maxunpool_shape` (default output shape when `output_shape` is absent)
-- `stft_shape`
 - `dft_shape` (`axis` and `dft_length` from inputs since opset 20, one-sided inverse transform)
 - `col2im_shape`
 - `range_output_shape`

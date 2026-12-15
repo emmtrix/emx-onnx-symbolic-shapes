@@ -1119,41 +1119,6 @@ def _builtin_dft_shape(args: list[Any]) -> list[int | None]:
     return result
 
 
-def _builtin_stft_shape(args: list[Any]) -> list[int | None]:
-    """``stft_shape(signal_shape, frame_step, window_shape, onesided)``."""
-    signal_shape, frame_step_vals, window_shape, onesided = args
-    signal_shape = _to_shape(signal_shape)
-    window_shape = _to_shape(window_shape) if window_shape else []
-    batch = signal_shape[0] if signal_shape else None
-    signal_length = signal_shape[1] if len(signal_shape) > 1 else None
-
-    # Determine frame_length from window shape
-    frame_length: int | None = window_shape[0] if window_shape else None
-
-    # frame_step is a scalar tensor value (or unknown) from tensor_value()
-    step: int | None = None
-    if (
-        isinstance(frame_step_vals, list)
-        and len(frame_step_vals) == 1
-        and _is_known_number(frame_step_vals[0])
-    ):
-        step = int(float(frame_step_vals[0]))
-
-    # num_frames = (signal_length - frame_length) / frame_step + 1
-    num_frames: int | None = None
-    if _is_known_int(signal_length) and _is_known_int(frame_length) and step:
-        num_frames = max(0, (signal_length - frame_length) // step + 1)
-
-    # fft_length depends on onesided flag
-    fft_length: DimValue = None
-    if frame_length is not None:
-        fft_length = (
-            _dim_add(_dim_floordiv(frame_length, 2), 1) if onesided else frame_length
-        )
-
-    return [batch, num_frames, fft_length, 2]
-
-
 def _builtin_col2im_shape(args: list[Any]) -> list[int | None]:
     """``col2im_shape(data_shape, image_shape, block_shape)``."""
     data_shape, image_shape, block_shape = args
@@ -1462,7 +1427,6 @@ _BUILTINS: dict[str, Any] = {
     "einsum_shape": _builtin_einsum_shape,
     "affinegrid_shape": _builtin_affinegrid_shape,
     "dft_shape": _builtin_dft_shape,
-    "stft_shape": _builtin_stft_shape,
     "col2im_shape": _builtin_col2im_shape,
     "range_output_shape": _builtin_range_output_shape,
     "sequence_type": _builtin_sequence_type,
@@ -2797,7 +2761,6 @@ _DEFAULT_ATTRS: dict[str, dict[str, Any]] = {
     "NegativeLogLikelihoodLoss": {"reduction": "mean"},
     "SoftmaxCrossEntropyLoss": {"reduction": "mean"},
     "RoiAlign": {"output_height": 1, "output_width": 1},
-    "STFT": {"onesided": 1},
 }
 
 

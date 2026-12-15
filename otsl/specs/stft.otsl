@@ -1,10 +1,43 @@
 rules {
-  inputs signal, frame_step, window;
+  inputs signal, frame_step, window, frame_length;
   outputs output;
   attributes onesided;
 
-  let fs = tensor_value(frame_step);
+  # signal is [batch, signal_length, 1] (real) or [batch, signal_length, 2]
+  # (complex); the output is [batch, frames, bins, 2].
+  require rank(signal) == 3;
+  let window_rank = if input_present(window) then rank(window) else 1;
+  require window_rank == 1;
 
-  result output.shape = stft_shape(shape(signal), fs, shape(window), onesided);
+  # The frame length is the frame_length input or, without a known value,
+  # the length of window.
+  let length_value = tensor_value(frame_length);
+  let length =
+    if value_known(frame_length) then length_value[0]
+    else if input_present(window) then dim(window, 0)
+    else unknown_nonnegative();
+  # With both inputs, the window length must equal the frame length.  They
+  # are only compared when both are known integers.
+  let window_length =
+    if input_present(window) then
+      (if dim_known(dim(window, 0)) and dim_known(length) then dim(window, 0) else length)
+    else length;
+  require window_length == length;
+  let checked_length = if dim_known(length) then length else 1;
+  require checked_length > 0;
+
+  let step_value = tensor_value(frame_step);
+  let step = if value_known(frame_step) then step_value[0] else unknown_nonnegative();
+  let checked_step = if dim_known(step) then step else 1;
+  require checked_step > 0;
+
+  # A frame must fit into the signal.
+  let frames = floordiv(dim(signal, 1) - length, step) + 1;
+  let checked_frames = if dim_known(frames) then frames else 1;
+  require checked_frames >= 1;
+
+  let bins = if attribute("onesided", 1) != 0 then floordiv(length, 2) + 1 else length;
+
+  result output.shape = [dim(signal, 0), frames, bins, 2];
   result output.type = type(signal);
 }
