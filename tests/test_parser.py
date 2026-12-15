@@ -249,8 +249,8 @@ _SPECS_DIR = Path(__file__).resolve().parent.parent / "otsl" / "specs"
 
 @pytest.mark.parametrize(
     "spec_file",
-    sorted(_SPECS_DIR.glob("*.otsl")),
-    ids=lambda p: p.stem,
+    sorted(_SPECS_DIR.glob("**/*.otsl")),
+    ids=lambda p: p.relative_to(_SPECS_DIR).with_suffix("").as_posix(),
 )
 def test_all_spec_files_parse(spec_file: Path) -> None:
     src = spec_file.read_text(encoding="utf-8")

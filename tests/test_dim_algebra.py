@@ -134,7 +134,7 @@ def test_engine_evaluates_with_its_dim_algebra() -> None:
         dim_algebra = algebra
 
     engine = TermEngine()
-    engine._specs["relu"] = parse(_TERM_SPEC)
+    engine._specs[""]["relu"] = parse(_TERM_SPEC)
     graph = helper.make_graph(
         [helper.make_node("Relu", ["x"], ["y"])],
         "g",

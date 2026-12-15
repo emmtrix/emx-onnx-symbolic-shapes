@@ -690,6 +690,7 @@ The current reference implementation distinguishes two layers:
 
 - spec execution (`_execute_spec`) may either produce output field values or raise an exception such as `ConstraintViolation` or `ValueError`
 - model-level inference (`infer_shapes`) catches a bounded set of node-local evaluation exceptions per statement and degrades conservatively by leaving the affected output fields unknown; a falsy `require` or conflicting assignments leave the whole node uninferred
+- a node without a spec for its domain and `op_type` is not an error: model-level inference skips it (section 19)
 
 The public API does not currently expose a separate `exact` / `symbolic` / `partial` / `unknown` status lattice.
 
@@ -701,7 +702,7 @@ A future ONNX integration may attach OTSL rule specifications to `OpSchema` defi
 
 In this repository, OTSL rules are consumed directly by the Python reference engines rather than embedded into ONNX schema metadata.
 
-In this repository, specs are currently loaded from `otsl/specs/*.otsl` and keyed by lowercase `op_type`. Domain-specific or opset-specific dispatch is future work.
+In this repository, specs are loaded from `otsl/specs` and keyed by operator domain and lowercase `op_type`: specs of the default ONNX domain (`""`, also spelled `ai.onnx`) are `otsl/specs/<op_type>.otsl`, specs of another domain are `otsl/specs/<domain>/<op_type>.otsl` (for example `otsl/specs/ai.onnx.ml/treeensemble.otsl`). A node gets the spec of its own domain only, so an operator of another domain never gets the spec of an ONNX operator with the same name. During model-level inference a node without a spec for its domain and `op_type` (a custom operator, a model-local function, an operator without a spec yet) is skipped, as `onnx.shape_inference` skips operators it has no schema for: its outputs keep the types the model's `value_info` declares, and nodes behind it are inferred from those. Opset-specific dispatch is future work.
 
 If both an OTSL rule set and an imperative `TypeAndShapeInferenceFunction` are present for the same schema version, they must be semantically equivalent. The OTSL rule is the normative portable specification. The imperative function is an allowed implementation technique and backward-compatibility mechanism.
 
