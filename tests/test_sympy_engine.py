@@ -308,7 +308,7 @@ def test_fresh_names_avoid_names_inside_expressions() -> None:
         ["y"],
     )
     engine = OtslSympyShapeInferenceEngine()
-    engine._specs["nonzero"] = parse(
+    engine._specs[""]["nonzero"] = parse(
         "rules {\n  inputs X;\n  outputs Y;\n"
         "  result Y.shape = [rank(X), ?];\n  result Y.type = type(X);\n}"
     )
@@ -346,7 +346,7 @@ def _relu_with(statements: str) -> Any:
 
 def test_decided_require_on_expressions_holds() -> None:
     engine = OtslSympyShapeInferenceEngine()
-    engine._specs["relu"] = _relu_with(
+    engine._specs[""]["relu"] = _relu_with(
         "  require dim(X, 0) + 1 > dim(X, 0);\n  require dim(X, 0) >= 0;"
     )
     model = _model([helper.make_node("Relu", ["x"], ["y"])], [("x", ["N"])], ["y"])
@@ -356,7 +356,7 @@ def test_decided_require_on_expressions_holds() -> None:
 def test_undecidable_require_is_skipped_at_model_level() -> None:
     # Like a name compared with ``<`` in the numerical engine (RFC 12, 17).
     engine = OtslSympyShapeInferenceEngine()
-    engine._specs["relu"] = _relu_with("  require dim(X, 0) > 2;")
+    engine._specs[""]["relu"] = _relu_with("  require dim(X, 0) > 2;")
     model = _model([helper.make_node("Relu", ["x"], ["y"])], [("x", ["N"])], ["y"])
     assert _output_shapes(engine.infer_shapes(model)) == {"y": ["N"]}
 
@@ -367,7 +367,7 @@ def test_decided_false_require_is_a_constraint_violation() -> None:
         _execute_spec(spec, {"X": [N]}, {})
     # At model level, a violated constraint leaves the node uninferred.
     engine = OtslSympyShapeInferenceEngine()
-    engine._specs["relu"] = spec
+    engine._specs[""]["relu"] = spec
     model = _model([helper.make_node("Relu", ["x"], ["y"])], [("x", ["N"])], ["y"])
     assert _output_shapes(engine.infer_shapes(model)) == {"y": None}
 

@@ -561,17 +561,66 @@ class TestNumericalEngineBasic:
         result = otsl_infer_shapes(m)
         assert isinstance(result, ModelProto)
 
-    def test_missing_spec_raises(self) -> None:
-        """Operators without bundled OTSL specs must fail explicitly."""
+    def test_missing_spec_is_skipped(self) -> None:
+        """Like onnx, a node without a spec is skipped and leaves its outputs as declared."""
         m = self._typed_model(
             "MissingSpecOp",
             [([2, 3], TensorProto.FLOAT)],
             output_names=["y"],
         )
-        with pytest.raises(
-            NotImplementedError, match="MissingSpecOp"
-        ):
-            otsl_infer_shapes(m)
+        result = otsl_infer_shapes(m)
+        assert result.graph.output[0] == m.graph.output[0]
+        assert list(result.graph.value_info) == []
+
+    @staticmethod
+    def _chain_model(domain: str, declare_t: bool = True) -> ModelProto:
+        """``x -> <domain>.Relu -> t -> Relu -> y``, optionally with ``t: [4, 5]`` declared."""
+        x = helper.make_tensor_value_info("x", TensorProto.FLOAT, [2, 3])
+        t = helper.make_tensor_value_info("t", TensorProto.FLOAT, [4, 5])
+        y = helper.make_tensor_value_info("y", TensorProto.UNDEFINED, None)
+        nodes = [
+            helper.make_node("Relu", ["x"], ["t"], domain=domain),
+            helper.make_node("Relu", ["t"], ["y"]),
+        ]
+        graph = helper.make_graph(
+            nodes, "g", [x], [y], value_info=[t] if declare_t else []
+        )
+        opsets = [helper.make_opsetid("", 21)]
+        if domain not in ("", "ai.onnx"):
+            opsets.append(helper.make_opsetid(domain, 1))
+        return helper.make_model(graph, opset_imports=opsets)
+
+    @staticmethod
+    def _dims(value_info: Any) -> list[int]:
+        return [d.dim_value for d in value_info.type.tensor_type.shape.dim]
+
+    def test_spec_lookup_uses_the_node_domain(self) -> None:
+        """An operator of another domain does not get the ONNX spec of the same name.
+
+        The node after it is inferred from the declared ``value_info``.
+        """
+        result = otsl_infer_shapes(self._chain_model("com.example"))
+        value_info = {vi.name: vi for vi in result.graph.value_info}
+        assert self._dims(value_info["t"]) == [4, 5]
+        assert self._dims(result.graph.output[0]) == [4, 5]
+
+    def test_ai_onnx_is_the_default_domain(self) -> None:
+        result = otsl_infer_shapes(self._chain_model("ai.onnx", declare_t=False))
+        value_info = {vi.name: vi for vi in result.graph.value_info}
+        assert self._dims(value_info["t"]) == [2, 3]
+        assert self._dims(result.graph.output[0]) == [2, 3]
+
+    def test_spec_of_another_domain(self) -> None:
+        """A spec of ``ai.onnx.ml`` applies to nodes of that domain only."""
+        x = helper.make_tensor_value_info("x", TensorProto.FLOAT, [2, 3])
+        y = helper.make_tensor_value_info("y", TensorProto.UNDEFINED, None)
+        for domain, expected in (("ai.onnx.ml", [[2, 3]]), ("", [])):
+            node = helper.make_node("Binarizer", ["x"], ["y"], domain=domain)
+            graph = helper.make_graph([node], "g", [x], [y])
+            opsets = [helper.make_opsetid("", 21), helper.make_opsetid("ai.onnx.ml", 1)]
+            result = otsl_infer_shapes(helper.make_model(graph, opset_imports=opsets))
+            out = result.graph.output[0].type.tensor_type
+            assert ([self._dims(result.graph.output[0])] if out.HasField("shape") else []) == expected
 
     @staticmethod
     def _typed_model(

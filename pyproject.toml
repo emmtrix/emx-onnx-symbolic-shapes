@@ -21,7 +21,7 @@ dev = ["pytest>=7.0", "pytest-xdist>=3.6.0"]
 include = ["otsl*"]
 
 [tool.setuptools.package-data]
-otsl = ["specs/*.otsl"]
+otsl = ["specs/*.otsl", "specs/*/*.otsl"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

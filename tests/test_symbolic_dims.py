@@ -504,7 +504,7 @@ def test_unknown_dim_namer_rollback_releases_names() -> None:
 def test_failed_spec_does_not_consume_unknown_names(engine_cls: type) -> None:
     engine = engine_cls()
     # A spec that draws a fresh ``?`` and then fails its constraint.
-    engine._specs["relu"] = parse(
+    engine._specs[""]["relu"] = parse(
         "rules { inputs X; outputs Y; let u = [?]; require 0 == 1; result Y.shape = u; }"
     )
     S = TensorProto.STRING

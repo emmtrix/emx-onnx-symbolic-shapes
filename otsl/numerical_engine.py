@@ -35,7 +35,7 @@ from .ast import (
     UnknownDim,
 )
 from .dim_algebra import NUMERICAL_ALGEBRA, DimAlgebra, current_algebra, use_algebra
-from .loader import load_all_specs
+from .loader import load_all_specs, normalize_domain, spec_domains
 
 __all__ = ["infer_shapes", "OtslNumericalShapeInferenceEngine"]
 
@@ -3280,7 +3280,10 @@ class OtslNumericalShapeInferenceEngine:
     """
 
     def __init__(self) -> None:
-        self._specs = load_all_specs()
+        # Specs by operator domain ("" is the ONNX domain), then lowercase op_type.
+        self._specs: dict[str, dict[str, Any]] = {
+            domain: load_all_specs(domain) for domain in spec_domains()
+        }
 
     def infer_shapes(self, model: ModelProto) -> ModelProto:
         """Infer shapes for all nodes in *model*.
@@ -3409,20 +3412,13 @@ class OtslNumericalShapeInferenceEngine:
             return [copy.deepcopy(out.type) for out in target.output]
 
         for node in graph.node:
-            spec_name = node.op_type.lower()
-            if spec_name not in self._specs:
-                if scope is not None:
-                    continue  # a subgraph is inferred as far as possible
-                if node.domain:
-                    raise NotImplementedError(
-                        "No OTSL spec available for operator "
-                        f"{node.op_type!r} in domain {node.domain!r}"
-                    )
-                raise NotImplementedError(
-                    f"No OTSL spec available for operator {node.op_type!r}"
-                )
-
-            spec = self._specs[spec_name]
+            domain_specs = self._specs.get(normalize_domain(node.domain), {})
+            spec = domain_specs.get(node.op_type.lower())
+            if spec is None:
+                # No spec for this (domain, op_type), e.g. a custom or
+                # model-local function operator: like onnx, skip the node.
+                # Its outputs keep what the model's value_info declares.
+                continue
 
             # Map ONNX node inputs -> OTSL spec input names
             input_shapes: dict[str, list[int | None]] = {}
