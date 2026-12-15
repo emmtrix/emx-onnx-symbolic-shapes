@@ -2,7 +2,7 @@
 
 Usage::
 
-    python -m tests.update_shape_references [--source numerical|onnx]
+    python -m tests.update_shape_references [--source sympy|numerical|onnx]
                                             [--missing-only] [PATTERN ...]
 
 ``PATTERN`` is an ``fnmatch`` pattern on the case id, e.g.
@@ -45,7 +45,7 @@ def _infer(source: str, probe: ModelProto) -> ModelProto:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument(
-        "--source", choices=("numerical", "onnx"), default="numerical"
+        "--source", choices=("sympy", "numerical", "onnx"), default="sympy"
     )
     parser.add_argument("--missing-only", action="store_true")
     parser.add_argument("patterns", nargs="*")
