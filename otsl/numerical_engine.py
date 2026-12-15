@@ -33,6 +33,7 @@ from .ast import (
     StringLit,
     UnknownDim,
 )
+from .dim_algebra import NUMERICAL_ALGEBRA, DimAlgebra, current_algebra, use_algebra
 from .loader import load_all_specs
 
 __all__ = ["infer_shapes", "OtslNumericalShapeInferenceEngine"]
@@ -52,12 +53,19 @@ _INT64_MAX = 2**63 - 1
 
 def _is_known_int(value: Any) -> bool:
     """Return ``True`` when *value* is a concrete integer dimension."""
-    return isinstance(value, (int, np.integer)) and not isinstance(value, bool)
+    return current_algebra().is_known(value)
+
+
+def _is_dim_name(value: Any) -> bool:
+    """Return ``True`` when *value* is a dimension name (``dim_param``)."""
+    return current_algebra().is_name(value)
 
 
 def _is_known_number(value: Any) -> bool:
     """Return ``True`` for a concrete numeric tensor element (bools included)."""
-    return isinstance(value, (int, float, np.integer, np.floating, np.bool_))
+    return isinstance(
+        value, (int, float, np.integer, np.floating, np.bool_)
+    ) or _is_known_int(value)
 
 
 def _python_scalar(value: Any) -> Any:
@@ -69,17 +77,17 @@ def _python_scalar(value: Any) -> Any:
 # Dimension arithmetic with symbolic / unknown operands
 # ---------------------------------------------------------------------------
 #
-# Symbolic dimensions are plain Python strings (``"N"``, ``"unk__0"``) and
-# anonymous unknown dimensions are ``None``.  Applying Python operators to them
-# directly is wrong: ``"H" * 3`` silently yields ``"HHH"``.  The helpers below
-# fall back to plain Python semantics when no operand is symbolic or unknown
-# and otherwise only apply exact algebraic identities (``x + 0``, ``x * 1``,
-# ``x * 0``, ...), returning ``None`` (unknown) for everything else.
+# Dimension names and anonymous unknown dimensions (``None``) must never meet
+# Python operators directly: ``"H" * 3`` silently yields ``"HHH"``.  The
+# helpers below delegate to the dimension algebra in effect (``dim_algebra``),
+# which defines how names and unknowns combine.  The numerical algebra only
+# applies exact identities (``x + 0``, ``x * 1``, ``x * 0``, ...) and returns
+# ``None`` (unknown) for everything else.
 
 
 def _is_symbolic_or_unknown(value: Any) -> bool:
-    """Return ``True`` for a symbolic (``str``) or unknown (``None``) dim."""
-    return value is None or isinstance(value, str)
+    """Return ``True`` for a dimension name or an unknown (``None``) dim."""
+    return current_algebra().is_symbolic_or_unknown(value)
 
 
 def _is_const(value: Any, const: int) -> bool:
@@ -87,43 +95,19 @@ def _is_const(value: Any, const: int) -> bool:
 
 
 def _dim_add(a: Any, b: Any) -> Any:
-    if not (_is_symbolic_or_unknown(a) or _is_symbolic_or_unknown(b)):
-        return a + b
-    if _is_const(a, 0):
-        return b
-    if _is_const(b, 0):
-        return a
-    return None
+    return current_algebra().add(a, b)
 
 
 def _dim_sub(a: Any, b: Any) -> Any:
-    if not (_is_symbolic_or_unknown(a) or _is_symbolic_or_unknown(b)):
-        return a - b
-    if _is_const(b, 0):
-        return a
-    if isinstance(a, str) and a == b:
-        return 0
-    return None
+    return current_algebra().sub(a, b)
 
 
 def _dim_mul(a: Any, b: Any) -> Any:
-    if not (_is_symbolic_or_unknown(a) or _is_symbolic_or_unknown(b)):
-        return a * b
-    if _is_const(a, 0) or _is_const(b, 0):
-        return 0
-    if _is_const(a, 1):
-        return b
-    if _is_const(b, 1):
-        return a
-    return None
+    return current_algebra().mul(a, b)
 
 
 def _dim_floordiv(a: Any, b: Any) -> Any:
-    if not (_is_symbolic_or_unknown(a) or _is_symbolic_or_unknown(b)):
-        return a // b
-    if _is_const(b, 1):
-        return a
-    return None
+    return current_algebra().floordiv(a, b)
 
 
 def _to_shape(val: Any) -> list[DimValue]:
@@ -1149,7 +1133,7 @@ def _builtin_range_output_shape(args: list[Any]) -> list[int | None]:
         if not all(_is_known_number(v) for v in (start, limit, delta)):
             # A dimension name stands for a non-negative size n, and
             # Range(0, n, 1) has exactly n elements.
-            if isinstance(limit, str) and start == 0 and delta == 1:
+            if _is_dim_name(limit) and start == 0 and delta == 1:
                 return [limit]
             return [_UNKNOWN]
         if delta != 0:
@@ -1201,10 +1185,10 @@ def _equal_with_dim_names(a: Any, b: Any) -> bool:
     A dimension name stands for a non-negative size: it equals itself and
     differs from every negative number; anything else is not decidable.
     """
-    if isinstance(a, str) or isinstance(b, str):
+    if _is_dim_name(a) or _is_dim_name(b):
         if a == b:
             return True
-        other = b if isinstance(a, str) else a
+        other = b if _is_dim_name(a) else a
         if _is_known_number(other) and other < 0:
             return False
         raise _UnknownElement(f"cannot compare {a!r} with {b!r}")
@@ -1215,7 +1199,7 @@ def _equal_with_dim_names(a: Any, b: Any) -> bool:
 # the contents of a ``Shape`` output: ``where`` only moves elements.
 def _where_with_dim_names(c: Any, x: Any, y: Any) -> Any:
     """``where`` that moves dimension names; the condition must be known."""
-    if isinstance(c, str):
+    if _is_dim_name(c):
         raise _UnknownElement(f"condition {c!r} is not a boolean")
     return x if c else y
 
@@ -1257,13 +1241,13 @@ def _builtin_elementwise_values(args: list[Any]) -> list[Any] | None:
         if not all(_is_known_int(d) for s in shapes for d in s):
             return _UNKNOWN
         flats = [list(v) for v in values]
-        has_dim_names = any(isinstance(e, str) for flat in flats for e in flat)
+        has_dim_names = any(_is_dim_name(e) for flat in flats for e in flat)
         if has_dim_names:
             fn = _DIM_NAME_VALUE_OPS.get(op)
             if fn is None:
                 return _UNKNOWN
         if not all(
-            _is_known_number(e) or isinstance(e, str) for flat in flats for e in flat
+            _is_known_number(e) or _is_dim_name(e) for flat in flats for e in flat
         ):
             return _UNKNOWN
         # Plain Python scalars: numpy integers would wrap or warn instead of
@@ -1649,8 +1633,8 @@ class _EvalEnv:
             return value
         raise NameError(f"Undefined variable: {name!r}")
 
-    def fresh_unknown(self) -> str:
-        return self._unknown_namer()
+    def fresh_unknown(self) -> Any:
+        return current_algebra().name(self._unknown_namer())
 
 
 def _eval_expr(expr: Expr, env: _EvalEnv) -> Any:
@@ -1686,7 +1670,7 @@ def _eval_expr(expr: Expr, env: _EvalEnv) -> Any:
 
     if isinstance(expr, IfExpr):
         cond = _eval_expr(expr.condition, env)
-        if cond:
+        if current_algebra().truth(cond):
             return _eval_expr(expr.then_expr, env)
         return _eval_expr(expr.else_expr, env)
 
@@ -1706,14 +1690,15 @@ _BINOP_DISPATCH: dict[str, Any] = {
     "+": _dim_add,
     "-": _dim_sub,
     "*": _dim_mul,
-    "==": operator.eq,
-    "!=": operator.ne,
-    "<": operator.lt,
-    ">": operator.gt,
-    "<=": operator.le,
-    ">=": operator.ge,
-    "and": lambda a, b: a and b,
-    "or": lambda a, b: a or b,
+    "==": lambda a, b: current_algebra().compare("==", a, b),
+    "!=": lambda a, b: current_algebra().compare("!=", a, b),
+    "<": lambda a, b: current_algebra().compare("<", a, b),
+    ">": lambda a, b: current_algebra().compare(">", a, b),
+    "<=": lambda a, b: current_algebra().compare("<=", a, b),
+    ">=": lambda a, b: current_algebra().compare(">=", a, b),
+    # Python's ``a and b`` / ``a or b``, with the algebra's notion of truth.
+    "and": lambda a, b: b if current_algebra().truth(a) else a,
+    "or": lambda a, b: a if current_algebra().truth(a) else b,
 }
 
 
@@ -2618,7 +2603,7 @@ def _execute_spec(
 
         elif isinstance(stmt, RequireStmt):
             val = _eval_expr(stmt.expr, env)
-            if not val:
+            if not current_algebra().truth(val):
                 raise ConstraintViolation(f"Constraint violated: {stmt.expr}")
 
         elif isinstance(stmt, ResultStmt):
@@ -2776,9 +2761,9 @@ def _get_shape_from_type(tp: TypeProto) -> list[DimValue] | None:
     dims: list[DimValue] = []
     for d in tt.shape.dim:
         if d.HasField("dim_value"):
-            dims.append(d.dim_value)
+            dims.append(current_algebra().known(d.dim_value))
         elif d.dim_param:
-            dims.append(d.dim_param)
+            dims.append(current_algebra().name(d.dim_param))
         else:
             dims.append(None)
     return dims
@@ -2799,12 +2784,11 @@ def _set_dim_proto(
     unknown_index: int,
 ) -> int:
     """Populate one ONNX dimension proto from a symbolic shape value."""
-    if _is_known_int(value):
-        dim.dim_value = value
-        return unknown_index
-    if isinstance(value, str):
-        dim.dim_param = value
-        return unknown_index
+    onnx_value = current_algebra().to_onnx(value)
+    if isinstance(onnx_value, int):
+        dim.dim_value = onnx_value
+    elif isinstance(onnx_value, str):
+        dim.dim_param = onnx_value
     return unknown_index
 
 
@@ -2855,8 +2839,8 @@ def _merge_tensor_shapes(
         return None
     merged: list[int | None] = []
     for l, r in zip(left, right):
-        l_unknown = l is None or (isinstance(l, str) and l.startswith("unk__"))
-        r_unknown = r is None or (isinstance(r, str) and r.startswith("unk__"))
+        l_unknown = l is None or (_is_dim_name(l) and str(l).startswith("unk__"))
+        r_unknown = r is None or (_is_dim_name(r) and str(r).startswith("unk__"))
         if l == r:
             merged.append(l)
         elif l_unknown:
@@ -3248,8 +3232,12 @@ class OtslNumericalShapeInferenceEngine:
         model = copy.deepcopy(model)
         graph = model.graph
         unknown_namer = UnknownDimNamer(_collect_dim_params(graph))
-        self._infer_graph(graph, unknown_namer)
+        with use_algebra(self.dim_algebra):
+            self._infer_graph(graph, unknown_namer)
         return model
+
+    #: Dimension algebra the engine evaluates with (``otsl.dim_algebra``).
+    dim_algebra: DimAlgebra = NUMERICAL_ALGEBRA
 
     # Representation hooks: the numpy engine stores integers as ``np.int64``.
 
