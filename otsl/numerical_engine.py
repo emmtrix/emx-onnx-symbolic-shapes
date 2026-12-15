@@ -278,14 +278,21 @@ def _builtin_concat_shape(args: list[Any]) -> list[int | None]:
                 total = _dim_add(total, shape[j])
             result.append(total)
         else:
+            # All inputs have the same size here, so a known size wins over a
+            # symbolic or unknown one, and two different known sizes are an
+            # error wherever they occur.  Otherwise the first input's
+            # dimension (or the first one that is not unknown) is kept.
             ref = first[j]
             for shape in input_shapes[1:]:
                 current = shape[j]
-                if _is_known_int(ref) and _is_known_int(current) and ref != current:
-                    raise ValueError(
-                        f"concat_shape mismatch at axis {j}: {ref} vs {current}"
-                    )
-                if ref is None and current is not None:
+                if _is_known_int(current):
+                    if not _is_known_int(ref):
+                        ref = current
+                    elif ref != current:
+                        raise ValueError(
+                            f"concat_shape mismatch at axis {j}: {ref} vs {current}"
+                        )
+                elif ref is None:
                     ref = current
             result.append(ref)
     return result

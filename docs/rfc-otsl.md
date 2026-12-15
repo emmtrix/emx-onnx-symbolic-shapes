@@ -610,7 +610,7 @@ rules {
 }
 ```
 
-`concat_shape` replaces structural iteration such as `map`, `range`, and `sum`.
+`concat_shape` replaces structural iteration such as `map`, `range`, and `sum`. It adds the sizes along `axis`. The other axes have the same size in every input, so a known size there wins over a symbolic or unknown one (`[N, 4]` and `[3, 4]` along axis 1 give `[3, 8]`), and two different known sizes are an error.
 
 ### Reshape
 

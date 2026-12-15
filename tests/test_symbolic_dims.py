@@ -349,6 +349,48 @@ def test_concat_adds_symbolic_axis_sizes(infer_shapes: Callable) -> None:
 
 @ENGINES
 @pytest.mark.parametrize(
+    ("shapes", "expected"),
+    [
+        # The other axes have the same size in every input, so a known size
+        # wins over a name, whichever input carries it.
+        ([["N", 4], [3, 4]], [3, 8]),
+        ([[3, 4], ["N", 4]], [3, 8]),
+        ([["N", 4], ["M", 4], [3, 4]], [3, 12]),
+        # An unknown dimension takes the name of a later input.
+        ([[None, 4], ["N", 4]], ["N", 8]),
+        # Two names stay the first one.
+        ([["N", 4], ["M", 4]], ["N", 8]),
+    ],
+)
+def test_concat_takes_the_known_size_of_the_other_axes(
+    infer_shapes: Callable,
+    shapes: list[list[int | str | None]],
+    expected: list[int | str],
+) -> None:
+    names = [f"x{i}" for i in range(len(shapes))]
+    model = _model(
+        [helper.make_node("Concat", names, ["y"], axis=1)],
+        [(n, F, s) for n, s in zip(names, shapes)],
+        [("y", F)],
+    )
+    assert _output_shapes(infer_shapes(model)) == {"y": expected}
+
+
+@ENGINES
+def test_concat_rejects_different_known_sizes_after_a_name(
+    infer_shapes: Callable,
+) -> None:
+    # 3 and 5 are compared even though the first input has a name there.
+    model = _model(
+        [helper.make_node("Concat", ["a", "b", "c"], ["y"], axis=1)],
+        [("a", F, ["N", 4]), ("b", F, [3, 4]), ("c", F, [5, 4])],
+        [("y", F)],
+    )
+    assert _output_shapes(infer_shapes(model)) == {"y": None}
+
+
+@ENGINES
+@pytest.mark.parametrize(
     ("attrs", "expected", "sympy_expected"),
     [
         # SAME with stride 1 keeps the size, even without expressions.
