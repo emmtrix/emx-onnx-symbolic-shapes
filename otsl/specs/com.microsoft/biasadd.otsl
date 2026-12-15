@@ -1,0 +1,8 @@
+rules {
+  inputs X, bias, skip;
+  outputs Y;
+
+  # Y = X + bias + skip with X and skip of shape (N, S, C), bias of shape (C).
+  result Y.shape = shape(X);
+  result Y.type = type(X);
+}

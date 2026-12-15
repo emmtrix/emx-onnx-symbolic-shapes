@@ -1389,17 +1389,25 @@ def _builtin_union_type(args: list[Any]) -> TypeProto | None:
 
 
 def _builtin_maximum(args: list[Any]) -> DimValue:
-    """``maximum(values)`` - the largest element of a non-empty list.
+    """``maximum(values)`` - the largest element of a non-empty list of dimensions.
 
-    Unknown (``None``) when an element is not a known integer.
+    The elements are compared with the dimension algebra in effect, so a
+    name or expression is the maximum when the algebra decides that it is
+    not smaller than every other element (``maximum([P, P + S])`` is
+    ``P + S`` in the sympy engine).  Unknown (``None``) when an element is
+    unknown or neither of two elements is decided to be the larger.
     """
     (values,) = args
     values = list(values)
     if not values:
         raise ValueError("maximum of an empty list")
-    if not all(_is_known_int(v) for v in values):
-        return None
-    return max(int(v) for v in values)
+    result = values[0]
+    for value in values[1:]:
+        if _dim_decide(">=", value, result):
+            result = value
+        elif not _dim_decide(">=", result, value):
+            return None
+    return int(result) if _is_known_int(result) else result
 
 
 _BUILTINS: dict[str, Any] = {

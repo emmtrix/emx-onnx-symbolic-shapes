@@ -76,11 +76,14 @@ tests/
   test_symbolic_dims.py                            # symbolic / unknown dimension regressions
   test_shape_references.py                         # all engines vs. tests/reference (all tensors)
   test_engine_status.py                            # snapshot of docs/test-engine-status.md
+  test_contrib_specs.py                            # ONNX Runtime contrib specs vs. data/contrib_ort_reference.json
+  contrib_ort_cases.py                             # single-node models of the contrib operators
   shape_reference.py                               # probe models, reports and comparison
   update_shape_references.py                       # write reference files
   reference/<kind>/<test>.json                     # maintained shape reference per official case
   data/*_expected.json                             # frozen per-case comparison results vs. onnx
   data/shape_reference_status.json                 # frozen per-case comparison results vs. reference
+  data/contrib_ort_reference.json                  # ONNX Runtime results for the contrib cases
   generate_*.py                                    # regenerate frozen results and status page
 docs/
   rfc-otsl.md               # normative RFC
@@ -122,6 +125,7 @@ Every change goes through a pull request and an agentic code review. There are n
 - `test_shape_references.py` compares every named tensor of every official case with the maintained reference in `tests/reference` (format and comparison rules: `tests/reference/README.md`) and asserts the frozen result in `tests/data/shape_reference_status.json`.
   - Engine result changed and the reference is still right: `python -m tests.generate_shape_reference_status`, then `python -m tests.generate_test_engine_status`.
   - The reference itself is wrong or the expected result changes: edit the reference file, or write it from an engine result with `python -m tests.update_shape_references <case pattern>` (the sympy engine by default, `--source numerical|onnx` for another) and check the diff. New official cases after an onnx upgrade: `python -m tests.update_shape_references --missing-only`.
+- `test_contrib_specs.py` checks the ONNX Runtime operators (`otsl/specs/com.microsoft`, `SimplifiedLayerNormalization`) against what ONNX Runtime gives for the models in `tests/contrib_ort_cases.py`: the shapes of a real run where the inputs are concrete, else its static inference. The reference `tests/data/contrib_ort_reference.json` is written by `python -m tests.generate_contrib_ort_reference`, which needs `onnxruntime` (not a test dependency); regenerate it after adding a case. Intended differences go into `DEVIATIONS` with their reason.
 - The official suite uses concrete shapes only. Add symbolic/unknown-dimension cases to `tests/test_symbolic_dims.py`, running against both engines; where the sympy engine gives an expression and the numerical engine gives an unknown dimension, write the expectation with `_expr`.
 
 ## Out of Scope

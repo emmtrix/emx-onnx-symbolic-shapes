@@ -51,6 +51,7 @@ _COMPARISONS: dict[str, Callable[[Any, Any], Any]] = {
     "<=": operator.le,
     ">=": operator.ge,
 }
+_ORDERINGS = frozenset({"<", ">", "<=", ">="})
 
 
 class DimAlgebra:
@@ -200,6 +201,12 @@ class NumericalDimAlgebra(DimAlgebra):
         return None
 
     def compare(self, op: str, a: Any, b: Any) -> Any:
+        if op in _ORDERINGS and (self.is_name(a) or self.is_name(b)):
+            # A name is an unknown size: it is only ordered against itself.
+            # Python would order two names lexicographically ("P" >= "P + S").
+            if a == b:
+                return op in ("<=", ">=")
+            raise TypeError(f"cannot order {a!r} and {b!r}")
         return _COMPARISONS[op](a, b)
 
     def truth(self, value: Any) -> bool:

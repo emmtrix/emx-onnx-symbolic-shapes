@@ -1,0 +1,8 @@
+rules {
+  inputs X, bias;
+  outputs Y;
+
+  # The optional bias is added along the last axis.
+  result Y.shape = shape(X);
+  result Y.type = type(X);
+}

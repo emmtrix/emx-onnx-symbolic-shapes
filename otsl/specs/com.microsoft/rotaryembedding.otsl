@@ -1,0 +1,9 @@
+rules {
+  inputs input, position_ids, cos_cache, sin_cache;
+  outputs output;
+
+  # The rotation keeps the shape: (batch, sequence, hidden) or
+  # (batch, heads, sequence, head_size).
+  result output.shape = shape(input);
+  result output.type = type(input);
+}

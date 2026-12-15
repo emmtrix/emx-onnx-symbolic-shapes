@@ -1,0 +1,44 @@
+rules {
+  inputs query, key, value, past_key, past_value, seqlens_k, total_sequence_length,
+    cos_cache, sin_cache, position_ids, attention_bias, head_sink, k_scale, v_scale;
+  outputs output, present_key, present_value;
+  attributes num_heads, kv_num_heads;
+
+  # output_qk (with qk_output) is not inferred.
+  #
+  # query is (batch, sequence, num_heads * head_size), or packed QKV with
+  # (num_heads + 2 * kv_num_heads) * head_size when key and value are absent.
+  let heads = attribute("num_heads", 0);
+  let kv_heads = attribute("kv_num_heads", 0);
+  require rank(query) == 3;
+  require heads > 0 and kv_heads > 0;
+
+  let head_size =
+    if input_present(value) then floordiv(dim(value, 2), kv_heads)
+    else floordiv(dim(query, 2), heads + 2 * kv_heads);
+
+  result output.shape = [
+    dim(query, 0), dim(query, 1),
+    if input_present(value) then dim(query, 2) else heads * head_size
+  ];
+  result output.type = type(query);
+
+  # The cache (batch, kv_num_heads, length, head_size) is as long as the
+  # past cache or total_sequence_length, whichever is longer (a shared
+  # buffer keeps the past length). Unknown without the value of
+  # total_sequence_length.
+  let total = tensor_value(total_sequence_length);
+  let length =
+    if value_known(total_sequence_length) then
+      (if input_present(past_key) then maximum([dim(past_key, 2), total[0]]) else total[0])
+    else unknown_nonnegative();
+  let cache =
+    if input_present(past_key)
+    then [dim(past_key, 0), dim(past_key, 1), length, dim(past_key, 3)]
+    else [dim(query, 0), kv_heads, length, head_size];
+
+  result present_key.shape = cache;
+  result present_key.type = if input_present(past_key) then type(past_key) else type(query);
+  result present_value.shape = cache;
+  result present_value.type = if input_present(past_value) then type(past_value) else type(query);
+}

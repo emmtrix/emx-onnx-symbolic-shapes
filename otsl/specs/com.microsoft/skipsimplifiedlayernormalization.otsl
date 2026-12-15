@@ -1,0 +1,17 @@
+rules {
+  inputs input, skip, gamma, bias;
+  outputs output, mean, inv_std_var, input_skip_bias_sum;
+
+  # Normalization over the last axis of input + skip (+ bias); skip may
+  # have fewer leading dimensions. The statistics reduce the last axis to 1.
+  let stats = concat(prefix(shape(input), rank(input) - 1), [1]);
+
+  result output.shape = shape(input);
+  result output.type = type(input);
+  result mean.shape = stats;
+  result mean.type = float;
+  result inv_std_var.shape = stats;
+  result inv_std_var.type = float;
+  result input_skip_bias_sum.shape = shape(input);
+  result input_skip_bias_sum.type = type(input);
+}

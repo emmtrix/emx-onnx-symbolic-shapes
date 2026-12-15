@@ -239,3 +239,63 @@ def test_numpy_integer_values_are_computed_as_python_ints() -> None:
         assert result == [1, 2] and all(type(v) is int for v in result)
         values = [[np.int64(7), np.int64(5)], [np.int64(0), np.int64(3)]]
         assert _builtin_elementwise_values(["mod", values, shapes]) is None
+
+
+@pytest.mark.parametrize(
+    ("op", "a", "b", "expected"),
+    [
+        ("<", 2, 3, True),
+        (">=", 2, 3, False),
+        # A name is only ordered against itself.
+        (">=", "N", "N", True),
+        ("<=", "N", "N", True),
+        ("<", "N", "N", False),
+        (">", "N", "N", False),
+        # Two different names are not ordered lexicographically.
+        (">=", "P", "P + S", TypeError),
+        ("<", "M", "N", TypeError),
+        ("<", "N", 3, TypeError),
+        (">", 3, "N", TypeError),
+        # Equality stays decided.
+        ("==", "N", "M", False),
+        ("!=", "N", "N", False),
+    ],
+)
+def test_numerical_algebra_orders_names_only_against_themselves(
+    op: str, a: Any, b: Any, expected: Any
+) -> None:
+    if expected is TypeError:
+        with pytest.raises(TypeError):
+            A.compare(op, a, b)
+    else:
+        assert A.compare(op, a, b) is expected
+
+
+@pytest.mark.parametrize(
+    ("values", "expected"),
+    [
+        ([3, 5, 4], 5),
+        (["N", "N"], "N"),
+        (["N"], "N"),
+        (["N", "M"], None),
+        (["N", 3], None),
+        ([3, None], None),
+    ],
+)
+def test_maximum_in_the_numerical_algebra(values: list[Any], expected: Any) -> None:
+    from otsl.numerical_engine import _builtin_maximum
+
+    assert _builtin_maximum([values]) == expected
+
+
+def test_maximum_in_the_sympy_algebra() -> None:
+    from otsl.numerical_engine import _builtin_maximum
+    from otsl.sympy_engine import SYMPY_ALGEBRA, parse_dim_param
+
+    p, s = parse_dim_param("P"), parse_dim_param("S")
+    with use_algebra(SYMPY_ALGEBRA):
+        assert _builtin_maximum([[p, p + s]]) == p + s
+        assert _builtin_maximum([[p + s, p]]) == p + s
+        assert _builtin_maximum([[p + 1, 0]]) == p + 1
+        assert _builtin_maximum([[p, s]]) is None
+        assert _builtin_maximum([[p, 3]]) is None
