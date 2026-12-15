@@ -95,6 +95,106 @@ def _first_input_values(case: Any) -> tuple[Any, ...] | None:
     return tuple(inputs)
 
 
+def declared_dim_params(model: Any) -> frozenset[str]:
+    """Return the dimension names the model itself declares.
+
+    These are the ``dim_param`` values of the graph inputs, outputs and
+    ``value_info`` entries before inference.  Any other name in an inferred
+    type is *generated* by the inference (for example ``unk__0``).
+    """
+    names: set[str] = set()
+
+    def visit(type_proto: Any) -> None:
+        kind = type_proto.WhichOneof("value")
+        if kind in ("tensor_type", "sparse_tensor_type"):
+            inner = getattr(type_proto, kind)
+            if inner.HasField("shape"):
+                names.update(d.dim_param for d in inner.shape.dim if d.dim_param)
+        elif kind == "sequence_type":
+            visit(type_proto.sequence_type.elem_type)
+        elif kind == "optional_type":
+            visit(type_proto.optional_type.elem_type)
+        elif kind == "map_type":
+            visit(type_proto.map_type.value_type)
+
+    graph = model.graph
+    for value in [*graph.input, *graph.output, *graph.value_info]:
+        visit(value.type)
+    return frozenset(names)
+
+
+def first_output_mismatch(
+    onnx_outputs: dict[str, dict[str, Any]],
+    otsl_outputs: dict[str, dict[str, Any]],
+    declared: frozenset[str] = frozenset(),
+) -> str | None:
+    """Return the first output whose type signatures differ, or ``None``.
+
+    A dimension name that ``onnx.shape_inference`` generates (a name not in
+    *declared*) only says that the dimension is unknown.  The engine may
+    give a name, a different generated name or a known value in its place,
+    as long as every occurrence of the onnx name gets the same one across
+    all outputs.  So the engine may use one name where onnx uses several (it
+    knows that the dimensions are equal), but not several for one onnx name,
+    and not an anonymous ``?``.
+    """
+    if set(onnx_outputs) != set(otsl_outputs):
+        return (
+            "output names differ: "
+            f"OTSL={sorted(otsl_outputs)} ONNX={sorted(onnx_outputs)}"
+        )
+
+    renaming: dict[str, int | str] = {}
+    for out_name in sorted(onnx_outputs):
+        onnx_sig = onnx_outputs[out_name]
+        otsl_sig = otsl_outputs[out_name]
+        if not _signatures_match(onnx_sig, otsl_sig, declared, renaming):
+            return (
+                f"output {out_name!r} mismatch: "
+                f"OTSL={json.dumps(otsl_sig, sort_keys=True)} "
+                f"ONNX={json.dumps(onnx_sig, sort_keys=True)}"
+            )
+    return None
+
+
+def _signatures_match(
+    onnx_sig: Any, otsl_sig: Any, declared: frozenset[str], renaming: dict[str, int | str]
+) -> bool:
+    if isinstance(onnx_sig, dict) and isinstance(otsl_sig, dict):
+        if set(onnx_sig) != set(otsl_sig):
+            return False
+        for key, onnx_value in onnx_sig.items():
+            otsl_value = otsl_sig[key]
+            if key == "shape":
+                if len(onnx_value) != len(otsl_value):
+                    return False
+                if not all(
+                    _dims_match(o, a, declared, renaming)
+                    for o, a in zip(onnx_value, otsl_value)
+                ):
+                    return False
+            elif not _signatures_match(onnx_value, otsl_value, declared, renaming):
+                return False
+        return True
+    return onnx_sig == otsl_sig
+
+
+def _dims_match(
+    onnx_dim: int | str,
+    otsl_dim: int | str,
+    declared: frozenset[str],
+    renaming: dict[str, int | str],
+) -> bool:
+    # "?" marks a dimension without value or name.
+    if _is_generated(onnx_dim, declared) and otsl_dim != "?":
+        return renaming.setdefault(onnx_dim, otsl_dim) == otsl_dim
+    return onnx_dim == otsl_dim
+
+
+def _is_generated(dim: int | str, declared: frozenset[str]) -> bool:
+    return isinstance(dim, str) and dim != "?" and dim not in declared
+
+
 def load_expected_results(path: Path = EXPECTED_RESULTS_PATH) -> dict[str, Any]:
     """Load the JSON document containing expected comparison results."""
     with path.open("r", encoding="utf-8") as handle:

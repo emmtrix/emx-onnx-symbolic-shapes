@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import copy
-import json
 import warnings
 from dataclasses import dataclass
 from pathlib import Path
@@ -20,6 +19,8 @@ from otsl.numerical_engine import _execute_spec
 from otsl.numerical_engine import infer_shapes as otsl_infer_shapes
 from otsl.parser import parse
 from tests.official_numerical_engine_suite import (
+    declared_dim_params,
+    first_output_mismatch,
     EXPECTED_RESULTS_PATH,
     OfficialTestCase,
     collect_official_test_cases,
@@ -98,13 +99,15 @@ def compare_official_case_with_onnx(case: OfficialTestCase) -> str:
             model,
             _load_first_input_data_set(model, case),
         )
+        # Read before inference, which may write into the model.
+        declared = declared_dim_params(enriched_model)
         onnx_outputs = _get_output_signatures(
             shape_inference.infer_shapes(copy.deepcopy(enriched_model))
         )
         otsl_outputs = _get_output_signatures(
             NUMERICAL_ENGINE.infer_shapes(enriched_model)
         )
-        return _first_output_mismatch(onnx_outputs, otsl_outputs) or "OK"
+        return first_output_mismatch(onnx_outputs, otsl_outputs, declared) or "OK"
     except Exception as exc:  # noqa: BLE001
         return f"{type(exc).__name__}: {exc}"
 
@@ -223,28 +226,6 @@ def _inject_constant_inputs(
             graph.initializer.append(numpy_helper.from_array(arr, name=name))
 
     return model
-
-
-def _first_output_mismatch(
-    onnx_outputs: dict[str, dict[str, Any]],
-    otsl_outputs: dict[str, dict[str, Any]],
-) -> str | None:
-    if set(onnx_outputs) != set(otsl_outputs):
-        return (
-            "output names differ: "
-            f"OTSL={sorted(otsl_outputs)} ONNX={sorted(onnx_outputs)}"
-        )
-
-    for out_name in sorted(onnx_outputs):
-        onnx_sig = onnx_outputs[out_name]
-        otsl_sig = otsl_outputs[out_name]
-        if otsl_sig != onnx_sig:
-            return (
-                f"output {out_name!r} mismatch: "
-                f"OTSL={json.dumps(otsl_sig, sort_keys=True)} "
-                f"ONNX={json.dumps(onnx_sig, sort_keys=True)}"
-            )
-    return None
 
 
 def _get_output_signatures(model: ModelProto) -> dict[str, dict[str, Any]]:

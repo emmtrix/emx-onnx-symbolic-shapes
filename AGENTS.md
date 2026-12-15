@@ -109,7 +109,7 @@ Every change goes through a pull request and an agentic code review. There are n
 
 - Install: `pip install -r requirements.txt && pip install -e .`
 - Run: `python -m pytest tests/` (`pyproject.toml` adds `-n auto`, which requires `pytest-xdist`).
-- `test_numerical_engine.py` and `test_numpy_engine.py` compare both engines against `onnx.shape_inference` on every `onnx.backend.test` case and assert the frozen result in `tests/data/*_expected.json`. If a change intentionally alters these results, regenerate them and the status page:
+- `test_numerical_engine.py` and `test_numpy_engine.py` compare both engines against `onnx.shape_inference` on every `onnx.backend.test` case and assert the frozen result in `tests/data/*_expected.json`. A dimension name that onnx generates may be replaced by any name or known value, consistently for each onnx name (`first_output_mismatch` in `tests/official_numerical_engine_suite.py`). If a change intentionally alters these results, regenerate them and the status page:
   - `python -m tests.generate_test_numerical_engine_expected`
   - `python -m tests.generate_test_numpy_engine_expected`
   - `python -m tests.generate_test_engine_status`
