@@ -88,6 +88,13 @@ class DimAlgebra:
         """Return the dimension for the ``dim_param`` (or fresh name) *text*."""
         raise NotImplementedError
 
+    def names_in(self, text: str) -> frozenset[str]:
+        """Return the dimension names the ``dim_param`` *text* uses.
+
+        Fresh ``?`` names avoid them.  By default the whole text is one name.
+        """
+        return frozenset((text,))
+
     def to_onnx(self, value: Any) -> int | str | None:
         """Return the ``dim_value`` (``int``) or ``dim_param`` (``str``) of *value*.
 

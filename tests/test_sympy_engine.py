@@ -17,7 +17,11 @@ import sympy
 from onnx import ModelProto, TensorProto, helper
 
 from otsl.dim_algebra import use_algebra
-from otsl.numerical_engine import ConstraintViolation, _execute_spec
+from otsl.numerical_engine import (
+    ConstraintViolation,
+    _execute_spec,
+    _merge_tensor_shapes,
+)
 from otsl.parser import parse
 from otsl.sympy_engine import (
     SYMPY_ALGEBRA,
@@ -105,6 +109,10 @@ def test_parsed_expression_uses_the_dimension_symbols() -> None:
         "floor(N",
         "N/(M - M)",
         "Max()",
+        # Hostile input must not crash inference.
+        "(" * 5000 + "N" + ")" * 5000,
+        "(((2**64)**64)**64)**8*N",
+        "N + " + "1 + " * 100 + "1",
     ],
 )
 def test_other_dim_params_are_opaque_names(text: str) -> None:
@@ -122,6 +130,11 @@ def test_classification_and_conversion() -> None:
     assert not A.is_known(N) and not A.is_known(None)
     assert A.is_name(N) and A.is_name(N + 1) and not A.is_name(sympy.Integer(2))
     assert not A.is_name(None) and not A.is_name("N")
+    # A constant that is not an integer is neither known nor a name.
+    for constant in (sympy.Float(1.5), sympy.Rational(1, 2)):
+        assert not A.is_known(constant) and not A.is_name(constant)
+    assert A.names_in("N + unk__0") == {"N + unk__0", "unk__0", "N"}
+    assert A.names_in("batch-size") == {"batch-size"}
     assert A.known(4) == 4 and isinstance(A.known(4), sympy.Integer)
     assert A.name("N") == N
     to_onnx = A.to_onnx(sympy.Integer(5))
@@ -255,6 +268,32 @@ def test_opaque_dim_params_keep_their_spelling() -> None:
         ["y"],
     )
     assert _output_shapes(infer_shapes(model)) == {"y": ["batch-size", "N+1", "seq len"]}
+
+
+def test_fresh_names_avoid_names_inside_expressions() -> None:
+    # unk__0 is used inside the declared "unk__0 + 1", so ``?`` must not
+    # issue it again.
+    model = _model(
+        [helper.make_node("NonZero", ["x"], ["y"])],
+        [("x", ["unk__0 + 1"])],
+        ["y"],
+    )
+    engine = OtslSympyShapeInferenceEngine()
+    engine._specs["nonzero"] = parse(
+        "rules {\n  inputs X;\n  outputs Y;\n"
+        "  result Y.shape = [rank(X), ?];\n  result Y.type = type(X);\n}"
+    )
+    assert _output_shapes(engine.infer_shapes(model)) == {"y": [1, "unk__1"]}
+
+
+def test_only_bare_unknown_names_are_merge_placeholders() -> None:
+    unk = dim_symbol("unk__0")
+    with use_algebra(SYMPY_ALGEBRA):
+        # A bare ``unk__N`` gives way to the other side ...
+        assert _merge_tensor_shapes([unk, 3], [N, 3]) == [N, 3]
+        # ... an expression that contains one does not.
+        assert _merge_tensor_shapes([unk + 1], [N]) == [None]
+        assert _merge_tensor_shapes([2 * unk], [N]) == [None]
 
 
 def test_inference_is_deterministic() -> None:

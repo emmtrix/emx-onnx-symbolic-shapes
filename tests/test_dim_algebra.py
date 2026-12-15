@@ -58,6 +58,7 @@ def test_numerical_algebra_classifies_and_converts_dims() -> None:
     assert A.is_name("N") and not A.is_name(3) and not A.is_name(None)
     assert A.is_symbolic_or_unknown(None) and A.is_symbolic_or_unknown("N")
     assert A.known(3) == 3 and A.name("N") == "N"
+    assert A.names_in("N + 1") == {"N + 1"}
     assert A.to_onnx(np.int64(4)) == 4 and type(A.to_onnx(np.int64(4))) is int
     assert A.to_onnx("N") == "N"
     assert A.to_onnx(None) is None

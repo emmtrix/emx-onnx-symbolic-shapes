@@ -11,6 +11,7 @@ import copy
 import math
 from dataclasses import dataclass
 import operator
+import re
 from typing import Any, Callable
 
 import numpy as np
@@ -1543,20 +1544,25 @@ def _present_spec_outputs(spec: ShapeSpec, node: Any) -> set[str] | None:
 
 
 def _collect_dim_params(graph: onnx.GraphProto) -> set[str]:
-    """Return every ``dim_param`` used in *graph* and, recursively, its subgraphs.
+    """Return every dimension name used in *graph* and, recursively, its subgraphs.
 
+    These are the ``dim_param`` strings and the names the dimension algebra in
+    effect reads from them (e.g. ``N`` in the sympy expression ``N + 1``).
     Subgraphs (``If`` branches, ``Loop`` / ``Scan`` bodies, ...) matter because
     their output types are copied into the outer graph by helpers such as
     ``if_output_types``.
     """
     names: set[str] = set()
+    algebra = current_algebra()
 
     def visit(tp: TypeProto) -> None:
         which = tp.WhichOneof("value")
         if which == "tensor_type" or which == "sparse_tensor_type":
             inner = getattr(tp, which)
             if inner.HasField("shape"):
-                names.update(d.dim_param for d in inner.shape.dim if d.dim_param)
+                for d in inner.shape.dim:
+                    if d.dim_param:
+                        names.update(algebra.names_in(d.dim_param))
         elif which == "sequence_type":
             visit(tp.sequence_type.elem_type)
         elif which == "optional_type":
@@ -2831,6 +2837,17 @@ def _make_sequence_type_proto(
     return tp
 
 
+_UNKNOWN_PLACEHOLDER = re.compile(r"unk__\d+")
+
+
+def _is_unknown_placeholder(value: Any) -> bool:
+    """Return whether *value* is a bare ``unk__N`` name (as ``?`` issues them).
+
+    An expression that contains such a name (``unk__0 + 1``) is not one.
+    """
+    return _is_dim_name(value) and _UNKNOWN_PLACEHOLDER.fullmatch(str(value)) is not None
+
+
 def _merge_tensor_shapes(
     left: list[DimValue] | None,
     right: list[DimValue] | None,
@@ -2844,8 +2861,8 @@ def _merge_tensor_shapes(
         return None
     merged: list[int | None] = []
     for l, r in zip(left, right):
-        l_unknown = l is None or (_is_dim_name(l) and str(l).startswith("unk__"))
-        r_unknown = r is None or (_is_dim_name(r) and str(r).startswith("unk__"))
+        l_unknown = l is None or _is_unknown_placeholder(l)
+        r_unknown = r is None or _is_unknown_placeholder(r)
         if l == r:
             merged.append(l)
         elif l_unknown:
@@ -3236,8 +3253,8 @@ class OtslNumericalShapeInferenceEngine:
         """
         model = copy.deepcopy(model)
         graph = model.graph
-        unknown_namer = UnknownDimNamer(_collect_dim_params(graph))
         with use_algebra(self.dim_algebra):
+            unknown_namer = UnknownDimNamer(_collect_dim_params(graph))
             self._infer_graph(graph, unknown_namer)
         return model
 

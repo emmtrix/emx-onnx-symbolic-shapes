@@ -59,6 +59,10 @@ _FUNCTIONS: dict[str, Any] = {
 # as ``N**99999999`` cannot make sympy expand a huge term.
 _MAX_EXPONENT = 64
 
+# Longer ``dim_param`` strings are opaque names.  This also bounds the nesting
+# depth, and so the recursion of the parser.
+_MAX_TEXT_LENGTH = 256
+
 
 class _ParseError(ValueError):
     pass
@@ -148,8 +152,14 @@ class _Parser:
         base = self._primary()
         if self._accept("**"):
             exponent = self._unary()
-            if not (exponent.is_Integer and 0 <= exponent <= _MAX_EXPONENT):
-                raise _ParseError("unsupported exponent")
+            # Printed forms raise only names to a power; a constant base would
+            # let nested powers build huge integers.
+            if not (
+                base.free_symbols
+                and exponent.is_Integer
+                and 0 <= exponent <= _MAX_EXPONENT
+            ):
+                raise _ParseError("unsupported power")
             return base**exponent
         return base
 
@@ -188,13 +198,16 @@ def parse_dim_param(text: str) -> sympy.Expr:
     ``floor(N/2)``), i.e. the form this engine writes.  Any other text
     (``batch``, ``N+1``, ``batch-size``, ``3``) is one opaque name, so a
     ``dim_param`` that is passed through unchanged keeps its spelling.
+    Texts longer than 256 characters are always opaque names.
     """
+    if len(text) > _MAX_TEXT_LENGTH:
+        return dim_symbol(text)
     try:
         expr = _Parser(text).parse()
-    except (_ParseError, TypeError, ValueError, ZeroDivisionError):
-        return dim_symbol(text)
-    if expr.free_symbols and expr.is_integer and str(expr) == text:
-        return expr
+        if expr.free_symbols and expr.is_integer and str(expr) == text:
+            return expr
+    except (_ParseError, ArithmeticError, RecursionError, TypeError, ValueError):
+        pass
     return dim_symbol(text)
 
 
@@ -247,7 +260,9 @@ class SympyDimAlgebra(DimAlgebra):
         return isinstance(value, (int, np.integer)) and not isinstance(value, bool)
 
     def is_name(self, value: Any) -> bool:
-        return isinstance(value, sympy.Expr) and not value.is_Integer
+        # A constant that is not an integer (``Float``, ``Rational``) is
+        # neither a known dimension nor a name.
+        return isinstance(value, sympy.Expr) and bool(value.free_symbols)
 
     def _is_dim(self, value: Any) -> bool:
         return self.is_known(value) or self.is_name(value)
@@ -257,6 +272,10 @@ class SympyDimAlgebra(DimAlgebra):
 
     def name(self, text: str) -> Any:
         return parse_dim_param(text)
+
+    def names_in(self, text: str) -> frozenset[str]:
+        symbols = parse_dim_param(text).free_symbols
+        return frozenset((text, *(symbol.name for symbol in symbols)))
 
     def to_onnx(self, value: Any) -> int | str | None:
         if self.is_known(value):
