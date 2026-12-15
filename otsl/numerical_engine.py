@@ -1670,7 +1670,7 @@ def _eval_expr(expr: Expr, env: _EvalEnv) -> Any:
 
     if isinstance(expr, IfExpr):
         cond = _eval_expr(expr.condition, env)
-        if cond:
+        if current_algebra().truth(cond):
             return _eval_expr(expr.then_expr, env)
         return _eval_expr(expr.else_expr, env)
 
@@ -1696,8 +1696,9 @@ _BINOP_DISPATCH: dict[str, Any] = {
     ">": lambda a, b: current_algebra().compare(">", a, b),
     "<=": lambda a, b: current_algebra().compare("<=", a, b),
     ">=": lambda a, b: current_algebra().compare(">=", a, b),
-    "and": lambda a, b: a and b,
-    "or": lambda a, b: a or b,
+    # Python's ``a and b`` / ``a or b``, with the algebra's notion of truth.
+    "and": lambda a, b: b if current_algebra().truth(a) else a,
+    "or": lambda a, b: a if current_algebra().truth(a) else b,
 }
 
 
@@ -2602,7 +2603,7 @@ def _execute_spec(
 
         elif isinstance(stmt, RequireStmt):
             val = _eval_expr(stmt.expr, env)
-            if not val:
+            if not current_algebra().truth(val):
                 raise ConstraintViolation(f"Constraint violated: {stmt.expr}")
 
         elif isinstance(stmt, ResultStmt):
@@ -2760,7 +2761,7 @@ def _get_shape_from_type(tp: TypeProto) -> list[DimValue] | None:
     dims: list[DimValue] = []
     for d in tt.shape.dim:
         if d.HasField("dim_value"):
-            dims.append(d.dim_value)
+            dims.append(current_algebra().known(d.dim_value))
         elif d.dim_param:
             dims.append(current_algebra().name(d.dim_param))
         else:

@@ -757,7 +757,7 @@ A reference implementation should:
 - support conservative partial inference
 - validate eager predicate checks deterministically
 
-The Python reference implementation evaluates dimensions through a *dimension algebra* (`otsl/dim_algebra.py`): it decides which values are concrete dimensions and which are names, how `dim_param` values and fresh `?` names are represented, how dimension arithmetic (`+`, `-`, `*`, `floordiv`) and the comparison operators evaluate, and how a dimension is written back to ONNX. The engines currently shipped use the numerical algebra, which implements the semantics of sections 5 and 8; the algebra is the extension point for representations that keep symbolic terms.
+The Python reference implementation evaluates dimensions through a *dimension algebra* (`otsl/dim_algebra.py`): it decides which values are concrete dimensions and which are names, how `dim_param` values and fresh `?` names are represented, how dimension arithmetic (`+`, `-`, `*`, `floordiv`) and the comparison operators evaluate, what counts as true in `require`, `if`, `and` and `or`, and how a dimension is read from and written back to ONNX. The engines currently shipped use the numerical algebra, which implements the semantics of sections 5 and 8; the algebra is the extension point for representations that keep symbolic terms.
 
 Suitable implementation languages include:
 

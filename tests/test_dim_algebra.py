@@ -57,12 +57,13 @@ def test_numerical_algebra_classifies_and_converts_dims() -> None:
     assert not A.is_known(True) and not A.is_known("N") and not A.is_known(None)
     assert A.is_name("N") and not A.is_name(3) and not A.is_name(None)
     assert A.is_symbolic_or_unknown(None) and A.is_symbolic_or_unknown("N")
-    assert A.name("N") == "N"
+    assert A.known(3) == 3 and A.name("N") == "N"
     assert A.to_onnx(np.int64(4)) == 4 and type(A.to_onnx(np.int64(4))) is int
     assert A.to_onnx("N") == "N"
     assert A.to_onnx(None) is None
     assert A.compare("==", "N", "N") and not A.compare("==", "N", 3)
     assert A.compare("<", 2, 3)
+    assert A.truth(1) and not A.truth(0) and not A.truth([])
 
 
 def test_use_algebra_restores_the_previous_algebra() -> None:
@@ -83,9 +84,17 @@ class _TermAlgebra(NumericalDimAlgebra):
     def __init__(self) -> None:
         self.calls: list[tuple[str, Any]] = []
 
+    def known(self, value: int) -> Any:
+        self.calls.append(("known", value))
+        return value
+
     def name(self, text: str) -> Any:
         self.calls.append(("name", text))
         return text
+
+    def truth(self, value: Any) -> bool:
+        self.calls.append(("truth", value))
+        return super().truth(value)
 
     def add(self, a: Any, b: Any) -> Any:
         if self.is_name(a) or self.is_name(b):
@@ -109,7 +118,7 @@ class _TermAlgebra(NumericalDimAlgebra):
 _TERM_SPEC = """rules {
   inputs X;
   outputs Y;
-  require dim(X, 1) == dim(X, 1);
+  require dim(X, 1) == dim(X, 1) and dim(X, 2) == 3;
   let u = ?;
   result Y.shape = [dim(X, 0) + 1, dim(X, 1) * 2, u, prod(shape(X))];
   result Y.type = type(X);
@@ -132,7 +141,7 @@ def test_engine_evaluates_with_its_dim_algebra(engine_base: type) -> None:
     graph = helper.make_graph(
         [helper.make_node("Relu", ["x"], ["y"])],
         "g",
-        [helper.make_tensor_value_info("x", TensorProto.FLOAT, ["N", "M"])],
+        [helper.make_tensor_value_info("x", TensorProto.FLOAT, ["N", "M", 3])],
         [helper.make_tensor_value_info("y", TensorProto.FLOAT, None)],
     )
     inferred = engine.infer_shapes(helper.make_model(graph))
@@ -144,10 +153,13 @@ def test_engine_evaluates_with_its_dim_algebra(engine_base: type) -> None:
         "N + 1",
         "M*2",
         "unk__0",
-        "1*N*M",
+        "1*N*M*3",
     ]
     assert ("name", "N") in algebra.calls and ("name", "unk__0") in algebra.calls
+    assert ("known", 3) in algebra.calls
     assert ("compare", "==") in algebra.calls
+    # ``and`` and ``require`` ask the algebra whether a value is true.
+    assert [c for c in algebra.calls if c[0] == "truth"] == [("truth", True)] * 2
     assert ("to_onnx", "N + 1") in algebra.calls
     # The engine leaves the default algebra in effect afterwards.
     assert current_algebra() is NUMERICAL_ALGEBRA

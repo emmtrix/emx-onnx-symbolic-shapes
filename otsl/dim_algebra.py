@@ -4,10 +4,12 @@ An engine evaluates OTSL with one *dimension algebra*.  The algebra decides
 
 * which values are concrete dimensions (``is_known``) and which are
   dimension names (``is_name``),
-* how a ``dim_param`` read from a model or a fresh ``?`` name becomes a value
-  (``name``) and how a value is written back (``to_onnx``),
+* how a ``dim_value`` or ``dim_param`` read from a model and a fresh ``?``
+  name become values (``known``, ``name``) and how a value is written back
+  (``to_onnx``),
 * how dimensions are added, subtracted, multiplied and floor-divided, and
-* how the comparison operators of OTSL evaluate.
+* how the comparison operators of OTSL evaluate and what counts as true in
+  ``require``, ``if`` and ``and``/``or`` (``compare``, ``truth``).
 
 Anonymous unknown dimensions are ``None`` in every algebra.
 
@@ -54,8 +56,9 @@ _COMPARISONS: dict[str, Callable[[Any, Any], Any]] = {
 class DimAlgebra:
     """Representation of and arithmetic on dimension values.
 
-    Subclasses define :meth:`is_known`, :meth:`is_name`, :meth:`name`,
-    :meth:`to_onnx`, the arithmetic and :meth:`compare`.
+    Subclasses define :meth:`is_known`, :meth:`is_name`, :meth:`known`,
+    :meth:`name`, :meth:`to_onnx`, the arithmetic, :meth:`compare` and
+    :meth:`truth`.
     """
 
     #: Short name of the algebra, e.g. for diagnostics.
@@ -76,6 +79,10 @@ class DimAlgebra:
         return value is None or self.is_name(value)
 
     # -- conversion --------------------------------------------------------
+
+    def known(self, value: int) -> Any:
+        """Return the dimension for the ``dim_value`` *value*."""
+        raise NotImplementedError
 
     def name(self, text: str) -> Any:
         """Return the dimension for the ``dim_param`` (or fresh name) *text*."""
@@ -112,6 +119,15 @@ class DimAlgebra:
         """
         raise NotImplementedError
 
+    def truth(self, value: Any) -> bool:
+        """Return whether *value* counts as true in ``require``, ``if``,
+        ``and`` and ``or``.
+
+        An algebra whose comparisons can be undecidable raises an exception
+        here; model-level inference treats it as a node-local failure.
+        """
+        raise NotImplementedError
+
 
 class NumericalDimAlgebra(DimAlgebra):
     """Integers, ``str`` names and ``None``; only exact identities on names."""
@@ -123,6 +139,9 @@ class NumericalDimAlgebra(DimAlgebra):
 
     def is_name(self, value: Any) -> bool:
         return isinstance(value, str)
+
+    def known(self, value: int) -> Any:
+        return value
 
     def name(self, text: str) -> Any:
         return text
@@ -175,6 +194,9 @@ class NumericalDimAlgebra(DimAlgebra):
 
     def compare(self, op: str, a: Any, b: Any) -> Any:
         return _COMPARISONS[op](a, b)
+
+    def truth(self, value: Any) -> bool:
+        return bool(value)
 
 
 NUMERICAL_ALGEBRA = NumericalDimAlgebra()
