@@ -73,6 +73,6 @@ class TestDomains:
         assert load_all_specs("com.example.nonexistent") == {}
 
     def test_invalid_domain(self) -> None:
-        for domain in ("..", "a/b", "a\\b"):
+        for domain in ("..", "a/b", "a\\b", "C:", "C:x"):
             with pytest.raises(ValueError):
                 load_spec("relu", domain=domain)

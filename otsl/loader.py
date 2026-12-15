@@ -33,7 +33,9 @@ def _domain_dir(domain: str) -> Path:
     domain = normalize_domain(domain)
     if not domain:
         return _SPECS_DIR
-    if domain in {".", ".."} or any(sep in domain for sep in ("/", "\\")):
+    # A domain names a directory below the specs directory; no separators,
+    # drive letters (``C:``) or parent references.
+    if domain in {".", ".."} or any(ch in domain for ch in ("/", "\\", ":")):
         raise ValueError(f"Invalid operator domain {domain!r}")
     return _SPECS_DIR / domain
 
