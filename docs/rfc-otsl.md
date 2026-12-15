@@ -349,7 +349,7 @@ d1 * d2
 floordiv(d1,d2)
 ```
 
-When both operands are concrete, arithmetic uses ordinary integer semantics. When an operand is a symbolic dimension (for example `N`) or an anonymous unknown, the reference implementation only applies exact identities (`d + 0 = d`, `d - 0 = d`, `N - N = 0`, `d * 1 = d`, `d * 0 = 0`, `floordiv(d, 1) = d`) and otherwise yields an anonymous unknown dimension. It does not build symbolic expression terms such as `N*3`. Built-ins that compute dimensions (for example `prod`, `tile_shape`, `conv_shape`, `pool_shape`) follow the same rules.
+When both operands are concrete, arithmetic uses ordinary integer semantics. When an operand is a symbolic dimension (for example `N`) or an anonymous unknown, the numerical and numpy engines only apply exact identities (`d + 0 = d`, `d - 0 = d`, `N - N = 0`, `d * 1 = d`, `d * 0 = 0`, `floordiv(d, 1) = d`) and otherwise yield an anonymous unknown dimension. They do not build symbolic expression terms such as `N*3`. Built-ins that compute dimensions (for example `prod`, `tile_shape`, `conv_shape`, `pool_shape`) follow the same rules. The sympy engine builds expression terms instead (see "Dimension Expressions in the Sympy Engine" below).
 
 Conditional behavior is expressed with:
 
@@ -385,7 +385,17 @@ The built-in `dim(tensor,index)` obeys the following rules:
 
 ### Dimension Expression Canonicalization
 
-The current reference implementation does not perform a separate global canonicalization or symbolic normalization pass. Expressions are evaluated eagerly to Python values, symbolic unknown names, ONNX `TypeProto` instances, or shape lists.
+The current reference implementation does not perform a separate global canonicalization or symbolic normalization pass. Expressions are evaluated eagerly to Python values, symbolic unknown names, ONNX `TypeProto` instances, or shape lists. In the sympy engine, a dimension expression is kept in the canonical form sympy gives it when it is built.
+
+### Dimension Expressions in the Sympy Engine
+
+The sympy engine (`otsl/sympy_engine.py`) evaluates the same specs with a dimension algebra (section 21) that keeps symbolic terms:
+
+- A dimension name is a sympy symbol for a non-negative integer. Arithmetic on names builds an exact term: `dim(X,0) + 1` is `N + 1`, `dim(X,0) * 3` is `3*N`, `floordiv(dim(X,0), 2)` is `floor(N/2)`, and `N - N` is `0`. Arithmetic with an anonymous unknown follows the identities above.
+- Built-ins that compute dimensions through the arithmetic operators produce expressions too (for example `prod`, `tile_shape`). Built-ins that compute a dimension only from concrete integers still yield an anonymous unknown for symbolic inputs.
+- An expression is written to ONNX as a `dim_param` in sympy's printed form (`N + 1`, `2*N`, `floor(N/2)`, `Max(M, N)`). A `dim_param` read from a model is parsed as an expression only if it is exactly the printed form of an integer-valued expression over names; any other text (`batch-size`, `N+1`, `3`) is one opaque name and keeps its spelling. The parser accepts integers, names, `+`, `-`, `*`, `/`, `**` on an expression with a name and a small integer exponent, parentheses and the functions `floor`, `ceiling`, `Max`, `Min` and `Mod`; it never evaluates code. A `dim_param` longer than 256 characters is always an opaque name.
+- `==` and `!=` compare structurally after canonicalization; two dimensions are also equal when their difference expands to `0`. An equality that is not decided (`N == 3`) is false, as in the numerical engine. Lists are compared element by element.
+- `<`, `>`, `<=` and `>=` with a name are decided by sympy under the assumption that every name is a non-negative integer (`N + 1 > N` and `N >= 0` hold, `N < 0` does not). An ordering that is not decided (`N > 2`) raises a `TypeError`, like a name compared with `<` in the numerical engine, so at model level the statement is skipped (sections 12, 13 and 17).
 
 ---
 
@@ -501,10 +511,11 @@ Possible dimension forms include:
 | known constant | `32` |
 | symbolic unknown | `?` |
 | anonymous unknown | `unknown_nonnegative()` |
+| expression (sympy engine only) | `N + 1` |
 
 The implementation distinguishes two common cases:
 
-- `?` evaluates to a fresh symbolic dimension name such as `unk__0`; names are unique across the whole model and skip any `dim_param` the model or its subgraphs already use, so two independent `?` dimensions are never treated as equal. Names issued while evaluating a node whose spec execution fails, or a statement that fails on its own (see below), are released again, unless they were written into an inferred control-flow body. Consequently, comparing a value against `?` is always false for `==` and always true for `!=`; specs test for absent attributes via `attribute(name, default)` instead
+- `?` evaluates to a fresh symbolic dimension name such as `unk__0`; names are unique across the whole model and skip any `dim_param` the model or its subgraphs already use (in the sympy engine also every name inside an expression `dim_param` such as `unk__0 + 1`), so two independent `?` dimensions are never treated as equal. Names issued while evaluating a node whose spec execution fails, or a statement that fails on its own (see below), are released again, unless they were written into an inferred control-flow body. Consequently, comparing a value against `?` is always false for `==` and always true for `!=`; specs test for absent attributes via `attribute(name, default)` instead
 - operator-specific built-ins may return anonymous unknown dimensions represented without a symbolic name
 
 Missing information is handled conservatively:
@@ -529,7 +540,7 @@ Instead:
 2. `require` checks the resulting predicate value immediately
 3. falsy predicates raise `ConstraintViolation`
 4. truthy predicates allow evaluation to continue
-5. during model-level inference, a predicate that cannot be evaluated is skipped (section 12)
+5. during model-level inference, a predicate that cannot be evaluated is skipped (section 12); in the sympy engine this includes an ordering of dimension expressions that sympy cannot decide (section 8)
 
 Successful `require` statements do not rewrite previously computed values, merge symbolic dimensions, or canonicalize expressions.
 
@@ -644,7 +655,7 @@ The current AST includes:
 - statement nodes: `RequireStmt`, `LetStmt`, `ResultStmt`
 - expression nodes: `NumberLit`, `UnknownDim`, `Identifier`, `StringLit`, `BinOp`, `FuncCall`, `ShapeLiteral`, `IndexExpr`, `IfExpr`
 
-The textual syntax is parsed by `otsl.parser` into this AST and then evaluated directly by the numerical and numpy engines.
+The textual syntax is parsed by `otsl.parser` into this AST and then evaluated directly by the numerical, numpy and sympy engines.
 
 Embedding an equivalent canonical AST into ONNX schema definitions is future work rather than current reference-implementation behavior.
 
@@ -757,7 +768,12 @@ A reference implementation should:
 - support conservative partial inference
 - validate eager predicate checks deterministically
 
-The Python reference implementation evaluates dimensions through a *dimension algebra* (`otsl/dim_algebra.py`): it decides which values are concrete dimensions and which are names, how `dim_param` values and fresh `?` names are represented, how dimension arithmetic (`+`, `-`, `*`, `floordiv`) and the comparison operators evaluate, what counts as true in `require`, `if`, `and` and `or`, and how a dimension is read from and written back to ONNX. The engines currently shipped use the numerical algebra, which implements the semantics of sections 5 and 8; the algebra is the extension point for representations that keep symbolic terms.
+The Python reference implementation evaluates dimensions through a *dimension algebra* (`otsl/dim_algebra.py`): it decides which values are concrete dimensions and which are names, how `dim_param` values and fresh `?` names are represented, how dimension arithmetic (`+`, `-`, `*`, `floordiv`) and the comparison operators evaluate, what counts as true in `require`, `if`, `and` and `or`, and how a dimension is read from and written back to ONNX. Two algebras are shipped:
+
+- the numerical algebra (integers, names as strings, exact identities only; sections 5 and 8), used by the numerical and the numpy engine;
+- the sympy algebra (integers and sympy expressions over non-negative integer names; section 8, "Dimension Expressions in the Sympy Engine"), used by the sympy engine.
+
+The engines share the evaluator, the built-ins and the specs. On concrete shapes they give the same results; on symbolic shapes the sympy engine can give an expression where the others give an anonymous unknown dimension.
 
 Suitable implementation languages include:
 

@@ -15,6 +15,7 @@ import pytest
 from onnx import ModelProto, TensorProto, TypeProto, helper, numpy_helper
 from onnx import shape_inference
 
+from otsl.numerical_engine import OtslNumericalShapeInferenceEngine
 from otsl.numpy_engine import OtslNumpyShapeInferenceEngine
 from otsl.numpy_engine import infer_shapes as otsl_infer_shapes
 from tests.official_numerical_engine_suite import (
@@ -97,13 +98,19 @@ def test_expected_results_cover_all_official_cases() -> None:
     assert EXPECTED_RESULTS_PATH.exists()
 
 
-def compare_official_case_with_onnx(case: OfficialTestCase) -> str:
+def compare_official_case_with_onnx(
+    case: OfficialTestCase,
+    engine: OtslNumericalShapeInferenceEngine | None = None,
+) -> str:
     """Return ``OK`` or a deterministic error string for one official test.
 
     Unlike the numerical-engine test, this comparison does **not** inject
-    constant inputs into the model.  The numpy engine processes the model
-    as-is, and concrete numbers are compared only at the end.
+    constant inputs into the model.  The engine (the numpy engine unless
+    *engine* is given) processes the model as-is, and concrete numbers are
+    compared only at the end.
     """
+    if engine is None:
+        engine = NUMPY_ENGINE
     try:
         model = _load_model(case)
         # No injection – run both engines on the model directly.  The
@@ -113,9 +120,7 @@ def compare_official_case_with_onnx(case: OfficialTestCase) -> str:
         onnx_outputs = _get_output_signatures(
             shape_inference.infer_shapes(copy.deepcopy(model))
         )
-        otsl_outputs = _get_output_signatures(
-            NUMPY_ENGINE.infer_shapes(model)
-        )
+        otsl_outputs = _get_output_signatures(engine.infer_shapes(model))
         return first_output_mismatch(onnx_outputs, otsl_outputs, declared) or "OK"
     except Exception as exc:  # noqa: BLE001
         return f"{type(exc).__name__}: {exc}"

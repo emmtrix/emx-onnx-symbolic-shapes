@@ -47,7 +47,7 @@ REFERENCE_STATUS_PATH = (
 REFERENCE_FORMAT = "otsl-shape-reference"
 REFERENCE_VERSION = 1
 
-ENGINE_NAMES = ("numerical", "numpy")
+ENGINE_NAMES = ("numerical", "numpy", "sympy")
 
 # Order in which mismatch categories are reported.
 MISMATCH_CATEGORIES = (
@@ -216,6 +216,8 @@ def engine_infer(engine: str) -> Callable[[ModelProto], ModelProto]:
         from otsl.numerical_engine import infer_shapes
     elif engine == "numpy":
         from otsl.numpy_engine import infer_shapes
+    elif engine == "sympy":
+        from otsl.sympy_engine import infer_shapes
     else:
         raise ValueError(f"unknown engine {engine!r}")
     return infer_shapes

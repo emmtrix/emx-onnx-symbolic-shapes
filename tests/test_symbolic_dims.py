@@ -1,7 +1,9 @@
 """Regression tests for symbolic (``dim_param``) and unknown dimensions.
 
 These cases are not covered by the official ONNX backend suite, which only
-uses concrete shapes.  Every test runs against both reference engines.
+uses concrete shapes.  Every test runs against all three engines.  Where the
+sympy engine keeps a dimension expression the other engines leave unknown,
+the expectation is written with :func:`_expr`.
 """
 
 from __future__ import annotations
@@ -27,11 +29,13 @@ from otsl.numerical_engine import infer_shapes as numerical_infer_shapes
 from otsl.numpy_engine import OtslNumpyShapeInferenceEngine
 from otsl.numpy_engine import infer_shapes as numpy_infer_shapes
 from otsl.parser import parse
+from otsl.sympy_engine import OtslSympyShapeInferenceEngine
+from otsl.sympy_engine import infer_shapes as sympy_infer_shapes
 
 ENGINES = pytest.mark.parametrize(
     "infer_shapes",
-    [numerical_infer_shapes, numpy_infer_shapes],
-    ids=["numerical", "numpy"],
+    [numerical_infer_shapes, numpy_infer_shapes, sympy_infer_shapes],
+    ids=["numerical", "numpy", "sympy"],
 )
 
 
@@ -74,6 +78,11 @@ def _output_shapes(model: ModelProto) -> dict[str, list[int | str] | None]:
 F = TensorProto.FLOAT
 
 
+def _expr(infer_shapes: Callable, text: str) -> str:
+    """The dimension *text* for the sympy engine, unknown (``?``) otherwise."""
+    return text if infer_shapes is sympy_infer_shapes else "?"
+
+
 # ---------------------------------------------------------------------------
 # Arithmetic on symbolic dimensions must never operate on Python strings
 # ---------------------------------------------------------------------------
@@ -86,7 +95,7 @@ def test_flatten_symbolic_dims_are_not_string_repeated(infer_shapes: Callable) -
         [("x", F, ["N", 3, "H", 4])],
         [("y", F)],
     )
-    assert _output_shapes(infer_shapes(model)) == {"y": ["N", "?"]}
+    assert _output_shapes(infer_shapes(model)) == {"y": ["N", _expr(infer_shapes, "12*H")]}
 
 
 @ENGINES
@@ -106,7 +115,7 @@ def test_flatten_zero_dim_dominates_symbolic(infer_shapes: Callable) -> None:
         [("x", F, ["N", 0, "H", 4])],
         [("y", F)],
     )
-    assert _output_shapes(infer_shapes(model)) == {"y": [0, "?"]}
+    assert _output_shapes(infer_shapes(model)) == {"y": [0, _expr(infer_shapes, "4*H")]}
 
 
 @ENGINES
@@ -116,7 +125,9 @@ def test_space_to_depth_symbolic_channels(infer_shapes: Callable) -> None:
         [("x", F, ["N", "C", 4, 6])],
         [("y", F)],
     )
-    assert _output_shapes(infer_shapes(model)) == {"y": ["N", "?", 2, 3]}
+    assert _output_shapes(infer_shapes(model)) == {
+        "y": ["N", _expr(infer_shapes, "4*C"), 2, 3]
+    }
 
 
 @ENGINES
@@ -126,7 +137,9 @@ def test_depth_to_space_symbolic_spatial(infer_shapes: Callable) -> None:
         [("x", F, [1, 8, "H", 3])],
         [("y", F)],
     )
-    assert _output_shapes(infer_shapes(model)) == {"y": [1, 2, "?", 6]}
+    assert _output_shapes(infer_shapes(model)) == {
+        "y": [1, 2, _expr(infer_shapes, "2*H"), 6]
+    }
 
 
 @pytest.mark.parametrize(
@@ -221,7 +234,7 @@ def test_attention_3d_uses_head_attributes(infer_shapes: Callable) -> None:
 @ENGINES
 @pytest.mark.parametrize(
     ("repeats", "expected"),
-    [([2, 1], ["?", 3]), ([1, 2], ["N", 6]), ([0, 1], [0, 3])],
+    [([2, 1], ["2*N", 3]), ([1, 2], ["N", 6]), ([0, 1], [0, 3])],
 )
 def test_tile_symbolic_dim(
     infer_shapes: Callable, repeats: list[int], expected: list[int | str]
@@ -232,6 +245,8 @@ def test_tile_symbolic_dim(
         [("y", F)],
         initializers={"r": repeats},
     )
+    if expected[0] == "2*N":
+        expected = [_expr(infer_shapes, "2*N"), 3]
     assert _output_shapes(infer_shapes(model)) == {"y": expected}
 
 
@@ -275,6 +290,8 @@ def test_conv_transpose_symbolic_dims(
         [("x", F, [1, 4, "H", 5]), ("w", F, [4, "C", 3, 3])],
         [("y", F)],
     )
+    if c_out == "?":
+        c_out = _expr(infer_shapes, "2*C")
     assert _output_shapes(infer_shapes(model)) == {"y": [1, c_out, "?", 7]}
 
 
@@ -334,8 +351,12 @@ def test_unknown_dim_namer_rollback_releases_names() -> None:
 
 @pytest.mark.parametrize(
     "engine_cls",
-    [OtslNumericalShapeInferenceEngine, OtslNumpyShapeInferenceEngine],
-    ids=["numerical", "numpy"],
+    [
+        OtslNumericalShapeInferenceEngine,
+        OtslNumpyShapeInferenceEngine,
+        OtslSympyShapeInferenceEngine,
+    ],
+    ids=["numerical", "numpy", "sympy"],
 )
 def test_failed_spec_does_not_consume_unknown_names(engine_cls: type) -> None:
     engine = engine_cls()
@@ -423,6 +444,8 @@ def test_unique_without_axis_flattens_x(
         [("x", F, x_shape)],
         [("u", F), ("i", TensorProto.INT64), ("inv", TensorProto.INT64), ("c", TensorProto.INT64)],
     )
+    if inverse == ["?"]:
+        inverse = [_expr(infer_shapes, "3*N")]
     assert _output_shapes(infer_shapes(model)) == {
         "u": ["unk__0"],
         "i": ["unk__0"],
@@ -698,7 +721,15 @@ def test_stft_named_frame_length_is_not_compared_with_the_window(
         opset=17,
         initializers={"step": 8},
     )
-    assert _output_shapes(infer_shapes(model)) == {"y": ["B", "?", "?", 2]}
+    # floor((128 - N) / 8) + 1 frames, floor(N / 2) + 1 bins.
+    assert _output_shapes(infer_shapes(model)) == {
+        "y": [
+            "B",
+            _expr(infer_shapes, "floor(-N/8) + 17"),
+            _expr(infer_shapes, "floor(N/2) + 1"),
+            2,
+        ]
+    }
 
 
 @ENGINES
@@ -883,7 +914,7 @@ def test_shape_value_arithmetic_keeps_symbolic_dims_intact(infer_shapes: Callabl
         [("r", F)],
         initializers={"two": [2]},
     )
-    assert _output_shapes(infer_shapes(model)) == {"r": ["?", 6]}
+    assert _output_shapes(infer_shapes(model)) == {"r": [_expr(infer_shapes, "2*N"), 6]}
 
 
 @ENGINES
@@ -1658,7 +1689,7 @@ def test_attention_cache_and_scores_with_past(infer_shapes: Callable) -> None:
 @ENGINES
 def test_attention_cache_of_packed_inputs(infer_shapes: Callable) -> None:
     # 3D inputs carry the heads in the last dimension; a symbolic sequence
-    # length plus the past length is unknown.
+    # length plus the past length is an expression (sympy) or unknown.
     node = helper.make_node(
         "Attention",
         ["q", "k", "v", "", "past_k", "past_v"],
@@ -1680,9 +1711,9 @@ def test_attention_cache_of_packed_inputs(infer_shapes: Callable) -> None:
     )
     assert _output_shapes(infer_shapes(model)) == {
         "y": ["B", 4, 90],
-        "present_k": ["B", 3, "?", 8],
-        "present_v": ["B", 3, "?", 10],
-        "qk": ["B", 9, 4, "?"],
+        "present_k": ["B", 3, _expr(infer_shapes, "S + 12"), 8],
+        "present_v": ["B", 3, _expr(infer_shapes, "S + 12"), 10],
+        "qk": ["B", 9, 4, _expr(infer_shapes, "S + 12")],
     }
 
 
