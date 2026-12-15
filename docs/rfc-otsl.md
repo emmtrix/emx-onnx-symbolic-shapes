@@ -146,7 +146,7 @@ OTSL uses the following dimension model.
 
 There is no `sym("N")` constructor. Symbolic relationships arise from repeated reuse of the same dimension term or `let` binding in a single evaluation.
 
-The reference implementation also exposes `unknown_nonnegative()` as a built-in constructor for anonymous non-negative unknown dimensions. This is used by data-dependent operators such as `NonZero`, `Unique`, and `Compress`, where the result is unknown but should not introduce a fresh symbolic name into the emitted ONNX shape.
+The reference implementation also exposes `unknown_nonnegative()` as a built-in constructor for anonymous non-negative unknown dimensions. This is used by data-dependent operators such as `NonZero` and `Compress`, where the result is unknown but should not introduce a fresh symbolic name into the emitted ONNX shape. Where several outputs share one data-dependent extent, a spec binds a single `?` with `let` instead: `Unique` uses one name for the number of unique values in `Y`, `indices` and `counts`.
 
 Each syntactic occurrence of `?` introduces a distinct fresh symbolic dimension variable at evaluation time.
 

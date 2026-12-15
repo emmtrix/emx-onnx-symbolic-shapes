@@ -3,19 +3,22 @@ rules {
   outputs Y, indices, inverse_indices, counts;
   attributes axis, sorted;
 
-  # Output extents depend on the data; only the non-unique axes are known.
+  # The number of unique values (or slices) depends on the data, but Y,
+  # indices and counts share it: one name for all of them.
+  let unique_count = ?;
   let has_axis = attribute("axis", "none") != "none";
   let ax = if has_axis then normalize_axis(attribute("axis", 0), rank(X)) else 0;
 
   result Y.shape =
     if has_axis
-    then concat(prefix(shape(X), ax), concat([?], suffix(shape(X), ax + 1)))
-    else [?];
+    then concat(prefix(shape(X), ax), concat([unique_count], suffix(shape(X), ax + 1)))
+    else [unique_count];
   result Y.type = type(X);
-  result indices.shape = [?];
+  result indices.shape = [unique_count];
   result indices.type = int64;
-  result inverse_indices.shape = [?];
+  # One entry per element of the flattened X, or per slice along axis.
+  result inverse_indices.shape = if has_axis then [dim(X, ax)] else [prod(shape(X))];
   result inverse_indices.type = int64;
-  result counts.shape = [?];
+  result counts.shape = [unique_count];
   result counts.type = int64;
 }

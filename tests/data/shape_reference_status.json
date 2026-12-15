@@ -7434,144 +7434,32 @@
       "numpy": "OK"
     },
     "node::test_unique_bfloat16_sorted_without_axis": {
-      "numerical": {
-        "less_precise": [
-          "inverse_indices"
-        ],
-        "naming": [
-          "indices",
-          "counts"
-        ]
-      },
-      "numpy": {
-        "less_precise": [
-          "inverse_indices"
-        ],
-        "naming": [
-          "indices",
-          "counts"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_unique_length_1": {
-      "numerical": {
-        "less_precise": [
-          "inverse_indices"
-        ],
-        "naming": [
-          "indices",
-          "counts"
-        ]
-      },
-      "numpy": {
-        "less_precise": [
-          "inverse_indices"
-        ],
-        "naming": [
-          "indices",
-          "counts"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_unique_not_sorted_without_axis": {
-      "numerical": {
-        "less_precise": [
-          "inverse_indices"
-        ],
-        "naming": [
-          "indices",
-          "counts"
-        ]
-      },
-      "numpy": {
-        "less_precise": [
-          "inverse_indices"
-        ],
-        "naming": [
-          "indices",
-          "counts"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_unique_sorted_with_axis": {
-      "numerical": {
-        "less_precise": [
-          "inverse_indices"
-        ],
-        "naming": [
-          "indices",
-          "counts"
-        ]
-      },
-      "numpy": {
-        "less_precise": [
-          "inverse_indices"
-        ],
-        "naming": [
-          "indices",
-          "counts"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_unique_sorted_with_axis_3d": {
-      "numerical": {
-        "less_precise": [
-          "inverse_indices"
-        ],
-        "naming": [
-          "indices",
-          "counts"
-        ]
-      },
-      "numpy": {
-        "less_precise": [
-          "inverse_indices"
-        ],
-        "naming": [
-          "indices",
-          "counts"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_unique_sorted_with_negative_axis": {
-      "numerical": {
-        "less_precise": [
-          "inverse_indices"
-        ],
-        "naming": [
-          "indices",
-          "counts"
-        ]
-      },
-      "numpy": {
-        "less_precise": [
-          "inverse_indices"
-        ],
-        "naming": [
-          "indices",
-          "counts"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_unique_sorted_without_axis": {
-      "numerical": {
-        "less_precise": [
-          "inverse_indices"
-        ],
-        "naming": [
-          "indices",
-          "counts"
-        ]
-      },
-      "numpy": {
-        "less_precise": [
-          "inverse_indices"
-        ],
-        "naming": [
-          "indices",
-          "counts"
-        ]
-      }
+      "numerical": "OK",
+      "numpy": "OK"
     },
     "node::test_unsqueeze_axis_0": {
       "numerical": "OK",

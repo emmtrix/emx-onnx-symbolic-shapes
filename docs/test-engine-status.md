@@ -10,13 +10,13 @@
 
 | Count | Result |
 | ---: | --- |
-| 0 | _No error results_ |
+| 6 | output 'counts' mismatch: OTSL={"elem_type": "INT64", "kind": "tensor", "shape": ["unk__0"]} ONNX={"elem_type": "INT64", "kind": "tensor", "shape": ["unk__3"]} |
 
 ## Error Histogram (Numpy Engine)
 
 | Count | Result |
 | ---: | --- |
-| 0 | _No error results_ |
+| 6 | output 'counts' mismatch: OTSL={"elem_type": "INT64", "kind": "tensor", "shape": ["unk__0"]} ONNX={"elem_type": "INT64", "kind": "tensor", "shape": ["unk__3"]} |
 
 ## Shape References
 
@@ -24,20 +24,13 @@ Every named tensor compared against `tests/reference` (see `tests/reference/READ
 
 | Engine | Cases OK | missing | extra | type | dtype | rank | conflict | less_precise | more_precise | naming | error |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| numerical | 2026 / 2033 | 0 | 0 | 0 | 0 | 0 | 0 | 7 | 0 | 14 | 0 |
-| numpy | 2026 / 2033 | 0 | 0 | 0 | 0 | 0 | 0 | 7 | 0 | 14 | 0 |
+| numerical | 2033 / 2033 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| numpy | 2033 / 2033 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
 ### Reference Mismatches
 
 | Case ID | numerical | numpy |
 | --- | --- | --- |
-| node::test_unique_bfloat16_sorted_without_axis | less_precise 1, naming 2 | less_precise 1, naming 2 |
-| node::test_unique_length_1 | less_precise 1, naming 2 | less_precise 1, naming 2 |
-| node::test_unique_not_sorted_without_axis | less_precise 1, naming 2 | less_precise 1, naming 2 |
-| node::test_unique_sorted_with_axis | less_precise 1, naming 2 | less_precise 1, naming 2 |
-| node::test_unique_sorted_with_axis_3d | less_precise 1, naming 2 | less_precise 1, naming 2 |
-| node::test_unique_sorted_with_negative_axis | less_precise 1, naming 2 | less_precise 1, naming 2 |
-| node::test_unique_sorted_without_axis | less_precise 1, naming 2 | less_precise 1, naming 2 |
 
 ## Test Cases
 
@@ -1902,12 +1895,12 @@ Every named tensor compared against `tests/reference` (see `tests/reference/READ
 | node::test_triu_square_neg | OK | OK |
 | node::test_triu_zero | OK | OK |
 | node::test_unique_bfloat16_sorted_without_axis | OK | OK |
-| node::test_unique_length_1 | OK | OK |
-| node::test_unique_not_sorted_without_axis | OK | OK |
-| node::test_unique_sorted_with_axis | OK | OK |
-| node::test_unique_sorted_with_axis_3d | OK | OK |
-| node::test_unique_sorted_with_negative_axis | OK | OK |
-| node::test_unique_sorted_without_axis | OK | OK |
+| node::test_unique_length_1 | output 'counts' mismatch: OTSL={"elem_type": "INT64", "kind": "tensor", "shape": ["unk__0"]} ONNX={"elem_type": "INT64", "kind": "tensor", "shape": ["unk__3"]} | output 'counts' mismatch: OTSL={"elem_type": "INT64", "kind": "tensor", "shape": ["unk__0"]} ONNX={"elem_type": "INT64", "kind": "tensor", "shape": ["unk__3"]} |
+| node::test_unique_not_sorted_without_axis | output 'counts' mismatch: OTSL={"elem_type": "INT64", "kind": "tensor", "shape": ["unk__0"]} ONNX={"elem_type": "INT64", "kind": "tensor", "shape": ["unk__3"]} | output 'counts' mismatch: OTSL={"elem_type": "INT64", "kind": "tensor", "shape": ["unk__0"]} ONNX={"elem_type": "INT64", "kind": "tensor", "shape": ["unk__3"]} |
+| node::test_unique_sorted_with_axis | output 'counts' mismatch: OTSL={"elem_type": "INT64", "kind": "tensor", "shape": ["unk__0"]} ONNX={"elem_type": "INT64", "kind": "tensor", "shape": ["unk__3"]} | output 'counts' mismatch: OTSL={"elem_type": "INT64", "kind": "tensor", "shape": ["unk__0"]} ONNX={"elem_type": "INT64", "kind": "tensor", "shape": ["unk__3"]} |
+| node::test_unique_sorted_with_axis_3d | output 'counts' mismatch: OTSL={"elem_type": "INT64", "kind": "tensor", "shape": ["unk__0"]} ONNX={"elem_type": "INT64", "kind": "tensor", "shape": ["unk__3"]} | output 'counts' mismatch: OTSL={"elem_type": "INT64", "kind": "tensor", "shape": ["unk__0"]} ONNX={"elem_type": "INT64", "kind": "tensor", "shape": ["unk__3"]} |
+| node::test_unique_sorted_with_negative_axis | output 'counts' mismatch: OTSL={"elem_type": "INT64", "kind": "tensor", "shape": ["unk__0"]} ONNX={"elem_type": "INT64", "kind": "tensor", "shape": ["unk__3"]} | output 'counts' mismatch: OTSL={"elem_type": "INT64", "kind": "tensor", "shape": ["unk__0"]} ONNX={"elem_type": "INT64", "kind": "tensor", "shape": ["unk__3"]} |
+| node::test_unique_sorted_without_axis | output 'counts' mismatch: OTSL={"elem_type": "INT64", "kind": "tensor", "shape": ["unk__0"]} ONNX={"elem_type": "INT64", "kind": "tensor", "shape": ["unk__3"]} | output 'counts' mismatch: OTSL={"elem_type": "INT64", "kind": "tensor", "shape": ["unk__0"]} ONNX={"elem_type": "INT64", "kind": "tensor", "shape": ["unk__3"]} |
 | node::test_unsqueeze_axis_0 | OK | OK |
 | node::test_unsqueeze_axis_1 | OK | OK |
 | node::test_unsqueeze_axis_2 | OK | OK |

@@ -400,11 +400,34 @@ def test_unique_with_axis_keeps_other_dims(infer_shapes: Callable) -> None:
         [("x", F, ["N", 3])],
         [("u", F), ("i", TensorProto.INT64), ("inv", TensorProto.INT64), ("c", TensorProto.INT64)],
     )
+    # The unique count is one name shared by u, i and c; inv has one entry
+    # per slice along the axis.
     assert _output_shapes(infer_shapes(model)) == {
         "u": ["N", "unk__0"],
-        "i": ["unk__1"],
-        "inv": ["unk__2"],
-        "c": ["unk__3"],
+        "i": ["unk__0"],
+        "inv": [3],
+        "c": ["unk__0"],
+    }
+
+
+@ENGINES
+@pytest.mark.parametrize(
+    ("x_shape", "inverse"),
+    [([2, 3], [6]), (["N", 1], ["N"]), (["N", 3], ["?"]), (None, None)],
+)
+def test_unique_without_axis_flattens_x(
+    infer_shapes: Callable, x_shape: list | None, inverse: list | None
+) -> None:
+    model = _model(
+        [helper.make_node("Unique", ["x"], ["u", "i", "inv", "c"])],
+        [("x", F, x_shape)],
+        [("u", F), ("i", TensorProto.INT64), ("inv", TensorProto.INT64), ("c", TensorProto.INT64)],
+    )
+    assert _output_shapes(infer_shapes(model)) == {
+        "u": ["unk__0"],
+        "i": ["unk__0"],
+        "inv": inverse,
+        "c": ["unk__0"],
     }
 
 
