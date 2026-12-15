@@ -16,7 +16,8 @@ __all__ = ["parse", "load_spec", "load_all_specs", "infer_shapes"]
 def infer_shapes(model: ModelProto) -> ModelProto:
     """Infer shapes for *model* with the reference engine (the sympy engine).
 
-    Drop-in replacement for ``onnx.shape_inference.infer_shapes``.  The engines
+    Replacement for ``onnx.shape_inference.infer_shapes(model)`` (without
+    its keyword arguments).  The engines
     are imported on first use, so parsing and loading specs needs neither
     onnx, numpy nor sympy.  The numerical engine, which keeps no dimension
     expressions, is ``otsl.numerical_engine.infer_shapes``.

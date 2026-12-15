@@ -25,7 +25,7 @@ import otsl
 model = otsl.infer_shapes(onnx.load("model.onnx"))
 ```
 
-`otsl.infer_shapes` is a drop-in replacement for `onnx.shape_inference.infer_shapes`. It runs the reference engine, the sympy engine, which keeps dimension expressions such as `N + 1` or `floor(H/2)` as `dim_param`. The numerical engine (`otsl.numerical_engine.infer_shapes`) evaluates the same specs without dimension expressions. Install with `pip install -e .[engines]`.
+`otsl.infer_shapes(model)` replaces `onnx.shape_inference.infer_shapes(model)` (without its keyword arguments). It runs the reference engine, the sympy engine, which keeps dimension expressions such as `N + 1` or `floor(H/2)` as `dim_param`. The numerical engine (`otsl.numerical_engine.infer_shapes`) evaluates the same specs without dimension expressions. Install with `pip install -e ".[engines]"`.
 
 ## Status
 

@@ -265,7 +265,11 @@ def test_importing_the_package_loads_no_engine_dependency() -> None:
         "print(sorted(m for m in ('onnx', 'numpy', 'sympy') if m in sys.modules))"
     )
     out = subprocess.run(
-        [sys.executable, "-c", code], capture_output=True, text=True, check=True
+        [sys.executable, "-c", code],
+        capture_output=True,
+        text=True,
+        check=True,
+        cwd=Path(__file__).resolve().parent.parent,
     )
     assert out.stdout.strip() == "[]"
 
