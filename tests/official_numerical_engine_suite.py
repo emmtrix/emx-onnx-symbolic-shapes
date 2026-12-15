@@ -23,6 +23,9 @@ EXPECTED_RESULTS_PATH = (
 NUMPY_EXPECTED_RESULTS_PATH = (
     Path(__file__).resolve().parent / "data" / "test_numpy_engine_expected.json"
 )
+SYMPY_EXPECTED_RESULTS_PATH = (
+    Path(__file__).resolve().parent / "data" / "test_sympy_engine_expected.json"
+)
 STATUS_PAGE_PATH = (
     Path(__file__).resolve().parent.parent / "docs" / "test-engine-status.md"
 )
@@ -216,28 +219,21 @@ def render_status_page(
     document: dict[str, Any],
     numpy_document: dict[str, Any] | None = None,
     reference_status: dict[str, Any] | None = None,
+    sympy_document: dict[str, Any] | None = None,
 ) -> str:
     """Render a markdown status page from the expected-results JSON documents.
 
-    When *numpy_document* is provided, a third column for the numpy engine
-    results is included.  When *reference_status* (the frozen shape reference
+    *document* holds the numerical engine results.  Each of *numpy_document*
+    and *sympy_document* that is provided adds a histogram and a column for
+    that engine.  When *reference_status* (the frozen shape reference
     comparison) is provided, a shape reference section is added.
     """
     tests = document["tests"]
-    numpy_tests = numpy_document["tests"] if numpy_document is not None else None
-
-    histogram: dict[str, int] = {}
-    for entry in tests.values():
-        result = entry["expected"]["comparison_result"]
-        if result != "OK":
-            histogram[result] = histogram.get(result, 0) + 1
-
-    numpy_histogram: dict[str, int] = {}
-    if numpy_tests is not None:
-        for entry in numpy_tests.values():
-            result = entry["expected"]["comparison_result"]
-            if result != "OK":
-                numpy_histogram[result] = numpy_histogram.get(result, 0) + 1
+    engines = [("Numerical", tests)] + [
+        (label, other["tests"])
+        for label, other in (("Numpy", numpy_document), ("Sympy", sympy_document))
+        if other is not None
+    ]
 
     lines = [
         "# Engine Status",
@@ -247,33 +243,24 @@ def render_status_page(
         f"- Source: `{document['suite']['source']}`",
         f"- ONNX version: `{document['suite']['onnx_version']}`",
         f"- Case count: `{document['suite']['case_count']}`",
-        "",
-        "## Error Histogram (Numerical Engine)",
-        "",
-        "| Count | Result |",
-        "| ---: | --- |",
     ]
 
-    if histogram:
-        for result, count in sorted(
-            histogram.items(),
-            key=lambda item: (-item[1], item[0]),
-        ):
-            lines.append(f"| {count} | {_markdown_cell(result)} |")
-    else:
-        lines.append("| 0 | _No error results_ |")
-
-    if numpy_tests is not None:
+    for label, engine_tests in engines:
+        histogram: dict[str, int] = {}
+        for entry in engine_tests.values():
+            result = entry["expected"]["comparison_result"]
+            if result != "OK":
+                histogram[result] = histogram.get(result, 0) + 1
         lines += [
             "",
-            "## Error Histogram (Numpy Engine)",
+            f"## Error Histogram ({label} Engine)",
             "",
             "| Count | Result |",
             "| ---: | --- |",
         ]
-        if numpy_histogram:
+        if histogram:
             for result, count in sorted(
-                numpy_histogram.items(),
+                histogram.items(),
                 key=lambda item: (-item[1], item[0]),
             ):
                 lines.append(f"| {count} | {_markdown_cell(result)} |")
@@ -289,20 +276,21 @@ def render_status_page(
         "",
     ]
 
-    if numpy_tests is not None:
+    if len(engines) > 1:
         lines += [
-            "| Case ID | Numerical | Numpy |",
-            "| --- | --- | --- |",
+            "| Case ID | " + " | ".join(label for label, _ in engines) + " |",
+            "| --- | " + " | ".join("---" for _ in engines) + " |",
         ]
-        for case_id, entry in sorted(tests.items()):
-            numerical_result = _markdown_cell(entry["expected"]["comparison_result"])
-            numpy_entry = numpy_tests.get(case_id, {})
-            numpy_result = _markdown_cell(
-                numpy_entry.get("expected", {}).get("comparison_result", "?")
-            )
-            lines.append(
-                f"| {_markdown_cell(case_id)} | {numerical_result} | {numpy_result} |"
-            )
+        for case_id in sorted(tests):
+            cells = [
+                _markdown_cell(
+                    engine_tests.get(case_id, {})
+                    .get("expected", {})
+                    .get("comparison_result", "?")
+                )
+                for _, engine_tests in engines
+            ]
+            lines.append(f"| {_markdown_cell(case_id)} | " + " | ".join(cells) + " |")
     else:
         lines += [
             "| Case ID | Result |",

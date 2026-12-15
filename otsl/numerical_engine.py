@@ -69,8 +69,13 @@ def _is_known_number(value: Any) -> bool:
 
 
 def _python_scalar(value: Any) -> Any:
-    """Convert a numpy scalar to the equivalent plain Python scalar."""
-    return value.item() if isinstance(value, np.generic) else value
+    """Convert a numpy scalar or a known dimension of the algebra in effect
+    (e.g. a sympy ``Integer``) to the equivalent plain Python scalar."""
+    if isinstance(value, np.generic):
+        return value.item()
+    if _is_known_int(value) and not isinstance(value, int):
+        return int(value)
+    return value
 
 
 # ---------------------------------------------------------------------------

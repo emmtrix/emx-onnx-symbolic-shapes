@@ -18,6 +18,12 @@
 | ---: | --- |
 | 0 | _No error results_ |
 
+## Error Histogram (Sympy Engine)
+
+| Count | Result |
+| ---: | --- |
+| 0 | _No error results_ |
+
 ## Shape References
 
 Every named tensor compared against `tests/reference` (see `tests/reference/README.md`). The category columns count mismatching tensors; *error* counts cases whose comparison failed.
@@ -26,2046 +32,2047 @@ Every named tensor compared against `tests/reference` (see `tests/reference/READ
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | numerical | 2033 / 2033 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | numpy | 2033 / 2033 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| sympy | 2033 / 2033 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
 ### Reference Mismatches
 
-| Case ID | numerical | numpy |
-| --- | --- | --- |
+| Case ID | numerical | numpy | sympy |
+| --- | --- | --- | --- |
 
 ## Test Cases
 
-| Case ID | Numerical | Numpy |
-| --- | --- | --- |
-| node::test_abs | OK | OK |
-| node::test_acos | OK | OK |
-| node::test_acos_example | OK | OK |
-| node::test_acosh | OK | OK |
-| node::test_acosh_example | OK | OK |
-| node::test_adagrad | OK | OK |
-| node::test_adagrad_multiple | OK | OK |
-| node::test_adam | OK | OK |
-| node::test_adam_multiple | OK | OK |
-| node::test_add | OK | OK |
-| node::test_add_bcast | OK | OK |
-| node::test_add_int16 | OK | OK |
-| node::test_add_int8 | OK | OK |
-| node::test_add_uint16 | OK | OK |
-| node::test_add_uint32 | OK | OK |
-| node::test_add_uint64 | OK | OK |
-| node::test_add_uint8 | OK | OK |
-| node::test_affine_grid_2d | OK | OK |
-| node::test_affine_grid_2d_align_corners | OK | OK |
-| node::test_affine_grid_2d_align_corners_expanded | OK | OK |
-| node::test_affine_grid_2d_expanded | OK | OK |
-| node::test_affine_grid_3d | OK | OK |
-| node::test_affine_grid_3d_align_corners | OK | OK |
-| node::test_affine_grid_3d_align_corners_expanded | OK | OK |
-| node::test_affine_grid_3d_expanded | OK | OK |
-| node::test_ai_onnx_ml_array_feature_extractor | OK | OK |
-| node::test_ai_onnx_ml_binarizer | OK | OK |
-| node::test_ai_onnx_ml_label_encoder_string_int | OK | OK |
-| node::test_ai_onnx_ml_label_encoder_string_int_no_default | OK | OK |
-| node::test_ai_onnx_ml_label_encoder_tensor_mapping | OK | OK |
-| node::test_ai_onnx_ml_label_encoder_tensor_value_only_mapping | OK | OK |
-| node::test_ai_onnx_ml_tree_ensemble_set_membership | OK | OK |
-| node::test_ai_onnx_ml_tree_ensemble_single_tree | OK | OK |
-| node::test_and2d | OK | OK |
-| node::test_and3d | OK | OK |
-| node::test_and4d | OK | OK |
-| node::test_and_bcast3v1d | OK | OK |
-| node::test_and_bcast3v2d | OK | OK |
-| node::test_and_bcast4v2d | OK | OK |
-| node::test_and_bcast4v3d | OK | OK |
-| node::test_and_bcast4v4d | OK | OK |
-| node::test_argmax_default_axis_example | OK | OK |
-| node::test_argmax_default_axis_example_select_last_index | OK | OK |
-| node::test_argmax_default_axis_random | OK | OK |
-| node::test_argmax_default_axis_random_select_last_index | OK | OK |
-| node::test_argmax_keepdims_example | OK | OK |
-| node::test_argmax_keepdims_example_select_last_index | OK | OK |
-| node::test_argmax_keepdims_random | OK | OK |
-| node::test_argmax_keepdims_random_select_last_index | OK | OK |
-| node::test_argmax_negative_axis_keepdims_example | OK | OK |
-| node::test_argmax_negative_axis_keepdims_example_select_last_index | OK | OK |
-| node::test_argmax_negative_axis_keepdims_random | OK | OK |
-| node::test_argmax_negative_axis_keepdims_random_select_last_index | OK | OK |
-| node::test_argmax_no_keepdims_example | OK | OK |
-| node::test_argmax_no_keepdims_example_select_last_index | OK | OK |
-| node::test_argmax_no_keepdims_random | OK | OK |
-| node::test_argmax_no_keepdims_random_select_last_index | OK | OK |
-| node::test_argmin_default_axis_example | OK | OK |
-| node::test_argmin_default_axis_example_select_last_index | OK | OK |
-| node::test_argmin_default_axis_random | OK | OK |
-| node::test_argmin_default_axis_random_select_last_index | OK | OK |
-| node::test_argmin_keepdims_example | OK | OK |
-| node::test_argmin_keepdims_example_select_last_index | OK | OK |
-| node::test_argmin_keepdims_random | OK | OK |
-| node::test_argmin_keepdims_random_select_last_index | OK | OK |
-| node::test_argmin_negative_axis_keepdims_example | OK | OK |
-| node::test_argmin_negative_axis_keepdims_example_select_last_index | OK | OK |
-| node::test_argmin_negative_axis_keepdims_random | OK | OK |
-| node::test_argmin_negative_axis_keepdims_random_select_last_index | OK | OK |
-| node::test_argmin_no_keepdims_example | OK | OK |
-| node::test_argmin_no_keepdims_example_select_last_index | OK | OK |
-| node::test_argmin_no_keepdims_random | OK | OK |
-| node::test_argmin_no_keepdims_random_select_last_index | OK | OK |
-| node::test_asin | OK | OK |
-| node::test_asin_example | OK | OK |
-| node::test_asinh | OK | OK |
-| node::test_asinh_example | OK | OK |
-| node::test_atan | OK | OK |
-| node::test_atan_example | OK | OK |
-| node::test_atanh | OK | OK |
-| node::test_atanh_example | OK | OK |
-| node::test_attention_23_boolmask_fullymasked_row_nan_robustness | OK | OK |
-| node::test_attention_23_boolmask_fullymasked_row_nan_robustness_expanded | OK | OK |
-| node::test_attention_23_fullymasked_qk_matmul_output_mode3_zero | OK | OK |
-| node::test_attention_23_fullymasked_qk_matmul_output_mode3_zero_expanded | OK | OK |
-| node::test_attention_24_fullymasked_qk_matmul_output_mode3_zero | OK | OK |
-| node::test_attention_24_fullymasked_qk_matmul_output_mode3_zero_expanded | OK | OK |
-| node::test_attention_24_qk_matmul_output_mode3_softmax_precision | OK | OK |
-| node::test_attention_24_qk_matmul_output_mode3_softmax_precision_expanded | OK | OK |
-| node::test_attention_3d | OK | OK |
-| node::test_attention_3d_attn_mask | OK | OK |
-| node::test_attention_3d_attn_mask_expanded | OK | OK |
-| node::test_attention_3d_causal | OK | OK |
-| node::test_attention_3d_causal_bf16 | OK | OK |
-| node::test_attention_3d_causal_bf16_expanded | OK | OK |
-| node::test_attention_3d_causal_expanded | OK | OK |
-| node::test_attention_3d_diff_heads_sizes | OK | OK |
-| node::test_attention_3d_diff_heads_sizes_attn_mask | OK | OK |
-| node::test_attention_3d_diff_heads_sizes_attn_mask_expanded | OK | OK |
-| node::test_attention_3d_diff_heads_sizes_causal | OK | OK |
-| node::test_attention_3d_diff_heads_sizes_causal_expanded | OK | OK |
-| node::test_attention_3d_diff_heads_sizes_expanded | OK | OK |
-| node::test_attention_3d_diff_heads_sizes_scaled | OK | OK |
-| node::test_attention_3d_diff_heads_sizes_scaled_expanded | OK | OK |
-| node::test_attention_3d_diff_heads_sizes_softcap | OK | OK |
-| node::test_attention_3d_diff_heads_sizes_softcap_expanded | OK | OK |
-| node::test_attention_3d_diff_heads_with_past_and_present | OK | OK |
-| node::test_attention_3d_diff_heads_with_past_and_present_expanded | OK | OK |
-| node::test_attention_3d_expanded | OK | OK |
-| node::test_attention_3d_gqa | OK | OK |
-| node::test_attention_3d_gqa_attn_mask | OK | OK |
-| node::test_attention_3d_gqa_attn_mask_expanded | OK | OK |
-| node::test_attention_3d_gqa_causal | OK | OK |
-| node::test_attention_3d_gqa_causal_expanded | OK | OK |
-| node::test_attention_3d_gqa_expanded | OK | OK |
-| node::test_attention_3d_gqa_scaled | OK | OK |
-| node::test_attention_3d_gqa_scaled_expanded | OK | OK |
-| node::test_attention_3d_gqa_softcap | OK | OK |
-| node::test_attention_3d_gqa_softcap_expanded | OK | OK |
-| node::test_attention_3d_gqa_with_past_and_present | OK | OK |
-| node::test_attention_3d_gqa_with_past_and_present_expanded | OK | OK |
-| node::test_attention_3d_local_window | OK | OK |
-| node::test_attention_3d_local_window_expanded | OK | OK |
-| node::test_attention_3d_scaled | OK | OK |
-| node::test_attention_3d_scaled_expanded | OK | OK |
-| node::test_attention_3d_softcap | OK | OK |
-| node::test_attention_3d_softcap_expanded | OK | OK |
-| node::test_attention_3d_transpose_verification | OK | OK |
-| node::test_attention_3d_transpose_verification_expanded | OK | OK |
-| node::test_attention_3d_with_past_and_present | OK | OK |
-| node::test_attention_3d_with_past_and_present_expanded | OK | OK |
-| node::test_attention_3d_with_past_and_present_qk_matmul | OK | OK |
-| node::test_attention_3d_with_past_and_present_qk_matmul_bias | OK | OK |
-| node::test_attention_3d_with_past_and_present_qk_matmul_bias_expanded | OK | OK |
-| node::test_attention_3d_with_past_and_present_qk_matmul_expanded | OK | OK |
-| node::test_attention_3d_with_past_and_present_qk_matmul_softcap | OK | OK |
-| node::test_attention_3d_with_past_and_present_qk_matmul_softcap_expanded | OK | OK |
-| node::test_attention_3d_with_past_and_present_qk_matmul_softmax | OK | OK |
-| node::test_attention_3d_with_past_and_present_qk_matmul_softmax_expanded | OK | OK |
-| node::test_attention_4d | OK | OK |
-| node::test_attention_4d_attn_mask | OK | OK |
-| node::test_attention_4d_attn_mask_3d | OK | OK |
-| node::test_attention_4d_attn_mask_3d_causal | OK | OK |
-| node::test_attention_4d_attn_mask_3d_causal_expanded | OK | OK |
-| node::test_attention_4d_attn_mask_3d_expanded | OK | OK |
-| node::test_attention_4d_attn_mask_4d | OK | OK |
-| node::test_attention_4d_attn_mask_4d_causal | OK | OK |
-| node::test_attention_4d_attn_mask_4d_causal_expanded | OK | OK |
-| node::test_attention_4d_attn_mask_4d_expanded | OK | OK |
-| node::test_attention_4d_attn_mask_bool | OK | OK |
-| node::test_attention_4d_attn_mask_bool_4d | OK | OK |
-| node::test_attention_4d_attn_mask_bool_4d_expanded | OK | OK |
-| node::test_attention_4d_attn_mask_bool_expanded | OK | OK |
-| node::test_attention_4d_attn_mask_causal_bf16 | OK | OK |
-| node::test_attention_4d_attn_mask_causal_bf16_expanded | OK | OK |
-| node::test_attention_4d_attn_mask_expanded | OK | OK |
-| node::test_attention_4d_causal | OK | OK |
-| node::test_attention_4d_causal_bf16 | OK | OK |
-| node::test_attention_4d_causal_bf16_expanded | OK | OK |
-| node::test_attention_4d_causal_expanded | OK | OK |
-| node::test_attention_4d_causal_fp16 | OK | OK |
-| node::test_attention_4d_causal_fp16_expanded | OK | OK |
-| node::test_attention_4d_causal_nonpad_attn_mask_composition | OK | OK |
-| node::test_attention_4d_causal_nonpad_attn_mask_composition_expanded | OK | OK |
-| node::test_attention_4d_causal_nonpad_batch_prefill | OK | OK |
-| node::test_attention_4d_causal_nonpad_batch_prefill_expanded | OK | OK |
-| node::test_attention_4d_causal_nonpad_continued_prefill | OK | OK |
-| node::test_attention_4d_causal_nonpad_continued_prefill_expanded | OK | OK |
-| node::test_attention_4d_causal_nonpad_negative_offset_structural_empty | OK | OK |
-| node::test_attention_4d_causal_nonpad_negative_offset_structural_empty_expanded | OK | OK |
-| node::test_attention_4d_causal_padded_kv_bf16 | OK | OK |
-| node::test_attention_4d_causal_padded_kv_bf16_expanded | OK | OK |
-| node::test_attention_4d_causal_with_past_and_present | OK | OK |
-| node::test_attention_4d_causal_with_past_and_present_expanded | OK | OK |
-| node::test_attention_4d_diff_heads_mask4d_padded_kv | OK | OK |
-| node::test_attention_4d_diff_heads_mask4d_padded_kv_expanded | OK | OK |
-| node::test_attention_4d_diff_heads_sizes | OK | OK |
-| node::test_attention_4d_diff_heads_sizes_attn_mask | OK | OK |
-| node::test_attention_4d_diff_heads_sizes_attn_mask_expanded | OK | OK |
-| node::test_attention_4d_diff_heads_sizes_causal | OK | OK |
-| node::test_attention_4d_diff_heads_sizes_causal_expanded | OK | OK |
-| node::test_attention_4d_diff_heads_sizes_expanded | OK | OK |
-| node::test_attention_4d_diff_heads_sizes_scaled | OK | OK |
-| node::test_attention_4d_diff_heads_sizes_scaled_expanded | OK | OK |
-| node::test_attention_4d_diff_heads_sizes_softcap | OK | OK |
-| node::test_attention_4d_diff_heads_sizes_softcap_expanded | OK | OK |
-| node::test_attention_4d_diff_heads_with_past_and_present | OK | OK |
-| node::test_attention_4d_diff_heads_with_past_and_present_expanded | OK | OK |
-| node::test_attention_4d_diff_heads_with_past_and_present_mask3d | OK | OK |
-| node::test_attention_4d_diff_heads_with_past_and_present_mask3d_expanded | OK | OK |
-| node::test_attention_4d_diff_heads_with_past_and_present_mask4d | OK | OK |
-| node::test_attention_4d_diff_heads_with_past_and_present_mask4d_expanded | OK | OK |
-| node::test_attention_4d_expanded | OK | OK |
-| node::test_attention_4d_fp16 | OK | OK |
-| node::test_attention_4d_fp16_expanded | OK | OK |
-| node::test_attention_4d_gqa | OK | OK |
-| node::test_attention_4d_gqa_attn_mask | OK | OK |
-| node::test_attention_4d_gqa_attn_mask_expanded | OK | OK |
-| node::test_attention_4d_gqa_causal | OK | OK |
-| node::test_attention_4d_gqa_causal_expanded | OK | OK |
-| node::test_attention_4d_gqa_causal_nonpad_decode | OK | OK |
-| node::test_attention_4d_gqa_causal_nonpad_decode_expanded | OK | OK |
-| node::test_attention_4d_gqa_causal_nonpad_decode_fp16 | OK | OK |
-| node::test_attention_4d_gqa_causal_nonpad_decode_fp16_expanded | OK | OK |
-| node::test_attention_4d_gqa_expanded | OK | OK |
-| node::test_attention_4d_gqa_scaled | OK | OK |
-| node::test_attention_4d_gqa_scaled_expanded | OK | OK |
-| node::test_attention_4d_gqa_softcap | OK | OK |
-| node::test_attention_4d_gqa_softcap_expanded | OK | OK |
-| node::test_attention_4d_gqa_with_past_and_present | OK | OK |
-| node::test_attention_4d_gqa_with_past_and_present_expanded | OK | OK |
-| node::test_attention_4d_gqa_with_past_and_present_fp16 | OK | OK |
-| node::test_attention_4d_gqa_with_past_and_present_fp16_expanded | OK | OK |
-| node::test_attention_4d_padded_kv_bf16 | OK | OK |
-| node::test_attention_4d_padded_kv_bf16_expanded | OK | OK |
-| node::test_attention_4d_scaled | OK | OK |
-| node::test_attention_4d_scaled_expanded | OK | OK |
-| node::test_attention_4d_softcap | OK | OK |
-| node::test_attention_4d_softcap_expanded | OK | OK |
-| node::test_attention_4d_softcap_neginf_mask | OK | OK |
-| node::test_attention_4d_softcap_neginf_mask_expanded | OK | OK |
-| node::test_attention_4d_softcap_neginf_mask_poison | OK | OK |
-| node::test_attention_4d_softcap_neginf_mask_poison_expanded | OK | OK |
-| node::test_attention_4d_with_past_and_present | OK | OK |
-| node::test_attention_4d_with_past_and_present_expanded | OK | OK |
-| node::test_attention_4d_with_past_and_present_qk_matmul | OK | OK |
-| node::test_attention_4d_with_past_and_present_qk_matmul_bias | OK | OK |
-| node::test_attention_4d_with_past_and_present_qk_matmul_bias_3d_mask | OK | OK |
-| node::test_attention_4d_with_past_and_present_qk_matmul_bias_3d_mask_causal | OK | OK |
-| node::test_attention_4d_with_past_and_present_qk_matmul_bias_3d_mask_causal_expanded | OK | OK |
-| node::test_attention_4d_with_past_and_present_qk_matmul_bias_3d_mask_expanded | OK | OK |
-| node::test_attention_4d_with_past_and_present_qk_matmul_bias_4d_mask | OK | OK |
-| node::test_attention_4d_with_past_and_present_qk_matmul_bias_4d_mask_causal | OK | OK |
-| node::test_attention_4d_with_past_and_present_qk_matmul_bias_4d_mask_causal_expanded | OK | OK |
-| node::test_attention_4d_with_past_and_present_qk_matmul_bias_4d_mask_expanded | OK | OK |
-| node::test_attention_4d_with_past_and_present_qk_matmul_bias_expanded | OK | OK |
-| node::test_attention_4d_with_past_and_present_qk_matmul_expanded | OK | OK |
-| node::test_attention_4d_with_qk_matmul | OK | OK |
-| node::test_attention_4d_with_qk_matmul_bias | OK | OK |
-| node::test_attention_4d_with_qk_matmul_bias_expanded | OK | OK |
-| node::test_attention_4d_with_qk_matmul_expanded | OK | OK |
-| node::test_attention_4d_with_qk_matmul_softcap | OK | OK |
-| node::test_attention_4d_with_qk_matmul_softcap_expanded | OK | OK |
-| node::test_attention_4d_with_qk_matmul_softmax | OK | OK |
-| node::test_attention_4d_with_qk_matmul_softmax_expanded | OK | OK |
-| node::test_attention_bidirectional_window | OK | OK |
-| node::test_attention_bidirectional_window_expanded | OK | OK |
-| node::test_attention_causal_boolmask_nan_robustness | OK | OK |
-| node::test_attention_causal_boolmask_nan_robustness_expanded | OK | OK |
-| node::test_attention_local_window | OK | OK |
-| node::test_attention_local_window_default | OK | OK |
-| node::test_attention_local_window_default_expanded | OK | OK |
-| node::test_attention_local_window_expanded | OK | OK |
-| node::test_attention_local_window_ext_cache_float16_mask | OK | OK |
-| node::test_attention_local_window_ext_cache_float16_mask_expanded | OK | OK |
-| node::test_attention_local_window_ext_cache_rank2_mask | OK | OK |
-| node::test_attention_local_window_ext_cache_rank2_mask_expanded | OK | OK |
-| node::test_attention_local_window_ext_cache_rank3_head_mask | OK | OK |
-| node::test_attention_local_window_ext_cache_rank3_head_mask_expanded | OK | OK |
-| node::test_attention_local_window_ext_cache_rank4_batch_mask | OK | OK |
-| node::test_attention_local_window_ext_cache_rank4_batch_mask_expanded | OK | OK |
-| node::test_attention_local_window_gqa_rank4_mask | OK | OK |
-| node::test_attention_local_window_gqa_rank4_mask_expanded | OK | OK |
-| node::test_attention_local_window_rank1_boolean_mask | OK | OK |
-| node::test_attention_local_window_rank1_boolean_mask_expanded | OK | OK |
-| node::test_attention_local_window_with_past | OK | OK |
-| node::test_attention_local_window_with_past_expanded | OK | OK |
-| node::test_averagepool_1d_default | OK | OK |
-| node::test_averagepool_2d_ceil | OK | OK |
-| node::test_averagepool_2d_ceil_last_window_starts_on_pad | OK | OK |
-| node::test_averagepool_2d_default | OK | OK |
-| node::test_averagepool_2d_dilations | OK | OK |
-| node::test_averagepool_2d_pads | OK | OK |
-| node::test_averagepool_2d_pads_count_include_pad | OK | OK |
-| node::test_averagepool_2d_precomputed_pads | OK | OK |
-| node::test_averagepool_2d_precomputed_pads_count_include_pad | OK | OK |
-| node::test_averagepool_2d_precomputed_same_upper | OK | OK |
-| node::test_averagepool_2d_precomputed_strides | OK | OK |
-| node::test_averagepool_2d_same_lower | OK | OK |
-| node::test_averagepool_2d_same_upper | OK | OK |
-| node::test_averagepool_2d_strides | OK | OK |
-| node::test_averagepool_3d_default | OK | OK |
-| node::test_averagepool_3d_dilations_large_count_include_pad_is_0_ceil_mode_is_False | OK | OK |
-| node::test_averagepool_3d_dilations_large_count_include_pad_is_0_ceil_mode_is_True | OK | OK |
-| node::test_averagepool_3d_dilations_large_count_include_pad_is_1_ceil_mode_is_False | OK | OK |
-| node::test_averagepool_3d_dilations_large_count_include_pad_is_1_ceil_mode_is_True | OK | OK |
-| node::test_averagepool_3d_dilations_small | OK | OK |
-| node::test_basic_conv_with_padding | OK | OK |
-| node::test_basic_conv_without_padding | OK | OK |
-| node::test_basic_deform_conv_with_padding | OK | OK |
-| node::test_basic_deform_conv_without_padding | OK | OK |
-| node::test_batchnorm_epsilon | OK | OK |
-| node::test_batchnorm_epsilon_training_mode | OK | OK |
-| node::test_batchnorm_example | OK | OK |
-| node::test_batchnorm_example_training_mode | OK | OK |
-| node::test_bernoulli | OK | OK |
-| node::test_bernoulli_double | OK | OK |
-| node::test_bernoulli_double_expanded | OK | OK |
-| node::test_bernoulli_expanded | OK | OK |
-| node::test_bernoulli_seed | OK | OK |
-| node::test_bernoulli_seed_expanded | OK | OK |
-| node::test_bitcast_2d_float32_to_int32 | OK | OK |
-| node::test_bitcast_bool_to_uint8 | OK | OK |
-| node::test_bitcast_float32_to_int32 | OK | OK |
-| node::test_bitcast_float64_to_int64 | OK | OK |
-| node::test_bitcast_int32_to_float32 | OK | OK |
-| node::test_bitcast_int64_to_float64 | OK | OK |
-| node::test_bitcast_int8_to_uint8 | OK | OK |
-| node::test_bitcast_scalar_float32_to_int32 | OK | OK |
-| node::test_bitcast_uint16_to_int16 | OK | OK |
-| node::test_bitcast_uint32_to_int32 | OK | OK |
-| node::test_bitshift_left_int16 | OK | OK |
-| node::test_bitshift_left_int32 | OK | OK |
-| node::test_bitshift_left_int32_negative_shift | OK | OK |
-| node::test_bitshift_left_int32_overflow | OK | OK |
-| node::test_bitshift_left_int32_shift_ge_width | OK | OK |
-| node::test_bitshift_left_int64 | OK | OK |
-| node::test_bitshift_left_int8 | OK | OK |
-| node::test_bitshift_left_int8_negative_shift | OK | OK |
-| node::test_bitshift_left_int8_overflow | OK | OK |
-| node::test_bitshift_left_int8_shift_ge_width | OK | OK |
-| node::test_bitshift_left_uint16 | OK | OK |
-| node::test_bitshift_left_uint32 | OK | OK |
-| node::test_bitshift_left_uint64 | OK | OK |
-| node::test_bitshift_left_uint8 | OK | OK |
-| node::test_bitshift_right_int16 | OK | OK |
-| node::test_bitshift_right_int32 | OK | OK |
-| node::test_bitshift_right_int32_negative_input | OK | OK |
-| node::test_bitshift_right_int32_negative_shift | OK | OK |
-| node::test_bitshift_right_int32_shift_ge_width | OK | OK |
-| node::test_bitshift_right_int64 | OK | OK |
-| node::test_bitshift_right_int8 | OK | OK |
-| node::test_bitshift_right_int8_negative_input | OK | OK |
-| node::test_bitshift_right_int8_negative_shift | OK | OK |
-| node::test_bitshift_right_int8_shift_ge_width | OK | OK |
-| node::test_bitshift_right_uint16 | OK | OK |
-| node::test_bitshift_right_uint32 | OK | OK |
-| node::test_bitshift_right_uint64 | OK | OK |
-| node::test_bitshift_right_uint8 | OK | OK |
-| node::test_bitwise_and_i16_3d | OK | OK |
-| node::test_bitwise_and_i32_2d | OK | OK |
-| node::test_bitwise_and_ui64_bcast_3v1d | OK | OK |
-| node::test_bitwise_and_ui8_bcast_4v3d | OK | OK |
-| node::test_bitwise_not_2d | OK | OK |
-| node::test_bitwise_not_3d | OK | OK |
-| node::test_bitwise_not_4d | OK | OK |
-| node::test_bitwise_or_i16_4d | OK | OK |
-| node::test_bitwise_or_i32_2d | OK | OK |
-| node::test_bitwise_or_ui64_bcast_3v1d | OK | OK |
-| node::test_bitwise_or_ui8_bcast_4v3d | OK | OK |
-| node::test_bitwise_xor_i16_3d | OK | OK |
-| node::test_bitwise_xor_i32_2d | OK | OK |
-| node::test_bitwise_xor_ui64_bcast_3v1d | OK | OK |
-| node::test_bitwise_xor_ui8_bcast_4v3d | OK | OK |
-| node::test_blackmanwindow | OK | OK |
-| node::test_blackmanwindow_expanded | OK | OK |
-| node::test_blackmanwindow_symmetric | OK | OK |
-| node::test_blackmanwindow_symmetric_expanded | OK | OK |
-| node::test_cast_BFLOAT16_to_FLOAT | OK | OK |
-| node::test_cast_DOUBLE_to_FLOAT | OK | OK |
-| node::test_cast_DOUBLE_to_FLOAT16 | OK | OK |
-| node::test_cast_FLOAT16_to_DOUBLE | OK | OK |
-| node::test_cast_FLOAT16_to_FLOAT | OK | OK |
-| node::test_cast_FLOAT16_to_FLOAT4E2M1 | OK | OK |
-| node::test_cast_FLOAT16_to_FLOAT8E4M3FN | OK | OK |
-| node::test_cast_FLOAT16_to_FLOAT8E4M3FNUZ | OK | OK |
-| node::test_cast_FLOAT16_to_FLOAT8E5M2 | OK | OK |
-| node::test_cast_FLOAT16_to_FLOAT8E5M2FNUZ | OK | OK |
-| node::test_cast_FLOAT16_to_INT2 | OK | OK |
-| node::test_cast_FLOAT16_to_INT4 | OK | OK |
-| node::test_cast_FLOAT16_to_UINT2 | OK | OK |
-| node::test_cast_FLOAT16_to_UINT4 | OK | OK |
-| node::test_cast_FLOAT4E2M1_to_FLOAT | OK | OK |
-| node::test_cast_FLOAT4E2M1_to_FLOAT16 | OK | OK |
-| node::test_cast_FLOAT8E4M3FNUZ_to_FLOAT | OK | OK |
-| node::test_cast_FLOAT8E4M3FNUZ_to_FLOAT16 | OK | OK |
-| node::test_cast_FLOAT8E4M3FN_to_FLOAT | OK | OK |
-| node::test_cast_FLOAT8E4M3FN_to_FLOAT16 | OK | OK |
-| node::test_cast_FLOAT8E5M2FNUZ_to_FLOAT | OK | OK |
-| node::test_cast_FLOAT8E5M2FNUZ_to_FLOAT16 | OK | OK |
-| node::test_cast_FLOAT8E5M2_to_FLOAT | OK | OK |
-| node::test_cast_FLOAT8E5M2_to_FLOAT16 | OK | OK |
-| node::test_cast_FLOAT_to_BFLOAT16 | OK | OK |
-| node::test_cast_FLOAT_to_DOUBLE | OK | OK |
-| node::test_cast_FLOAT_to_FLOAT16 | OK | OK |
-| node::test_cast_FLOAT_to_FLOAT4E2M1 | OK | OK |
-| node::test_cast_FLOAT_to_FLOAT8E4M3FN | OK | OK |
-| node::test_cast_FLOAT_to_FLOAT8E4M3FNUZ | OK | OK |
-| node::test_cast_FLOAT_to_FLOAT8E5M2 | OK | OK |
-| node::test_cast_FLOAT_to_FLOAT8E5M2FNUZ | OK | OK |
-| node::test_cast_FLOAT_to_INT2 | OK | OK |
-| node::test_cast_FLOAT_to_INT4 | OK | OK |
-| node::test_cast_FLOAT_to_UINT2 | OK | OK |
-| node::test_cast_FLOAT_to_UINT4 | OK | OK |
-| node::test_cast_INT2_to_FLOAT | OK | OK |
-| node::test_cast_INT2_to_FLOAT16 | OK | OK |
-| node::test_cast_INT2_to_INT8 | OK | OK |
-| node::test_cast_INT4_to_FLOAT | OK | OK |
-| node::test_cast_INT4_to_FLOAT16 | OK | OK |
-| node::test_cast_INT4_to_INT8 | OK | OK |
-| node::test_cast_UINT2_to_FLOAT | OK | OK |
-| node::test_cast_UINT2_to_FLOAT16 | OK | OK |
-| node::test_cast_UINT2_to_UINT8 | OK | OK |
-| node::test_cast_UINT4_to_FLOAT | OK | OK |
-| node::test_cast_UINT4_to_FLOAT16 | OK | OK |
-| node::test_cast_UINT4_to_UINT8 | OK | OK |
-| node::test_cast_e8m0_FLOAT16_to_FLOAT8E8M0 | OK | OK |
-| node::test_cast_e8m0_FLOAT8E8M0_to_FLOAT | OK | OK |
-| node::test_cast_e8m0_FLOAT8E8M0_to_FLOAT16 | OK | OK |
-| node::test_cast_e8m0_FLOAT_to_FLOAT8E8M0 | OK | OK |
-| node::test_cast_no_saturate_FLOAT16_to_FLOAT8E4M3FN | OK | OK |
-| node::test_cast_no_saturate_FLOAT16_to_FLOAT8E4M3FNUZ | OK | OK |
-| node::test_cast_no_saturate_FLOAT16_to_FLOAT8E5M2 | OK | OK |
-| node::test_cast_no_saturate_FLOAT16_to_FLOAT8E5M2FNUZ | OK | OK |
-| node::test_cast_no_saturate_FLOAT_to_FLOAT8E4M3FN | OK | OK |
-| node::test_cast_no_saturate_FLOAT_to_FLOAT8E4M3FNUZ | OK | OK |
-| node::test_cast_no_saturate_FLOAT_to_FLOAT8E5M2 | OK | OK |
-| node::test_cast_no_saturate_FLOAT_to_FLOAT8E5M2FNUZ | OK | OK |
-| node::test_castlike_BFLOAT16_to_FLOAT | OK | OK |
-| node::test_castlike_BFLOAT16_to_FLOAT_expanded | OK | OK |
-| node::test_castlike_DOUBLE_to_FLOAT | OK | OK |
-| node::test_castlike_DOUBLE_to_FLOAT16 | OK | OK |
-| node::test_castlike_DOUBLE_to_FLOAT16_expanded | OK | OK |
-| node::test_castlike_DOUBLE_to_FLOAT_expanded | OK | OK |
-| node::test_castlike_FLOAT16_to_DOUBLE | OK | OK |
-| node::test_castlike_FLOAT16_to_DOUBLE_expanded | OK | OK |
-| node::test_castlike_FLOAT16_to_FLOAT | OK | OK |
-| node::test_castlike_FLOAT16_to_FLOAT4E2M1 | OK | OK |
-| node::test_castlike_FLOAT16_to_FLOAT4E2M1_expanded | OK | OK |
-| node::test_castlike_FLOAT16_to_FLOAT8E4M3FN | OK | OK |
-| node::test_castlike_FLOAT16_to_FLOAT8E4M3FNUZ | OK | OK |
-| node::test_castlike_FLOAT16_to_FLOAT8E4M3FNUZ_expanded | OK | OK |
-| node::test_castlike_FLOAT16_to_FLOAT8E4M3FN_expanded | OK | OK |
-| node::test_castlike_FLOAT16_to_FLOAT8E5M2 | OK | OK |
-| node::test_castlike_FLOAT16_to_FLOAT8E5M2FNUZ | OK | OK |
-| node::test_castlike_FLOAT16_to_FLOAT8E5M2FNUZ_expanded | OK | OK |
-| node::test_castlike_FLOAT16_to_FLOAT8E5M2_expanded | OK | OK |
-| node::test_castlike_FLOAT16_to_FLOAT_expanded | OK | OK |
-| node::test_castlike_FLOAT16_to_INT2 | OK | OK |
-| node::test_castlike_FLOAT16_to_INT2_expanded | OK | OK |
-| node::test_castlike_FLOAT16_to_INT4 | OK | OK |
-| node::test_castlike_FLOAT16_to_INT4_expanded | OK | OK |
-| node::test_castlike_FLOAT16_to_UINT2 | OK | OK |
-| node::test_castlike_FLOAT16_to_UINT2_expanded | OK | OK |
-| node::test_castlike_FLOAT16_to_UINT4 | OK | OK |
-| node::test_castlike_FLOAT16_to_UINT4_expanded | OK | OK |
-| node::test_castlike_FLOAT4E2M1_to_FLOAT | OK | OK |
-| node::test_castlike_FLOAT4E2M1_to_FLOAT16 | OK | OK |
-| node::test_castlike_FLOAT4E2M1_to_FLOAT16_expanded | OK | OK |
-| node::test_castlike_FLOAT4E2M1_to_FLOAT_expanded | OK | OK |
-| node::test_castlike_FLOAT8E4M3FNUZ_to_FLOAT | OK | OK |
-| node::test_castlike_FLOAT8E4M3FNUZ_to_FLOAT16 | OK | OK |
-| node::test_castlike_FLOAT8E4M3FNUZ_to_FLOAT16_expanded | OK | OK |
-| node::test_castlike_FLOAT8E4M3FNUZ_to_FLOAT_expanded | OK | OK |
-| node::test_castlike_FLOAT8E4M3FN_to_FLOAT | OK | OK |
-| node::test_castlike_FLOAT8E4M3FN_to_FLOAT16 | OK | OK |
-| node::test_castlike_FLOAT8E4M3FN_to_FLOAT16_expanded | OK | OK |
-| node::test_castlike_FLOAT8E4M3FN_to_FLOAT_expanded | OK | OK |
-| node::test_castlike_FLOAT8E5M2FNUZ_to_FLOAT | OK | OK |
-| node::test_castlike_FLOAT8E5M2FNUZ_to_FLOAT16 | OK | OK |
-| node::test_castlike_FLOAT8E5M2FNUZ_to_FLOAT16_expanded | OK | OK |
-| node::test_castlike_FLOAT8E5M2FNUZ_to_FLOAT_expanded | OK | OK |
-| node::test_castlike_FLOAT8E5M2_to_FLOAT | OK | OK |
-| node::test_castlike_FLOAT8E5M2_to_FLOAT16 | OK | OK |
-| node::test_castlike_FLOAT8E5M2_to_FLOAT16_expanded | OK | OK |
-| node::test_castlike_FLOAT8E5M2_to_FLOAT_expanded | OK | OK |
-| node::test_castlike_FLOAT_to_BFLOAT16 | OK | OK |
-| node::test_castlike_FLOAT_to_BFLOAT16_expanded | OK | OK |
-| node::test_castlike_FLOAT_to_DOUBLE | OK | OK |
-| node::test_castlike_FLOAT_to_DOUBLE_expanded | OK | OK |
-| node::test_castlike_FLOAT_to_FLOAT16 | OK | OK |
-| node::test_castlike_FLOAT_to_FLOAT16_expanded | OK | OK |
-| node::test_castlike_FLOAT_to_FLOAT4E2M1 | OK | OK |
-| node::test_castlike_FLOAT_to_FLOAT4E2M1_expanded | OK | OK |
-| node::test_castlike_FLOAT_to_FLOAT8E4M3FN | OK | OK |
-| node::test_castlike_FLOAT_to_FLOAT8E4M3FNUZ | OK | OK |
-| node::test_castlike_FLOAT_to_FLOAT8E4M3FNUZ_expanded | OK | OK |
-| node::test_castlike_FLOAT_to_FLOAT8E4M3FN_expanded | OK | OK |
-| node::test_castlike_FLOAT_to_FLOAT8E5M2 | OK | OK |
-| node::test_castlike_FLOAT_to_FLOAT8E5M2FNUZ | OK | OK |
-| node::test_castlike_FLOAT_to_FLOAT8E5M2FNUZ_expanded | OK | OK |
-| node::test_castlike_FLOAT_to_FLOAT8E5M2_expanded | OK | OK |
-| node::test_castlike_FLOAT_to_INT2 | OK | OK |
-| node::test_castlike_FLOAT_to_INT2_expanded | OK | OK |
-| node::test_castlike_FLOAT_to_INT4 | OK | OK |
-| node::test_castlike_FLOAT_to_INT4_expanded | OK | OK |
-| node::test_castlike_FLOAT_to_UINT2 | OK | OK |
-| node::test_castlike_FLOAT_to_UINT2_expanded | OK | OK |
-| node::test_castlike_FLOAT_to_UINT4 | OK | OK |
-| node::test_castlike_FLOAT_to_UINT4_expanded | OK | OK |
-| node::test_castlike_INT2_to_FLOAT | OK | OK |
-| node::test_castlike_INT2_to_FLOAT16 | OK | OK |
-| node::test_castlike_INT2_to_FLOAT16_expanded | OK | OK |
-| node::test_castlike_INT2_to_FLOAT_expanded | OK | OK |
-| node::test_castlike_INT2_to_INT8 | OK | OK |
-| node::test_castlike_INT2_to_INT8_expanded | OK | OK |
-| node::test_castlike_INT4_to_FLOAT | OK | OK |
-| node::test_castlike_INT4_to_FLOAT16 | OK | OK |
-| node::test_castlike_INT4_to_FLOAT16_expanded | OK | OK |
-| node::test_castlike_INT4_to_FLOAT_expanded | OK | OK |
-| node::test_castlike_INT4_to_INT8 | OK | OK |
-| node::test_castlike_INT4_to_INT8_expanded | OK | OK |
-| node::test_castlike_UINT2_to_FLOAT | OK | OK |
-| node::test_castlike_UINT2_to_FLOAT16 | OK | OK |
-| node::test_castlike_UINT2_to_FLOAT16_expanded | OK | OK |
-| node::test_castlike_UINT2_to_FLOAT_expanded | OK | OK |
-| node::test_castlike_UINT2_to_UINT8 | OK | OK |
-| node::test_castlike_UINT2_to_UINT8_expanded | OK | OK |
-| node::test_castlike_UINT4_to_FLOAT | OK | OK |
-| node::test_castlike_UINT4_to_FLOAT16 | OK | OK |
-| node::test_castlike_UINT4_to_FLOAT16_expanded | OK | OK |
-| node::test_castlike_UINT4_to_FLOAT_expanded | OK | OK |
-| node::test_castlike_UINT4_to_UINT8 | OK | OK |
-| node::test_castlike_UINT4_to_UINT8_expanded | OK | OK |
-| node::test_castlike_no_saturate_FLOAT16_to_FLOAT8E4M3FN | OK | OK |
-| node::test_castlike_no_saturate_FLOAT16_to_FLOAT8E4M3FNUZ | OK | OK |
-| node::test_castlike_no_saturate_FLOAT16_to_FLOAT8E4M3FNUZ_expanded | OK | OK |
-| node::test_castlike_no_saturate_FLOAT16_to_FLOAT8E4M3FN_expanded | OK | OK |
-| node::test_castlike_no_saturate_FLOAT16_to_FLOAT8E5M2 | OK | OK |
-| node::test_castlike_no_saturate_FLOAT16_to_FLOAT8E5M2FNUZ | OK | OK |
-| node::test_castlike_no_saturate_FLOAT16_to_FLOAT8E5M2FNUZ_expanded | OK | OK |
-| node::test_castlike_no_saturate_FLOAT16_to_FLOAT8E5M2_expanded | OK | OK |
-| node::test_castlike_no_saturate_FLOAT_to_FLOAT8E4M3FN | OK | OK |
-| node::test_castlike_no_saturate_FLOAT_to_FLOAT8E4M3FNUZ | OK | OK |
-| node::test_castlike_no_saturate_FLOAT_to_FLOAT8E4M3FNUZ_expanded | OK | OK |
-| node::test_castlike_no_saturate_FLOAT_to_FLOAT8E4M3FN_expanded | OK | OK |
-| node::test_castlike_no_saturate_FLOAT_to_FLOAT8E5M2 | OK | OK |
-| node::test_castlike_no_saturate_FLOAT_to_FLOAT8E5M2FNUZ | OK | OK |
-| node::test_castlike_no_saturate_FLOAT_to_FLOAT8E5M2FNUZ_expanded | OK | OK |
-| node::test_castlike_no_saturate_FLOAT_to_FLOAT8E5M2_expanded | OK | OK |
-| node::test_causal_conv_with_state_b1_c1_degenerate | OK | OK |
-| node::test_causal_conv_with_state_b1_c1_degenerate_expanded | OK | OK |
-| node::test_causal_conv_with_state_basic | OK | OK |
-| node::test_causal_conv_with_state_basic_expanded | OK | OK |
-| node::test_causal_conv_with_state_decode_step | OK | OK |
-| node::test_causal_conv_with_state_decode_step_expanded | OK | OK |
-| node::test_causal_conv_with_state_fp16 | OK | OK |
-| node::test_causal_conv_with_state_fp16_expanded | OK | OK |
-| node::test_causal_conv_with_state_kernel_size_one | OK | OK |
-| node::test_causal_conv_with_state_kernel_size_one_expanded | OK | OK |
-| node::test_causal_conv_with_state_short_input_no_past_state | OK | OK |
-| node::test_causal_conv_with_state_short_input_no_past_state_expanded | OK | OK |
-| node::test_causal_conv_with_state_silu | OK | OK |
-| node::test_causal_conv_with_state_silu_expanded | OK | OK |
-| node::test_causal_conv_with_state_silu_fp16 | OK | OK |
-| node::test_causal_conv_with_state_silu_fp16_expanded | OK | OK |
-| node::test_causal_conv_with_state_silu_with_past_state | OK | OK |
-| node::test_causal_conv_with_state_silu_with_past_state_expanded | OK | OK |
-| node::test_causal_conv_with_state_swish_alias | OK | OK |
-| node::test_causal_conv_with_state_swish_alias_expanded | OK | OK |
-| node::test_causal_conv_with_state_with_bias | OK | OK |
-| node::test_causal_conv_with_state_with_bias_and_past_state | OK | OK |
-| node::test_causal_conv_with_state_with_bias_and_past_state_expanded | OK | OK |
-| node::test_causal_conv_with_state_with_bias_expanded | OK | OK |
-| node::test_causal_conv_with_state_with_past_state | OK | OK |
-| node::test_causal_conv_with_state_with_past_state_expanded | OK | OK |
-| node::test_ceil | OK | OK |
-| node::test_ceil_example | OK | OK |
-| node::test_celu | OK | OK |
-| node::test_celu_bfloat16 | OK | OK |
-| node::test_celu_bfloat16_expanded | OK | OK |
-| node::test_celu_expanded | OK | OK |
-| node::test_celu_float16 | OK | OK |
-| node::test_celu_float16_expanded | OK | OK |
-| node::test_center_crop_pad_crop | OK | OK |
-| node::test_center_crop_pad_crop_and_pad | OK | OK |
-| node::test_center_crop_pad_crop_and_pad_expanded | OK | OK |
-| node::test_center_crop_pad_crop_axes_chw | OK | OK |
-| node::test_center_crop_pad_crop_axes_chw_expanded | OK | OK |
-| node::test_center_crop_pad_crop_axes_hwc | OK | OK |
-| node::test_center_crop_pad_crop_axes_hwc_expanded | OK | OK |
-| node::test_center_crop_pad_crop_expanded | OK | OK |
-| node::test_center_crop_pad_crop_negative_axes_hwc | OK | OK |
-| node::test_center_crop_pad_crop_negative_axes_hwc_expanded | OK | OK |
-| node::test_center_crop_pad_pad | OK | OK |
-| node::test_center_crop_pad_pad_expanded | OK | OK |
-| node::test_clip | OK | OK |
-| node::test_clip_default_inbounds | OK | OK |
-| node::test_clip_default_inbounds_expanded | OK | OK |
-| node::test_clip_default_int8_inbounds | OK | OK |
-| node::test_clip_default_int8_inbounds_expanded | OK | OK |
-| node::test_clip_default_int8_max | OK | OK |
-| node::test_clip_default_int8_max_expanded | OK | OK |
-| node::test_clip_default_int8_min | OK | OK |
-| node::test_clip_default_int8_min_expanded | OK | OK |
-| node::test_clip_default_max | OK | OK |
-| node::test_clip_default_max_expanded | OK | OK |
-| node::test_clip_default_min | OK | OK |
-| node::test_clip_default_min_expanded | OK | OK |
-| node::test_clip_example | OK | OK |
-| node::test_clip_example_expanded | OK | OK |
-| node::test_clip_expanded | OK | OK |
-| node::test_clip_inbounds | OK | OK |
-| node::test_clip_inbounds_expanded | OK | OK |
-| node::test_clip_min_greater_than_max | OK | OK |
-| node::test_clip_min_greater_than_max_expanded | OK | OK |
-| node::test_clip_outbounds | OK | OK |
-| node::test_clip_outbounds_expanded | OK | OK |
-| node::test_clip_splitbounds | OK | OK |
-| node::test_clip_splitbounds_expanded | OK | OK |
-| node::test_col2im | OK | OK |
-| node::test_col2im_5d | OK | OK |
-| node::test_col2im_dilations | OK | OK |
-| node::test_col2im_pads | OK | OK |
-| node::test_col2im_strides | OK | OK |
-| node::test_compress_0 | OK | OK |
-| node::test_compress_1 | OK | OK |
-| node::test_compress_bfloat16 | OK | OK |
-| node::test_compress_default_axis | OK | OK |
-| node::test_compress_negative_axis | OK | OK |
-| node::test_concat_1d_axis_0 | OK | OK |
-| node::test_concat_1d_axis_negative_1 | OK | OK |
-| node::test_concat_2d_axis_0 | OK | OK |
-| node::test_concat_2d_axis_1 | OK | OK |
-| node::test_concat_2d_axis_negative_1 | OK | OK |
-| node::test_concat_2d_axis_negative_2 | OK | OK |
-| node::test_concat_3d_axis_0 | OK | OK |
-| node::test_concat_3d_axis_1 | OK | OK |
-| node::test_concat_3d_axis_2 | OK | OK |
-| node::test_concat_3d_axis_negative_1 | OK | OK |
-| node::test_concat_3d_axis_negative_2 | OK | OK |
-| node::test_concat_3d_axis_negative_3 | OK | OK |
-| node::test_constant | OK | OK |
-| node::test_constant_pad | OK | OK |
-| node::test_constant_pad_axes | OK | OK |
-| node::test_constant_pad_negative_axes | OK | OK |
-| node::test_constantofshape_float_ones | OK | OK |
-| node::test_constantofshape_int_shape_zero | OK | OK |
-| node::test_constantofshape_int_zeros | OK | OK |
-| node::test_conv_with_autopad_same | OK | OK |
-| node::test_conv_with_strides_and_asymmetric_padding | OK | OK |
-| node::test_conv_with_strides_no_padding | OK | OK |
-| node::test_conv_with_strides_padding | OK | OK |
-| node::test_convinteger_with_padding | OK | OK |
-| node::test_convinteger_without_padding | OK | OK |
-| node::test_convtranspose | OK | OK |
-| node::test_convtranspose_1d | OK | OK |
-| node::test_convtranspose_3d | OK | OK |
-| node::test_convtranspose_autopad_same | OK | OK |
-| node::test_convtranspose_dilations | OK | OK |
-| node::test_convtranspose_group_2 | OK | OK |
-| node::test_convtranspose_group_2_image_3 | OK | OK |
-| node::test_convtranspose_kernel_shape | OK | OK |
-| node::test_convtranspose_output_shape | OK | OK |
-| node::test_convtranspose_pad | OK | OK |
-| node::test_convtranspose_pads | OK | OK |
-| node::test_cos | OK | OK |
-| node::test_cos_example | OK | OK |
-| node::test_cosh | OK | OK |
-| node::test_cosh_example | OK | OK |
-| node::test_cumprod_1d | OK | OK |
-| node::test_cumprod_1d_exclusive | OK | OK |
-| node::test_cumprod_1d_int32_exclusive | OK | OK |
-| node::test_cumprod_1d_reverse | OK | OK |
-| node::test_cumprod_1d_reverse_exclusive | OK | OK |
-| node::test_cumprod_2d_axis_0 | OK | OK |
-| node::test_cumprod_2d_axis_1 | OK | OK |
-| node::test_cumprod_2d_int32 | OK | OK |
-| node::test_cumprod_2d_negative_axis | OK | OK |
-| node::test_cumsum_1d | OK | OK |
-| node::test_cumsum_1d_exclusive | OK | OK |
-| node::test_cumsum_1d_int32_exclusive | OK | OK |
-| node::test_cumsum_1d_reverse | OK | OK |
-| node::test_cumsum_1d_reverse_exclusive | OK | OK |
-| node::test_cumsum_2d_axis_0 | OK | OK |
-| node::test_cumsum_2d_axis_1 | OK | OK |
-| node::test_cumsum_2d_int32 | OK | OK |
-| node::test_cumsum_2d_negative_axis | OK | OK |
-| node::test_deform_conv_with_mask_bias | OK | OK |
-| node::test_deform_conv_with_multiple_offset_groups | OK | OK |
-| node::test_depthtospace_crd_mode_example | OK | OK |
-| node::test_depthtospace_crd_mode_example_expanded | OK | OK |
-| node::test_depthtospace_example | OK | OK |
-| node::test_depthtospace_example_expanded | OK | OK |
-| node::test_dequantizelinear | OK | OK |
-| node::test_dequantizelinear_axis | OK | OK |
-| node::test_dequantizelinear_blocked | OK | OK |
-| node::test_dequantizelinear_e4m3fn | OK | OK |
-| node::test_dequantizelinear_e4m3fn_float16 | OK | OK |
-| node::test_dequantizelinear_e4m3fn_zero_point | OK | OK |
-| node::test_dequantizelinear_e5m2 | OK | OK |
-| node::test_dequantizelinear_float4e2m1 | OK | OK |
-| node::test_dequantizelinear_int16 | OK | OK |
-| node::test_dequantizelinear_int2 | OK | OK |
-| node::test_dequantizelinear_int4 | OK | OK |
-| node::test_dequantizelinear_uint16 | OK | OK |
-| node::test_dequantizelinear_uint2 | OK | OK |
-| node::test_dequantizelinear_uint4 | OK | OK |
-| node::test_det_2d | OK | OK |
-| node::test_det_nd | OK | OK |
-| node::test_dft | OK | OK |
-| node::test_dft_axis | OK | OK |
-| node::test_dft_axis_opset19 | OK | OK |
-| node::test_dft_inverse | OK | OK |
-| node::test_dft_inverse_opset19 | OK | OK |
-| node::test_dft_irfft | OK | OK |
-| node::test_dft_irfft_opset19 | OK | OK |
-| node::test_dft_opset19 | OK | OK |
-| node::test_dft_rfft | OK | OK |
-| node::test_dft_rfft_opset19 | OK | OK |
-| node::test_div | OK | OK |
-| node::test_div_bcast | OK | OK |
-| node::test_div_example | OK | OK |
-| node::test_div_int16 | OK | OK |
-| node::test_div_int32_trunc | OK | OK |
-| node::test_div_int8 | OK | OK |
-| node::test_div_uint16 | OK | OK |
-| node::test_div_uint32 | OK | OK |
-| node::test_div_uint64 | OK | OK |
-| node::test_div_uint8 | OK | OK |
-| node::test_dropout_default | OK | OK |
-| node::test_dropout_default_mask | OK | OK |
-| node::test_dropout_default_mask_ratio | OK | OK |
-| node::test_dropout_default_old | OK | OK |
-| node::test_dropout_default_ratio | OK | OK |
-| node::test_dropout_random_old | OK | OK |
-| node::test_dynamicquantizelinear | OK | OK |
-| node::test_dynamicquantizelinear_expanded | OK | OK |
-| node::test_dynamicquantizelinear_max_adjusted | OK | OK |
-| node::test_dynamicquantizelinear_max_adjusted_expanded | OK | OK |
-| node::test_dynamicquantizelinear_min_adjusted | OK | OK |
-| node::test_dynamicquantizelinear_min_adjusted_expanded | OK | OK |
-| node::test_edge_pad | OK | OK |
-| node::test_einsum_batch_diagonal | OK | OK |
-| node::test_einsum_batch_matmul | OK | OK |
-| node::test_einsum_batch_matmul_bfloat16 | OK | OK |
-| node::test_einsum_inner_prod | OK | OK |
-| node::test_einsum_scalar | OK | OK |
-| node::test_einsum_sum | OK | OK |
-| node::test_einsum_sum_bfloat16 | OK | OK |
-| node::test_einsum_transpose | OK | OK |
-| node::test_einsum_transpose_bfloat16 | OK | OK |
-| node::test_elu | OK | OK |
-| node::test_elu_default | OK | OK |
-| node::test_elu_default_expanded_ver18 | OK | OK |
-| node::test_elu_example | OK | OK |
-| node::test_elu_example_expanded_ver18 | OK | OK |
-| node::test_elu_expanded_ver18 | OK | OK |
-| node::test_equal | OK | OK |
-| node::test_equal_bcast | OK | OK |
-| node::test_equal_int16 | OK | OK |
-| node::test_equal_int8 | OK | OK |
-| node::test_equal_string | OK | OK |
-| node::test_equal_string_broadcast | OK | OK |
-| node::test_equal_uint16 | OK | OK |
-| node::test_equal_uint32 | OK | OK |
-| node::test_equal_uint64 | OK | OK |
-| node::test_equal_uint8 | OK | OK |
-| node::test_erf | OK | OK |
-| node::test_exp | OK | OK |
-| node::test_exp_example | OK | OK |
-| node::test_expand_dim_changed | OK | OK |
-| node::test_expand_dim_unchanged | OK | OK |
-| node::test_eyelike_populate_off_main_diagonal | OK | OK |
-| node::test_eyelike_with_dtype | OK | OK |
-| node::test_eyelike_without_dtype | OK | OK |
-| node::test_flatten_axis0 | OK | OK |
-| node::test_flatten_axis1 | OK | OK |
-| node::test_flatten_axis2 | OK | OK |
-| node::test_flatten_axis3 | OK | OK |
-| node::test_flatten_default_axis | OK | OK |
-| node::test_flatten_negative_axis1 | OK | OK |
-| node::test_flatten_negative_axis2 | OK | OK |
-| node::test_flatten_negative_axis3 | OK | OK |
-| node::test_flatten_negative_axis4 | OK | OK |
-| node::test_flexattention | OK | OK |
-| node::test_flexattention_causal_mask | OK | OK |
-| node::test_flexattention_causal_mask_expanded_ver26 | OK | OK |
-| node::test_flexattention_diff_head_sizes | OK | OK |
-| node::test_flexattention_diff_head_sizes_expanded_ver26 | OK | OK |
-| node::test_flexattention_double | OK | OK |
-| node::test_flexattention_double_expanded_ver26 | OK | OK |
-| node::test_flexattention_expanded_ver26 | OK | OK |
-| node::test_flexattention_fp16 | OK | OK |
-| node::test_flexattention_fp16_expanded_ver26 | OK | OK |
-| node::test_flexattention_gqa | OK | OK |
-| node::test_flexattention_gqa_expanded_ver26 | OK | OK |
-| node::test_flexattention_prob_mod | OK | OK |
-| node::test_flexattention_prob_mod_expanded_ver26 | OK | OK |
-| node::test_flexattention_relative_positional | OK | OK |
-| node::test_flexattention_relative_positional_expanded_ver26 | OK | OK |
-| node::test_flexattention_scaled | OK | OK |
-| node::test_flexattention_scaled_expanded_ver26 | OK | OK |
-| node::test_flexattention_score_mod | OK | OK |
-| node::test_flexattention_score_mod_expanded_ver26 | OK | OK |
-| node::test_flexattention_soft_cap | OK | OK |
-| node::test_flexattention_soft_cap_expanded_ver26 | OK | OK |
-| node::test_floor | OK | OK |
-| node::test_floor_example | OK | OK |
-| node::test_gather_0 | OK | OK |
-| node::test_gather_1 | OK | OK |
-| node::test_gather_2d_indices | OK | OK |
-| node::test_gather_elements_0 | OK | OK |
-| node::test_gather_elements_1 | OK | OK |
-| node::test_gather_elements_negative_indices | OK | OK |
-| node::test_gather_negative_indices | OK | OK |
-| node::test_gathernd_example_float32 | OK | OK |
-| node::test_gathernd_example_int32 | OK | OK |
-| node::test_gathernd_example_int32_batch_dim1 | OK | OK |
-| node::test_gelu_default_1 | OK | OK |
-| node::test_gelu_default_1_expanded | OK | OK |
-| node::test_gelu_default_2 | OK | OK |
-| node::test_gelu_default_2_expanded | OK | OK |
-| node::test_gelu_tanh_1 | OK | OK |
-| node::test_gelu_tanh_1_expanded | OK | OK |
-| node::test_gelu_tanh_2 | OK | OK |
-| node::test_gelu_tanh_2_expanded | OK | OK |
-| node::test_gemm_all_attributes | OK | OK |
-| node::test_gemm_alpha | OK | OK |
-| node::test_gemm_beta | OK | OK |
-| node::test_gemm_default_matrix_bias | OK | OK |
-| node::test_gemm_default_no_bias | OK | OK |
-| node::test_gemm_default_scalar_bias | OK | OK |
-| node::test_gemm_default_single_elem_vector_bias | OK | OK |
-| node::test_gemm_default_vector_bias | OK | OK |
-| node::test_gemm_default_zero_bias | OK | OK |
-| node::test_gemm_transposeA | OK | OK |
-| node::test_gemm_transposeB | OK | OK |
-| node::test_globalaveragepool | OK | OK |
-| node::test_globalaveragepool_precomputed | OK | OK |
-| node::test_globalmaxpool | OK | OK |
-| node::test_globalmaxpool_precomputed | OK | OK |
-| node::test_greater | OK | OK |
-| node::test_greater_bcast | OK | OK |
-| node::test_greater_equal | OK | OK |
-| node::test_greater_equal_bcast | OK | OK |
-| node::test_greater_equal_bcast_expanded | OK | OK |
-| node::test_greater_equal_expanded | OK | OK |
-| node::test_greater_equal_int16 | OK | OK |
-| node::test_greater_equal_int16_expanded | OK | OK |
-| node::test_greater_equal_int8 | OK | OK |
-| node::test_greater_equal_int8_expanded | OK | OK |
-| node::test_greater_equal_uint16 | OK | OK |
-| node::test_greater_equal_uint16_expanded | OK | OK |
-| node::test_greater_equal_uint32 | OK | OK |
-| node::test_greater_equal_uint32_expanded | OK | OK |
-| node::test_greater_equal_uint64 | OK | OK |
-| node::test_greater_equal_uint64_expanded | OK | OK |
-| node::test_greater_equal_uint8 | OK | OK |
-| node::test_greater_equal_uint8_expanded | OK | OK |
-| node::test_greater_int16 | OK | OK |
-| node::test_greater_int8 | OK | OK |
-| node::test_greater_uint16 | OK | OK |
-| node::test_greater_uint32 | OK | OK |
-| node::test_greater_uint64 | OK | OK |
-| node::test_greater_uint8 | OK | OK |
-| node::test_gridsample | OK | OK |
-| node::test_gridsample_aligncorners_true | OK | OK |
-| node::test_gridsample_bicubic | OK | OK |
-| node::test_gridsample_bicubic_align_corners_0_additional_1 | OK | OK |
-| node::test_gridsample_bicubic_align_corners_1_additional_1 | OK | OK |
-| node::test_gridsample_bilinear | OK | OK |
-| node::test_gridsample_bilinear_align_corners_0_additional_1 | OK | OK |
-| node::test_gridsample_bilinear_align_corners_1_additional_1 | OK | OK |
-| node::test_gridsample_border_padding | OK | OK |
-| node::test_gridsample_nearest | OK | OK |
-| node::test_gridsample_nearest_align_corners_0_additional_1 | OK | OK |
-| node::test_gridsample_nearest_align_corners_1_additional_1 | OK | OK |
-| node::test_gridsample_reflection_padding | OK | OK |
-| node::test_gridsample_volumetric_bilinear_align_corners_0 | OK | OK |
-| node::test_gridsample_volumetric_bilinear_align_corners_1 | OK | OK |
-| node::test_gridsample_volumetric_nearest_align_corners_0 | OK | OK |
-| node::test_gridsample_volumetric_nearest_align_corners_1 | OK | OK |
-| node::test_gridsample_zeros_padding | OK | OK |
-| node::test_group_normalization_epsilon | OK | OK |
-| node::test_group_normalization_epsilon_expanded | OK | OK |
-| node::test_group_normalization_example | OK | OK |
-| node::test_group_normalization_example_expanded | OK | OK |
-| node::test_gru_batchwise | OK | OK |
-| node::test_gru_bidirectional | OK | OK |
-| node::test_gru_defaults | OK | OK |
-| node::test_gru_reverse | OK | OK |
-| node::test_gru_seq_length | OK | OK |
-| node::test_gru_with_initial_bias | OK | OK |
-| node::test_hammingwindow | OK | OK |
-| node::test_hammingwindow_expanded | OK | OK |
-| node::test_hammingwindow_symmetric | OK | OK |
-| node::test_hammingwindow_symmetric_expanded | OK | OK |
-| node::test_hannwindow | OK | OK |
-| node::test_hannwindow_expanded | OK | OK |
-| node::test_hannwindow_symmetric | OK | OK |
-| node::test_hannwindow_symmetric_expanded | OK | OK |
-| node::test_hardmax_axis_0 | OK | OK |
-| node::test_hardmax_axis_1 | OK | OK |
-| node::test_hardmax_axis_2 | OK | OK |
-| node::test_hardmax_default_axis | OK | OK |
-| node::test_hardmax_example | OK | OK |
-| node::test_hardmax_negative_axis | OK | OK |
-| node::test_hardmax_one_hot | OK | OK |
-| node::test_hardsigmoid | OK | OK |
-| node::test_hardsigmoid_default | OK | OK |
-| node::test_hardsigmoid_default_expanded_ver18 | OK | OK |
-| node::test_hardsigmoid_example | OK | OK |
-| node::test_hardsigmoid_example_expanded_ver18 | OK | OK |
-| node::test_hardsigmoid_expanded_ver18 | OK | OK |
-| node::test_hardswish | OK | OK |
-| node::test_hardswish_expanded | OK | OK |
-| node::test_identity | OK | OK |
-| node::test_identity_opt | OK | OK |
-| node::test_identity_sequence | OK | OK |
-| node::test_if | OK | OK |
-| node::test_if_opt | OK | OK |
-| node::test_if_seq | OK | OK |
-| node::test_image_decoder_decode_bmp_rgb | OK | OK |
-| node::test_image_decoder_decode_jpeg2k_rgb | OK | OK |
-| node::test_image_decoder_decode_jpeg_bgr | OK | OK |
-| node::test_image_decoder_decode_jpeg_grayscale | OK | OK |
-| node::test_image_decoder_decode_jpeg_rgb | OK | OK |
-| node::test_image_decoder_decode_png_rgb | OK | OK |
-| node::test_image_decoder_decode_pnm_rgb | OK | OK |
-| node::test_image_decoder_decode_tiff_rgb | OK | OK |
-| node::test_image_decoder_decode_webp_rgb | OK | OK |
-| node::test_instancenorm_epsilon | OK | OK |
-| node::test_instancenorm_example | OK | OK |
-| node::test_isinf | OK | OK |
-| node::test_isinf_float16 | OK | OK |
-| node::test_isinf_negative | OK | OK |
-| node::test_isinf_positive | OK | OK |
-| node::test_isnan | OK | OK |
-| node::test_isnan_float16 | OK | OK |
-| node::test_l1normalization_axis_0 | OK | OK |
-| node::test_l1normalization_axis_1 | OK | OK |
-| node::test_l1normalization_axis_last | OK | OK |
-| node::test_l2normalization_axis_0 | OK | OK |
-| node::test_l2normalization_axis_1 | OK | OK |
-| node::test_layer_normalization_2d_axis0 | OK | OK |
-| node::test_layer_normalization_2d_axis0_expanded | OK | OK |
-| node::test_layer_normalization_2d_axis0_expanded_ver18 | OK | OK |
-| node::test_layer_normalization_2d_axis1 | OK | OK |
-| node::test_layer_normalization_2d_axis1_expanded | OK | OK |
-| node::test_layer_normalization_2d_axis1_expanded_ver18 | OK | OK |
-| node::test_layer_normalization_2d_axis_negative_1 | OK | OK |
-| node::test_layer_normalization_2d_axis_negative_1_expanded | OK | OK |
-| node::test_layer_normalization_2d_axis_negative_1_expanded_ver18 | OK | OK |
-| node::test_layer_normalization_2d_axis_negative_2 | OK | OK |
-| node::test_layer_normalization_2d_axis_negative_2_expanded | OK | OK |
-| node::test_layer_normalization_2d_axis_negative_2_expanded_ver18 | OK | OK |
-| node::test_layer_normalization_3d_axis0_epsilon | OK | OK |
-| node::test_layer_normalization_3d_axis0_epsilon_expanded | OK | OK |
-| node::test_layer_normalization_3d_axis0_epsilon_expanded_ver18 | OK | OK |
-| node::test_layer_normalization_3d_axis1_epsilon | OK | OK |
-| node::test_layer_normalization_3d_axis1_epsilon_expanded | OK | OK |
-| node::test_layer_normalization_3d_axis1_epsilon_expanded_ver18 | OK | OK |
-| node::test_layer_normalization_3d_axis2_epsilon | OK | OK |
-| node::test_layer_normalization_3d_axis2_epsilon_expanded | OK | OK |
-| node::test_layer_normalization_3d_axis2_epsilon_expanded_ver18 | OK | OK |
-| node::test_layer_normalization_3d_axis_negative_1_epsilon | OK | OK |
-| node::test_layer_normalization_3d_axis_negative_1_epsilon_expanded | OK | OK |
-| node::test_layer_normalization_3d_axis_negative_1_epsilon_expanded_ver18 | OK | OK |
-| node::test_layer_normalization_3d_axis_negative_2_epsilon | OK | OK |
-| node::test_layer_normalization_3d_axis_negative_2_epsilon_expanded | OK | OK |
-| node::test_layer_normalization_3d_axis_negative_2_epsilon_expanded_ver18 | OK | OK |
-| node::test_layer_normalization_3d_axis_negative_3_epsilon | OK | OK |
-| node::test_layer_normalization_3d_axis_negative_3_epsilon_expanded | OK | OK |
-| node::test_layer_normalization_3d_axis_negative_3_epsilon_expanded_ver18 | OK | OK |
-| node::test_layer_normalization_4d_axis0 | OK | OK |
-| node::test_layer_normalization_4d_axis0_expanded | OK | OK |
-| node::test_layer_normalization_4d_axis0_expanded_ver18 | OK | OK |
-| node::test_layer_normalization_4d_axis1 | OK | OK |
-| node::test_layer_normalization_4d_axis1_expanded | OK | OK |
-| node::test_layer_normalization_4d_axis1_expanded_ver18 | OK | OK |
-| node::test_layer_normalization_4d_axis2 | OK | OK |
-| node::test_layer_normalization_4d_axis2_expanded | OK | OK |
-| node::test_layer_normalization_4d_axis2_expanded_ver18 | OK | OK |
-| node::test_layer_normalization_4d_axis3 | OK | OK |
-| node::test_layer_normalization_4d_axis3_expanded | OK | OK |
-| node::test_layer_normalization_4d_axis3_expanded_ver18 | OK | OK |
-| node::test_layer_normalization_4d_axis_negative_1 | OK | OK |
-| node::test_layer_normalization_4d_axis_negative_1_expanded | OK | OK |
-| node::test_layer_normalization_4d_axis_negative_1_expanded_ver18 | OK | OK |
-| node::test_layer_normalization_4d_axis_negative_2 | OK | OK |
-| node::test_layer_normalization_4d_axis_negative_2_expanded | OK | OK |
-| node::test_layer_normalization_4d_axis_negative_2_expanded_ver18 | OK | OK |
-| node::test_layer_normalization_4d_axis_negative_3 | OK | OK |
-| node::test_layer_normalization_4d_axis_negative_3_expanded | OK | OK |
-| node::test_layer_normalization_4d_axis_negative_3_expanded_ver18 | OK | OK |
-| node::test_layer_normalization_4d_axis_negative_4 | OK | OK |
-| node::test_layer_normalization_4d_axis_negative_4_expanded | OK | OK |
-| node::test_layer_normalization_4d_axis_negative_4_expanded_ver18 | OK | OK |
-| node::test_layer_normalization_default_axis | OK | OK |
-| node::test_layer_normalization_default_axis_expanded | OK | OK |
-| node::test_layer_normalization_default_axis_expanded_ver18 | OK | OK |
-| node::test_leakyrelu | OK | OK |
-| node::test_leakyrelu_default | OK | OK |
-| node::test_leakyrelu_default_expanded | OK | OK |
-| node::test_leakyrelu_example | OK | OK |
-| node::test_leakyrelu_example_expanded | OK | OK |
-| node::test_leakyrelu_expanded | OK | OK |
-| node::test_less | OK | OK |
-| node::test_less_bcast | OK | OK |
-| node::test_less_equal | OK | OK |
-| node::test_less_equal_bcast | OK | OK |
-| node::test_less_equal_bcast_expanded | OK | OK |
-| node::test_less_equal_expanded | OK | OK |
-| node::test_less_equal_int16 | OK | OK |
-| node::test_less_equal_int16_expanded | OK | OK |
-| node::test_less_equal_int8 | OK | OK |
-| node::test_less_equal_int8_expanded | OK | OK |
-| node::test_less_equal_uint16 | OK | OK |
-| node::test_less_equal_uint16_expanded | OK | OK |
-| node::test_less_equal_uint32 | OK | OK |
-| node::test_less_equal_uint32_expanded | OK | OK |
-| node::test_less_equal_uint64 | OK | OK |
-| node::test_less_equal_uint64_expanded | OK | OK |
-| node::test_less_equal_uint8 | OK | OK |
-| node::test_less_equal_uint8_expanded | OK | OK |
-| node::test_less_int16 | OK | OK |
-| node::test_less_int8 | OK | OK |
-| node::test_less_uint16 | OK | OK |
-| node::test_less_uint32 | OK | OK |
-| node::test_less_uint64 | OK | OK |
-| node::test_less_uint8 | OK | OK |
-| node::test_linear_attention_decode_step | OK | OK |
-| node::test_linear_attention_decode_step_expanded | OK | OK |
-| node::test_linear_attention_delta | OK | OK |
-| node::test_linear_attention_delta_expanded | OK | OK |
-| node::test_linear_attention_explicit_scale | OK | OK |
-| node::test_linear_attention_explicit_scale_expanded | OK | OK |
-| node::test_linear_attention_fp16 | OK | OK |
-| node::test_linear_attention_fp16_expanded | OK | OK |
-| node::test_linear_attention_gated | OK | OK |
-| node::test_linear_attention_gated_delta | OK | OK |
-| node::test_linear_attention_gated_delta_beta_scalar | OK | OK |
-| node::test_linear_attention_gated_delta_beta_scalar_expanded | OK | OK |
-| node::test_linear_attention_gated_delta_expanded | OK | OK |
-| node::test_linear_attention_gated_delta_gqa | OK | OK |
-| node::test_linear_attention_gated_delta_gqa_expanded | OK | OK |
-| node::test_linear_attention_gated_delta_mqa | OK | OK |
-| node::test_linear_attention_gated_delta_mqa_expanded | OK | OK |
-| node::test_linear_attention_gated_expanded | OK | OK |
-| node::test_linear_attention_gated_per_head_decay | OK | OK |
-| node::test_linear_attention_gated_per_head_decay_expanded | OK | OK |
-| node::test_linear_attention_linear | OK | OK |
-| node::test_linear_attention_linear_expanded | OK | OK |
-| node::test_linear_attention_linear_t1_no_past | OK | OK |
-| node::test_linear_attention_linear_t1_no_past_expanded | OK | OK |
-| node::test_linear_attention_no_past_explicit_zeros | OK | OK |
-| node::test_linear_attention_no_past_explicit_zeros_expanded | OK | OK |
-| node::test_linear_attention_prefill_with_past | OK | OK |
-| node::test_linear_attention_prefill_with_past_expanded | OK | OK |
-| node::test_log | OK | OK |
-| node::test_log_example | OK | OK |
-| node::test_logsoftmax_axis_0 | OK | OK |
-| node::test_logsoftmax_axis_0_expanded | OK | OK |
-| node::test_logsoftmax_axis_0_expanded_ver18 | OK | OK |
-| node::test_logsoftmax_axis_1 | OK | OK |
-| node::test_logsoftmax_axis_1_expanded | OK | OK |
-| node::test_logsoftmax_axis_1_expanded_ver18 | OK | OK |
-| node::test_logsoftmax_axis_2 | OK | OK |
-| node::test_logsoftmax_axis_2_expanded | OK | OK |
-| node::test_logsoftmax_axis_2_expanded_ver18 | OK | OK |
-| node::test_logsoftmax_default_axis | OK | OK |
-| node::test_logsoftmax_default_axis_expanded | OK | OK |
-| node::test_logsoftmax_default_axis_expanded_ver18 | OK | OK |
-| node::test_logsoftmax_example_1 | OK | OK |
-| node::test_logsoftmax_example_1_expanded | OK | OK |
-| node::test_logsoftmax_example_1_expanded_ver18 | OK | OK |
-| node::test_logsoftmax_large_number | OK | OK |
-| node::test_logsoftmax_large_number_expanded | OK | OK |
-| node::test_logsoftmax_large_number_expanded_ver18 | OK | OK |
-| node::test_logsoftmax_negative_axis | OK | OK |
-| node::test_logsoftmax_negative_axis_expanded | OK | OK |
-| node::test_logsoftmax_negative_axis_expanded_ver18 | OK | OK |
-| node::test_loop11 | OK | OK |
-| node::test_loop13_seq | OK | OK |
-| node::test_loop16_seq_none | OK | OK |
-| node::test_lpnormalization_default | OK | OK |
-| node::test_lppool_1d_default | OK | OK |
-| node::test_lppool_2d_default | OK | OK |
-| node::test_lppool_2d_dilations | OK | OK |
-| node::test_lppool_2d_pads | OK | OK |
-| node::test_lppool_2d_same_lower | OK | OK |
-| node::test_lppool_2d_same_upper | OK | OK |
-| node::test_lppool_2d_strides | OK | OK |
-| node::test_lppool_3d_default | OK | OK |
-| node::test_lrn | OK | OK |
-| node::test_lrn_default | OK | OK |
-| node::test_lstm_batchwise | OK | OK |
-| node::test_lstm_bidirectional | OK | OK |
-| node::test_lstm_defaults | OK | OK |
-| node::test_lstm_reverse | OK | OK |
-| node::test_lstm_with_initial_bias | OK | OK |
-| node::test_lstm_with_peepholes | OK | OK |
-| node::test_matmul_1d_1d | OK | OK |
-| node::test_matmul_1d_3d | OK | OK |
-| node::test_matmul_2d | OK | OK |
-| node::test_matmul_3d | OK | OK |
-| node::test_matmul_4d | OK | OK |
-| node::test_matmul_4d_1d | OK | OK |
-| node::test_matmul_bcast | OK | OK |
-| node::test_matmulinteger | OK | OK |
-| node::test_max_example | OK | OK |
-| node::test_max_float16 | OK | OK |
-| node::test_max_float32 | OK | OK |
-| node::test_max_float64 | OK | OK |
-| node::test_max_int16 | OK | OK |
-| node::test_max_int32 | OK | OK |
-| node::test_max_int64 | OK | OK |
-| node::test_max_int8 | OK | OK |
-| node::test_max_one_input | OK | OK |
-| node::test_max_two_inputs | OK | OK |
-| node::test_max_uint16 | OK | OK |
-| node::test_max_uint32 | OK | OK |
-| node::test_max_uint64 | OK | OK |
-| node::test_max_uint8 | OK | OK |
-| node::test_maxpool_1d_default | OK | OK |
-| node::test_maxpool_2d_ceil | OK | OK |
-| node::test_maxpool_2d_ceil_output_size_reduce_by_one | OK | OK |
-| node::test_maxpool_2d_default | OK | OK |
-| node::test_maxpool_2d_dilations | OK | OK |
-| node::test_maxpool_2d_pads | OK | OK |
-| node::test_maxpool_2d_precomputed_pads | OK | OK |
-| node::test_maxpool_2d_precomputed_same_upper | OK | OK |
-| node::test_maxpool_2d_precomputed_strides | OK | OK |
-| node::test_maxpool_2d_same_lower | OK | OK |
-| node::test_maxpool_2d_same_upper | OK | OK |
-| node::test_maxpool_2d_strides | OK | OK |
-| node::test_maxpool_2d_uint8 | OK | OK |
-| node::test_maxpool_3d_default | OK | OK |
-| node::test_maxpool_3d_dilations | OK | OK |
-| node::test_maxpool_3d_dilations_use_ref_impl | OK | OK |
-| node::test_maxpool_3d_dilations_use_ref_impl_large | OK | OK |
-| node::test_maxpool_with_argmax_2d_precomputed_pads | OK | OK |
-| node::test_maxpool_with_argmax_2d_precomputed_strides | OK | OK |
-| node::test_maxunpool_export_with_output_shape | OK | OK |
-| node::test_maxunpool_export_without_output_shape | OK | OK |
-| node::test_mean_example | OK | OK |
-| node::test_mean_one_input | OK | OK |
-| node::test_mean_two_inputs | OK | OK |
-| node::test_melweightmatrix | OK | OK |
-| node::test_min_example | OK | OK |
-| node::test_min_float16 | OK | OK |
-| node::test_min_float32 | OK | OK |
-| node::test_min_float64 | OK | OK |
-| node::test_min_int16 | OK | OK |
-| node::test_min_int32 | OK | OK |
-| node::test_min_int64 | OK | OK |
-| node::test_min_int8 | OK | OK |
-| node::test_min_one_input | OK | OK |
-| node::test_min_two_inputs | OK | OK |
-| node::test_min_uint16 | OK | OK |
-| node::test_min_uint32 | OK | OK |
-| node::test_min_uint64 | OK | OK |
-| node::test_min_uint8 | OK | OK |
-| node::test_mish | OK | OK |
-| node::test_mish_expanded | OK | OK |
-| node::test_mod_broadcast | OK | OK |
-| node::test_mod_float16_mixed_sign_fmod_0 | OK | OK |
-| node::test_mod_float32_mixed_sign_fmod_0 | OK | OK |
-| node::test_mod_float64_mixed_sign_fmod_0 | OK | OK |
-| node::test_mod_float_edge_cases_fmod_0_float16 | OK | OK |
-| node::test_mod_float_edge_cases_fmod_0_float32 | OK | OK |
-| node::test_mod_float_edge_cases_fmod_0_float64 | OK | OK |
-| node::test_mod_int64_fmod | OK | OK |
-| node::test_mod_mixed_sign_float16 | OK | OK |
-| node::test_mod_mixed_sign_float32 | OK | OK |
-| node::test_mod_mixed_sign_float64 | OK | OK |
-| node::test_mod_mixed_sign_int16 | OK | OK |
-| node::test_mod_mixed_sign_int32 | OK | OK |
-| node::test_mod_mixed_sign_int64 | OK | OK |
-| node::test_mod_mixed_sign_int8 | OK | OK |
-| node::test_mod_uint16 | OK | OK |
-| node::test_mod_uint32 | OK | OK |
-| node::test_mod_uint64 | OK | OK |
-| node::test_mod_uint8 | OK | OK |
-| node::test_momentum | OK | OK |
-| node::test_momentum_multiple | OK | OK |
-| node::test_mul | OK | OK |
-| node::test_mul_bcast | OK | OK |
-| node::test_mul_example | OK | OK |
-| node::test_mul_int16 | OK | OK |
-| node::test_mul_int8 | OK | OK |
-| node::test_mul_uint16 | OK | OK |
-| node::test_mul_uint32 | OK | OK |
-| node::test_mul_uint64 | OK | OK |
-| node::test_mul_uint8 | OK | OK |
-| node::test_mvn | OK | OK |
-| node::test_mvn_expanded | OK | OK |
-| node::test_mvn_expanded_ver18 | OK | OK |
-| node::test_neg | OK | OK |
-| node::test_neg_example | OK | OK |
-| node::test_nesterov_momentum | OK | OK |
-| node::test_nllloss_NC | OK | OK |
-| node::test_nllloss_NC_expanded | OK | OK |
-| node::test_nllloss_NCd1 | OK | OK |
-| node::test_nllloss_NCd1_expanded | OK | OK |
-| node::test_nllloss_NCd1_ii | OK | OK |
-| node::test_nllloss_NCd1_ii_expanded | OK | OK |
-| node::test_nllloss_NCd1_mean_weight_negative_ii | OK | OK |
-| node::test_nllloss_NCd1_mean_weight_negative_ii_expanded | OK | OK |
-| node::test_nllloss_NCd1_weight | OK | OK |
-| node::test_nllloss_NCd1_weight_expanded | OK | OK |
-| node::test_nllloss_NCd1_weight_ii | OK | OK |
-| node::test_nllloss_NCd1_weight_ii_expanded | OK | OK |
-| node::test_nllloss_NCd1d2 | OK | OK |
-| node::test_nllloss_NCd1d2_expanded | OK | OK |
-| node::test_nllloss_NCd1d2_no_weight_reduction_mean_ii | OK | OK |
-| node::test_nllloss_NCd1d2_no_weight_reduction_mean_ii_expanded | OK | OK |
-| node::test_nllloss_NCd1d2_reduction_mean | OK | OK |
-| node::test_nllloss_NCd1d2_reduction_mean_expanded | OK | OK |
-| node::test_nllloss_NCd1d2_reduction_sum | OK | OK |
-| node::test_nllloss_NCd1d2_reduction_sum_expanded | OK | OK |
-| node::test_nllloss_NCd1d2_with_weight | OK | OK |
-| node::test_nllloss_NCd1d2_with_weight_expanded | OK | OK |
-| node::test_nllloss_NCd1d2_with_weight_reduction_mean | OK | OK |
-| node::test_nllloss_NCd1d2_with_weight_reduction_mean_expanded | OK | OK |
-| node::test_nllloss_NCd1d2_with_weight_reduction_sum | OK | OK |
-| node::test_nllloss_NCd1d2_with_weight_reduction_sum_expanded | OK | OK |
-| node::test_nllloss_NCd1d2_with_weight_reduction_sum_ii | OK | OK |
-| node::test_nllloss_NCd1d2_with_weight_reduction_sum_ii_expanded | OK | OK |
-| node::test_nllloss_NCd1d2d3_none_no_weight_negative_ii | OK | OK |
-| node::test_nllloss_NCd1d2d3_none_no_weight_negative_ii_expanded | OK | OK |
-| node::test_nllloss_NCd1d2d3_sum_weight_high_ii | OK | OK |
-| node::test_nllloss_NCd1d2d3_sum_weight_high_ii_expanded | OK | OK |
-| node::test_nllloss_NCd1d2d3d4d5_mean_weight | OK | OK |
-| node::test_nllloss_NCd1d2d3d4d5_mean_weight_expanded | OK | OK |
-| node::test_nllloss_NCd1d2d3d4d5_none_no_weight | OK | OK |
-| node::test_nllloss_NCd1d2d3d4d5_none_no_weight_expanded | OK | OK |
-| node::test_nonmaxsuppression_center_point_box_format | OK | OK |
-| node::test_nonmaxsuppression_flipped_coordinates | OK | OK |
-| node::test_nonmaxsuppression_identical_boxes | OK | OK |
-| node::test_nonmaxsuppression_iou_threshold_boundary | OK | OK |
-| node::test_nonmaxsuppression_limit_output_size | OK | OK |
-| node::test_nonmaxsuppression_single_box | OK | OK |
-| node::test_nonmaxsuppression_suppress_by_IOU | OK | OK |
-| node::test_nonmaxsuppression_suppress_by_IOU_and_scores | OK | OK |
-| node::test_nonmaxsuppression_two_batches | OK | OK |
-| node::test_nonmaxsuppression_two_classes | OK | OK |
-| node::test_nonzero_example | OK | OK |
-| node::test_not_2d | OK | OK |
-| node::test_not_3d | OK | OK |
-| node::test_not_4d | OK | OK |
-| node::test_onehot_negative_indices | OK | OK |
-| node::test_onehot_out_of_range_indices | OK | OK |
-| node::test_onehot_with_axis | OK | OK |
-| node::test_onehot_with_bfloat16_values | OK | OK |
-| node::test_onehot_with_negative_axis | OK | OK |
-| node::test_onehot_without_axis | OK | OK |
-| node::test_optional_get_element_optional_sequence | OK | OK |
-| node::test_optional_get_element_optional_tensor | OK | OK |
-| node::test_optional_get_element_sequence | OK | OK |
-| node::test_optional_get_element_tensor | OK | OK |
-| node::test_optional_has_element_empty_no_input_name_optional_input | OK | OK |
-| node::test_optional_has_element_empty_no_input_name_tensor_input | OK | OK |
-| node::test_optional_has_element_empty_no_input_optional_input | OK | OK |
-| node::test_optional_has_element_empty_no_input_tensor_input | OK | OK |
-| node::test_optional_has_element_empty_optional_input | OK | OK |
-| node::test_optional_has_element_optional_input | OK | OK |
-| node::test_optional_has_element_tensor_input | OK | OK |
-| node::test_or2d | OK | OK |
-| node::test_or3d | OK | OK |
-| node::test_or4d | OK | OK |
-| node::test_or_bcast3v1d | OK | OK |
-| node::test_or_bcast3v2d | OK | OK |
-| node::test_or_bcast4v2d | OK | OK |
-| node::test_or_bcast4v3d | OK | OK |
-| node::test_or_bcast4v4d | OK | OK |
-| node::test_pow | OK | OK |
-| node::test_pow_bcast_array | OK | OK |
-| node::test_pow_bcast_scalar | OK | OK |
-| node::test_pow_example | OK | OK |
-| node::test_pow_types_float32_int32 | OK | OK |
-| node::test_pow_types_float32_int64 | OK | OK |
-| node::test_pow_types_float32_uint32 | OK | OK |
-| node::test_pow_types_float32_uint64 | OK | OK |
-| node::test_pow_types_int32_float32 | OK | OK |
-| node::test_pow_types_int32_int32 | OK | OK |
-| node::test_pow_types_int64_float32 | OK | OK |
-| node::test_pow_types_int64_int64 | OK | OK |
-| node::test_prelu_broadcast | OK | OK |
-| node::test_prelu_broadcast_expanded | OK | OK |
-| node::test_prelu_example | OK | OK |
-| node::test_prelu_example_expanded | OK | OK |
-| node::test_qlinearconv | OK | OK |
-| node::test_qlinearmatmul_2D_int8_float16 | OK | OK |
-| node::test_qlinearmatmul_2D_int8_float32 | OK | OK |
-| node::test_qlinearmatmul_2D_uint8_float16 | OK | OK |
-| node::test_qlinearmatmul_2D_uint8_float32 | OK | OK |
-| node::test_qlinearmatmul_3D_int8_float16 | OK | OK |
-| node::test_qlinearmatmul_3D_int8_float32 | OK | OK |
-| node::test_qlinearmatmul_3D_uint8_float16 | OK | OK |
-| node::test_qlinearmatmul_3D_uint8_float32 | OK | OK |
-| node::test_quantizelinear | OK | OK |
-| node::test_quantizelinear_axis | OK | OK |
-| node::test_quantizelinear_blocked_asymmetric | OK | OK |
-| node::test_quantizelinear_blocked_symmetric | OK | OK |
-| node::test_quantizelinear_e4m3fn | OK | OK |
-| node::test_quantizelinear_e5m2 | OK | OK |
-| node::test_quantizelinear_float4e2m1 | OK | OK |
-| node::test_quantizelinear_int16 | OK | OK |
-| node::test_quantizelinear_int2 | OK | OK |
-| node::test_quantizelinear_int4 | OK | OK |
-| node::test_quantizelinear_uint16 | OK | OK |
-| node::test_quantizelinear_uint2 | OK | OK |
-| node::test_quantizelinear_uint4 | OK | OK |
-| node::test_range_bfloat16_type_positive_delta | OK | OK |
-| node::test_range_bfloat16_type_positive_delta_expanded | OK | OK |
-| node::test_range_float16_type_positive_delta | OK | OK |
-| node::test_range_float16_type_positive_delta_expanded | OK | OK |
-| node::test_range_float_type_positive_delta | OK | OK |
-| node::test_range_float_type_positive_delta_expanded | OK | OK |
-| node::test_range_int32_type_negative_delta | OK | OK |
-| node::test_range_int32_type_negative_delta_expanded | OK | OK |
-| node::test_reciprocal | OK | OK |
-| node::test_reciprocal_example | OK | OK |
-| node::test_reduce_l1_default_axes_keepdims_example | OK | OK |
-| node::test_reduce_l1_default_axes_keepdims_example_expanded | OK | OK |
-| node::test_reduce_l1_default_axes_keepdims_random | OK | OK |
-| node::test_reduce_l1_default_axes_keepdims_random_expanded | OK | OK |
-| node::test_reduce_l1_do_not_keepdims_example | OK | OK |
-| node::test_reduce_l1_do_not_keepdims_example_expanded | OK | OK |
-| node::test_reduce_l1_do_not_keepdims_random | OK | OK |
-| node::test_reduce_l1_do_not_keepdims_random_expanded | OK | OK |
-| node::test_reduce_l1_empty_set | OK | OK |
-| node::test_reduce_l1_empty_set_expanded | OK | OK |
-| node::test_reduce_l1_keep_dims_example | OK | OK |
-| node::test_reduce_l1_keep_dims_example_expanded | OK | OK |
-| node::test_reduce_l1_keep_dims_random | OK | OK |
-| node::test_reduce_l1_keep_dims_random_expanded | OK | OK |
-| node::test_reduce_l1_negative_axes_keep_dims_example | OK | OK |
-| node::test_reduce_l1_negative_axes_keep_dims_example_expanded | OK | OK |
-| node::test_reduce_l1_negative_axes_keep_dims_random | OK | OK |
-| node::test_reduce_l1_negative_axes_keep_dims_random_expanded | OK | OK |
-| node::test_reduce_l2_default_axes_keepdims_example | OK | OK |
-| node::test_reduce_l2_default_axes_keepdims_example_expanded | OK | OK |
-| node::test_reduce_l2_default_axes_keepdims_random | OK | OK |
-| node::test_reduce_l2_default_axes_keepdims_random_expanded | OK | OK |
-| node::test_reduce_l2_do_not_keepdims_example | OK | OK |
-| node::test_reduce_l2_do_not_keepdims_example_expanded | OK | OK |
-| node::test_reduce_l2_do_not_keepdims_random | OK | OK |
-| node::test_reduce_l2_do_not_keepdims_random_expanded | OK | OK |
-| node::test_reduce_l2_empty_set | OK | OK |
-| node::test_reduce_l2_empty_set_expanded | OK | OK |
-| node::test_reduce_l2_keep_dims_example | OK | OK |
-| node::test_reduce_l2_keep_dims_example_expanded | OK | OK |
-| node::test_reduce_l2_keep_dims_random | OK | OK |
-| node::test_reduce_l2_keep_dims_random_expanded | OK | OK |
-| node::test_reduce_l2_negative_axes_keep_dims_example | OK | OK |
-| node::test_reduce_l2_negative_axes_keep_dims_example_expanded | OK | OK |
-| node::test_reduce_l2_negative_axes_keep_dims_random | OK | OK |
-| node::test_reduce_l2_negative_axes_keep_dims_random_expanded | OK | OK |
-| node::test_reduce_log_sum_asc_axes | OK | OK |
-| node::test_reduce_log_sum_asc_axes_expanded | OK | OK |
-| node::test_reduce_log_sum_default | OK | OK |
-| node::test_reduce_log_sum_default_expanded | OK | OK |
-| node::test_reduce_log_sum_desc_axes | OK | OK |
-| node::test_reduce_log_sum_desc_axes_expanded | OK | OK |
-| node::test_reduce_log_sum_empty_set | OK | OK |
-| node::test_reduce_log_sum_empty_set_expanded | OK | OK |
-| node::test_reduce_log_sum_exp_default_axes_keepdims_example | OK | OK |
-| node::test_reduce_log_sum_exp_default_axes_keepdims_example_expanded | OK | OK |
-| node::test_reduce_log_sum_exp_default_axes_keepdims_random | OK | OK |
-| node::test_reduce_log_sum_exp_default_axes_keepdims_random_expanded | OK | OK |
-| node::test_reduce_log_sum_exp_do_not_keepdims_example | OK | OK |
-| node::test_reduce_log_sum_exp_do_not_keepdims_example_expanded | OK | OK |
-| node::test_reduce_log_sum_exp_do_not_keepdims_random | OK | OK |
-| node::test_reduce_log_sum_exp_do_not_keepdims_random_expanded | OK | OK |
-| node::test_reduce_log_sum_exp_empty_set | OK | OK |
-| node::test_reduce_log_sum_exp_empty_set_expanded | OK | OK |
-| node::test_reduce_log_sum_exp_keepdims_example | OK | OK |
-| node::test_reduce_log_sum_exp_keepdims_example_expanded | OK | OK |
-| node::test_reduce_log_sum_exp_keepdims_random | OK | OK |
-| node::test_reduce_log_sum_exp_keepdims_random_expanded | OK | OK |
-| node::test_reduce_log_sum_exp_negative_axes_keepdims_example | OK | OK |
-| node::test_reduce_log_sum_exp_negative_axes_keepdims_example_expanded | OK | OK |
-| node::test_reduce_log_sum_exp_negative_axes_keepdims_random | OK | OK |
-| node::test_reduce_log_sum_exp_negative_axes_keepdims_random_expanded | OK | OK |
-| node::test_reduce_log_sum_negative_axes | OK | OK |
-| node::test_reduce_log_sum_negative_axes_expanded | OK | OK |
-| node::test_reduce_max_bool_inputs | OK | OK |
-| node::test_reduce_max_default_axes_keepdim_example | OK | OK |
-| node::test_reduce_max_default_axes_keepdims_random | OK | OK |
-| node::test_reduce_max_do_not_keepdims_example | OK | OK |
-| node::test_reduce_max_do_not_keepdims_random | OK | OK |
-| node::test_reduce_max_empty_set | OK | OK |
-| node::test_reduce_max_empty_set_bool | OK | OK |
-| node::test_reduce_max_keepdims_example | OK | OK |
-| node::test_reduce_max_keepdims_random | OK | OK |
-| node::test_reduce_max_negative_axes_keepdims_example | OK | OK |
-| node::test_reduce_max_negative_axes_keepdims_random | OK | OK |
-| node::test_reduce_mean_default_axes_keepdims_example | OK | OK |
-| node::test_reduce_mean_default_axes_keepdims_random | OK | OK |
-| node::test_reduce_mean_do_not_keepdims_example | OK | OK |
-| node::test_reduce_mean_do_not_keepdims_random | OK | OK |
-| node::test_reduce_mean_keepdims_example | OK | OK |
-| node::test_reduce_mean_keepdims_random | OK | OK |
-| node::test_reduce_mean_negative_axes_keepdims_example | OK | OK |
-| node::test_reduce_mean_negative_axes_keepdims_random | OK | OK |
-| node::test_reduce_min_bool_inputs | OK | OK |
-| node::test_reduce_min_default_axes_keepdims_example | OK | OK |
-| node::test_reduce_min_default_axes_keepdims_random | OK | OK |
-| node::test_reduce_min_do_not_keepdims_example | OK | OK |
-| node::test_reduce_min_do_not_keepdims_random | OK | OK |
-| node::test_reduce_min_empty_set | OK | OK |
-| node::test_reduce_min_keepdims_example | OK | OK |
-| node::test_reduce_min_keepdims_random | OK | OK |
-| node::test_reduce_min_negative_axes_keepdims_example | OK | OK |
-| node::test_reduce_min_negative_axes_keepdims_random | OK | OK |
-| node::test_reduce_prod_default_axes_keepdims_example | OK | OK |
-| node::test_reduce_prod_default_axes_keepdims_random | OK | OK |
-| node::test_reduce_prod_do_not_keepdims_example | OK | OK |
-| node::test_reduce_prod_do_not_keepdims_random | OK | OK |
-| node::test_reduce_prod_empty_set | OK | OK |
-| node::test_reduce_prod_keepdims_example | OK | OK |
-| node::test_reduce_prod_keepdims_random | OK | OK |
-| node::test_reduce_prod_negative_axes_keepdims_example | OK | OK |
-| node::test_reduce_prod_negative_axes_keepdims_random | OK | OK |
-| node::test_reduce_sum_default_axes_keepdims_example | OK | OK |
-| node::test_reduce_sum_default_axes_keepdims_random | OK | OK |
-| node::test_reduce_sum_do_not_keepdims_example | OK | OK |
-| node::test_reduce_sum_do_not_keepdims_random | OK | OK |
-| node::test_reduce_sum_empty_axes_input_noop | OK | OK |
-| node::test_reduce_sum_empty_axes_input_noop_example | OK | OK |
-| node::test_reduce_sum_empty_set | OK | OK |
-| node::test_reduce_sum_empty_set_non_reduced_axis_zero | OK | OK |
-| node::test_reduce_sum_keepdims_example | OK | OK |
-| node::test_reduce_sum_keepdims_random | OK | OK |
-| node::test_reduce_sum_negative_axes_keepdims_example | OK | OK |
-| node::test_reduce_sum_negative_axes_keepdims_random | OK | OK |
-| node::test_reduce_sum_square_default_axes_keepdims_example | OK | OK |
-| node::test_reduce_sum_square_default_axes_keepdims_example_expanded | OK | OK |
-| node::test_reduce_sum_square_default_axes_keepdims_random | OK | OK |
-| node::test_reduce_sum_square_default_axes_keepdims_random_expanded | OK | OK |
-| node::test_reduce_sum_square_do_not_keepdims_example | OK | OK |
-| node::test_reduce_sum_square_do_not_keepdims_example_expanded | OK | OK |
-| node::test_reduce_sum_square_do_not_keepdims_random | OK | OK |
-| node::test_reduce_sum_square_do_not_keepdims_random_expanded | OK | OK |
-| node::test_reduce_sum_square_empty_set | OK | OK |
-| node::test_reduce_sum_square_empty_set_expanded | OK | OK |
-| node::test_reduce_sum_square_keepdims_example | OK | OK |
-| node::test_reduce_sum_square_keepdims_example_expanded | OK | OK |
-| node::test_reduce_sum_square_keepdims_random | OK | OK |
-| node::test_reduce_sum_square_keepdims_random_expanded | OK | OK |
-| node::test_reduce_sum_square_negative_axes_keepdims_example | OK | OK |
-| node::test_reduce_sum_square_negative_axes_keepdims_example_expanded | OK | OK |
-| node::test_reduce_sum_square_negative_axes_keepdims_random | OK | OK |
-| node::test_reduce_sum_square_negative_axes_keepdims_random_expanded | OK | OK |
-| node::test_reflect_pad | OK | OK |
-| node::test_regex_full_match_basic | OK | OK |
-| node::test_regex_full_match_email_domain | OK | OK |
-| node::test_regex_full_match_empty | OK | OK |
-| node::test_relu | OK | OK |
-| node::test_relu_expanded_ver18 | OK | OK |
-| node::test_reshape_allowzero_reordered | OK | OK |
-| node::test_reshape_extended_dims | OK | OK |
-| node::test_reshape_negative_dim | OK | OK |
-| node::test_reshape_negative_extended_dims | OK | OK |
-| node::test_reshape_one_dim | OK | OK |
-| node::test_reshape_reduced_dims | OK | OK |
-| node::test_reshape_reordered_all_dims | OK | OK |
-| node::test_reshape_reordered_last_dims | OK | OK |
-| node::test_reshape_zero_and_negative_dim | OK | OK |
-| node::test_reshape_zero_dim | OK | OK |
-| node::test_resize_downsample_scales_cubic | OK | OK |
-| node::test_resize_downsample_scales_cubic_A_n0p5_exclude_outside | OK | OK |
-| node::test_resize_downsample_scales_cubic_align_corners | OK | OK |
-| node::test_resize_downsample_scales_cubic_antialias | OK | OK |
-| node::test_resize_downsample_scales_linear | OK | OK |
-| node::test_resize_downsample_scales_linear_align_corners | OK | OK |
-| node::test_resize_downsample_scales_linear_antialias | OK | OK |
-| node::test_resize_downsample_scales_linear_half_pixel_symmetric | OK | OK |
-| node::test_resize_downsample_scales_nearest | OK | OK |
-| node::test_resize_downsample_sizes_cubic | OK | OK |
-| node::test_resize_downsample_sizes_cubic_antialias | OK | OK |
-| node::test_resize_downsample_sizes_linear_antialias | OK | OK |
-| node::test_resize_downsample_sizes_linear_pytorch_half_pixel | OK | OK |
-| node::test_resize_downsample_sizes_nearest | OK | OK |
-| node::test_resize_downsample_sizes_nearest_not_larger | OK | OK |
-| node::test_resize_downsample_sizes_nearest_not_smaller | OK | OK |
-| node::test_resize_tf_crop_and_resize | OK | OK |
-| node::test_resize_tf_crop_and_resize_axes_2_3 | OK | OK |
-| node::test_resize_tf_crop_and_resize_axes_3_2 | OK | OK |
-| node::test_resize_tf_crop_and_resize_extrapolation_value | OK | OK |
-| node::test_resize_upsample_scales_cubic | OK | OK |
-| node::test_resize_upsample_scales_cubic_A_n0p5_exclude_outside | OK | OK |
-| node::test_resize_upsample_scales_cubic_align_corners | OK | OK |
-| node::test_resize_upsample_scales_cubic_asymmetric | OK | OK |
-| node::test_resize_upsample_scales_linear | OK | OK |
-| node::test_resize_upsample_scales_linear_align_corners | OK | OK |
-| node::test_resize_upsample_scales_linear_half_pixel_symmetric | OK | OK |
-| node::test_resize_upsample_scales_nearest | OK | OK |
-| node::test_resize_upsample_scales_nearest_axes_2_3 | OK | OK |
-| node::test_resize_upsample_scales_nearest_axes_3_2 | OK | OK |
-| node::test_resize_upsample_sizes_cubic | OK | OK |
-| node::test_resize_upsample_sizes_nearest | OK | OK |
-| node::test_resize_upsample_sizes_nearest_axes_2_3 | OK | OK |
-| node::test_resize_upsample_sizes_nearest_axes_3_2 | OK | OK |
-| node::test_resize_upsample_sizes_nearest_ceil_half_pixel | OK | OK |
-| node::test_resize_upsample_sizes_nearest_floor_align_corners | OK | OK |
-| node::test_resize_upsample_sizes_nearest_not_larger | OK | OK |
-| node::test_resize_upsample_sizes_nearest_not_smaller | OK | OK |
-| node::test_resize_upsample_sizes_nearest_round_prefer_ceil_asymmetric | OK | OK |
-| node::test_reversesequence_batch | OK | OK |
-| node::test_reversesequence_bfloat16 | OK | OK |
-| node::test_reversesequence_time | OK | OK |
-| node::test_rms_normalization_2d_axis0 | OK | OK |
-| node::test_rms_normalization_2d_axis0_expanded | OK | OK |
-| node::test_rms_normalization_2d_axis1 | OK | OK |
-| node::test_rms_normalization_2d_axis1_expanded | OK | OK |
-| node::test_rms_normalization_2d_axis_negative_1 | OK | OK |
-| node::test_rms_normalization_2d_axis_negative_1_expanded | OK | OK |
-| node::test_rms_normalization_2d_axis_negative_2 | OK | OK |
-| node::test_rms_normalization_2d_axis_negative_2_expanded | OK | OK |
-| node::test_rms_normalization_3d_axis0_epsilon | OK | OK |
-| node::test_rms_normalization_3d_axis0_epsilon_expanded | OK | OK |
-| node::test_rms_normalization_3d_axis1_epsilon | OK | OK |
-| node::test_rms_normalization_3d_axis1_epsilon_expanded | OK | OK |
-| node::test_rms_normalization_3d_axis2_epsilon | OK | OK |
-| node::test_rms_normalization_3d_axis2_epsilon_expanded | OK | OK |
-| node::test_rms_normalization_3d_axis_negative_1_epsilon | OK | OK |
-| node::test_rms_normalization_3d_axis_negative_1_epsilon_expanded | OK | OK |
-| node::test_rms_normalization_3d_axis_negative_2_epsilon | OK | OK |
-| node::test_rms_normalization_3d_axis_negative_2_epsilon_expanded | OK | OK |
-| node::test_rms_normalization_3d_axis_negative_3_epsilon | OK | OK |
-| node::test_rms_normalization_3d_axis_negative_3_epsilon_expanded | OK | OK |
-| node::test_rms_normalization_4d_axis0 | OK | OK |
-| node::test_rms_normalization_4d_axis0_expanded | OK | OK |
-| node::test_rms_normalization_4d_axis1 | OK | OK |
-| node::test_rms_normalization_4d_axis1_expanded | OK | OK |
-| node::test_rms_normalization_4d_axis2 | OK | OK |
-| node::test_rms_normalization_4d_axis2_expanded | OK | OK |
-| node::test_rms_normalization_4d_axis3 | OK | OK |
-| node::test_rms_normalization_4d_axis3_expanded | OK | OK |
-| node::test_rms_normalization_4d_axis_negative_1 | OK | OK |
-| node::test_rms_normalization_4d_axis_negative_1_expanded | OK | OK |
-| node::test_rms_normalization_4d_axis_negative_2 | OK | OK |
-| node::test_rms_normalization_4d_axis_negative_2_expanded | OK | OK |
-| node::test_rms_normalization_4d_axis_negative_3 | OK | OK |
-| node::test_rms_normalization_4d_axis_negative_3_expanded | OK | OK |
-| node::test_rms_normalization_4d_axis_negative_4 | OK | OK |
-| node::test_rms_normalization_4d_axis_negative_4_expanded | OK | OK |
-| node::test_rms_normalization_default_axis | OK | OK |
-| node::test_rms_normalization_default_axis_expanded | OK | OK |
-| node::test_rnn_seq_length | OK | OK |
-| node::test_roialign_aligned_false | OK | OK |
-| node::test_roialign_aligned_true | OK | OK |
-| node::test_roialign_mode_max | OK | OK |
-| node::test_rotary_embedding | OK | OK |
-| node::test_rotary_embedding_3d_input | OK | OK |
-| node::test_rotary_embedding_3d_input_expanded | OK | OK |
-| node::test_rotary_embedding_expanded | OK | OK |
-| node::test_rotary_embedding_interleaved | OK | OK |
-| node::test_rotary_embedding_interleaved_expanded | OK | OK |
-| node::test_rotary_embedding_no_position_ids | OK | OK |
-| node::test_rotary_embedding_no_position_ids_expanded | OK | OK |
-| node::test_rotary_embedding_no_position_ids_interleaved | OK | OK |
-| node::test_rotary_embedding_no_position_ids_interleaved_expanded | OK | OK |
-| node::test_rotary_embedding_no_position_ids_rotary_dim | OK | OK |
-| node::test_rotary_embedding_no_position_ids_rotary_dim_expanded | OK | OK |
-| node::test_rotary_embedding_with_interleaved_rotary_dim | OK | OK |
-| node::test_rotary_embedding_with_interleaved_rotary_dim_expanded | OK | OK |
-| node::test_rotary_embedding_with_rotary_dim | OK | OK |
-| node::test_rotary_embedding_with_rotary_dim_expanded | OK | OK |
-| node::test_round | OK | OK |
-| node::test_scan9_multi_state | OK | OK |
-| node::test_scan9_scalar | OK | OK |
-| node::test_scan9_sum | OK | OK |
-| node::test_scan_sum | OK | OK |
-| node::test_scatter_elements_with_axis | OK | OK |
-| node::test_scatter_elements_with_duplicate_indices | OK | OK |
-| node::test_scatter_elements_with_negative_indices | OK | OK |
-| node::test_scatter_elements_with_reduction_max | OK | OK |
-| node::test_scatter_elements_with_reduction_min | OK | OK |
-| node::test_scatter_elements_with_reduction_mul | OK | OK |
-| node::test_scatter_elements_without_axis | OK | OK |
-| node::test_scatter_with_axis | OK | OK |
-| node::test_scatter_without_axis | OK | OK |
-| node::test_scatternd | OK | OK |
-| node::test_scatternd_add | OK | OK |
-| node::test_scatternd_max | OK | OK |
-| node::test_scatternd_max_with_element_indices | OK | OK |
-| node::test_scatternd_min | OK | OK |
-| node::test_scatternd_min_with_element_indices | OK | OK |
-| node::test_scatternd_multiply | OK | OK |
-| node::test_sce_NCd1_mean_weight_negative_ii | OK | OK |
-| node::test_sce_NCd1_mean_weight_negative_ii_expanded | OK | OK |
-| node::test_sce_NCd1_mean_weight_negative_ii_log_prob | OK | OK |
-| node::test_sce_NCd1_mean_weight_negative_ii_log_prob_expanded | OK | OK |
-| node::test_sce_NCd1d2d3_none_no_weight_negative_ii | OK | OK |
-| node::test_sce_NCd1d2d3_none_no_weight_negative_ii_expanded | OK | OK |
-| node::test_sce_NCd1d2d3_none_no_weight_negative_ii_log_prob | OK | OK |
-| node::test_sce_NCd1d2d3_none_no_weight_negative_ii_log_prob_expanded | OK | OK |
-| node::test_sce_NCd1d2d3_sum_weight_high_ii | OK | OK |
-| node::test_sce_NCd1d2d3_sum_weight_high_ii_expanded | OK | OK |
-| node::test_sce_NCd1d2d3_sum_weight_high_ii_log_prob | OK | OK |
-| node::test_sce_NCd1d2d3_sum_weight_high_ii_log_prob_expanded | OK | OK |
-| node::test_sce_NCd1d2d3d4d5_mean_weight | OK | OK |
-| node::test_sce_NCd1d2d3d4d5_mean_weight_expanded | OK | OK |
-| node::test_sce_NCd1d2d3d4d5_mean_weight_log_prob | OK | OK |
-| node::test_sce_NCd1d2d3d4d5_mean_weight_log_prob_expanded | OK | OK |
-| node::test_sce_NCd1d2d3d4d5_none_no_weight | OK | OK |
-| node::test_sce_NCd1d2d3d4d5_none_no_weight_expanded | OK | OK |
-| node::test_sce_NCd1d2d3d4d5_none_no_weight_log_prob | OK | OK |
-| node::test_sce_NCd1d2d3d4d5_none_no_weight_log_prob_expanded | OK | OK |
-| node::test_sce_mean | OK | OK |
-| node::test_sce_mean_3d | OK | OK |
-| node::test_sce_mean_3d_expanded | OK | OK |
-| node::test_sce_mean_3d_log_prob | OK | OK |
-| node::test_sce_mean_3d_log_prob_expanded | OK | OK |
-| node::test_sce_mean_expanded | OK | OK |
-| node::test_sce_mean_log_prob | OK | OK |
-| node::test_sce_mean_log_prob_expanded | OK | OK |
-| node::test_sce_mean_no_weight_ii | OK | OK |
-| node::test_sce_mean_no_weight_ii_3d | OK | OK |
-| node::test_sce_mean_no_weight_ii_3d_expanded | OK | OK |
-| node::test_sce_mean_no_weight_ii_3d_log_prob | OK | OK |
-| node::test_sce_mean_no_weight_ii_3d_log_prob_expanded | OK | OK |
-| node::test_sce_mean_no_weight_ii_4d | OK | OK |
-| node::test_sce_mean_no_weight_ii_4d_expanded | OK | OK |
-| node::test_sce_mean_no_weight_ii_4d_log_prob | OK | OK |
-| node::test_sce_mean_no_weight_ii_4d_log_prob_expanded | OK | OK |
-| node::test_sce_mean_no_weight_ii_expanded | OK | OK |
-| node::test_sce_mean_no_weight_ii_log_prob | OK | OK |
-| node::test_sce_mean_no_weight_ii_log_prob_expanded | OK | OK |
-| node::test_sce_mean_weight | OK | OK |
-| node::test_sce_mean_weight_expanded | OK | OK |
-| node::test_sce_mean_weight_ii | OK | OK |
-| node::test_sce_mean_weight_ii_3d | OK | OK |
-| node::test_sce_mean_weight_ii_3d_expanded | OK | OK |
-| node::test_sce_mean_weight_ii_3d_log_prob | OK | OK |
-| node::test_sce_mean_weight_ii_3d_log_prob_expanded | OK | OK |
-| node::test_sce_mean_weight_ii_4d | OK | OK |
-| node::test_sce_mean_weight_ii_4d_expanded | OK | OK |
-| node::test_sce_mean_weight_ii_4d_log_prob | OK | OK |
-| node::test_sce_mean_weight_ii_4d_log_prob_expanded | OK | OK |
-| node::test_sce_mean_weight_ii_expanded | OK | OK |
-| node::test_sce_mean_weight_ii_log_prob | OK | OK |
-| node::test_sce_mean_weight_ii_log_prob_expanded | OK | OK |
-| node::test_sce_mean_weight_log_prob | OK | OK |
-| node::test_sce_mean_weight_log_prob_expanded | OK | OK |
-| node::test_sce_none | OK | OK |
-| node::test_sce_none_expanded | OK | OK |
-| node::test_sce_none_log_prob | OK | OK |
-| node::test_sce_none_log_prob_expanded | OK | OK |
-| node::test_sce_none_weights | OK | OK |
-| node::test_sce_none_weights_expanded | OK | OK |
-| node::test_sce_none_weights_log_prob | OK | OK |
-| node::test_sce_none_weights_log_prob_expanded | OK | OK |
-| node::test_sce_sum | OK | OK |
-| node::test_sce_sum_expanded | OK | OK |
-| node::test_sce_sum_log_prob | OK | OK |
-| node::test_sce_sum_log_prob_expanded | OK | OK |
-| node::test_selu | OK | OK |
-| node::test_selu_default | OK | OK |
-| node::test_selu_default_expanded_ver18 | OK | OK |
-| node::test_selu_example | OK | OK |
-| node::test_selu_example_expanded_ver18 | OK | OK |
-| node::test_selu_expanded_ver18 | OK | OK |
-| node::test_sequence_insert_at_back | OK | OK |
-| node::test_sequence_insert_at_front | OK | OK |
-| node::test_sequence_map_add_1_sequence_1_tensor | OK | OK |
-| node::test_sequence_map_add_1_sequence_1_tensor_expanded | OK | OK |
-| node::test_sequence_map_add_2_sequences | OK | OK |
-| node::test_sequence_map_add_2_sequences_expanded | OK | OK |
-| node::test_sequence_map_extract_shapes | OK | OK |
-| node::test_sequence_map_extract_shapes_expanded | OK | OK |
-| node::test_sequence_map_identity_1_sequence | OK | OK |
-| node::test_sequence_map_identity_1_sequence_1_tensor | OK | OK |
-| node::test_sequence_map_identity_1_sequence_1_tensor_expanded | OK | OK |
-| node::test_sequence_map_identity_1_sequence_expanded | OK | OK |
-| node::test_sequence_map_identity_2_sequences | OK | OK |
-| node::test_sequence_map_identity_2_sequences_expanded | OK | OK |
-| node::test_shape | OK | OK |
-| node::test_shape_clip_end | OK | OK |
-| node::test_shape_clip_start | OK | OK |
-| node::test_shape_end_1 | OK | OK |
-| node::test_shape_end_negative_1 | OK | OK |
-| node::test_shape_example | OK | OK |
-| node::test_shape_start_1 | OK | OK |
-| node::test_shape_start_1_end_2 | OK | OK |
-| node::test_shape_start_1_end_negative_1 | OK | OK |
-| node::test_shape_start_greater_than_end | OK | OK |
-| node::test_shape_start_negative_1 | OK | OK |
-| node::test_shrink_hard | OK | OK |
-| node::test_shrink_hard_expanded_ver18 | OK | OK |
-| node::test_shrink_soft | OK | OK |
-| node::test_shrink_soft_expanded_ver18 | OK | OK |
-| node::test_sigmoid | OK | OK |
-| node::test_sigmoid_example | OK | OK |
-| node::test_sign | OK | OK |
-| node::test_simple_rnn_batchwise | OK | OK |
-| node::test_simple_rnn_bidirectional | OK | OK |
-| node::test_simple_rnn_defaults | OK | OK |
-| node::test_simple_rnn_reverse | OK | OK |
-| node::test_simple_rnn_with_initial_bias | OK | OK |
-| node::test_sin | OK | OK |
-| node::test_sin_example | OK | OK |
-| node::test_sinh | OK | OK |
-| node::test_sinh_example | OK | OK |
-| node::test_size | OK | OK |
-| node::test_size_example | OK | OK |
-| node::test_slice | OK | OK |
-| node::test_slice_default_axes | OK | OK |
-| node::test_slice_default_steps | OK | OK |
-| node::test_slice_end_out_of_bounds | OK | OK |
-| node::test_slice_neg | OK | OK |
-| node::test_slice_neg_steps | OK | OK |
-| node::test_slice_negative_axes | OK | OK |
-| node::test_slice_start_out_of_bounds | OK | OK |
-| node::test_softmax_axis_0 | OK | OK |
-| node::test_softmax_axis_0_expanded | OK | OK |
-| node::test_softmax_axis_0_expanded_ver18 | OK | OK |
-| node::test_softmax_axis_1 | OK | OK |
-| node::test_softmax_axis_1_expanded | OK | OK |
-| node::test_softmax_axis_1_expanded_ver18 | OK | OK |
-| node::test_softmax_axis_2 | OK | OK |
-| node::test_softmax_axis_2_expanded | OK | OK |
-| node::test_softmax_axis_2_expanded_ver18 | OK | OK |
-| node::test_softmax_default_axis | OK | OK |
-| node::test_softmax_default_axis_expanded | OK | OK |
-| node::test_softmax_default_axis_expanded_ver18 | OK | OK |
-| node::test_softmax_example | OK | OK |
-| node::test_softmax_example_expanded | OK | OK |
-| node::test_softmax_example_expanded_ver18 | OK | OK |
-| node::test_softmax_large_number | OK | OK |
-| node::test_softmax_large_number_expanded | OK | OK |
-| node::test_softmax_large_number_expanded_ver18 | OK | OK |
-| node::test_softmax_negative_axis | OK | OK |
-| node::test_softmax_negative_axis_expanded | OK | OK |
-| node::test_softmax_negative_axis_expanded_ver18 | OK | OK |
-| node::test_softplus | OK | OK |
-| node::test_softplus_example | OK | OK |
-| node::test_softplus_example_expanded_ver18 | OK | OK |
-| node::test_softplus_expanded_ver18 | OK | OK |
-| node::test_softsign | OK | OK |
-| node::test_softsign_example | OK | OK |
-| node::test_softsign_example_expanded_ver18 | OK | OK |
-| node::test_softsign_expanded_ver18 | OK | OK |
-| node::test_spacetodepth | OK | OK |
-| node::test_spacetodepth_crd_mode_example | OK | OK |
-| node::test_spacetodepth_crd_mode_example_expanded | OK | OK |
-| node::test_spacetodepth_dcr_mode_example | OK | OK |
-| node::test_spacetodepth_dcr_mode_example_expanded | OK | OK |
-| node::test_spacetodepth_example | OK | OK |
-| node::test_spacetodepth_example_expanded | OK | OK |
-| node::test_spacetodepth_expanded | OK | OK |
-| node::test_split_1d_uneven_split_opset18 | OK | OK |
-| node::test_split_2d_uneven_split_opset18 | OK | OK |
-| node::test_split_equal_parts_1d_opset13 | OK | OK |
-| node::test_split_equal_parts_1d_opset18 | OK | OK |
-| node::test_split_equal_parts_2d | OK | OK |
-| node::test_split_equal_parts_2d_opset13 | OK | OK |
-| node::test_split_equal_parts_default_axis_opset13 | OK | OK |
-| node::test_split_equal_parts_default_axis_opset18 | OK | OK |
-| node::test_split_to_sequence_1 | OK | OK |
-| node::test_split_to_sequence_2 | OK | OK |
-| node::test_split_to_sequence_nokeepdims | OK | OK |
-| node::test_split_variable_parts_1d_opset13 | OK | OK |
-| node::test_split_variable_parts_1d_opset18 | OK | OK |
-| node::test_split_variable_parts_2d_opset13 | OK | OK |
-| node::test_split_variable_parts_2d_opset18 | OK | OK |
-| node::test_split_variable_parts_default_axis_opset13 | OK | OK |
-| node::test_split_variable_parts_default_axis_opset18 | OK | OK |
-| node::test_split_zero_size_splits_opset13 | OK | OK |
-| node::test_split_zero_size_splits_opset18 | OK | OK |
-| node::test_sqrt | OK | OK |
-| node::test_sqrt_example | OK | OK |
-| node::test_squeeze | OK | OK |
-| node::test_squeeze_negative_axes | OK | OK |
-| node::test_stft | OK | OK |
-| node::test_stft_with_window | OK | OK |
-| node::test_string_concat | OK | OK |
-| node::test_string_concat_broadcasting | OK | OK |
-| node::test_string_concat_empty_string | OK | OK |
-| node::test_string_concat_utf8 | OK | OK |
-| node::test_string_concat_zero_dimensional | OK | OK |
-| node::test_string_split_basic | OK | OK |
-| node::test_string_split_consecutive_delimiters | OK | OK |
-| node::test_string_split_empty_string_delimiter | OK | OK |
-| node::test_string_split_empty_tensor | OK | OK |
-| node::test_string_split_maxsplit | OK | OK |
-| node::test_string_split_no_delimiter | OK | OK |
-| node::test_strnormalizer_export_monday_casesensintive_lower | OK | OK |
-| node::test_strnormalizer_export_monday_casesensintive_nochangecase | OK | OK |
-| node::test_strnormalizer_export_monday_casesensintive_upper | OK | OK |
-| node::test_strnormalizer_export_monday_empty_output | OK | OK |
-| node::test_strnormalizer_export_monday_insensintive_upper_twodim | OK | OK |
-| node::test_strnormalizer_nostopwords_nochangecase | OK | OK |
-| node::test_sub | OK | OK |
-| node::test_sub_bcast | OK | OK |
-| node::test_sub_example | OK | OK |
-| node::test_sub_int16 | OK | OK |
-| node::test_sub_int8 | OK | OK |
-| node::test_sub_uint16 | OK | OK |
-| node::test_sub_uint32 | OK | OK |
-| node::test_sub_uint64 | OK | OK |
-| node::test_sub_uint8 | OK | OK |
-| node::test_sum_example | OK | OK |
-| node::test_sum_one_input | OK | OK |
-| node::test_sum_two_inputs | OK | OK |
-| node::test_swiglu | OK | OK |
-| node::test_swiglu_alpha | OK | OK |
-| node::test_swiglu_alpha_expanded | OK | OK |
-| node::test_swiglu_expanded | OK | OK |
-| node::test_swiglu_float16 | OK | OK |
-| node::test_swiglu_float16_expanded | OK | OK |
-| node::test_swish | OK | OK |
-| node::test_swish_expanded | OK | OK |
-| node::test_tan | OK | OK |
-| node::test_tan_example | OK | OK |
-| node::test_tanh | OK | OK |
-| node::test_tanh_example | OK | OK |
-| node::test_tensorscatter | OK | OK |
-| node::test_tensorscatter_3d | OK | OK |
-| node::test_tensorscatter_circular | OK | OK |
-| node::test_tfidfvectorizer_tf_batch_onlybigrams_skip0 | OK | OK |
-| node::test_tfidfvectorizer_tf_batch_onlybigrams_skip5 | OK | OK |
-| node::test_tfidfvectorizer_tf_batch_uniandbigrams_skip5 | OK | OK |
-| node::test_tfidfvectorizer_tf_only_bigrams_skip0 | OK | OK |
-| node::test_tfidfvectorizer_tf_onlybigrams_levelempty | OK | OK |
-| node::test_tfidfvectorizer_tf_onlybigrams_skip5 | OK | OK |
-| node::test_tfidfvectorizer_tf_uniandbigrams_skip5 | OK | OK |
-| node::test_thresholdedrelu | OK | OK |
-| node::test_thresholdedrelu_default | OK | OK |
-| node::test_thresholdedrelu_default_expanded_ver18 | OK | OK |
-| node::test_thresholdedrelu_example | OK | OK |
-| node::test_thresholdedrelu_example_expanded_ver18 | OK | OK |
-| node::test_thresholdedrelu_expanded_ver18 | OK | OK |
-| node::test_tile | OK | OK |
-| node::test_tile_precomputed | OK | OK |
-| node::test_top_k | OK | OK |
-| node::test_top_k_negative_axis | OK | OK |
-| node::test_top_k_same_values | OK | OK |
-| node::test_top_k_same_values_2d | OK | OK |
-| node::test_top_k_same_values_largest | OK | OK |
-| node::test_top_k_smallest | OK | OK |
-| node::test_top_k_uint64 | OK | OK |
-| node::test_training_dropout | OK | OK |
-| node::test_training_dropout_default | OK | OK |
-| node::test_training_dropout_default_mask | OK | OK |
-| node::test_training_dropout_mask | OK | OK |
-| node::test_training_dropout_zero_ratio | OK | OK |
-| node::test_training_dropout_zero_ratio_mask | OK | OK |
-| node::test_transpose_all_permutations_0 | OK | OK |
-| node::test_transpose_all_permutations_1 | OK | OK |
-| node::test_transpose_all_permutations_2 | OK | OK |
-| node::test_transpose_all_permutations_3 | OK | OK |
-| node::test_transpose_all_permutations_4 | OK | OK |
-| node::test_transpose_all_permutations_5 | OK | OK |
-| node::test_transpose_default | OK | OK |
-| node::test_tril | OK | OK |
-| node::test_tril_neg | OK | OK |
-| node::test_tril_one_row_neg | OK | OK |
-| node::test_tril_out_neg | OK | OK |
-| node::test_tril_out_pos | OK | OK |
-| node::test_tril_pos | OK | OK |
-| node::test_tril_square | OK | OK |
-| node::test_tril_square_neg | OK | OK |
-| node::test_tril_zero | OK | OK |
-| node::test_triu | OK | OK |
-| node::test_triu_neg | OK | OK |
-| node::test_triu_one_row | OK | OK |
-| node::test_triu_out_neg_out | OK | OK |
-| node::test_triu_out_pos | OK | OK |
-| node::test_triu_pos | OK | OK |
-| node::test_triu_square | OK | OK |
-| node::test_triu_square_neg | OK | OK |
-| node::test_triu_zero | OK | OK |
-| node::test_unique_bfloat16_sorted_without_axis | OK | OK |
-| node::test_unique_length_1 | OK | OK |
-| node::test_unique_not_sorted_without_axis | OK | OK |
-| node::test_unique_sorted_with_axis | OK | OK |
-| node::test_unique_sorted_with_axis_3d | OK | OK |
-| node::test_unique_sorted_with_negative_axis | OK | OK |
-| node::test_unique_sorted_without_axis | OK | OK |
-| node::test_unsqueeze_axis_0 | OK | OK |
-| node::test_unsqueeze_axis_1 | OK | OK |
-| node::test_unsqueeze_axis_2 | OK | OK |
-| node::test_unsqueeze_negative_axes | OK | OK |
-| node::test_unsqueeze_three_axes | OK | OK |
-| node::test_unsqueeze_two_axes | OK | OK |
-| node::test_unsqueeze_unsorted_axes | OK | OK |
-| node::test_upsample_nearest | OK | OK |
-| node::test_where_example | OK | OK |
-| node::test_where_long_example | OK | OK |
-| node::test_wrap_pad | OK | OK |
-| node::test_xor2d | OK | OK |
-| node::test_xor3d | OK | OK |
-| node::test_xor4d | OK | OK |
-| node::test_xor_bcast3v1d | OK | OK |
-| node::test_xor_bcast3v2d | OK | OK |
-| node::test_xor_bcast4v2d | OK | OK |
-| node::test_xor_bcast4v3d | OK | OK |
-| node::test_xor_bcast4v4d | OK | OK |
-| pytorch-converted::test_AvgPool1d | OK | OK |
-| pytorch-converted::test_AvgPool1d_stride | OK | OK |
-| pytorch-converted::test_AvgPool2d | OK | OK |
-| pytorch-converted::test_AvgPool2d_stride | OK | OK |
-| pytorch-converted::test_AvgPool3d | OK | OK |
-| pytorch-converted::test_AvgPool3d_stride | OK | OK |
-| pytorch-converted::test_AvgPool3d_stride1_pad0_gpu_input | OK | OK |
-| pytorch-converted::test_BatchNorm1d_3d_input_eval | OK | OK |
-| pytorch-converted::test_BatchNorm2d_eval | OK | OK |
-| pytorch-converted::test_BatchNorm2d_momentum_eval | OK | OK |
-| pytorch-converted::test_BatchNorm3d_eval | OK | OK |
-| pytorch-converted::test_BatchNorm3d_momentum_eval | OK | OK |
-| pytorch-converted::test_ConstantPad2d | OK | OK |
-| pytorch-converted::test_Conv1d | OK | OK |
-| pytorch-converted::test_Conv1d_dilated | OK | OK |
-| pytorch-converted::test_Conv1d_groups | OK | OK |
-| pytorch-converted::test_Conv1d_pad1 | OK | OK |
-| pytorch-converted::test_Conv1d_pad1size1 | OK | OK |
-| pytorch-converted::test_Conv1d_pad2 | OK | OK |
-| pytorch-converted::test_Conv1d_pad2size1 | OK | OK |
-| pytorch-converted::test_Conv1d_stride | OK | OK |
-| pytorch-converted::test_Conv2d | OK | OK |
-| pytorch-converted::test_Conv2d_depthwise | OK | OK |
-| pytorch-converted::test_Conv2d_depthwise_padded | OK | OK |
-| pytorch-converted::test_Conv2d_depthwise_strided | OK | OK |
-| pytorch-converted::test_Conv2d_depthwise_with_multiplier | OK | OK |
-| pytorch-converted::test_Conv2d_dilated | OK | OK |
-| pytorch-converted::test_Conv2d_groups | OK | OK |
-| pytorch-converted::test_Conv2d_groups_thnn | OK | OK |
-| pytorch-converted::test_Conv2d_no_bias | OK | OK |
-| pytorch-converted::test_Conv2d_padding | OK | OK |
-| pytorch-converted::test_Conv2d_strided | OK | OK |
-| pytorch-converted::test_Conv3d | OK | OK |
-| pytorch-converted::test_Conv3d_dilated | OK | OK |
-| pytorch-converted::test_Conv3d_dilated_strided | OK | OK |
-| pytorch-converted::test_Conv3d_groups | OK | OK |
-| pytorch-converted::test_Conv3d_no_bias | OK | OK |
-| pytorch-converted::test_Conv3d_stride | OK | OK |
-| pytorch-converted::test_Conv3d_stride_padding | OK | OK |
-| pytorch-converted::test_ConvTranspose2d | OK | OK |
-| pytorch-converted::test_ConvTranspose2d_no_bias | OK | OK |
-| pytorch-converted::test_ELU | OK | OK |
-| pytorch-converted::test_Embedding | OK | OK |
-| pytorch-converted::test_Embedding_sparse | OK | OK |
-| pytorch-converted::test_GLU | OK | OK |
-| pytorch-converted::test_GLU_dim | OK | OK |
-| pytorch-converted::test_LeakyReLU | OK | OK |
-| pytorch-converted::test_LeakyReLU_with_negval | OK | OK |
-| pytorch-converted::test_Linear | OK | OK |
-| pytorch-converted::test_Linear_no_bias | OK | OK |
-| pytorch-converted::test_LogSoftmax | OK | OK |
-| pytorch-converted::test_MaxPool1d | OK | OK |
-| pytorch-converted::test_MaxPool1d_stride | OK | OK |
-| pytorch-converted::test_MaxPool1d_stride_padding_dilation | OK | OK |
-| pytorch-converted::test_MaxPool2d | OK | OK |
-| pytorch-converted::test_MaxPool2d_stride_padding_dilation | OK | OK |
-| pytorch-converted::test_MaxPool3d | OK | OK |
-| pytorch-converted::test_MaxPool3d_stride | OK | OK |
-| pytorch-converted::test_MaxPool3d_stride_padding | OK | OK |
-| pytorch-converted::test_PReLU_1d | OK | OK |
-| pytorch-converted::test_PReLU_1d_multiparam | OK | OK |
-| pytorch-converted::test_PReLU_2d | OK | OK |
-| pytorch-converted::test_PReLU_2d_multiparam | OK | OK |
-| pytorch-converted::test_PReLU_3d | OK | OK |
-| pytorch-converted::test_PReLU_3d_multiparam | OK | OK |
-| pytorch-converted::test_PixelShuffle | OK | OK |
-| pytorch-converted::test_PoissonNLLLLoss_no_reduce | OK | OK |
-| pytorch-converted::test_ReLU | OK | OK |
-| pytorch-converted::test_ReflectionPad2d | OK | OK |
-| pytorch-converted::test_ReplicationPad2d | OK | OK |
-| pytorch-converted::test_SELU | OK | OK |
-| pytorch-converted::test_Sigmoid | OK | OK |
-| pytorch-converted::test_Softmax | OK | OK |
-| pytorch-converted::test_Softmin | OK | OK |
-| pytorch-converted::test_Softplus | OK | OK |
-| pytorch-converted::test_Softsign | OK | OK |
-| pytorch-converted::test_Tanh | OK | OK |
-| pytorch-converted::test_ZeroPad2d | OK | OK |
-| pytorch-converted::test_log_softmax_dim3 | OK | OK |
-| pytorch-converted::test_log_softmax_lastdim | OK | OK |
-| pytorch-converted::test_softmax_functional_dim3 | OK | OK |
-| pytorch-converted::test_softmax_lastdim | OK | OK |
-| pytorch-operator::test_operator_add_broadcast | OK | OK |
-| pytorch-operator::test_operator_add_size1_broadcast | OK | OK |
-| pytorch-operator::test_operator_add_size1_right_broadcast | OK | OK |
-| pytorch-operator::test_operator_add_size1_singleton_broadcast | OK | OK |
-| pytorch-operator::test_operator_addconstant | OK | OK |
-| pytorch-operator::test_operator_addmm | OK | OK |
-| pytorch-operator::test_operator_basic | OK | OK |
-| pytorch-operator::test_operator_chunk | OK | OK |
-| pytorch-operator::test_operator_clip | OK | OK |
-| pytorch-operator::test_operator_concat2 | OK | OK |
-| pytorch-operator::test_operator_conv | OK | OK |
-| pytorch-operator::test_operator_convtranspose | OK | OK |
-| pytorch-operator::test_operator_exp | OK | OK |
-| pytorch-operator::test_operator_flatten | OK | OK |
-| pytorch-operator::test_operator_index | OK | OK |
-| pytorch-operator::test_operator_max | OK | OK |
-| pytorch-operator::test_operator_maxpool | OK | OK |
-| pytorch-operator::test_operator_min | OK | OK |
-| pytorch-operator::test_operator_mm | OK | OK |
-| pytorch-operator::test_operator_non_float_params | OK | OK |
-| pytorch-operator::test_operator_pad | OK | OK |
-| pytorch-operator::test_operator_params | OK | OK |
-| pytorch-operator::test_operator_permute2 | OK | OK |
-| pytorch-operator::test_operator_pow | OK | OK |
-| pytorch-operator::test_operator_reduced_mean | OK | OK |
-| pytorch-operator::test_operator_reduced_mean_keepdim | OK | OK |
-| pytorch-operator::test_operator_reduced_sum | OK | OK |
-| pytorch-operator::test_operator_reduced_sum_keepdim | OK | OK |
-| pytorch-operator::test_operator_repeat | OK | OK |
-| pytorch-operator::test_operator_repeat_dim_overflow | OK | OK |
-| pytorch-operator::test_operator_selu | OK | OK |
-| pytorch-operator::test_operator_sqrt | OK | OK |
-| pytorch-operator::test_operator_symbolic_override | OK | OK |
-| pytorch-operator::test_operator_symbolic_override_nested | OK | OK |
-| pytorch-operator::test_operator_view | OK | OK |
-| real::test_bvlc_alexnet | OK | OK |
-| real::test_densenet121 | OK | OK |
-| real::test_inception_v1 | OK | OK |
-| real::test_inception_v2 | OK | OK |
-| real::test_resnet50 | OK | OK |
-| real::test_shufflenet | OK | OK |
-| real::test_squeezenet | OK | OK |
-| real::test_vgg19 | OK | OK |
-| real::test_zfnet512 | OK | OK |
-| simple::test_expand_shape_model1 | OK | OK |
-| simple::test_expand_shape_model2 | OK | OK |
-| simple::test_expand_shape_model3 | OK | OK |
-| simple::test_expand_shape_model4 | OK | OK |
-| simple::test_gradient_of_add | OK | OK |
-| simple::test_gradient_of_add_and_mul | OK | OK |
-| simple::test_sequence_model1 | OK | OK |
-| simple::test_sequence_model2 | OK | OK |
-| simple::test_sequence_model3 | OK | OK |
-| simple::test_sequence_model4 | OK | OK |
-| simple::test_sequence_model5 | OK | OK |
-| simple::test_sequence_model6 | OK | OK |
-| simple::test_sequence_model7 | OK | OK |
-| simple::test_sequence_model8 | OK | OK |
-| simple::test_shrink | OK | OK |
-| simple::test_sign_model | OK | OK |
-| simple::test_single_relu_model | OK | OK |
-| simple::test_strnorm_model_monday_casesensintive_lower | OK | OK |
-| simple::test_strnorm_model_monday_casesensintive_nochangecase | OK | OK |
-| simple::test_strnorm_model_monday_casesensintive_upper | OK | OK |
-| simple::test_strnorm_model_monday_empty_output | OK | OK |
-| simple::test_strnorm_model_monday_insensintive_upper_twodim | OK | OK |
-| simple::test_strnorm_model_nostopwords_nochangecase | OK | OK |
+| Case ID | Numerical | Numpy | Sympy |
+| --- | --- | --- | --- |
+| node::test_abs | OK | OK | OK |
+| node::test_acos | OK | OK | OK |
+| node::test_acos_example | OK | OK | OK |
+| node::test_acosh | OK | OK | OK |
+| node::test_acosh_example | OK | OK | OK |
+| node::test_adagrad | OK | OK | OK |
+| node::test_adagrad_multiple | OK | OK | OK |
+| node::test_adam | OK | OK | OK |
+| node::test_adam_multiple | OK | OK | OK |
+| node::test_add | OK | OK | OK |
+| node::test_add_bcast | OK | OK | OK |
+| node::test_add_int16 | OK | OK | OK |
+| node::test_add_int8 | OK | OK | OK |
+| node::test_add_uint16 | OK | OK | OK |
+| node::test_add_uint32 | OK | OK | OK |
+| node::test_add_uint64 | OK | OK | OK |
+| node::test_add_uint8 | OK | OK | OK |
+| node::test_affine_grid_2d | OK | OK | OK |
+| node::test_affine_grid_2d_align_corners | OK | OK | OK |
+| node::test_affine_grid_2d_align_corners_expanded | OK | OK | OK |
+| node::test_affine_grid_2d_expanded | OK | OK | OK |
+| node::test_affine_grid_3d | OK | OK | OK |
+| node::test_affine_grid_3d_align_corners | OK | OK | OK |
+| node::test_affine_grid_3d_align_corners_expanded | OK | OK | OK |
+| node::test_affine_grid_3d_expanded | OK | OK | OK |
+| node::test_ai_onnx_ml_array_feature_extractor | OK | OK | OK |
+| node::test_ai_onnx_ml_binarizer | OK | OK | OK |
+| node::test_ai_onnx_ml_label_encoder_string_int | OK | OK | OK |
+| node::test_ai_onnx_ml_label_encoder_string_int_no_default | OK | OK | OK |
+| node::test_ai_onnx_ml_label_encoder_tensor_mapping | OK | OK | OK |
+| node::test_ai_onnx_ml_label_encoder_tensor_value_only_mapping | OK | OK | OK |
+| node::test_ai_onnx_ml_tree_ensemble_set_membership | OK | OK | OK |
+| node::test_ai_onnx_ml_tree_ensemble_single_tree | OK | OK | OK |
+| node::test_and2d | OK | OK | OK |
+| node::test_and3d | OK | OK | OK |
+| node::test_and4d | OK | OK | OK |
+| node::test_and_bcast3v1d | OK | OK | OK |
+| node::test_and_bcast3v2d | OK | OK | OK |
+| node::test_and_bcast4v2d | OK | OK | OK |
+| node::test_and_bcast4v3d | OK | OK | OK |
+| node::test_and_bcast4v4d | OK | OK | OK |
+| node::test_argmax_default_axis_example | OK | OK | OK |
+| node::test_argmax_default_axis_example_select_last_index | OK | OK | OK |
+| node::test_argmax_default_axis_random | OK | OK | OK |
+| node::test_argmax_default_axis_random_select_last_index | OK | OK | OK |
+| node::test_argmax_keepdims_example | OK | OK | OK |
+| node::test_argmax_keepdims_example_select_last_index | OK | OK | OK |
+| node::test_argmax_keepdims_random | OK | OK | OK |
+| node::test_argmax_keepdims_random_select_last_index | OK | OK | OK |
+| node::test_argmax_negative_axis_keepdims_example | OK | OK | OK |
+| node::test_argmax_negative_axis_keepdims_example_select_last_index | OK | OK | OK |
+| node::test_argmax_negative_axis_keepdims_random | OK | OK | OK |
+| node::test_argmax_negative_axis_keepdims_random_select_last_index | OK | OK | OK |
+| node::test_argmax_no_keepdims_example | OK | OK | OK |
+| node::test_argmax_no_keepdims_example_select_last_index | OK | OK | OK |
+| node::test_argmax_no_keepdims_random | OK | OK | OK |
+| node::test_argmax_no_keepdims_random_select_last_index | OK | OK | OK |
+| node::test_argmin_default_axis_example | OK | OK | OK |
+| node::test_argmin_default_axis_example_select_last_index | OK | OK | OK |
+| node::test_argmin_default_axis_random | OK | OK | OK |
+| node::test_argmin_default_axis_random_select_last_index | OK | OK | OK |
+| node::test_argmin_keepdims_example | OK | OK | OK |
+| node::test_argmin_keepdims_example_select_last_index | OK | OK | OK |
+| node::test_argmin_keepdims_random | OK | OK | OK |
+| node::test_argmin_keepdims_random_select_last_index | OK | OK | OK |
+| node::test_argmin_negative_axis_keepdims_example | OK | OK | OK |
+| node::test_argmin_negative_axis_keepdims_example_select_last_index | OK | OK | OK |
+| node::test_argmin_negative_axis_keepdims_random | OK | OK | OK |
+| node::test_argmin_negative_axis_keepdims_random_select_last_index | OK | OK | OK |
+| node::test_argmin_no_keepdims_example | OK | OK | OK |
+| node::test_argmin_no_keepdims_example_select_last_index | OK | OK | OK |
+| node::test_argmin_no_keepdims_random | OK | OK | OK |
+| node::test_argmin_no_keepdims_random_select_last_index | OK | OK | OK |
+| node::test_asin | OK | OK | OK |
+| node::test_asin_example | OK | OK | OK |
+| node::test_asinh | OK | OK | OK |
+| node::test_asinh_example | OK | OK | OK |
+| node::test_atan | OK | OK | OK |
+| node::test_atan_example | OK | OK | OK |
+| node::test_atanh | OK | OK | OK |
+| node::test_atanh_example | OK | OK | OK |
+| node::test_attention_23_boolmask_fullymasked_row_nan_robustness | OK | OK | OK |
+| node::test_attention_23_boolmask_fullymasked_row_nan_robustness_expanded | OK | OK | OK |
+| node::test_attention_23_fullymasked_qk_matmul_output_mode3_zero | OK | OK | OK |
+| node::test_attention_23_fullymasked_qk_matmul_output_mode3_zero_expanded | OK | OK | OK |
+| node::test_attention_24_fullymasked_qk_matmul_output_mode3_zero | OK | OK | OK |
+| node::test_attention_24_fullymasked_qk_matmul_output_mode3_zero_expanded | OK | OK | OK |
+| node::test_attention_24_qk_matmul_output_mode3_softmax_precision | OK | OK | OK |
+| node::test_attention_24_qk_matmul_output_mode3_softmax_precision_expanded | OK | OK | OK |
+| node::test_attention_3d | OK | OK | OK |
+| node::test_attention_3d_attn_mask | OK | OK | OK |
+| node::test_attention_3d_attn_mask_expanded | OK | OK | OK |
+| node::test_attention_3d_causal | OK | OK | OK |
+| node::test_attention_3d_causal_bf16 | OK | OK | OK |
+| node::test_attention_3d_causal_bf16_expanded | OK | OK | OK |
+| node::test_attention_3d_causal_expanded | OK | OK | OK |
+| node::test_attention_3d_diff_heads_sizes | OK | OK | OK |
+| node::test_attention_3d_diff_heads_sizes_attn_mask | OK | OK | OK |
+| node::test_attention_3d_diff_heads_sizes_attn_mask_expanded | OK | OK | OK |
+| node::test_attention_3d_diff_heads_sizes_causal | OK | OK | OK |
+| node::test_attention_3d_diff_heads_sizes_causal_expanded | OK | OK | OK |
+| node::test_attention_3d_diff_heads_sizes_expanded | OK | OK | OK |
+| node::test_attention_3d_diff_heads_sizes_scaled | OK | OK | OK |
+| node::test_attention_3d_diff_heads_sizes_scaled_expanded | OK | OK | OK |
+| node::test_attention_3d_diff_heads_sizes_softcap | OK | OK | OK |
+| node::test_attention_3d_diff_heads_sizes_softcap_expanded | OK | OK | OK |
+| node::test_attention_3d_diff_heads_with_past_and_present | OK | OK | OK |
+| node::test_attention_3d_diff_heads_with_past_and_present_expanded | OK | OK | OK |
+| node::test_attention_3d_expanded | OK | OK | OK |
+| node::test_attention_3d_gqa | OK | OK | OK |
+| node::test_attention_3d_gqa_attn_mask | OK | OK | OK |
+| node::test_attention_3d_gqa_attn_mask_expanded | OK | OK | OK |
+| node::test_attention_3d_gqa_causal | OK | OK | OK |
+| node::test_attention_3d_gqa_causal_expanded | OK | OK | OK |
+| node::test_attention_3d_gqa_expanded | OK | OK | OK |
+| node::test_attention_3d_gqa_scaled | OK | OK | OK |
+| node::test_attention_3d_gqa_scaled_expanded | OK | OK | OK |
+| node::test_attention_3d_gqa_softcap | OK | OK | OK |
+| node::test_attention_3d_gqa_softcap_expanded | OK | OK | OK |
+| node::test_attention_3d_gqa_with_past_and_present | OK | OK | OK |
+| node::test_attention_3d_gqa_with_past_and_present_expanded | OK | OK | OK |
+| node::test_attention_3d_local_window | OK | OK | OK |
+| node::test_attention_3d_local_window_expanded | OK | OK | OK |
+| node::test_attention_3d_scaled | OK | OK | OK |
+| node::test_attention_3d_scaled_expanded | OK | OK | OK |
+| node::test_attention_3d_softcap | OK | OK | OK |
+| node::test_attention_3d_softcap_expanded | OK | OK | OK |
+| node::test_attention_3d_transpose_verification | OK | OK | OK |
+| node::test_attention_3d_transpose_verification_expanded | OK | OK | OK |
+| node::test_attention_3d_with_past_and_present | OK | OK | OK |
+| node::test_attention_3d_with_past_and_present_expanded | OK | OK | OK |
+| node::test_attention_3d_with_past_and_present_qk_matmul | OK | OK | OK |
+| node::test_attention_3d_with_past_and_present_qk_matmul_bias | OK | OK | OK |
+| node::test_attention_3d_with_past_and_present_qk_matmul_bias_expanded | OK | OK | OK |
+| node::test_attention_3d_with_past_and_present_qk_matmul_expanded | OK | OK | OK |
+| node::test_attention_3d_with_past_and_present_qk_matmul_softcap | OK | OK | OK |
+| node::test_attention_3d_with_past_and_present_qk_matmul_softcap_expanded | OK | OK | OK |
+| node::test_attention_3d_with_past_and_present_qk_matmul_softmax | OK | OK | OK |
+| node::test_attention_3d_with_past_and_present_qk_matmul_softmax_expanded | OK | OK | OK |
+| node::test_attention_4d | OK | OK | OK |
+| node::test_attention_4d_attn_mask | OK | OK | OK |
+| node::test_attention_4d_attn_mask_3d | OK | OK | OK |
+| node::test_attention_4d_attn_mask_3d_causal | OK | OK | OK |
+| node::test_attention_4d_attn_mask_3d_causal_expanded | OK | OK | OK |
+| node::test_attention_4d_attn_mask_3d_expanded | OK | OK | OK |
+| node::test_attention_4d_attn_mask_4d | OK | OK | OK |
+| node::test_attention_4d_attn_mask_4d_causal | OK | OK | OK |
+| node::test_attention_4d_attn_mask_4d_causal_expanded | OK | OK | OK |
+| node::test_attention_4d_attn_mask_4d_expanded | OK | OK | OK |
+| node::test_attention_4d_attn_mask_bool | OK | OK | OK |
+| node::test_attention_4d_attn_mask_bool_4d | OK | OK | OK |
+| node::test_attention_4d_attn_mask_bool_4d_expanded | OK | OK | OK |
+| node::test_attention_4d_attn_mask_bool_expanded | OK | OK | OK |
+| node::test_attention_4d_attn_mask_causal_bf16 | OK | OK | OK |
+| node::test_attention_4d_attn_mask_causal_bf16_expanded | OK | OK | OK |
+| node::test_attention_4d_attn_mask_expanded | OK | OK | OK |
+| node::test_attention_4d_causal | OK | OK | OK |
+| node::test_attention_4d_causal_bf16 | OK | OK | OK |
+| node::test_attention_4d_causal_bf16_expanded | OK | OK | OK |
+| node::test_attention_4d_causal_expanded | OK | OK | OK |
+| node::test_attention_4d_causal_fp16 | OK | OK | OK |
+| node::test_attention_4d_causal_fp16_expanded | OK | OK | OK |
+| node::test_attention_4d_causal_nonpad_attn_mask_composition | OK | OK | OK |
+| node::test_attention_4d_causal_nonpad_attn_mask_composition_expanded | OK | OK | OK |
+| node::test_attention_4d_causal_nonpad_batch_prefill | OK | OK | OK |
+| node::test_attention_4d_causal_nonpad_batch_prefill_expanded | OK | OK | OK |
+| node::test_attention_4d_causal_nonpad_continued_prefill | OK | OK | OK |
+| node::test_attention_4d_causal_nonpad_continued_prefill_expanded | OK | OK | OK |
+| node::test_attention_4d_causal_nonpad_negative_offset_structural_empty | OK | OK | OK |
+| node::test_attention_4d_causal_nonpad_negative_offset_structural_empty_expanded | OK | OK | OK |
+| node::test_attention_4d_causal_padded_kv_bf16 | OK | OK | OK |
+| node::test_attention_4d_causal_padded_kv_bf16_expanded | OK | OK | OK |
+| node::test_attention_4d_causal_with_past_and_present | OK | OK | OK |
+| node::test_attention_4d_causal_with_past_and_present_expanded | OK | OK | OK |
+| node::test_attention_4d_diff_heads_mask4d_padded_kv | OK | OK | OK |
+| node::test_attention_4d_diff_heads_mask4d_padded_kv_expanded | OK | OK | OK |
+| node::test_attention_4d_diff_heads_sizes | OK | OK | OK |
+| node::test_attention_4d_diff_heads_sizes_attn_mask | OK | OK | OK |
+| node::test_attention_4d_diff_heads_sizes_attn_mask_expanded | OK | OK | OK |
+| node::test_attention_4d_diff_heads_sizes_causal | OK | OK | OK |
+| node::test_attention_4d_diff_heads_sizes_causal_expanded | OK | OK | OK |
+| node::test_attention_4d_diff_heads_sizes_expanded | OK | OK | OK |
+| node::test_attention_4d_diff_heads_sizes_scaled | OK | OK | OK |
+| node::test_attention_4d_diff_heads_sizes_scaled_expanded | OK | OK | OK |
+| node::test_attention_4d_diff_heads_sizes_softcap | OK | OK | OK |
+| node::test_attention_4d_diff_heads_sizes_softcap_expanded | OK | OK | OK |
+| node::test_attention_4d_diff_heads_with_past_and_present | OK | OK | OK |
+| node::test_attention_4d_diff_heads_with_past_and_present_expanded | OK | OK | OK |
+| node::test_attention_4d_diff_heads_with_past_and_present_mask3d | OK | OK | OK |
+| node::test_attention_4d_diff_heads_with_past_and_present_mask3d_expanded | OK | OK | OK |
+| node::test_attention_4d_diff_heads_with_past_and_present_mask4d | OK | OK | OK |
+| node::test_attention_4d_diff_heads_with_past_and_present_mask4d_expanded | OK | OK | OK |
+| node::test_attention_4d_expanded | OK | OK | OK |
+| node::test_attention_4d_fp16 | OK | OK | OK |
+| node::test_attention_4d_fp16_expanded | OK | OK | OK |
+| node::test_attention_4d_gqa | OK | OK | OK |
+| node::test_attention_4d_gqa_attn_mask | OK | OK | OK |
+| node::test_attention_4d_gqa_attn_mask_expanded | OK | OK | OK |
+| node::test_attention_4d_gqa_causal | OK | OK | OK |
+| node::test_attention_4d_gqa_causal_expanded | OK | OK | OK |
+| node::test_attention_4d_gqa_causal_nonpad_decode | OK | OK | OK |
+| node::test_attention_4d_gqa_causal_nonpad_decode_expanded | OK | OK | OK |
+| node::test_attention_4d_gqa_causal_nonpad_decode_fp16 | OK | OK | OK |
+| node::test_attention_4d_gqa_causal_nonpad_decode_fp16_expanded | OK | OK | OK |
+| node::test_attention_4d_gqa_expanded | OK | OK | OK |
+| node::test_attention_4d_gqa_scaled | OK | OK | OK |
+| node::test_attention_4d_gqa_scaled_expanded | OK | OK | OK |
+| node::test_attention_4d_gqa_softcap | OK | OK | OK |
+| node::test_attention_4d_gqa_softcap_expanded | OK | OK | OK |
+| node::test_attention_4d_gqa_with_past_and_present | OK | OK | OK |
+| node::test_attention_4d_gqa_with_past_and_present_expanded | OK | OK | OK |
+| node::test_attention_4d_gqa_with_past_and_present_fp16 | OK | OK | OK |
+| node::test_attention_4d_gqa_with_past_and_present_fp16_expanded | OK | OK | OK |
+| node::test_attention_4d_padded_kv_bf16 | OK | OK | OK |
+| node::test_attention_4d_padded_kv_bf16_expanded | OK | OK | OK |
+| node::test_attention_4d_scaled | OK | OK | OK |
+| node::test_attention_4d_scaled_expanded | OK | OK | OK |
+| node::test_attention_4d_softcap | OK | OK | OK |
+| node::test_attention_4d_softcap_expanded | OK | OK | OK |
+| node::test_attention_4d_softcap_neginf_mask | OK | OK | OK |
+| node::test_attention_4d_softcap_neginf_mask_expanded | OK | OK | OK |
+| node::test_attention_4d_softcap_neginf_mask_poison | OK | OK | OK |
+| node::test_attention_4d_softcap_neginf_mask_poison_expanded | OK | OK | OK |
+| node::test_attention_4d_with_past_and_present | OK | OK | OK |
+| node::test_attention_4d_with_past_and_present_expanded | OK | OK | OK |
+| node::test_attention_4d_with_past_and_present_qk_matmul | OK | OK | OK |
+| node::test_attention_4d_with_past_and_present_qk_matmul_bias | OK | OK | OK |
+| node::test_attention_4d_with_past_and_present_qk_matmul_bias_3d_mask | OK | OK | OK |
+| node::test_attention_4d_with_past_and_present_qk_matmul_bias_3d_mask_causal | OK | OK | OK |
+| node::test_attention_4d_with_past_and_present_qk_matmul_bias_3d_mask_causal_expanded | OK | OK | OK |
+| node::test_attention_4d_with_past_and_present_qk_matmul_bias_3d_mask_expanded | OK | OK | OK |
+| node::test_attention_4d_with_past_and_present_qk_matmul_bias_4d_mask | OK | OK | OK |
+| node::test_attention_4d_with_past_and_present_qk_matmul_bias_4d_mask_causal | OK | OK | OK |
+| node::test_attention_4d_with_past_and_present_qk_matmul_bias_4d_mask_causal_expanded | OK | OK | OK |
+| node::test_attention_4d_with_past_and_present_qk_matmul_bias_4d_mask_expanded | OK | OK | OK |
+| node::test_attention_4d_with_past_and_present_qk_matmul_bias_expanded | OK | OK | OK |
+| node::test_attention_4d_with_past_and_present_qk_matmul_expanded | OK | OK | OK |
+| node::test_attention_4d_with_qk_matmul | OK | OK | OK |
+| node::test_attention_4d_with_qk_matmul_bias | OK | OK | OK |
+| node::test_attention_4d_with_qk_matmul_bias_expanded | OK | OK | OK |
+| node::test_attention_4d_with_qk_matmul_expanded | OK | OK | OK |
+| node::test_attention_4d_with_qk_matmul_softcap | OK | OK | OK |
+| node::test_attention_4d_with_qk_matmul_softcap_expanded | OK | OK | OK |
+| node::test_attention_4d_with_qk_matmul_softmax | OK | OK | OK |
+| node::test_attention_4d_with_qk_matmul_softmax_expanded | OK | OK | OK |
+| node::test_attention_bidirectional_window | OK | OK | OK |
+| node::test_attention_bidirectional_window_expanded | OK | OK | OK |
+| node::test_attention_causal_boolmask_nan_robustness | OK | OK | OK |
+| node::test_attention_causal_boolmask_nan_robustness_expanded | OK | OK | OK |
+| node::test_attention_local_window | OK | OK | OK |
+| node::test_attention_local_window_default | OK | OK | OK |
+| node::test_attention_local_window_default_expanded | OK | OK | OK |
+| node::test_attention_local_window_expanded | OK | OK | OK |
+| node::test_attention_local_window_ext_cache_float16_mask | OK | OK | OK |
+| node::test_attention_local_window_ext_cache_float16_mask_expanded | OK | OK | OK |
+| node::test_attention_local_window_ext_cache_rank2_mask | OK | OK | OK |
+| node::test_attention_local_window_ext_cache_rank2_mask_expanded | OK | OK | OK |
+| node::test_attention_local_window_ext_cache_rank3_head_mask | OK | OK | OK |
+| node::test_attention_local_window_ext_cache_rank3_head_mask_expanded | OK | OK | OK |
+| node::test_attention_local_window_ext_cache_rank4_batch_mask | OK | OK | OK |
+| node::test_attention_local_window_ext_cache_rank4_batch_mask_expanded | OK | OK | OK |
+| node::test_attention_local_window_gqa_rank4_mask | OK | OK | OK |
+| node::test_attention_local_window_gqa_rank4_mask_expanded | OK | OK | OK |
+| node::test_attention_local_window_rank1_boolean_mask | OK | OK | OK |
+| node::test_attention_local_window_rank1_boolean_mask_expanded | OK | OK | OK |
+| node::test_attention_local_window_with_past | OK | OK | OK |
+| node::test_attention_local_window_with_past_expanded | OK | OK | OK |
+| node::test_averagepool_1d_default | OK | OK | OK |
+| node::test_averagepool_2d_ceil | OK | OK | OK |
+| node::test_averagepool_2d_ceil_last_window_starts_on_pad | OK | OK | OK |
+| node::test_averagepool_2d_default | OK | OK | OK |
+| node::test_averagepool_2d_dilations | OK | OK | OK |
+| node::test_averagepool_2d_pads | OK | OK | OK |
+| node::test_averagepool_2d_pads_count_include_pad | OK | OK | OK |
+| node::test_averagepool_2d_precomputed_pads | OK | OK | OK |
+| node::test_averagepool_2d_precomputed_pads_count_include_pad | OK | OK | OK |
+| node::test_averagepool_2d_precomputed_same_upper | OK | OK | OK |
+| node::test_averagepool_2d_precomputed_strides | OK | OK | OK |
+| node::test_averagepool_2d_same_lower | OK | OK | OK |
+| node::test_averagepool_2d_same_upper | OK | OK | OK |
+| node::test_averagepool_2d_strides | OK | OK | OK |
+| node::test_averagepool_3d_default | OK | OK | OK |
+| node::test_averagepool_3d_dilations_large_count_include_pad_is_0_ceil_mode_is_False | OK | OK | OK |
+| node::test_averagepool_3d_dilations_large_count_include_pad_is_0_ceil_mode_is_True | OK | OK | OK |
+| node::test_averagepool_3d_dilations_large_count_include_pad_is_1_ceil_mode_is_False | OK | OK | OK |
+| node::test_averagepool_3d_dilations_large_count_include_pad_is_1_ceil_mode_is_True | OK | OK | OK |
+| node::test_averagepool_3d_dilations_small | OK | OK | OK |
+| node::test_basic_conv_with_padding | OK | OK | OK |
+| node::test_basic_conv_without_padding | OK | OK | OK |
+| node::test_basic_deform_conv_with_padding | OK | OK | OK |
+| node::test_basic_deform_conv_without_padding | OK | OK | OK |
+| node::test_batchnorm_epsilon | OK | OK | OK |
+| node::test_batchnorm_epsilon_training_mode | OK | OK | OK |
+| node::test_batchnorm_example | OK | OK | OK |
+| node::test_batchnorm_example_training_mode | OK | OK | OK |
+| node::test_bernoulli | OK | OK | OK |
+| node::test_bernoulli_double | OK | OK | OK |
+| node::test_bernoulli_double_expanded | OK | OK | OK |
+| node::test_bernoulli_expanded | OK | OK | OK |
+| node::test_bernoulli_seed | OK | OK | OK |
+| node::test_bernoulli_seed_expanded | OK | OK | OK |
+| node::test_bitcast_2d_float32_to_int32 | OK | OK | OK |
+| node::test_bitcast_bool_to_uint8 | OK | OK | OK |
+| node::test_bitcast_float32_to_int32 | OK | OK | OK |
+| node::test_bitcast_float64_to_int64 | OK | OK | OK |
+| node::test_bitcast_int32_to_float32 | OK | OK | OK |
+| node::test_bitcast_int64_to_float64 | OK | OK | OK |
+| node::test_bitcast_int8_to_uint8 | OK | OK | OK |
+| node::test_bitcast_scalar_float32_to_int32 | OK | OK | OK |
+| node::test_bitcast_uint16_to_int16 | OK | OK | OK |
+| node::test_bitcast_uint32_to_int32 | OK | OK | OK |
+| node::test_bitshift_left_int16 | OK | OK | OK |
+| node::test_bitshift_left_int32 | OK | OK | OK |
+| node::test_bitshift_left_int32_negative_shift | OK | OK | OK |
+| node::test_bitshift_left_int32_overflow | OK | OK | OK |
+| node::test_bitshift_left_int32_shift_ge_width | OK | OK | OK |
+| node::test_bitshift_left_int64 | OK | OK | OK |
+| node::test_bitshift_left_int8 | OK | OK | OK |
+| node::test_bitshift_left_int8_negative_shift | OK | OK | OK |
+| node::test_bitshift_left_int8_overflow | OK | OK | OK |
+| node::test_bitshift_left_int8_shift_ge_width | OK | OK | OK |
+| node::test_bitshift_left_uint16 | OK | OK | OK |
+| node::test_bitshift_left_uint32 | OK | OK | OK |
+| node::test_bitshift_left_uint64 | OK | OK | OK |
+| node::test_bitshift_left_uint8 | OK | OK | OK |
+| node::test_bitshift_right_int16 | OK | OK | OK |
+| node::test_bitshift_right_int32 | OK | OK | OK |
+| node::test_bitshift_right_int32_negative_input | OK | OK | OK |
+| node::test_bitshift_right_int32_negative_shift | OK | OK | OK |
+| node::test_bitshift_right_int32_shift_ge_width | OK | OK | OK |
+| node::test_bitshift_right_int64 | OK | OK | OK |
+| node::test_bitshift_right_int8 | OK | OK | OK |
+| node::test_bitshift_right_int8_negative_input | OK | OK | OK |
+| node::test_bitshift_right_int8_negative_shift | OK | OK | OK |
+| node::test_bitshift_right_int8_shift_ge_width | OK | OK | OK |
+| node::test_bitshift_right_uint16 | OK | OK | OK |
+| node::test_bitshift_right_uint32 | OK | OK | OK |
+| node::test_bitshift_right_uint64 | OK | OK | OK |
+| node::test_bitshift_right_uint8 | OK | OK | OK |
+| node::test_bitwise_and_i16_3d | OK | OK | OK |
+| node::test_bitwise_and_i32_2d | OK | OK | OK |
+| node::test_bitwise_and_ui64_bcast_3v1d | OK | OK | OK |
+| node::test_bitwise_and_ui8_bcast_4v3d | OK | OK | OK |
+| node::test_bitwise_not_2d | OK | OK | OK |
+| node::test_bitwise_not_3d | OK | OK | OK |
+| node::test_bitwise_not_4d | OK | OK | OK |
+| node::test_bitwise_or_i16_4d | OK | OK | OK |
+| node::test_bitwise_or_i32_2d | OK | OK | OK |
+| node::test_bitwise_or_ui64_bcast_3v1d | OK | OK | OK |
+| node::test_bitwise_or_ui8_bcast_4v3d | OK | OK | OK |
+| node::test_bitwise_xor_i16_3d | OK | OK | OK |
+| node::test_bitwise_xor_i32_2d | OK | OK | OK |
+| node::test_bitwise_xor_ui64_bcast_3v1d | OK | OK | OK |
+| node::test_bitwise_xor_ui8_bcast_4v3d | OK | OK | OK |
+| node::test_blackmanwindow | OK | OK | OK |
+| node::test_blackmanwindow_expanded | OK | OK | OK |
+| node::test_blackmanwindow_symmetric | OK | OK | OK |
+| node::test_blackmanwindow_symmetric_expanded | OK | OK | OK |
+| node::test_cast_BFLOAT16_to_FLOAT | OK | OK | OK |
+| node::test_cast_DOUBLE_to_FLOAT | OK | OK | OK |
+| node::test_cast_DOUBLE_to_FLOAT16 | OK | OK | OK |
+| node::test_cast_FLOAT16_to_DOUBLE | OK | OK | OK |
+| node::test_cast_FLOAT16_to_FLOAT | OK | OK | OK |
+| node::test_cast_FLOAT16_to_FLOAT4E2M1 | OK | OK | OK |
+| node::test_cast_FLOAT16_to_FLOAT8E4M3FN | OK | OK | OK |
+| node::test_cast_FLOAT16_to_FLOAT8E4M3FNUZ | OK | OK | OK |
+| node::test_cast_FLOAT16_to_FLOAT8E5M2 | OK | OK | OK |
+| node::test_cast_FLOAT16_to_FLOAT8E5M2FNUZ | OK | OK | OK |
+| node::test_cast_FLOAT16_to_INT2 | OK | OK | OK |
+| node::test_cast_FLOAT16_to_INT4 | OK | OK | OK |
+| node::test_cast_FLOAT16_to_UINT2 | OK | OK | OK |
+| node::test_cast_FLOAT16_to_UINT4 | OK | OK | OK |
+| node::test_cast_FLOAT4E2M1_to_FLOAT | OK | OK | OK |
+| node::test_cast_FLOAT4E2M1_to_FLOAT16 | OK | OK | OK |
+| node::test_cast_FLOAT8E4M3FNUZ_to_FLOAT | OK | OK | OK |
+| node::test_cast_FLOAT8E4M3FNUZ_to_FLOAT16 | OK | OK | OK |
+| node::test_cast_FLOAT8E4M3FN_to_FLOAT | OK | OK | OK |
+| node::test_cast_FLOAT8E4M3FN_to_FLOAT16 | OK | OK | OK |
+| node::test_cast_FLOAT8E5M2FNUZ_to_FLOAT | OK | OK | OK |
+| node::test_cast_FLOAT8E5M2FNUZ_to_FLOAT16 | OK | OK | OK |
+| node::test_cast_FLOAT8E5M2_to_FLOAT | OK | OK | OK |
+| node::test_cast_FLOAT8E5M2_to_FLOAT16 | OK | OK | OK |
+| node::test_cast_FLOAT_to_BFLOAT16 | OK | OK | OK |
+| node::test_cast_FLOAT_to_DOUBLE | OK | OK | OK |
+| node::test_cast_FLOAT_to_FLOAT16 | OK | OK | OK |
+| node::test_cast_FLOAT_to_FLOAT4E2M1 | OK | OK | OK |
+| node::test_cast_FLOAT_to_FLOAT8E4M3FN | OK | OK | OK |
+| node::test_cast_FLOAT_to_FLOAT8E4M3FNUZ | OK | OK | OK |
+| node::test_cast_FLOAT_to_FLOAT8E5M2 | OK | OK | OK |
+| node::test_cast_FLOAT_to_FLOAT8E5M2FNUZ | OK | OK | OK |
+| node::test_cast_FLOAT_to_INT2 | OK | OK | OK |
+| node::test_cast_FLOAT_to_INT4 | OK | OK | OK |
+| node::test_cast_FLOAT_to_UINT2 | OK | OK | OK |
+| node::test_cast_FLOAT_to_UINT4 | OK | OK | OK |
+| node::test_cast_INT2_to_FLOAT | OK | OK | OK |
+| node::test_cast_INT2_to_FLOAT16 | OK | OK | OK |
+| node::test_cast_INT2_to_INT8 | OK | OK | OK |
+| node::test_cast_INT4_to_FLOAT | OK | OK | OK |
+| node::test_cast_INT4_to_FLOAT16 | OK | OK | OK |
+| node::test_cast_INT4_to_INT8 | OK | OK | OK |
+| node::test_cast_UINT2_to_FLOAT | OK | OK | OK |
+| node::test_cast_UINT2_to_FLOAT16 | OK | OK | OK |
+| node::test_cast_UINT2_to_UINT8 | OK | OK | OK |
+| node::test_cast_UINT4_to_FLOAT | OK | OK | OK |
+| node::test_cast_UINT4_to_FLOAT16 | OK | OK | OK |
+| node::test_cast_UINT4_to_UINT8 | OK | OK | OK |
+| node::test_cast_e8m0_FLOAT16_to_FLOAT8E8M0 | OK | OK | OK |
+| node::test_cast_e8m0_FLOAT8E8M0_to_FLOAT | OK | OK | OK |
+| node::test_cast_e8m0_FLOAT8E8M0_to_FLOAT16 | OK | OK | OK |
+| node::test_cast_e8m0_FLOAT_to_FLOAT8E8M0 | OK | OK | OK |
+| node::test_cast_no_saturate_FLOAT16_to_FLOAT8E4M3FN | OK | OK | OK |
+| node::test_cast_no_saturate_FLOAT16_to_FLOAT8E4M3FNUZ | OK | OK | OK |
+| node::test_cast_no_saturate_FLOAT16_to_FLOAT8E5M2 | OK | OK | OK |
+| node::test_cast_no_saturate_FLOAT16_to_FLOAT8E5M2FNUZ | OK | OK | OK |
+| node::test_cast_no_saturate_FLOAT_to_FLOAT8E4M3FN | OK | OK | OK |
+| node::test_cast_no_saturate_FLOAT_to_FLOAT8E4M3FNUZ | OK | OK | OK |
+| node::test_cast_no_saturate_FLOAT_to_FLOAT8E5M2 | OK | OK | OK |
+| node::test_cast_no_saturate_FLOAT_to_FLOAT8E5M2FNUZ | OK | OK | OK |
+| node::test_castlike_BFLOAT16_to_FLOAT | OK | OK | OK |
+| node::test_castlike_BFLOAT16_to_FLOAT_expanded | OK | OK | OK |
+| node::test_castlike_DOUBLE_to_FLOAT | OK | OK | OK |
+| node::test_castlike_DOUBLE_to_FLOAT16 | OK | OK | OK |
+| node::test_castlike_DOUBLE_to_FLOAT16_expanded | OK | OK | OK |
+| node::test_castlike_DOUBLE_to_FLOAT_expanded | OK | OK | OK |
+| node::test_castlike_FLOAT16_to_DOUBLE | OK | OK | OK |
+| node::test_castlike_FLOAT16_to_DOUBLE_expanded | OK | OK | OK |
+| node::test_castlike_FLOAT16_to_FLOAT | OK | OK | OK |
+| node::test_castlike_FLOAT16_to_FLOAT4E2M1 | OK | OK | OK |
+| node::test_castlike_FLOAT16_to_FLOAT4E2M1_expanded | OK | OK | OK |
+| node::test_castlike_FLOAT16_to_FLOAT8E4M3FN | OK | OK | OK |
+| node::test_castlike_FLOAT16_to_FLOAT8E4M3FNUZ | OK | OK | OK |
+| node::test_castlike_FLOAT16_to_FLOAT8E4M3FNUZ_expanded | OK | OK | OK |
+| node::test_castlike_FLOAT16_to_FLOAT8E4M3FN_expanded | OK | OK | OK |
+| node::test_castlike_FLOAT16_to_FLOAT8E5M2 | OK | OK | OK |
+| node::test_castlike_FLOAT16_to_FLOAT8E5M2FNUZ | OK | OK | OK |
+| node::test_castlike_FLOAT16_to_FLOAT8E5M2FNUZ_expanded | OK | OK | OK |
+| node::test_castlike_FLOAT16_to_FLOAT8E5M2_expanded | OK | OK | OK |
+| node::test_castlike_FLOAT16_to_FLOAT_expanded | OK | OK | OK |
+| node::test_castlike_FLOAT16_to_INT2 | OK | OK | OK |
+| node::test_castlike_FLOAT16_to_INT2_expanded | OK | OK | OK |
+| node::test_castlike_FLOAT16_to_INT4 | OK | OK | OK |
+| node::test_castlike_FLOAT16_to_INT4_expanded | OK | OK | OK |
+| node::test_castlike_FLOAT16_to_UINT2 | OK | OK | OK |
+| node::test_castlike_FLOAT16_to_UINT2_expanded | OK | OK | OK |
+| node::test_castlike_FLOAT16_to_UINT4 | OK | OK | OK |
+| node::test_castlike_FLOAT16_to_UINT4_expanded | OK | OK | OK |
+| node::test_castlike_FLOAT4E2M1_to_FLOAT | OK | OK | OK |
+| node::test_castlike_FLOAT4E2M1_to_FLOAT16 | OK | OK | OK |
+| node::test_castlike_FLOAT4E2M1_to_FLOAT16_expanded | OK | OK | OK |
+| node::test_castlike_FLOAT4E2M1_to_FLOAT_expanded | OK | OK | OK |
+| node::test_castlike_FLOAT8E4M3FNUZ_to_FLOAT | OK | OK | OK |
+| node::test_castlike_FLOAT8E4M3FNUZ_to_FLOAT16 | OK | OK | OK |
+| node::test_castlike_FLOAT8E4M3FNUZ_to_FLOAT16_expanded | OK | OK | OK |
+| node::test_castlike_FLOAT8E4M3FNUZ_to_FLOAT_expanded | OK | OK | OK |
+| node::test_castlike_FLOAT8E4M3FN_to_FLOAT | OK | OK | OK |
+| node::test_castlike_FLOAT8E4M3FN_to_FLOAT16 | OK | OK | OK |
+| node::test_castlike_FLOAT8E4M3FN_to_FLOAT16_expanded | OK | OK | OK |
+| node::test_castlike_FLOAT8E4M3FN_to_FLOAT_expanded | OK | OK | OK |
+| node::test_castlike_FLOAT8E5M2FNUZ_to_FLOAT | OK | OK | OK |
+| node::test_castlike_FLOAT8E5M2FNUZ_to_FLOAT16 | OK | OK | OK |
+| node::test_castlike_FLOAT8E5M2FNUZ_to_FLOAT16_expanded | OK | OK | OK |
+| node::test_castlike_FLOAT8E5M2FNUZ_to_FLOAT_expanded | OK | OK | OK |
+| node::test_castlike_FLOAT8E5M2_to_FLOAT | OK | OK | OK |
+| node::test_castlike_FLOAT8E5M2_to_FLOAT16 | OK | OK | OK |
+| node::test_castlike_FLOAT8E5M2_to_FLOAT16_expanded | OK | OK | OK |
+| node::test_castlike_FLOAT8E5M2_to_FLOAT_expanded | OK | OK | OK |
+| node::test_castlike_FLOAT_to_BFLOAT16 | OK | OK | OK |
+| node::test_castlike_FLOAT_to_BFLOAT16_expanded | OK | OK | OK |
+| node::test_castlike_FLOAT_to_DOUBLE | OK | OK | OK |
+| node::test_castlike_FLOAT_to_DOUBLE_expanded | OK | OK | OK |
+| node::test_castlike_FLOAT_to_FLOAT16 | OK | OK | OK |
+| node::test_castlike_FLOAT_to_FLOAT16_expanded | OK | OK | OK |
+| node::test_castlike_FLOAT_to_FLOAT4E2M1 | OK | OK | OK |
+| node::test_castlike_FLOAT_to_FLOAT4E2M1_expanded | OK | OK | OK |
+| node::test_castlike_FLOAT_to_FLOAT8E4M3FN | OK | OK | OK |
+| node::test_castlike_FLOAT_to_FLOAT8E4M3FNUZ | OK | OK | OK |
+| node::test_castlike_FLOAT_to_FLOAT8E4M3FNUZ_expanded | OK | OK | OK |
+| node::test_castlike_FLOAT_to_FLOAT8E4M3FN_expanded | OK | OK | OK |
+| node::test_castlike_FLOAT_to_FLOAT8E5M2 | OK | OK | OK |
+| node::test_castlike_FLOAT_to_FLOAT8E5M2FNUZ | OK | OK | OK |
+| node::test_castlike_FLOAT_to_FLOAT8E5M2FNUZ_expanded | OK | OK | OK |
+| node::test_castlike_FLOAT_to_FLOAT8E5M2_expanded | OK | OK | OK |
+| node::test_castlike_FLOAT_to_INT2 | OK | OK | OK |
+| node::test_castlike_FLOAT_to_INT2_expanded | OK | OK | OK |
+| node::test_castlike_FLOAT_to_INT4 | OK | OK | OK |
+| node::test_castlike_FLOAT_to_INT4_expanded | OK | OK | OK |
+| node::test_castlike_FLOAT_to_UINT2 | OK | OK | OK |
+| node::test_castlike_FLOAT_to_UINT2_expanded | OK | OK | OK |
+| node::test_castlike_FLOAT_to_UINT4 | OK | OK | OK |
+| node::test_castlike_FLOAT_to_UINT4_expanded | OK | OK | OK |
+| node::test_castlike_INT2_to_FLOAT | OK | OK | OK |
+| node::test_castlike_INT2_to_FLOAT16 | OK | OK | OK |
+| node::test_castlike_INT2_to_FLOAT16_expanded | OK | OK | OK |
+| node::test_castlike_INT2_to_FLOAT_expanded | OK | OK | OK |
+| node::test_castlike_INT2_to_INT8 | OK | OK | OK |
+| node::test_castlike_INT2_to_INT8_expanded | OK | OK | OK |
+| node::test_castlike_INT4_to_FLOAT | OK | OK | OK |
+| node::test_castlike_INT4_to_FLOAT16 | OK | OK | OK |
+| node::test_castlike_INT4_to_FLOAT16_expanded | OK | OK | OK |
+| node::test_castlike_INT4_to_FLOAT_expanded | OK | OK | OK |
+| node::test_castlike_INT4_to_INT8 | OK | OK | OK |
+| node::test_castlike_INT4_to_INT8_expanded | OK | OK | OK |
+| node::test_castlike_UINT2_to_FLOAT | OK | OK | OK |
+| node::test_castlike_UINT2_to_FLOAT16 | OK | OK | OK |
+| node::test_castlike_UINT2_to_FLOAT16_expanded | OK | OK | OK |
+| node::test_castlike_UINT2_to_FLOAT_expanded | OK | OK | OK |
+| node::test_castlike_UINT2_to_UINT8 | OK | OK | OK |
+| node::test_castlike_UINT2_to_UINT8_expanded | OK | OK | OK |
+| node::test_castlike_UINT4_to_FLOAT | OK | OK | OK |
+| node::test_castlike_UINT4_to_FLOAT16 | OK | OK | OK |
+| node::test_castlike_UINT4_to_FLOAT16_expanded | OK | OK | OK |
+| node::test_castlike_UINT4_to_FLOAT_expanded | OK | OK | OK |
+| node::test_castlike_UINT4_to_UINT8 | OK | OK | OK |
+| node::test_castlike_UINT4_to_UINT8_expanded | OK | OK | OK |
+| node::test_castlike_no_saturate_FLOAT16_to_FLOAT8E4M3FN | OK | OK | OK |
+| node::test_castlike_no_saturate_FLOAT16_to_FLOAT8E4M3FNUZ | OK | OK | OK |
+| node::test_castlike_no_saturate_FLOAT16_to_FLOAT8E4M3FNUZ_expanded | OK | OK | OK |
+| node::test_castlike_no_saturate_FLOAT16_to_FLOAT8E4M3FN_expanded | OK | OK | OK |
+| node::test_castlike_no_saturate_FLOAT16_to_FLOAT8E5M2 | OK | OK | OK |
+| node::test_castlike_no_saturate_FLOAT16_to_FLOAT8E5M2FNUZ | OK | OK | OK |
+| node::test_castlike_no_saturate_FLOAT16_to_FLOAT8E5M2FNUZ_expanded | OK | OK | OK |
+| node::test_castlike_no_saturate_FLOAT16_to_FLOAT8E5M2_expanded | OK | OK | OK |
+| node::test_castlike_no_saturate_FLOAT_to_FLOAT8E4M3FN | OK | OK | OK |
+| node::test_castlike_no_saturate_FLOAT_to_FLOAT8E4M3FNUZ | OK | OK | OK |
+| node::test_castlike_no_saturate_FLOAT_to_FLOAT8E4M3FNUZ_expanded | OK | OK | OK |
+| node::test_castlike_no_saturate_FLOAT_to_FLOAT8E4M3FN_expanded | OK | OK | OK |
+| node::test_castlike_no_saturate_FLOAT_to_FLOAT8E5M2 | OK | OK | OK |
+| node::test_castlike_no_saturate_FLOAT_to_FLOAT8E5M2FNUZ | OK | OK | OK |
+| node::test_castlike_no_saturate_FLOAT_to_FLOAT8E5M2FNUZ_expanded | OK | OK | OK |
+| node::test_castlike_no_saturate_FLOAT_to_FLOAT8E5M2_expanded | OK | OK | OK |
+| node::test_causal_conv_with_state_b1_c1_degenerate | OK | OK | OK |
+| node::test_causal_conv_with_state_b1_c1_degenerate_expanded | OK | OK | OK |
+| node::test_causal_conv_with_state_basic | OK | OK | OK |
+| node::test_causal_conv_with_state_basic_expanded | OK | OK | OK |
+| node::test_causal_conv_with_state_decode_step | OK | OK | OK |
+| node::test_causal_conv_with_state_decode_step_expanded | OK | OK | OK |
+| node::test_causal_conv_with_state_fp16 | OK | OK | OK |
+| node::test_causal_conv_with_state_fp16_expanded | OK | OK | OK |
+| node::test_causal_conv_with_state_kernel_size_one | OK | OK | OK |
+| node::test_causal_conv_with_state_kernel_size_one_expanded | OK | OK | OK |
+| node::test_causal_conv_with_state_short_input_no_past_state | OK | OK | OK |
+| node::test_causal_conv_with_state_short_input_no_past_state_expanded | OK | OK | OK |
+| node::test_causal_conv_with_state_silu | OK | OK | OK |
+| node::test_causal_conv_with_state_silu_expanded | OK | OK | OK |
+| node::test_causal_conv_with_state_silu_fp16 | OK | OK | OK |
+| node::test_causal_conv_with_state_silu_fp16_expanded | OK | OK | OK |
+| node::test_causal_conv_with_state_silu_with_past_state | OK | OK | OK |
+| node::test_causal_conv_with_state_silu_with_past_state_expanded | OK | OK | OK |
+| node::test_causal_conv_with_state_swish_alias | OK | OK | OK |
+| node::test_causal_conv_with_state_swish_alias_expanded | OK | OK | OK |
+| node::test_causal_conv_with_state_with_bias | OK | OK | OK |
+| node::test_causal_conv_with_state_with_bias_and_past_state | OK | OK | OK |
+| node::test_causal_conv_with_state_with_bias_and_past_state_expanded | OK | OK | OK |
+| node::test_causal_conv_with_state_with_bias_expanded | OK | OK | OK |
+| node::test_causal_conv_with_state_with_past_state | OK | OK | OK |
+| node::test_causal_conv_with_state_with_past_state_expanded | OK | OK | OK |
+| node::test_ceil | OK | OK | OK |
+| node::test_ceil_example | OK | OK | OK |
+| node::test_celu | OK | OK | OK |
+| node::test_celu_bfloat16 | OK | OK | OK |
+| node::test_celu_bfloat16_expanded | OK | OK | OK |
+| node::test_celu_expanded | OK | OK | OK |
+| node::test_celu_float16 | OK | OK | OK |
+| node::test_celu_float16_expanded | OK | OK | OK |
+| node::test_center_crop_pad_crop | OK | OK | OK |
+| node::test_center_crop_pad_crop_and_pad | OK | OK | OK |
+| node::test_center_crop_pad_crop_and_pad_expanded | OK | OK | OK |
+| node::test_center_crop_pad_crop_axes_chw | OK | OK | OK |
+| node::test_center_crop_pad_crop_axes_chw_expanded | OK | OK | OK |
+| node::test_center_crop_pad_crop_axes_hwc | OK | OK | OK |
+| node::test_center_crop_pad_crop_axes_hwc_expanded | OK | OK | OK |
+| node::test_center_crop_pad_crop_expanded | OK | OK | OK |
+| node::test_center_crop_pad_crop_negative_axes_hwc | OK | OK | OK |
+| node::test_center_crop_pad_crop_negative_axes_hwc_expanded | OK | OK | OK |
+| node::test_center_crop_pad_pad | OK | OK | OK |
+| node::test_center_crop_pad_pad_expanded | OK | OK | OK |
+| node::test_clip | OK | OK | OK |
+| node::test_clip_default_inbounds | OK | OK | OK |
+| node::test_clip_default_inbounds_expanded | OK | OK | OK |
+| node::test_clip_default_int8_inbounds | OK | OK | OK |
+| node::test_clip_default_int8_inbounds_expanded | OK | OK | OK |
+| node::test_clip_default_int8_max | OK | OK | OK |
+| node::test_clip_default_int8_max_expanded | OK | OK | OK |
+| node::test_clip_default_int8_min | OK | OK | OK |
+| node::test_clip_default_int8_min_expanded | OK | OK | OK |
+| node::test_clip_default_max | OK | OK | OK |
+| node::test_clip_default_max_expanded | OK | OK | OK |
+| node::test_clip_default_min | OK | OK | OK |
+| node::test_clip_default_min_expanded | OK | OK | OK |
+| node::test_clip_example | OK | OK | OK |
+| node::test_clip_example_expanded | OK | OK | OK |
+| node::test_clip_expanded | OK | OK | OK |
+| node::test_clip_inbounds | OK | OK | OK |
+| node::test_clip_inbounds_expanded | OK | OK | OK |
+| node::test_clip_min_greater_than_max | OK | OK | OK |
+| node::test_clip_min_greater_than_max_expanded | OK | OK | OK |
+| node::test_clip_outbounds | OK | OK | OK |
+| node::test_clip_outbounds_expanded | OK | OK | OK |
+| node::test_clip_splitbounds | OK | OK | OK |
+| node::test_clip_splitbounds_expanded | OK | OK | OK |
+| node::test_col2im | OK | OK | OK |
+| node::test_col2im_5d | OK | OK | OK |
+| node::test_col2im_dilations | OK | OK | OK |
+| node::test_col2im_pads | OK | OK | OK |
+| node::test_col2im_strides | OK | OK | OK |
+| node::test_compress_0 | OK | OK | OK |
+| node::test_compress_1 | OK | OK | OK |
+| node::test_compress_bfloat16 | OK | OK | OK |
+| node::test_compress_default_axis | OK | OK | OK |
+| node::test_compress_negative_axis | OK | OK | OK |
+| node::test_concat_1d_axis_0 | OK | OK | OK |
+| node::test_concat_1d_axis_negative_1 | OK | OK | OK |
+| node::test_concat_2d_axis_0 | OK | OK | OK |
+| node::test_concat_2d_axis_1 | OK | OK | OK |
+| node::test_concat_2d_axis_negative_1 | OK | OK | OK |
+| node::test_concat_2d_axis_negative_2 | OK | OK | OK |
+| node::test_concat_3d_axis_0 | OK | OK | OK |
+| node::test_concat_3d_axis_1 | OK | OK | OK |
+| node::test_concat_3d_axis_2 | OK | OK | OK |
+| node::test_concat_3d_axis_negative_1 | OK | OK | OK |
+| node::test_concat_3d_axis_negative_2 | OK | OK | OK |
+| node::test_concat_3d_axis_negative_3 | OK | OK | OK |
+| node::test_constant | OK | OK | OK |
+| node::test_constant_pad | OK | OK | OK |
+| node::test_constant_pad_axes | OK | OK | OK |
+| node::test_constant_pad_negative_axes | OK | OK | OK |
+| node::test_constantofshape_float_ones | OK | OK | OK |
+| node::test_constantofshape_int_shape_zero | OK | OK | OK |
+| node::test_constantofshape_int_zeros | OK | OK | OK |
+| node::test_conv_with_autopad_same | OK | OK | OK |
+| node::test_conv_with_strides_and_asymmetric_padding | OK | OK | OK |
+| node::test_conv_with_strides_no_padding | OK | OK | OK |
+| node::test_conv_with_strides_padding | OK | OK | OK |
+| node::test_convinteger_with_padding | OK | OK | OK |
+| node::test_convinteger_without_padding | OK | OK | OK |
+| node::test_convtranspose | OK | OK | OK |
+| node::test_convtranspose_1d | OK | OK | OK |
+| node::test_convtranspose_3d | OK | OK | OK |
+| node::test_convtranspose_autopad_same | OK | OK | OK |
+| node::test_convtranspose_dilations | OK | OK | OK |
+| node::test_convtranspose_group_2 | OK | OK | OK |
+| node::test_convtranspose_group_2_image_3 | OK | OK | OK |
+| node::test_convtranspose_kernel_shape | OK | OK | OK |
+| node::test_convtranspose_output_shape | OK | OK | OK |
+| node::test_convtranspose_pad | OK | OK | OK |
+| node::test_convtranspose_pads | OK | OK | OK |
+| node::test_cos | OK | OK | OK |
+| node::test_cos_example | OK | OK | OK |
+| node::test_cosh | OK | OK | OK |
+| node::test_cosh_example | OK | OK | OK |
+| node::test_cumprod_1d | OK | OK | OK |
+| node::test_cumprod_1d_exclusive | OK | OK | OK |
+| node::test_cumprod_1d_int32_exclusive | OK | OK | OK |
+| node::test_cumprod_1d_reverse | OK | OK | OK |
+| node::test_cumprod_1d_reverse_exclusive | OK | OK | OK |
+| node::test_cumprod_2d_axis_0 | OK | OK | OK |
+| node::test_cumprod_2d_axis_1 | OK | OK | OK |
+| node::test_cumprod_2d_int32 | OK | OK | OK |
+| node::test_cumprod_2d_negative_axis | OK | OK | OK |
+| node::test_cumsum_1d | OK | OK | OK |
+| node::test_cumsum_1d_exclusive | OK | OK | OK |
+| node::test_cumsum_1d_int32_exclusive | OK | OK | OK |
+| node::test_cumsum_1d_reverse | OK | OK | OK |
+| node::test_cumsum_1d_reverse_exclusive | OK | OK | OK |
+| node::test_cumsum_2d_axis_0 | OK | OK | OK |
+| node::test_cumsum_2d_axis_1 | OK | OK | OK |
+| node::test_cumsum_2d_int32 | OK | OK | OK |
+| node::test_cumsum_2d_negative_axis | OK | OK | OK |
+| node::test_deform_conv_with_mask_bias | OK | OK | OK |
+| node::test_deform_conv_with_multiple_offset_groups | OK | OK | OK |
+| node::test_depthtospace_crd_mode_example | OK | OK | OK |
+| node::test_depthtospace_crd_mode_example_expanded | OK | OK | OK |
+| node::test_depthtospace_example | OK | OK | OK |
+| node::test_depthtospace_example_expanded | OK | OK | OK |
+| node::test_dequantizelinear | OK | OK | OK |
+| node::test_dequantizelinear_axis | OK | OK | OK |
+| node::test_dequantizelinear_blocked | OK | OK | OK |
+| node::test_dequantizelinear_e4m3fn | OK | OK | OK |
+| node::test_dequantizelinear_e4m3fn_float16 | OK | OK | OK |
+| node::test_dequantizelinear_e4m3fn_zero_point | OK | OK | OK |
+| node::test_dequantizelinear_e5m2 | OK | OK | OK |
+| node::test_dequantizelinear_float4e2m1 | OK | OK | OK |
+| node::test_dequantizelinear_int16 | OK | OK | OK |
+| node::test_dequantizelinear_int2 | OK | OK | OK |
+| node::test_dequantizelinear_int4 | OK | OK | OK |
+| node::test_dequantizelinear_uint16 | OK | OK | OK |
+| node::test_dequantizelinear_uint2 | OK | OK | OK |
+| node::test_dequantizelinear_uint4 | OK | OK | OK |
+| node::test_det_2d | OK | OK | OK |
+| node::test_det_nd | OK | OK | OK |
+| node::test_dft | OK | OK | OK |
+| node::test_dft_axis | OK | OK | OK |
+| node::test_dft_axis_opset19 | OK | OK | OK |
+| node::test_dft_inverse | OK | OK | OK |
+| node::test_dft_inverse_opset19 | OK | OK | OK |
+| node::test_dft_irfft | OK | OK | OK |
+| node::test_dft_irfft_opset19 | OK | OK | OK |
+| node::test_dft_opset19 | OK | OK | OK |
+| node::test_dft_rfft | OK | OK | OK |
+| node::test_dft_rfft_opset19 | OK | OK | OK |
+| node::test_div | OK | OK | OK |
+| node::test_div_bcast | OK | OK | OK |
+| node::test_div_example | OK | OK | OK |
+| node::test_div_int16 | OK | OK | OK |
+| node::test_div_int32_trunc | OK | OK | OK |
+| node::test_div_int8 | OK | OK | OK |
+| node::test_div_uint16 | OK | OK | OK |
+| node::test_div_uint32 | OK | OK | OK |
+| node::test_div_uint64 | OK | OK | OK |
+| node::test_div_uint8 | OK | OK | OK |
+| node::test_dropout_default | OK | OK | OK |
+| node::test_dropout_default_mask | OK | OK | OK |
+| node::test_dropout_default_mask_ratio | OK | OK | OK |
+| node::test_dropout_default_old | OK | OK | OK |
+| node::test_dropout_default_ratio | OK | OK | OK |
+| node::test_dropout_random_old | OK | OK | OK |
+| node::test_dynamicquantizelinear | OK | OK | OK |
+| node::test_dynamicquantizelinear_expanded | OK | OK | OK |
+| node::test_dynamicquantizelinear_max_adjusted | OK | OK | OK |
+| node::test_dynamicquantizelinear_max_adjusted_expanded | OK | OK | OK |
+| node::test_dynamicquantizelinear_min_adjusted | OK | OK | OK |
+| node::test_dynamicquantizelinear_min_adjusted_expanded | OK | OK | OK |
+| node::test_edge_pad | OK | OK | OK |
+| node::test_einsum_batch_diagonal | OK | OK | OK |
+| node::test_einsum_batch_matmul | OK | OK | OK |
+| node::test_einsum_batch_matmul_bfloat16 | OK | OK | OK |
+| node::test_einsum_inner_prod | OK | OK | OK |
+| node::test_einsum_scalar | OK | OK | OK |
+| node::test_einsum_sum | OK | OK | OK |
+| node::test_einsum_sum_bfloat16 | OK | OK | OK |
+| node::test_einsum_transpose | OK | OK | OK |
+| node::test_einsum_transpose_bfloat16 | OK | OK | OK |
+| node::test_elu | OK | OK | OK |
+| node::test_elu_default | OK | OK | OK |
+| node::test_elu_default_expanded_ver18 | OK | OK | OK |
+| node::test_elu_example | OK | OK | OK |
+| node::test_elu_example_expanded_ver18 | OK | OK | OK |
+| node::test_elu_expanded_ver18 | OK | OK | OK |
+| node::test_equal | OK | OK | OK |
+| node::test_equal_bcast | OK | OK | OK |
+| node::test_equal_int16 | OK | OK | OK |
+| node::test_equal_int8 | OK | OK | OK |
+| node::test_equal_string | OK | OK | OK |
+| node::test_equal_string_broadcast | OK | OK | OK |
+| node::test_equal_uint16 | OK | OK | OK |
+| node::test_equal_uint32 | OK | OK | OK |
+| node::test_equal_uint64 | OK | OK | OK |
+| node::test_equal_uint8 | OK | OK | OK |
+| node::test_erf | OK | OK | OK |
+| node::test_exp | OK | OK | OK |
+| node::test_exp_example | OK | OK | OK |
+| node::test_expand_dim_changed | OK | OK | OK |
+| node::test_expand_dim_unchanged | OK | OK | OK |
+| node::test_eyelike_populate_off_main_diagonal | OK | OK | OK |
+| node::test_eyelike_with_dtype | OK | OK | OK |
+| node::test_eyelike_without_dtype | OK | OK | OK |
+| node::test_flatten_axis0 | OK | OK | OK |
+| node::test_flatten_axis1 | OK | OK | OK |
+| node::test_flatten_axis2 | OK | OK | OK |
+| node::test_flatten_axis3 | OK | OK | OK |
+| node::test_flatten_default_axis | OK | OK | OK |
+| node::test_flatten_negative_axis1 | OK | OK | OK |
+| node::test_flatten_negative_axis2 | OK | OK | OK |
+| node::test_flatten_negative_axis3 | OK | OK | OK |
+| node::test_flatten_negative_axis4 | OK | OK | OK |
+| node::test_flexattention | OK | OK | OK |
+| node::test_flexattention_causal_mask | OK | OK | OK |
+| node::test_flexattention_causal_mask_expanded_ver26 | OK | OK | OK |
+| node::test_flexattention_diff_head_sizes | OK | OK | OK |
+| node::test_flexattention_diff_head_sizes_expanded_ver26 | OK | OK | OK |
+| node::test_flexattention_double | OK | OK | OK |
+| node::test_flexattention_double_expanded_ver26 | OK | OK | OK |
+| node::test_flexattention_expanded_ver26 | OK | OK | OK |
+| node::test_flexattention_fp16 | OK | OK | OK |
+| node::test_flexattention_fp16_expanded_ver26 | OK | OK | OK |
+| node::test_flexattention_gqa | OK | OK | OK |
+| node::test_flexattention_gqa_expanded_ver26 | OK | OK | OK |
+| node::test_flexattention_prob_mod | OK | OK | OK |
+| node::test_flexattention_prob_mod_expanded_ver26 | OK | OK | OK |
+| node::test_flexattention_relative_positional | OK | OK | OK |
+| node::test_flexattention_relative_positional_expanded_ver26 | OK | OK | OK |
+| node::test_flexattention_scaled | OK | OK | OK |
+| node::test_flexattention_scaled_expanded_ver26 | OK | OK | OK |
+| node::test_flexattention_score_mod | OK | OK | OK |
+| node::test_flexattention_score_mod_expanded_ver26 | OK | OK | OK |
+| node::test_flexattention_soft_cap | OK | OK | OK |
+| node::test_flexattention_soft_cap_expanded_ver26 | OK | OK | OK |
+| node::test_floor | OK | OK | OK |
+| node::test_floor_example | OK | OK | OK |
+| node::test_gather_0 | OK | OK | OK |
+| node::test_gather_1 | OK | OK | OK |
+| node::test_gather_2d_indices | OK | OK | OK |
+| node::test_gather_elements_0 | OK | OK | OK |
+| node::test_gather_elements_1 | OK | OK | OK |
+| node::test_gather_elements_negative_indices | OK | OK | OK |
+| node::test_gather_negative_indices | OK | OK | OK |
+| node::test_gathernd_example_float32 | OK | OK | OK |
+| node::test_gathernd_example_int32 | OK | OK | OK |
+| node::test_gathernd_example_int32_batch_dim1 | OK | OK | OK |
+| node::test_gelu_default_1 | OK | OK | OK |
+| node::test_gelu_default_1_expanded | OK | OK | OK |
+| node::test_gelu_default_2 | OK | OK | OK |
+| node::test_gelu_default_2_expanded | OK | OK | OK |
+| node::test_gelu_tanh_1 | OK | OK | OK |
+| node::test_gelu_tanh_1_expanded | OK | OK | OK |
+| node::test_gelu_tanh_2 | OK | OK | OK |
+| node::test_gelu_tanh_2_expanded | OK | OK | OK |
+| node::test_gemm_all_attributes | OK | OK | OK |
+| node::test_gemm_alpha | OK | OK | OK |
+| node::test_gemm_beta | OK | OK | OK |
+| node::test_gemm_default_matrix_bias | OK | OK | OK |
+| node::test_gemm_default_no_bias | OK | OK | OK |
+| node::test_gemm_default_scalar_bias | OK | OK | OK |
+| node::test_gemm_default_single_elem_vector_bias | OK | OK | OK |
+| node::test_gemm_default_vector_bias | OK | OK | OK |
+| node::test_gemm_default_zero_bias | OK | OK | OK |
+| node::test_gemm_transposeA | OK | OK | OK |
+| node::test_gemm_transposeB | OK | OK | OK |
+| node::test_globalaveragepool | OK | OK | OK |
+| node::test_globalaveragepool_precomputed | OK | OK | OK |
+| node::test_globalmaxpool | OK | OK | OK |
+| node::test_globalmaxpool_precomputed | OK | OK | OK |
+| node::test_greater | OK | OK | OK |
+| node::test_greater_bcast | OK | OK | OK |
+| node::test_greater_equal | OK | OK | OK |
+| node::test_greater_equal_bcast | OK | OK | OK |
+| node::test_greater_equal_bcast_expanded | OK | OK | OK |
+| node::test_greater_equal_expanded | OK | OK | OK |
+| node::test_greater_equal_int16 | OK | OK | OK |
+| node::test_greater_equal_int16_expanded | OK | OK | OK |
+| node::test_greater_equal_int8 | OK | OK | OK |
+| node::test_greater_equal_int8_expanded | OK | OK | OK |
+| node::test_greater_equal_uint16 | OK | OK | OK |
+| node::test_greater_equal_uint16_expanded | OK | OK | OK |
+| node::test_greater_equal_uint32 | OK | OK | OK |
+| node::test_greater_equal_uint32_expanded | OK | OK | OK |
+| node::test_greater_equal_uint64 | OK | OK | OK |
+| node::test_greater_equal_uint64_expanded | OK | OK | OK |
+| node::test_greater_equal_uint8 | OK | OK | OK |
+| node::test_greater_equal_uint8_expanded | OK | OK | OK |
+| node::test_greater_int16 | OK | OK | OK |
+| node::test_greater_int8 | OK | OK | OK |
+| node::test_greater_uint16 | OK | OK | OK |
+| node::test_greater_uint32 | OK | OK | OK |
+| node::test_greater_uint64 | OK | OK | OK |
+| node::test_greater_uint8 | OK | OK | OK |
+| node::test_gridsample | OK | OK | OK |
+| node::test_gridsample_aligncorners_true | OK | OK | OK |
+| node::test_gridsample_bicubic | OK | OK | OK |
+| node::test_gridsample_bicubic_align_corners_0_additional_1 | OK | OK | OK |
+| node::test_gridsample_bicubic_align_corners_1_additional_1 | OK | OK | OK |
+| node::test_gridsample_bilinear | OK | OK | OK |
+| node::test_gridsample_bilinear_align_corners_0_additional_1 | OK | OK | OK |
+| node::test_gridsample_bilinear_align_corners_1_additional_1 | OK | OK | OK |
+| node::test_gridsample_border_padding | OK | OK | OK |
+| node::test_gridsample_nearest | OK | OK | OK |
+| node::test_gridsample_nearest_align_corners_0_additional_1 | OK | OK | OK |
+| node::test_gridsample_nearest_align_corners_1_additional_1 | OK | OK | OK |
+| node::test_gridsample_reflection_padding | OK | OK | OK |
+| node::test_gridsample_volumetric_bilinear_align_corners_0 | OK | OK | OK |
+| node::test_gridsample_volumetric_bilinear_align_corners_1 | OK | OK | OK |
+| node::test_gridsample_volumetric_nearest_align_corners_0 | OK | OK | OK |
+| node::test_gridsample_volumetric_nearest_align_corners_1 | OK | OK | OK |
+| node::test_gridsample_zeros_padding | OK | OK | OK |
+| node::test_group_normalization_epsilon | OK | OK | OK |
+| node::test_group_normalization_epsilon_expanded | OK | OK | OK |
+| node::test_group_normalization_example | OK | OK | OK |
+| node::test_group_normalization_example_expanded | OK | OK | OK |
+| node::test_gru_batchwise | OK | OK | OK |
+| node::test_gru_bidirectional | OK | OK | OK |
+| node::test_gru_defaults | OK | OK | OK |
+| node::test_gru_reverse | OK | OK | OK |
+| node::test_gru_seq_length | OK | OK | OK |
+| node::test_gru_with_initial_bias | OK | OK | OK |
+| node::test_hammingwindow | OK | OK | OK |
+| node::test_hammingwindow_expanded | OK | OK | OK |
+| node::test_hammingwindow_symmetric | OK | OK | OK |
+| node::test_hammingwindow_symmetric_expanded | OK | OK | OK |
+| node::test_hannwindow | OK | OK | OK |
+| node::test_hannwindow_expanded | OK | OK | OK |
+| node::test_hannwindow_symmetric | OK | OK | OK |
+| node::test_hannwindow_symmetric_expanded | OK | OK | OK |
+| node::test_hardmax_axis_0 | OK | OK | OK |
+| node::test_hardmax_axis_1 | OK | OK | OK |
+| node::test_hardmax_axis_2 | OK | OK | OK |
+| node::test_hardmax_default_axis | OK | OK | OK |
+| node::test_hardmax_example | OK | OK | OK |
+| node::test_hardmax_negative_axis | OK | OK | OK |
+| node::test_hardmax_one_hot | OK | OK | OK |
+| node::test_hardsigmoid | OK | OK | OK |
+| node::test_hardsigmoid_default | OK | OK | OK |
+| node::test_hardsigmoid_default_expanded_ver18 | OK | OK | OK |
+| node::test_hardsigmoid_example | OK | OK | OK |
+| node::test_hardsigmoid_example_expanded_ver18 | OK | OK | OK |
+| node::test_hardsigmoid_expanded_ver18 | OK | OK | OK |
+| node::test_hardswish | OK | OK | OK |
+| node::test_hardswish_expanded | OK | OK | OK |
+| node::test_identity | OK | OK | OK |
+| node::test_identity_opt | OK | OK | OK |
+| node::test_identity_sequence | OK | OK | OK |
+| node::test_if | OK | OK | OK |
+| node::test_if_opt | OK | OK | OK |
+| node::test_if_seq | OK | OK | OK |
+| node::test_image_decoder_decode_bmp_rgb | OK | OK | OK |
+| node::test_image_decoder_decode_jpeg2k_rgb | OK | OK | OK |
+| node::test_image_decoder_decode_jpeg_bgr | OK | OK | OK |
+| node::test_image_decoder_decode_jpeg_grayscale | OK | OK | OK |
+| node::test_image_decoder_decode_jpeg_rgb | OK | OK | OK |
+| node::test_image_decoder_decode_png_rgb | OK | OK | OK |
+| node::test_image_decoder_decode_pnm_rgb | OK | OK | OK |
+| node::test_image_decoder_decode_tiff_rgb | OK | OK | OK |
+| node::test_image_decoder_decode_webp_rgb | OK | OK | OK |
+| node::test_instancenorm_epsilon | OK | OK | OK |
+| node::test_instancenorm_example | OK | OK | OK |
+| node::test_isinf | OK | OK | OK |
+| node::test_isinf_float16 | OK | OK | OK |
+| node::test_isinf_negative | OK | OK | OK |
+| node::test_isinf_positive | OK | OK | OK |
+| node::test_isnan | OK | OK | OK |
+| node::test_isnan_float16 | OK | OK | OK |
+| node::test_l1normalization_axis_0 | OK | OK | OK |
+| node::test_l1normalization_axis_1 | OK | OK | OK |
+| node::test_l1normalization_axis_last | OK | OK | OK |
+| node::test_l2normalization_axis_0 | OK | OK | OK |
+| node::test_l2normalization_axis_1 | OK | OK | OK |
+| node::test_layer_normalization_2d_axis0 | OK | OK | OK |
+| node::test_layer_normalization_2d_axis0_expanded | OK | OK | OK |
+| node::test_layer_normalization_2d_axis0_expanded_ver18 | OK | OK | OK |
+| node::test_layer_normalization_2d_axis1 | OK | OK | OK |
+| node::test_layer_normalization_2d_axis1_expanded | OK | OK | OK |
+| node::test_layer_normalization_2d_axis1_expanded_ver18 | OK | OK | OK |
+| node::test_layer_normalization_2d_axis_negative_1 | OK | OK | OK |
+| node::test_layer_normalization_2d_axis_negative_1_expanded | OK | OK | OK |
+| node::test_layer_normalization_2d_axis_negative_1_expanded_ver18 | OK | OK | OK |
+| node::test_layer_normalization_2d_axis_negative_2 | OK | OK | OK |
+| node::test_layer_normalization_2d_axis_negative_2_expanded | OK | OK | OK |
+| node::test_layer_normalization_2d_axis_negative_2_expanded_ver18 | OK | OK | OK |
+| node::test_layer_normalization_3d_axis0_epsilon | OK | OK | OK |
+| node::test_layer_normalization_3d_axis0_epsilon_expanded | OK | OK | OK |
+| node::test_layer_normalization_3d_axis0_epsilon_expanded_ver18 | OK | OK | OK |
+| node::test_layer_normalization_3d_axis1_epsilon | OK | OK | OK |
+| node::test_layer_normalization_3d_axis1_epsilon_expanded | OK | OK | OK |
+| node::test_layer_normalization_3d_axis1_epsilon_expanded_ver18 | OK | OK | OK |
+| node::test_layer_normalization_3d_axis2_epsilon | OK | OK | OK |
+| node::test_layer_normalization_3d_axis2_epsilon_expanded | OK | OK | OK |
+| node::test_layer_normalization_3d_axis2_epsilon_expanded_ver18 | OK | OK | OK |
+| node::test_layer_normalization_3d_axis_negative_1_epsilon | OK | OK | OK |
+| node::test_layer_normalization_3d_axis_negative_1_epsilon_expanded | OK | OK | OK |
+| node::test_layer_normalization_3d_axis_negative_1_epsilon_expanded_ver18 | OK | OK | OK |
+| node::test_layer_normalization_3d_axis_negative_2_epsilon | OK | OK | OK |
+| node::test_layer_normalization_3d_axis_negative_2_epsilon_expanded | OK | OK | OK |
+| node::test_layer_normalization_3d_axis_negative_2_epsilon_expanded_ver18 | OK | OK | OK |
+| node::test_layer_normalization_3d_axis_negative_3_epsilon | OK | OK | OK |
+| node::test_layer_normalization_3d_axis_negative_3_epsilon_expanded | OK | OK | OK |
+| node::test_layer_normalization_3d_axis_negative_3_epsilon_expanded_ver18 | OK | OK | OK |
+| node::test_layer_normalization_4d_axis0 | OK | OK | OK |
+| node::test_layer_normalization_4d_axis0_expanded | OK | OK | OK |
+| node::test_layer_normalization_4d_axis0_expanded_ver18 | OK | OK | OK |
+| node::test_layer_normalization_4d_axis1 | OK | OK | OK |
+| node::test_layer_normalization_4d_axis1_expanded | OK | OK | OK |
+| node::test_layer_normalization_4d_axis1_expanded_ver18 | OK | OK | OK |
+| node::test_layer_normalization_4d_axis2 | OK | OK | OK |
+| node::test_layer_normalization_4d_axis2_expanded | OK | OK | OK |
+| node::test_layer_normalization_4d_axis2_expanded_ver18 | OK | OK | OK |
+| node::test_layer_normalization_4d_axis3 | OK | OK | OK |
+| node::test_layer_normalization_4d_axis3_expanded | OK | OK | OK |
+| node::test_layer_normalization_4d_axis3_expanded_ver18 | OK | OK | OK |
+| node::test_layer_normalization_4d_axis_negative_1 | OK | OK | OK |
+| node::test_layer_normalization_4d_axis_negative_1_expanded | OK | OK | OK |
+| node::test_layer_normalization_4d_axis_negative_1_expanded_ver18 | OK | OK | OK |
+| node::test_layer_normalization_4d_axis_negative_2 | OK | OK | OK |
+| node::test_layer_normalization_4d_axis_negative_2_expanded | OK | OK | OK |
+| node::test_layer_normalization_4d_axis_negative_2_expanded_ver18 | OK | OK | OK |
+| node::test_layer_normalization_4d_axis_negative_3 | OK | OK | OK |
+| node::test_layer_normalization_4d_axis_negative_3_expanded | OK | OK | OK |
+| node::test_layer_normalization_4d_axis_negative_3_expanded_ver18 | OK | OK | OK |
+| node::test_layer_normalization_4d_axis_negative_4 | OK | OK | OK |
+| node::test_layer_normalization_4d_axis_negative_4_expanded | OK | OK | OK |
+| node::test_layer_normalization_4d_axis_negative_4_expanded_ver18 | OK | OK | OK |
+| node::test_layer_normalization_default_axis | OK | OK | OK |
+| node::test_layer_normalization_default_axis_expanded | OK | OK | OK |
+| node::test_layer_normalization_default_axis_expanded_ver18 | OK | OK | OK |
+| node::test_leakyrelu | OK | OK | OK |
+| node::test_leakyrelu_default | OK | OK | OK |
+| node::test_leakyrelu_default_expanded | OK | OK | OK |
+| node::test_leakyrelu_example | OK | OK | OK |
+| node::test_leakyrelu_example_expanded | OK | OK | OK |
+| node::test_leakyrelu_expanded | OK | OK | OK |
+| node::test_less | OK | OK | OK |
+| node::test_less_bcast | OK | OK | OK |
+| node::test_less_equal | OK | OK | OK |
+| node::test_less_equal_bcast | OK | OK | OK |
+| node::test_less_equal_bcast_expanded | OK | OK | OK |
+| node::test_less_equal_expanded | OK | OK | OK |
+| node::test_less_equal_int16 | OK | OK | OK |
+| node::test_less_equal_int16_expanded | OK | OK | OK |
+| node::test_less_equal_int8 | OK | OK | OK |
+| node::test_less_equal_int8_expanded | OK | OK | OK |
+| node::test_less_equal_uint16 | OK | OK | OK |
+| node::test_less_equal_uint16_expanded | OK | OK | OK |
+| node::test_less_equal_uint32 | OK | OK | OK |
+| node::test_less_equal_uint32_expanded | OK | OK | OK |
+| node::test_less_equal_uint64 | OK | OK | OK |
+| node::test_less_equal_uint64_expanded | OK | OK | OK |
+| node::test_less_equal_uint8 | OK | OK | OK |
+| node::test_less_equal_uint8_expanded | OK | OK | OK |
+| node::test_less_int16 | OK | OK | OK |
+| node::test_less_int8 | OK | OK | OK |
+| node::test_less_uint16 | OK | OK | OK |
+| node::test_less_uint32 | OK | OK | OK |
+| node::test_less_uint64 | OK | OK | OK |
+| node::test_less_uint8 | OK | OK | OK |
+| node::test_linear_attention_decode_step | OK | OK | OK |
+| node::test_linear_attention_decode_step_expanded | OK | OK | OK |
+| node::test_linear_attention_delta | OK | OK | OK |
+| node::test_linear_attention_delta_expanded | OK | OK | OK |
+| node::test_linear_attention_explicit_scale | OK | OK | OK |
+| node::test_linear_attention_explicit_scale_expanded | OK | OK | OK |
+| node::test_linear_attention_fp16 | OK | OK | OK |
+| node::test_linear_attention_fp16_expanded | OK | OK | OK |
+| node::test_linear_attention_gated | OK | OK | OK |
+| node::test_linear_attention_gated_delta | OK | OK | OK |
+| node::test_linear_attention_gated_delta_beta_scalar | OK | OK | OK |
+| node::test_linear_attention_gated_delta_beta_scalar_expanded | OK | OK | OK |
+| node::test_linear_attention_gated_delta_expanded | OK | OK | OK |
+| node::test_linear_attention_gated_delta_gqa | OK | OK | OK |
+| node::test_linear_attention_gated_delta_gqa_expanded | OK | OK | OK |
+| node::test_linear_attention_gated_delta_mqa | OK | OK | OK |
+| node::test_linear_attention_gated_delta_mqa_expanded | OK | OK | OK |
+| node::test_linear_attention_gated_expanded | OK | OK | OK |
+| node::test_linear_attention_gated_per_head_decay | OK | OK | OK |
+| node::test_linear_attention_gated_per_head_decay_expanded | OK | OK | OK |
+| node::test_linear_attention_linear | OK | OK | OK |
+| node::test_linear_attention_linear_expanded | OK | OK | OK |
+| node::test_linear_attention_linear_t1_no_past | OK | OK | OK |
+| node::test_linear_attention_linear_t1_no_past_expanded | OK | OK | OK |
+| node::test_linear_attention_no_past_explicit_zeros | OK | OK | OK |
+| node::test_linear_attention_no_past_explicit_zeros_expanded | OK | OK | OK |
+| node::test_linear_attention_prefill_with_past | OK | OK | OK |
+| node::test_linear_attention_prefill_with_past_expanded | OK | OK | OK |
+| node::test_log | OK | OK | OK |
+| node::test_log_example | OK | OK | OK |
+| node::test_logsoftmax_axis_0 | OK | OK | OK |
+| node::test_logsoftmax_axis_0_expanded | OK | OK | OK |
+| node::test_logsoftmax_axis_0_expanded_ver18 | OK | OK | OK |
+| node::test_logsoftmax_axis_1 | OK | OK | OK |
+| node::test_logsoftmax_axis_1_expanded | OK | OK | OK |
+| node::test_logsoftmax_axis_1_expanded_ver18 | OK | OK | OK |
+| node::test_logsoftmax_axis_2 | OK | OK | OK |
+| node::test_logsoftmax_axis_2_expanded | OK | OK | OK |
+| node::test_logsoftmax_axis_2_expanded_ver18 | OK | OK | OK |
+| node::test_logsoftmax_default_axis | OK | OK | OK |
+| node::test_logsoftmax_default_axis_expanded | OK | OK | OK |
+| node::test_logsoftmax_default_axis_expanded_ver18 | OK | OK | OK |
+| node::test_logsoftmax_example_1 | OK | OK | OK |
+| node::test_logsoftmax_example_1_expanded | OK | OK | OK |
+| node::test_logsoftmax_example_1_expanded_ver18 | OK | OK | OK |
+| node::test_logsoftmax_large_number | OK | OK | OK |
+| node::test_logsoftmax_large_number_expanded | OK | OK | OK |
+| node::test_logsoftmax_large_number_expanded_ver18 | OK | OK | OK |
+| node::test_logsoftmax_negative_axis | OK | OK | OK |
+| node::test_logsoftmax_negative_axis_expanded | OK | OK | OK |
+| node::test_logsoftmax_negative_axis_expanded_ver18 | OK | OK | OK |
+| node::test_loop11 | OK | OK | OK |
+| node::test_loop13_seq | OK | OK | OK |
+| node::test_loop16_seq_none | OK | OK | OK |
+| node::test_lpnormalization_default | OK | OK | OK |
+| node::test_lppool_1d_default | OK | OK | OK |
+| node::test_lppool_2d_default | OK | OK | OK |
+| node::test_lppool_2d_dilations | OK | OK | OK |
+| node::test_lppool_2d_pads | OK | OK | OK |
+| node::test_lppool_2d_same_lower | OK | OK | OK |
+| node::test_lppool_2d_same_upper | OK | OK | OK |
+| node::test_lppool_2d_strides | OK | OK | OK |
+| node::test_lppool_3d_default | OK | OK | OK |
+| node::test_lrn | OK | OK | OK |
+| node::test_lrn_default | OK | OK | OK |
+| node::test_lstm_batchwise | OK | OK | OK |
+| node::test_lstm_bidirectional | OK | OK | OK |
+| node::test_lstm_defaults | OK | OK | OK |
+| node::test_lstm_reverse | OK | OK | OK |
+| node::test_lstm_with_initial_bias | OK | OK | OK |
+| node::test_lstm_with_peepholes | OK | OK | OK |
+| node::test_matmul_1d_1d | OK | OK | OK |
+| node::test_matmul_1d_3d | OK | OK | OK |
+| node::test_matmul_2d | OK | OK | OK |
+| node::test_matmul_3d | OK | OK | OK |
+| node::test_matmul_4d | OK | OK | OK |
+| node::test_matmul_4d_1d | OK | OK | OK |
+| node::test_matmul_bcast | OK | OK | OK |
+| node::test_matmulinteger | OK | OK | OK |
+| node::test_max_example | OK | OK | OK |
+| node::test_max_float16 | OK | OK | OK |
+| node::test_max_float32 | OK | OK | OK |
+| node::test_max_float64 | OK | OK | OK |
+| node::test_max_int16 | OK | OK | OK |
+| node::test_max_int32 | OK | OK | OK |
+| node::test_max_int64 | OK | OK | OK |
+| node::test_max_int8 | OK | OK | OK |
+| node::test_max_one_input | OK | OK | OK |
+| node::test_max_two_inputs | OK | OK | OK |
+| node::test_max_uint16 | OK | OK | OK |
+| node::test_max_uint32 | OK | OK | OK |
+| node::test_max_uint64 | OK | OK | OK |
+| node::test_max_uint8 | OK | OK | OK |
+| node::test_maxpool_1d_default | OK | OK | OK |
+| node::test_maxpool_2d_ceil | OK | OK | OK |
+| node::test_maxpool_2d_ceil_output_size_reduce_by_one | OK | OK | OK |
+| node::test_maxpool_2d_default | OK | OK | OK |
+| node::test_maxpool_2d_dilations | OK | OK | OK |
+| node::test_maxpool_2d_pads | OK | OK | OK |
+| node::test_maxpool_2d_precomputed_pads | OK | OK | OK |
+| node::test_maxpool_2d_precomputed_same_upper | OK | OK | OK |
+| node::test_maxpool_2d_precomputed_strides | OK | OK | OK |
+| node::test_maxpool_2d_same_lower | OK | OK | OK |
+| node::test_maxpool_2d_same_upper | OK | OK | OK |
+| node::test_maxpool_2d_strides | OK | OK | OK |
+| node::test_maxpool_2d_uint8 | OK | OK | OK |
+| node::test_maxpool_3d_default | OK | OK | OK |
+| node::test_maxpool_3d_dilations | OK | OK | OK |
+| node::test_maxpool_3d_dilations_use_ref_impl | OK | OK | OK |
+| node::test_maxpool_3d_dilations_use_ref_impl_large | OK | OK | OK |
+| node::test_maxpool_with_argmax_2d_precomputed_pads | OK | OK | OK |
+| node::test_maxpool_with_argmax_2d_precomputed_strides | OK | OK | OK |
+| node::test_maxunpool_export_with_output_shape | OK | OK | OK |
+| node::test_maxunpool_export_without_output_shape | OK | OK | OK |
+| node::test_mean_example | OK | OK | OK |
+| node::test_mean_one_input | OK | OK | OK |
+| node::test_mean_two_inputs | OK | OK | OK |
+| node::test_melweightmatrix | OK | OK | OK |
+| node::test_min_example | OK | OK | OK |
+| node::test_min_float16 | OK | OK | OK |
+| node::test_min_float32 | OK | OK | OK |
+| node::test_min_float64 | OK | OK | OK |
+| node::test_min_int16 | OK | OK | OK |
+| node::test_min_int32 | OK | OK | OK |
+| node::test_min_int64 | OK | OK | OK |
+| node::test_min_int8 | OK | OK | OK |
+| node::test_min_one_input | OK | OK | OK |
+| node::test_min_two_inputs | OK | OK | OK |
+| node::test_min_uint16 | OK | OK | OK |
+| node::test_min_uint32 | OK | OK | OK |
+| node::test_min_uint64 | OK | OK | OK |
+| node::test_min_uint8 | OK | OK | OK |
+| node::test_mish | OK | OK | OK |
+| node::test_mish_expanded | OK | OK | OK |
+| node::test_mod_broadcast | OK | OK | OK |
+| node::test_mod_float16_mixed_sign_fmod_0 | OK | OK | OK |
+| node::test_mod_float32_mixed_sign_fmod_0 | OK | OK | OK |
+| node::test_mod_float64_mixed_sign_fmod_0 | OK | OK | OK |
+| node::test_mod_float_edge_cases_fmod_0_float16 | OK | OK | OK |
+| node::test_mod_float_edge_cases_fmod_0_float32 | OK | OK | OK |
+| node::test_mod_float_edge_cases_fmod_0_float64 | OK | OK | OK |
+| node::test_mod_int64_fmod | OK | OK | OK |
+| node::test_mod_mixed_sign_float16 | OK | OK | OK |
+| node::test_mod_mixed_sign_float32 | OK | OK | OK |
+| node::test_mod_mixed_sign_float64 | OK | OK | OK |
+| node::test_mod_mixed_sign_int16 | OK | OK | OK |
+| node::test_mod_mixed_sign_int32 | OK | OK | OK |
+| node::test_mod_mixed_sign_int64 | OK | OK | OK |
+| node::test_mod_mixed_sign_int8 | OK | OK | OK |
+| node::test_mod_uint16 | OK | OK | OK |
+| node::test_mod_uint32 | OK | OK | OK |
+| node::test_mod_uint64 | OK | OK | OK |
+| node::test_mod_uint8 | OK | OK | OK |
+| node::test_momentum | OK | OK | OK |
+| node::test_momentum_multiple | OK | OK | OK |
+| node::test_mul | OK | OK | OK |
+| node::test_mul_bcast | OK | OK | OK |
+| node::test_mul_example | OK | OK | OK |
+| node::test_mul_int16 | OK | OK | OK |
+| node::test_mul_int8 | OK | OK | OK |
+| node::test_mul_uint16 | OK | OK | OK |
+| node::test_mul_uint32 | OK | OK | OK |
+| node::test_mul_uint64 | OK | OK | OK |
+| node::test_mul_uint8 | OK | OK | OK |
+| node::test_mvn | OK | OK | OK |
+| node::test_mvn_expanded | OK | OK | OK |
+| node::test_mvn_expanded_ver18 | OK | OK | OK |
+| node::test_neg | OK | OK | OK |
+| node::test_neg_example | OK | OK | OK |
+| node::test_nesterov_momentum | OK | OK | OK |
+| node::test_nllloss_NC | OK | OK | OK |
+| node::test_nllloss_NC_expanded | OK | OK | OK |
+| node::test_nllloss_NCd1 | OK | OK | OK |
+| node::test_nllloss_NCd1_expanded | OK | OK | OK |
+| node::test_nllloss_NCd1_ii | OK | OK | OK |
+| node::test_nllloss_NCd1_ii_expanded | OK | OK | OK |
+| node::test_nllloss_NCd1_mean_weight_negative_ii | OK | OK | OK |
+| node::test_nllloss_NCd1_mean_weight_negative_ii_expanded | OK | OK | OK |
+| node::test_nllloss_NCd1_weight | OK | OK | OK |
+| node::test_nllloss_NCd1_weight_expanded | OK | OK | OK |
+| node::test_nllloss_NCd1_weight_ii | OK | OK | OK |
+| node::test_nllloss_NCd1_weight_ii_expanded | OK | OK | OK |
+| node::test_nllloss_NCd1d2 | OK | OK | OK |
+| node::test_nllloss_NCd1d2_expanded | OK | OK | OK |
+| node::test_nllloss_NCd1d2_no_weight_reduction_mean_ii | OK | OK | OK |
+| node::test_nllloss_NCd1d2_no_weight_reduction_mean_ii_expanded | OK | OK | OK |
+| node::test_nllloss_NCd1d2_reduction_mean | OK | OK | OK |
+| node::test_nllloss_NCd1d2_reduction_mean_expanded | OK | OK | OK |
+| node::test_nllloss_NCd1d2_reduction_sum | OK | OK | OK |
+| node::test_nllloss_NCd1d2_reduction_sum_expanded | OK | OK | OK |
+| node::test_nllloss_NCd1d2_with_weight | OK | OK | OK |
+| node::test_nllloss_NCd1d2_with_weight_expanded | OK | OK | OK |
+| node::test_nllloss_NCd1d2_with_weight_reduction_mean | OK | OK | OK |
+| node::test_nllloss_NCd1d2_with_weight_reduction_mean_expanded | OK | OK | OK |
+| node::test_nllloss_NCd1d2_with_weight_reduction_sum | OK | OK | OK |
+| node::test_nllloss_NCd1d2_with_weight_reduction_sum_expanded | OK | OK | OK |
+| node::test_nllloss_NCd1d2_with_weight_reduction_sum_ii | OK | OK | OK |
+| node::test_nllloss_NCd1d2_with_weight_reduction_sum_ii_expanded | OK | OK | OK |
+| node::test_nllloss_NCd1d2d3_none_no_weight_negative_ii | OK | OK | OK |
+| node::test_nllloss_NCd1d2d3_none_no_weight_negative_ii_expanded | OK | OK | OK |
+| node::test_nllloss_NCd1d2d3_sum_weight_high_ii | OK | OK | OK |
+| node::test_nllloss_NCd1d2d3_sum_weight_high_ii_expanded | OK | OK | OK |
+| node::test_nllloss_NCd1d2d3d4d5_mean_weight | OK | OK | OK |
+| node::test_nllloss_NCd1d2d3d4d5_mean_weight_expanded | OK | OK | OK |
+| node::test_nllloss_NCd1d2d3d4d5_none_no_weight | OK | OK | OK |
+| node::test_nllloss_NCd1d2d3d4d5_none_no_weight_expanded | OK | OK | OK |
+| node::test_nonmaxsuppression_center_point_box_format | OK | OK | OK |
+| node::test_nonmaxsuppression_flipped_coordinates | OK | OK | OK |
+| node::test_nonmaxsuppression_identical_boxes | OK | OK | OK |
+| node::test_nonmaxsuppression_iou_threshold_boundary | OK | OK | OK |
+| node::test_nonmaxsuppression_limit_output_size | OK | OK | OK |
+| node::test_nonmaxsuppression_single_box | OK | OK | OK |
+| node::test_nonmaxsuppression_suppress_by_IOU | OK | OK | OK |
+| node::test_nonmaxsuppression_suppress_by_IOU_and_scores | OK | OK | OK |
+| node::test_nonmaxsuppression_two_batches | OK | OK | OK |
+| node::test_nonmaxsuppression_two_classes | OK | OK | OK |
+| node::test_nonzero_example | OK | OK | OK |
+| node::test_not_2d | OK | OK | OK |
+| node::test_not_3d | OK | OK | OK |
+| node::test_not_4d | OK | OK | OK |
+| node::test_onehot_negative_indices | OK | OK | OK |
+| node::test_onehot_out_of_range_indices | OK | OK | OK |
+| node::test_onehot_with_axis | OK | OK | OK |
+| node::test_onehot_with_bfloat16_values | OK | OK | OK |
+| node::test_onehot_with_negative_axis | OK | OK | OK |
+| node::test_onehot_without_axis | OK | OK | OK |
+| node::test_optional_get_element_optional_sequence | OK | OK | OK |
+| node::test_optional_get_element_optional_tensor | OK | OK | OK |
+| node::test_optional_get_element_sequence | OK | OK | OK |
+| node::test_optional_get_element_tensor | OK | OK | OK |
+| node::test_optional_has_element_empty_no_input_name_optional_input | OK | OK | OK |
+| node::test_optional_has_element_empty_no_input_name_tensor_input | OK | OK | OK |
+| node::test_optional_has_element_empty_no_input_optional_input | OK | OK | OK |
+| node::test_optional_has_element_empty_no_input_tensor_input | OK | OK | OK |
+| node::test_optional_has_element_empty_optional_input | OK | OK | OK |
+| node::test_optional_has_element_optional_input | OK | OK | OK |
+| node::test_optional_has_element_tensor_input | OK | OK | OK |
+| node::test_or2d | OK | OK | OK |
+| node::test_or3d | OK | OK | OK |
+| node::test_or4d | OK | OK | OK |
+| node::test_or_bcast3v1d | OK | OK | OK |
+| node::test_or_bcast3v2d | OK | OK | OK |
+| node::test_or_bcast4v2d | OK | OK | OK |
+| node::test_or_bcast4v3d | OK | OK | OK |
+| node::test_or_bcast4v4d | OK | OK | OK |
+| node::test_pow | OK | OK | OK |
+| node::test_pow_bcast_array | OK | OK | OK |
+| node::test_pow_bcast_scalar | OK | OK | OK |
+| node::test_pow_example | OK | OK | OK |
+| node::test_pow_types_float32_int32 | OK | OK | OK |
+| node::test_pow_types_float32_int64 | OK | OK | OK |
+| node::test_pow_types_float32_uint32 | OK | OK | OK |
+| node::test_pow_types_float32_uint64 | OK | OK | OK |
+| node::test_pow_types_int32_float32 | OK | OK | OK |
+| node::test_pow_types_int32_int32 | OK | OK | OK |
+| node::test_pow_types_int64_float32 | OK | OK | OK |
+| node::test_pow_types_int64_int64 | OK | OK | OK |
+| node::test_prelu_broadcast | OK | OK | OK |
+| node::test_prelu_broadcast_expanded | OK | OK | OK |
+| node::test_prelu_example | OK | OK | OK |
+| node::test_prelu_example_expanded | OK | OK | OK |
+| node::test_qlinearconv | OK | OK | OK |
+| node::test_qlinearmatmul_2D_int8_float16 | OK | OK | OK |
+| node::test_qlinearmatmul_2D_int8_float32 | OK | OK | OK |
+| node::test_qlinearmatmul_2D_uint8_float16 | OK | OK | OK |
+| node::test_qlinearmatmul_2D_uint8_float32 | OK | OK | OK |
+| node::test_qlinearmatmul_3D_int8_float16 | OK | OK | OK |
+| node::test_qlinearmatmul_3D_int8_float32 | OK | OK | OK |
+| node::test_qlinearmatmul_3D_uint8_float16 | OK | OK | OK |
+| node::test_qlinearmatmul_3D_uint8_float32 | OK | OK | OK |
+| node::test_quantizelinear | OK | OK | OK |
+| node::test_quantizelinear_axis | OK | OK | OK |
+| node::test_quantizelinear_blocked_asymmetric | OK | OK | OK |
+| node::test_quantizelinear_blocked_symmetric | OK | OK | OK |
+| node::test_quantizelinear_e4m3fn | OK | OK | OK |
+| node::test_quantizelinear_e5m2 | OK | OK | OK |
+| node::test_quantizelinear_float4e2m1 | OK | OK | OK |
+| node::test_quantizelinear_int16 | OK | OK | OK |
+| node::test_quantizelinear_int2 | OK | OK | OK |
+| node::test_quantizelinear_int4 | OK | OK | OK |
+| node::test_quantizelinear_uint16 | OK | OK | OK |
+| node::test_quantizelinear_uint2 | OK | OK | OK |
+| node::test_quantizelinear_uint4 | OK | OK | OK |
+| node::test_range_bfloat16_type_positive_delta | OK | OK | OK |
+| node::test_range_bfloat16_type_positive_delta_expanded | OK | OK | OK |
+| node::test_range_float16_type_positive_delta | OK | OK | OK |
+| node::test_range_float16_type_positive_delta_expanded | OK | OK | OK |
+| node::test_range_float_type_positive_delta | OK | OK | OK |
+| node::test_range_float_type_positive_delta_expanded | OK | OK | OK |
+| node::test_range_int32_type_negative_delta | OK | OK | OK |
+| node::test_range_int32_type_negative_delta_expanded | OK | OK | OK |
+| node::test_reciprocal | OK | OK | OK |
+| node::test_reciprocal_example | OK | OK | OK |
+| node::test_reduce_l1_default_axes_keepdims_example | OK | OK | OK |
+| node::test_reduce_l1_default_axes_keepdims_example_expanded | OK | OK | OK |
+| node::test_reduce_l1_default_axes_keepdims_random | OK | OK | OK |
+| node::test_reduce_l1_default_axes_keepdims_random_expanded | OK | OK | OK |
+| node::test_reduce_l1_do_not_keepdims_example | OK | OK | OK |
+| node::test_reduce_l1_do_not_keepdims_example_expanded | OK | OK | OK |
+| node::test_reduce_l1_do_not_keepdims_random | OK | OK | OK |
+| node::test_reduce_l1_do_not_keepdims_random_expanded | OK | OK | OK |
+| node::test_reduce_l1_empty_set | OK | OK | OK |
+| node::test_reduce_l1_empty_set_expanded | OK | OK | OK |
+| node::test_reduce_l1_keep_dims_example | OK | OK | OK |
+| node::test_reduce_l1_keep_dims_example_expanded | OK | OK | OK |
+| node::test_reduce_l1_keep_dims_random | OK | OK | OK |
+| node::test_reduce_l1_keep_dims_random_expanded | OK | OK | OK |
+| node::test_reduce_l1_negative_axes_keep_dims_example | OK | OK | OK |
+| node::test_reduce_l1_negative_axes_keep_dims_example_expanded | OK | OK | OK |
+| node::test_reduce_l1_negative_axes_keep_dims_random | OK | OK | OK |
+| node::test_reduce_l1_negative_axes_keep_dims_random_expanded | OK | OK | OK |
+| node::test_reduce_l2_default_axes_keepdims_example | OK | OK | OK |
+| node::test_reduce_l2_default_axes_keepdims_example_expanded | OK | OK | OK |
+| node::test_reduce_l2_default_axes_keepdims_random | OK | OK | OK |
+| node::test_reduce_l2_default_axes_keepdims_random_expanded | OK | OK | OK |
+| node::test_reduce_l2_do_not_keepdims_example | OK | OK | OK |
+| node::test_reduce_l2_do_not_keepdims_example_expanded | OK | OK | OK |
+| node::test_reduce_l2_do_not_keepdims_random | OK | OK | OK |
+| node::test_reduce_l2_do_not_keepdims_random_expanded | OK | OK | OK |
+| node::test_reduce_l2_empty_set | OK | OK | OK |
+| node::test_reduce_l2_empty_set_expanded | OK | OK | OK |
+| node::test_reduce_l2_keep_dims_example | OK | OK | OK |
+| node::test_reduce_l2_keep_dims_example_expanded | OK | OK | OK |
+| node::test_reduce_l2_keep_dims_random | OK | OK | OK |
+| node::test_reduce_l2_keep_dims_random_expanded | OK | OK | OK |
+| node::test_reduce_l2_negative_axes_keep_dims_example | OK | OK | OK |
+| node::test_reduce_l2_negative_axes_keep_dims_example_expanded | OK | OK | OK |
+| node::test_reduce_l2_negative_axes_keep_dims_random | OK | OK | OK |
+| node::test_reduce_l2_negative_axes_keep_dims_random_expanded | OK | OK | OK |
+| node::test_reduce_log_sum_asc_axes | OK | OK | OK |
+| node::test_reduce_log_sum_asc_axes_expanded | OK | OK | OK |
+| node::test_reduce_log_sum_default | OK | OK | OK |
+| node::test_reduce_log_sum_default_expanded | OK | OK | OK |
+| node::test_reduce_log_sum_desc_axes | OK | OK | OK |
+| node::test_reduce_log_sum_desc_axes_expanded | OK | OK | OK |
+| node::test_reduce_log_sum_empty_set | OK | OK | OK |
+| node::test_reduce_log_sum_empty_set_expanded | OK | OK | OK |
+| node::test_reduce_log_sum_exp_default_axes_keepdims_example | OK | OK | OK |
+| node::test_reduce_log_sum_exp_default_axes_keepdims_example_expanded | OK | OK | OK |
+| node::test_reduce_log_sum_exp_default_axes_keepdims_random | OK | OK | OK |
+| node::test_reduce_log_sum_exp_default_axes_keepdims_random_expanded | OK | OK | OK |
+| node::test_reduce_log_sum_exp_do_not_keepdims_example | OK | OK | OK |
+| node::test_reduce_log_sum_exp_do_not_keepdims_example_expanded | OK | OK | OK |
+| node::test_reduce_log_sum_exp_do_not_keepdims_random | OK | OK | OK |
+| node::test_reduce_log_sum_exp_do_not_keepdims_random_expanded | OK | OK | OK |
+| node::test_reduce_log_sum_exp_empty_set | OK | OK | OK |
+| node::test_reduce_log_sum_exp_empty_set_expanded | OK | OK | OK |
+| node::test_reduce_log_sum_exp_keepdims_example | OK | OK | OK |
+| node::test_reduce_log_sum_exp_keepdims_example_expanded | OK | OK | OK |
+| node::test_reduce_log_sum_exp_keepdims_random | OK | OK | OK |
+| node::test_reduce_log_sum_exp_keepdims_random_expanded | OK | OK | OK |
+| node::test_reduce_log_sum_exp_negative_axes_keepdims_example | OK | OK | OK |
+| node::test_reduce_log_sum_exp_negative_axes_keepdims_example_expanded | OK | OK | OK |
+| node::test_reduce_log_sum_exp_negative_axes_keepdims_random | OK | OK | OK |
+| node::test_reduce_log_sum_exp_negative_axes_keepdims_random_expanded | OK | OK | OK |
+| node::test_reduce_log_sum_negative_axes | OK | OK | OK |
+| node::test_reduce_log_sum_negative_axes_expanded | OK | OK | OK |
+| node::test_reduce_max_bool_inputs | OK | OK | OK |
+| node::test_reduce_max_default_axes_keepdim_example | OK | OK | OK |
+| node::test_reduce_max_default_axes_keepdims_random | OK | OK | OK |
+| node::test_reduce_max_do_not_keepdims_example | OK | OK | OK |
+| node::test_reduce_max_do_not_keepdims_random | OK | OK | OK |
+| node::test_reduce_max_empty_set | OK | OK | OK |
+| node::test_reduce_max_empty_set_bool | OK | OK | OK |
+| node::test_reduce_max_keepdims_example | OK | OK | OK |
+| node::test_reduce_max_keepdims_random | OK | OK | OK |
+| node::test_reduce_max_negative_axes_keepdims_example | OK | OK | OK |
+| node::test_reduce_max_negative_axes_keepdims_random | OK | OK | OK |
+| node::test_reduce_mean_default_axes_keepdims_example | OK | OK | OK |
+| node::test_reduce_mean_default_axes_keepdims_random | OK | OK | OK |
+| node::test_reduce_mean_do_not_keepdims_example | OK | OK | OK |
+| node::test_reduce_mean_do_not_keepdims_random | OK | OK | OK |
+| node::test_reduce_mean_keepdims_example | OK | OK | OK |
+| node::test_reduce_mean_keepdims_random | OK | OK | OK |
+| node::test_reduce_mean_negative_axes_keepdims_example | OK | OK | OK |
+| node::test_reduce_mean_negative_axes_keepdims_random | OK | OK | OK |
+| node::test_reduce_min_bool_inputs | OK | OK | OK |
+| node::test_reduce_min_default_axes_keepdims_example | OK | OK | OK |
+| node::test_reduce_min_default_axes_keepdims_random | OK | OK | OK |
+| node::test_reduce_min_do_not_keepdims_example | OK | OK | OK |
+| node::test_reduce_min_do_not_keepdims_random | OK | OK | OK |
+| node::test_reduce_min_empty_set | OK | OK | OK |
+| node::test_reduce_min_keepdims_example | OK | OK | OK |
+| node::test_reduce_min_keepdims_random | OK | OK | OK |
+| node::test_reduce_min_negative_axes_keepdims_example | OK | OK | OK |
+| node::test_reduce_min_negative_axes_keepdims_random | OK | OK | OK |
+| node::test_reduce_prod_default_axes_keepdims_example | OK | OK | OK |
+| node::test_reduce_prod_default_axes_keepdims_random | OK | OK | OK |
+| node::test_reduce_prod_do_not_keepdims_example | OK | OK | OK |
+| node::test_reduce_prod_do_not_keepdims_random | OK | OK | OK |
+| node::test_reduce_prod_empty_set | OK | OK | OK |
+| node::test_reduce_prod_keepdims_example | OK | OK | OK |
+| node::test_reduce_prod_keepdims_random | OK | OK | OK |
+| node::test_reduce_prod_negative_axes_keepdims_example | OK | OK | OK |
+| node::test_reduce_prod_negative_axes_keepdims_random | OK | OK | OK |
+| node::test_reduce_sum_default_axes_keepdims_example | OK | OK | OK |
+| node::test_reduce_sum_default_axes_keepdims_random | OK | OK | OK |
+| node::test_reduce_sum_do_not_keepdims_example | OK | OK | OK |
+| node::test_reduce_sum_do_not_keepdims_random | OK | OK | OK |
+| node::test_reduce_sum_empty_axes_input_noop | OK | OK | OK |
+| node::test_reduce_sum_empty_axes_input_noop_example | OK | OK | OK |
+| node::test_reduce_sum_empty_set | OK | OK | OK |
+| node::test_reduce_sum_empty_set_non_reduced_axis_zero | OK | OK | OK |
+| node::test_reduce_sum_keepdims_example | OK | OK | OK |
+| node::test_reduce_sum_keepdims_random | OK | OK | OK |
+| node::test_reduce_sum_negative_axes_keepdims_example | OK | OK | OK |
+| node::test_reduce_sum_negative_axes_keepdims_random | OK | OK | OK |
+| node::test_reduce_sum_square_default_axes_keepdims_example | OK | OK | OK |
+| node::test_reduce_sum_square_default_axes_keepdims_example_expanded | OK | OK | OK |
+| node::test_reduce_sum_square_default_axes_keepdims_random | OK | OK | OK |
+| node::test_reduce_sum_square_default_axes_keepdims_random_expanded | OK | OK | OK |
+| node::test_reduce_sum_square_do_not_keepdims_example | OK | OK | OK |
+| node::test_reduce_sum_square_do_not_keepdims_example_expanded | OK | OK | OK |
+| node::test_reduce_sum_square_do_not_keepdims_random | OK | OK | OK |
+| node::test_reduce_sum_square_do_not_keepdims_random_expanded | OK | OK | OK |
+| node::test_reduce_sum_square_empty_set | OK | OK | OK |
+| node::test_reduce_sum_square_empty_set_expanded | OK | OK | OK |
+| node::test_reduce_sum_square_keepdims_example | OK | OK | OK |
+| node::test_reduce_sum_square_keepdims_example_expanded | OK | OK | OK |
+| node::test_reduce_sum_square_keepdims_random | OK | OK | OK |
+| node::test_reduce_sum_square_keepdims_random_expanded | OK | OK | OK |
+| node::test_reduce_sum_square_negative_axes_keepdims_example | OK | OK | OK |
+| node::test_reduce_sum_square_negative_axes_keepdims_example_expanded | OK | OK | OK |
+| node::test_reduce_sum_square_negative_axes_keepdims_random | OK | OK | OK |
+| node::test_reduce_sum_square_negative_axes_keepdims_random_expanded | OK | OK | OK |
+| node::test_reflect_pad | OK | OK | OK |
+| node::test_regex_full_match_basic | OK | OK | OK |
+| node::test_regex_full_match_email_domain | OK | OK | OK |
+| node::test_regex_full_match_empty | OK | OK | OK |
+| node::test_relu | OK | OK | OK |
+| node::test_relu_expanded_ver18 | OK | OK | OK |
+| node::test_reshape_allowzero_reordered | OK | OK | OK |
+| node::test_reshape_extended_dims | OK | OK | OK |
+| node::test_reshape_negative_dim | OK | OK | OK |
+| node::test_reshape_negative_extended_dims | OK | OK | OK |
+| node::test_reshape_one_dim | OK | OK | OK |
+| node::test_reshape_reduced_dims | OK | OK | OK |
+| node::test_reshape_reordered_all_dims | OK | OK | OK |
+| node::test_reshape_reordered_last_dims | OK | OK | OK |
+| node::test_reshape_zero_and_negative_dim | OK | OK | OK |
+| node::test_reshape_zero_dim | OK | OK | OK |
+| node::test_resize_downsample_scales_cubic | OK | OK | OK |
+| node::test_resize_downsample_scales_cubic_A_n0p5_exclude_outside | OK | OK | OK |
+| node::test_resize_downsample_scales_cubic_align_corners | OK | OK | OK |
+| node::test_resize_downsample_scales_cubic_antialias | OK | OK | OK |
+| node::test_resize_downsample_scales_linear | OK | OK | OK |
+| node::test_resize_downsample_scales_linear_align_corners | OK | OK | OK |
+| node::test_resize_downsample_scales_linear_antialias | OK | OK | OK |
+| node::test_resize_downsample_scales_linear_half_pixel_symmetric | OK | OK | OK |
+| node::test_resize_downsample_scales_nearest | OK | OK | OK |
+| node::test_resize_downsample_sizes_cubic | OK | OK | OK |
+| node::test_resize_downsample_sizes_cubic_antialias | OK | OK | OK |
+| node::test_resize_downsample_sizes_linear_antialias | OK | OK | OK |
+| node::test_resize_downsample_sizes_linear_pytorch_half_pixel | OK | OK | OK |
+| node::test_resize_downsample_sizes_nearest | OK | OK | OK |
+| node::test_resize_downsample_sizes_nearest_not_larger | OK | OK | OK |
+| node::test_resize_downsample_sizes_nearest_not_smaller | OK | OK | OK |
+| node::test_resize_tf_crop_and_resize | OK | OK | OK |
+| node::test_resize_tf_crop_and_resize_axes_2_3 | OK | OK | OK |
+| node::test_resize_tf_crop_and_resize_axes_3_2 | OK | OK | OK |
+| node::test_resize_tf_crop_and_resize_extrapolation_value | OK | OK | OK |
+| node::test_resize_upsample_scales_cubic | OK | OK | OK |
+| node::test_resize_upsample_scales_cubic_A_n0p5_exclude_outside | OK | OK | OK |
+| node::test_resize_upsample_scales_cubic_align_corners | OK | OK | OK |
+| node::test_resize_upsample_scales_cubic_asymmetric | OK | OK | OK |
+| node::test_resize_upsample_scales_linear | OK | OK | OK |
+| node::test_resize_upsample_scales_linear_align_corners | OK | OK | OK |
+| node::test_resize_upsample_scales_linear_half_pixel_symmetric | OK | OK | OK |
+| node::test_resize_upsample_scales_nearest | OK | OK | OK |
+| node::test_resize_upsample_scales_nearest_axes_2_3 | OK | OK | OK |
+| node::test_resize_upsample_scales_nearest_axes_3_2 | OK | OK | OK |
+| node::test_resize_upsample_sizes_cubic | OK | OK | OK |
+| node::test_resize_upsample_sizes_nearest | OK | OK | OK |
+| node::test_resize_upsample_sizes_nearest_axes_2_3 | OK | OK | OK |
+| node::test_resize_upsample_sizes_nearest_axes_3_2 | OK | OK | OK |
+| node::test_resize_upsample_sizes_nearest_ceil_half_pixel | OK | OK | OK |
+| node::test_resize_upsample_sizes_nearest_floor_align_corners | OK | OK | OK |
+| node::test_resize_upsample_sizes_nearest_not_larger | OK | OK | OK |
+| node::test_resize_upsample_sizes_nearest_not_smaller | OK | OK | OK |
+| node::test_resize_upsample_sizes_nearest_round_prefer_ceil_asymmetric | OK | OK | OK |
+| node::test_reversesequence_batch | OK | OK | OK |
+| node::test_reversesequence_bfloat16 | OK | OK | OK |
+| node::test_reversesequence_time | OK | OK | OK |
+| node::test_rms_normalization_2d_axis0 | OK | OK | OK |
+| node::test_rms_normalization_2d_axis0_expanded | OK | OK | OK |
+| node::test_rms_normalization_2d_axis1 | OK | OK | OK |
+| node::test_rms_normalization_2d_axis1_expanded | OK | OK | OK |
+| node::test_rms_normalization_2d_axis_negative_1 | OK | OK | OK |
+| node::test_rms_normalization_2d_axis_negative_1_expanded | OK | OK | OK |
+| node::test_rms_normalization_2d_axis_negative_2 | OK | OK | OK |
+| node::test_rms_normalization_2d_axis_negative_2_expanded | OK | OK | OK |
+| node::test_rms_normalization_3d_axis0_epsilon | OK | OK | OK |
+| node::test_rms_normalization_3d_axis0_epsilon_expanded | OK | OK | OK |
+| node::test_rms_normalization_3d_axis1_epsilon | OK | OK | OK |
+| node::test_rms_normalization_3d_axis1_epsilon_expanded | OK | OK | OK |
+| node::test_rms_normalization_3d_axis2_epsilon | OK | OK | OK |
+| node::test_rms_normalization_3d_axis2_epsilon_expanded | OK | OK | OK |
+| node::test_rms_normalization_3d_axis_negative_1_epsilon | OK | OK | OK |
+| node::test_rms_normalization_3d_axis_negative_1_epsilon_expanded | OK | OK | OK |
+| node::test_rms_normalization_3d_axis_negative_2_epsilon | OK | OK | OK |
+| node::test_rms_normalization_3d_axis_negative_2_epsilon_expanded | OK | OK | OK |
+| node::test_rms_normalization_3d_axis_negative_3_epsilon | OK | OK | OK |
+| node::test_rms_normalization_3d_axis_negative_3_epsilon_expanded | OK | OK | OK |
+| node::test_rms_normalization_4d_axis0 | OK | OK | OK |
+| node::test_rms_normalization_4d_axis0_expanded | OK | OK | OK |
+| node::test_rms_normalization_4d_axis1 | OK | OK | OK |
+| node::test_rms_normalization_4d_axis1_expanded | OK | OK | OK |
+| node::test_rms_normalization_4d_axis2 | OK | OK | OK |
+| node::test_rms_normalization_4d_axis2_expanded | OK | OK | OK |
+| node::test_rms_normalization_4d_axis3 | OK | OK | OK |
+| node::test_rms_normalization_4d_axis3_expanded | OK | OK | OK |
+| node::test_rms_normalization_4d_axis_negative_1 | OK | OK | OK |
+| node::test_rms_normalization_4d_axis_negative_1_expanded | OK | OK | OK |
+| node::test_rms_normalization_4d_axis_negative_2 | OK | OK | OK |
+| node::test_rms_normalization_4d_axis_negative_2_expanded | OK | OK | OK |
+| node::test_rms_normalization_4d_axis_negative_3 | OK | OK | OK |
+| node::test_rms_normalization_4d_axis_negative_3_expanded | OK | OK | OK |
+| node::test_rms_normalization_4d_axis_negative_4 | OK | OK | OK |
+| node::test_rms_normalization_4d_axis_negative_4_expanded | OK | OK | OK |
+| node::test_rms_normalization_default_axis | OK | OK | OK |
+| node::test_rms_normalization_default_axis_expanded | OK | OK | OK |
+| node::test_rnn_seq_length | OK | OK | OK |
+| node::test_roialign_aligned_false | OK | OK | OK |
+| node::test_roialign_aligned_true | OK | OK | OK |
+| node::test_roialign_mode_max | OK | OK | OK |
+| node::test_rotary_embedding | OK | OK | OK |
+| node::test_rotary_embedding_3d_input | OK | OK | OK |
+| node::test_rotary_embedding_3d_input_expanded | OK | OK | OK |
+| node::test_rotary_embedding_expanded | OK | OK | OK |
+| node::test_rotary_embedding_interleaved | OK | OK | OK |
+| node::test_rotary_embedding_interleaved_expanded | OK | OK | OK |
+| node::test_rotary_embedding_no_position_ids | OK | OK | OK |
+| node::test_rotary_embedding_no_position_ids_expanded | OK | OK | OK |
+| node::test_rotary_embedding_no_position_ids_interleaved | OK | OK | OK |
+| node::test_rotary_embedding_no_position_ids_interleaved_expanded | OK | OK | OK |
+| node::test_rotary_embedding_no_position_ids_rotary_dim | OK | OK | OK |
+| node::test_rotary_embedding_no_position_ids_rotary_dim_expanded | OK | OK | OK |
+| node::test_rotary_embedding_with_interleaved_rotary_dim | OK | OK | OK |
+| node::test_rotary_embedding_with_interleaved_rotary_dim_expanded | OK | OK | OK |
+| node::test_rotary_embedding_with_rotary_dim | OK | OK | OK |
+| node::test_rotary_embedding_with_rotary_dim_expanded | OK | OK | OK |
+| node::test_round | OK | OK | OK |
+| node::test_scan9_multi_state | OK | OK | OK |
+| node::test_scan9_scalar | OK | OK | OK |
+| node::test_scan9_sum | OK | OK | OK |
+| node::test_scan_sum | OK | OK | OK |
+| node::test_scatter_elements_with_axis | OK | OK | OK |
+| node::test_scatter_elements_with_duplicate_indices | OK | OK | OK |
+| node::test_scatter_elements_with_negative_indices | OK | OK | OK |
+| node::test_scatter_elements_with_reduction_max | OK | OK | OK |
+| node::test_scatter_elements_with_reduction_min | OK | OK | OK |
+| node::test_scatter_elements_with_reduction_mul | OK | OK | OK |
+| node::test_scatter_elements_without_axis | OK | OK | OK |
+| node::test_scatter_with_axis | OK | OK | OK |
+| node::test_scatter_without_axis | OK | OK | OK |
+| node::test_scatternd | OK | OK | OK |
+| node::test_scatternd_add | OK | OK | OK |
+| node::test_scatternd_max | OK | OK | OK |
+| node::test_scatternd_max_with_element_indices | OK | OK | OK |
+| node::test_scatternd_min | OK | OK | OK |
+| node::test_scatternd_min_with_element_indices | OK | OK | OK |
+| node::test_scatternd_multiply | OK | OK | OK |
+| node::test_sce_NCd1_mean_weight_negative_ii | OK | OK | OK |
+| node::test_sce_NCd1_mean_weight_negative_ii_expanded | OK | OK | OK |
+| node::test_sce_NCd1_mean_weight_negative_ii_log_prob | OK | OK | OK |
+| node::test_sce_NCd1_mean_weight_negative_ii_log_prob_expanded | OK | OK | OK |
+| node::test_sce_NCd1d2d3_none_no_weight_negative_ii | OK | OK | OK |
+| node::test_sce_NCd1d2d3_none_no_weight_negative_ii_expanded | OK | OK | OK |
+| node::test_sce_NCd1d2d3_none_no_weight_negative_ii_log_prob | OK | OK | OK |
+| node::test_sce_NCd1d2d3_none_no_weight_negative_ii_log_prob_expanded | OK | OK | OK |
+| node::test_sce_NCd1d2d3_sum_weight_high_ii | OK | OK | OK |
+| node::test_sce_NCd1d2d3_sum_weight_high_ii_expanded | OK | OK | OK |
+| node::test_sce_NCd1d2d3_sum_weight_high_ii_log_prob | OK | OK | OK |
+| node::test_sce_NCd1d2d3_sum_weight_high_ii_log_prob_expanded | OK | OK | OK |
+| node::test_sce_NCd1d2d3d4d5_mean_weight | OK | OK | OK |
+| node::test_sce_NCd1d2d3d4d5_mean_weight_expanded | OK | OK | OK |
+| node::test_sce_NCd1d2d3d4d5_mean_weight_log_prob | OK | OK | OK |
+| node::test_sce_NCd1d2d3d4d5_mean_weight_log_prob_expanded | OK | OK | OK |
+| node::test_sce_NCd1d2d3d4d5_none_no_weight | OK | OK | OK |
+| node::test_sce_NCd1d2d3d4d5_none_no_weight_expanded | OK | OK | OK |
+| node::test_sce_NCd1d2d3d4d5_none_no_weight_log_prob | OK | OK | OK |
+| node::test_sce_NCd1d2d3d4d5_none_no_weight_log_prob_expanded | OK | OK | OK |
+| node::test_sce_mean | OK | OK | OK |
+| node::test_sce_mean_3d | OK | OK | OK |
+| node::test_sce_mean_3d_expanded | OK | OK | OK |
+| node::test_sce_mean_3d_log_prob | OK | OK | OK |
+| node::test_sce_mean_3d_log_prob_expanded | OK | OK | OK |
+| node::test_sce_mean_expanded | OK | OK | OK |
+| node::test_sce_mean_log_prob | OK | OK | OK |
+| node::test_sce_mean_log_prob_expanded | OK | OK | OK |
+| node::test_sce_mean_no_weight_ii | OK | OK | OK |
+| node::test_sce_mean_no_weight_ii_3d | OK | OK | OK |
+| node::test_sce_mean_no_weight_ii_3d_expanded | OK | OK | OK |
+| node::test_sce_mean_no_weight_ii_3d_log_prob | OK | OK | OK |
+| node::test_sce_mean_no_weight_ii_3d_log_prob_expanded | OK | OK | OK |
+| node::test_sce_mean_no_weight_ii_4d | OK | OK | OK |
+| node::test_sce_mean_no_weight_ii_4d_expanded | OK | OK | OK |
+| node::test_sce_mean_no_weight_ii_4d_log_prob | OK | OK | OK |
+| node::test_sce_mean_no_weight_ii_4d_log_prob_expanded | OK | OK | OK |
+| node::test_sce_mean_no_weight_ii_expanded | OK | OK | OK |
+| node::test_sce_mean_no_weight_ii_log_prob | OK | OK | OK |
+| node::test_sce_mean_no_weight_ii_log_prob_expanded | OK | OK | OK |
+| node::test_sce_mean_weight | OK | OK | OK |
+| node::test_sce_mean_weight_expanded | OK | OK | OK |
+| node::test_sce_mean_weight_ii | OK | OK | OK |
+| node::test_sce_mean_weight_ii_3d | OK | OK | OK |
+| node::test_sce_mean_weight_ii_3d_expanded | OK | OK | OK |
+| node::test_sce_mean_weight_ii_3d_log_prob | OK | OK | OK |
+| node::test_sce_mean_weight_ii_3d_log_prob_expanded | OK | OK | OK |
+| node::test_sce_mean_weight_ii_4d | OK | OK | OK |
+| node::test_sce_mean_weight_ii_4d_expanded | OK | OK | OK |
+| node::test_sce_mean_weight_ii_4d_log_prob | OK | OK | OK |
+| node::test_sce_mean_weight_ii_4d_log_prob_expanded | OK | OK | OK |
+| node::test_sce_mean_weight_ii_expanded | OK | OK | OK |
+| node::test_sce_mean_weight_ii_log_prob | OK | OK | OK |
+| node::test_sce_mean_weight_ii_log_prob_expanded | OK | OK | OK |
+| node::test_sce_mean_weight_log_prob | OK | OK | OK |
+| node::test_sce_mean_weight_log_prob_expanded | OK | OK | OK |
+| node::test_sce_none | OK | OK | OK |
+| node::test_sce_none_expanded | OK | OK | OK |
+| node::test_sce_none_log_prob | OK | OK | OK |
+| node::test_sce_none_log_prob_expanded | OK | OK | OK |
+| node::test_sce_none_weights | OK | OK | OK |
+| node::test_sce_none_weights_expanded | OK | OK | OK |
+| node::test_sce_none_weights_log_prob | OK | OK | OK |
+| node::test_sce_none_weights_log_prob_expanded | OK | OK | OK |
+| node::test_sce_sum | OK | OK | OK |
+| node::test_sce_sum_expanded | OK | OK | OK |
+| node::test_sce_sum_log_prob | OK | OK | OK |
+| node::test_sce_sum_log_prob_expanded | OK | OK | OK |
+| node::test_selu | OK | OK | OK |
+| node::test_selu_default | OK | OK | OK |
+| node::test_selu_default_expanded_ver18 | OK | OK | OK |
+| node::test_selu_example | OK | OK | OK |
+| node::test_selu_example_expanded_ver18 | OK | OK | OK |
+| node::test_selu_expanded_ver18 | OK | OK | OK |
+| node::test_sequence_insert_at_back | OK | OK | OK |
+| node::test_sequence_insert_at_front | OK | OK | OK |
+| node::test_sequence_map_add_1_sequence_1_tensor | OK | OK | OK |
+| node::test_sequence_map_add_1_sequence_1_tensor_expanded | OK | OK | OK |
+| node::test_sequence_map_add_2_sequences | OK | OK | OK |
+| node::test_sequence_map_add_2_sequences_expanded | OK | OK | OK |
+| node::test_sequence_map_extract_shapes | OK | OK | OK |
+| node::test_sequence_map_extract_shapes_expanded | OK | OK | OK |
+| node::test_sequence_map_identity_1_sequence | OK | OK | OK |
+| node::test_sequence_map_identity_1_sequence_1_tensor | OK | OK | OK |
+| node::test_sequence_map_identity_1_sequence_1_tensor_expanded | OK | OK | OK |
+| node::test_sequence_map_identity_1_sequence_expanded | OK | OK | OK |
+| node::test_sequence_map_identity_2_sequences | OK | OK | OK |
+| node::test_sequence_map_identity_2_sequences_expanded | OK | OK | OK |
+| node::test_shape | OK | OK | OK |
+| node::test_shape_clip_end | OK | OK | OK |
+| node::test_shape_clip_start | OK | OK | OK |
+| node::test_shape_end_1 | OK | OK | OK |
+| node::test_shape_end_negative_1 | OK | OK | OK |
+| node::test_shape_example | OK | OK | OK |
+| node::test_shape_start_1 | OK | OK | OK |
+| node::test_shape_start_1_end_2 | OK | OK | OK |
+| node::test_shape_start_1_end_negative_1 | OK | OK | OK |
+| node::test_shape_start_greater_than_end | OK | OK | OK |
+| node::test_shape_start_negative_1 | OK | OK | OK |
+| node::test_shrink_hard | OK | OK | OK |
+| node::test_shrink_hard_expanded_ver18 | OK | OK | OK |
+| node::test_shrink_soft | OK | OK | OK |
+| node::test_shrink_soft_expanded_ver18 | OK | OK | OK |
+| node::test_sigmoid | OK | OK | OK |
+| node::test_sigmoid_example | OK | OK | OK |
+| node::test_sign | OK | OK | OK |
+| node::test_simple_rnn_batchwise | OK | OK | OK |
+| node::test_simple_rnn_bidirectional | OK | OK | OK |
+| node::test_simple_rnn_defaults | OK | OK | OK |
+| node::test_simple_rnn_reverse | OK | OK | OK |
+| node::test_simple_rnn_with_initial_bias | OK | OK | OK |
+| node::test_sin | OK | OK | OK |
+| node::test_sin_example | OK | OK | OK |
+| node::test_sinh | OK | OK | OK |
+| node::test_sinh_example | OK | OK | OK |
+| node::test_size | OK | OK | OK |
+| node::test_size_example | OK | OK | OK |
+| node::test_slice | OK | OK | OK |
+| node::test_slice_default_axes | OK | OK | OK |
+| node::test_slice_default_steps | OK | OK | OK |
+| node::test_slice_end_out_of_bounds | OK | OK | OK |
+| node::test_slice_neg | OK | OK | OK |
+| node::test_slice_neg_steps | OK | OK | OK |
+| node::test_slice_negative_axes | OK | OK | OK |
+| node::test_slice_start_out_of_bounds | OK | OK | OK |
+| node::test_softmax_axis_0 | OK | OK | OK |
+| node::test_softmax_axis_0_expanded | OK | OK | OK |
+| node::test_softmax_axis_0_expanded_ver18 | OK | OK | OK |
+| node::test_softmax_axis_1 | OK | OK | OK |
+| node::test_softmax_axis_1_expanded | OK | OK | OK |
+| node::test_softmax_axis_1_expanded_ver18 | OK | OK | OK |
+| node::test_softmax_axis_2 | OK | OK | OK |
+| node::test_softmax_axis_2_expanded | OK | OK | OK |
+| node::test_softmax_axis_2_expanded_ver18 | OK | OK | OK |
+| node::test_softmax_default_axis | OK | OK | OK |
+| node::test_softmax_default_axis_expanded | OK | OK | OK |
+| node::test_softmax_default_axis_expanded_ver18 | OK | OK | OK |
+| node::test_softmax_example | OK | OK | OK |
+| node::test_softmax_example_expanded | OK | OK | OK |
+| node::test_softmax_example_expanded_ver18 | OK | OK | OK |
+| node::test_softmax_large_number | OK | OK | OK |
+| node::test_softmax_large_number_expanded | OK | OK | OK |
+| node::test_softmax_large_number_expanded_ver18 | OK | OK | OK |
+| node::test_softmax_negative_axis | OK | OK | OK |
+| node::test_softmax_negative_axis_expanded | OK | OK | OK |
+| node::test_softmax_negative_axis_expanded_ver18 | OK | OK | OK |
+| node::test_softplus | OK | OK | OK |
+| node::test_softplus_example | OK | OK | OK |
+| node::test_softplus_example_expanded_ver18 | OK | OK | OK |
+| node::test_softplus_expanded_ver18 | OK | OK | OK |
+| node::test_softsign | OK | OK | OK |
+| node::test_softsign_example | OK | OK | OK |
+| node::test_softsign_example_expanded_ver18 | OK | OK | OK |
+| node::test_softsign_expanded_ver18 | OK | OK | OK |
+| node::test_spacetodepth | OK | OK | OK |
+| node::test_spacetodepth_crd_mode_example | OK | OK | OK |
+| node::test_spacetodepth_crd_mode_example_expanded | OK | OK | OK |
+| node::test_spacetodepth_dcr_mode_example | OK | OK | OK |
+| node::test_spacetodepth_dcr_mode_example_expanded | OK | OK | OK |
+| node::test_spacetodepth_example | OK | OK | OK |
+| node::test_spacetodepth_example_expanded | OK | OK | OK |
+| node::test_spacetodepth_expanded | OK | OK | OK |
+| node::test_split_1d_uneven_split_opset18 | OK | OK | OK |
+| node::test_split_2d_uneven_split_opset18 | OK | OK | OK |
+| node::test_split_equal_parts_1d_opset13 | OK | OK | OK |
+| node::test_split_equal_parts_1d_opset18 | OK | OK | OK |
+| node::test_split_equal_parts_2d | OK | OK | OK |
+| node::test_split_equal_parts_2d_opset13 | OK | OK | OK |
+| node::test_split_equal_parts_default_axis_opset13 | OK | OK | OK |
+| node::test_split_equal_parts_default_axis_opset18 | OK | OK | OK |
+| node::test_split_to_sequence_1 | OK | OK | OK |
+| node::test_split_to_sequence_2 | OK | OK | OK |
+| node::test_split_to_sequence_nokeepdims | OK | OK | OK |
+| node::test_split_variable_parts_1d_opset13 | OK | OK | OK |
+| node::test_split_variable_parts_1d_opset18 | OK | OK | OK |
+| node::test_split_variable_parts_2d_opset13 | OK | OK | OK |
+| node::test_split_variable_parts_2d_opset18 | OK | OK | OK |
+| node::test_split_variable_parts_default_axis_opset13 | OK | OK | OK |
+| node::test_split_variable_parts_default_axis_opset18 | OK | OK | OK |
+| node::test_split_zero_size_splits_opset13 | OK | OK | OK |
+| node::test_split_zero_size_splits_opset18 | OK | OK | OK |
+| node::test_sqrt | OK | OK | OK |
+| node::test_sqrt_example | OK | OK | OK |
+| node::test_squeeze | OK | OK | OK |
+| node::test_squeeze_negative_axes | OK | OK | OK |
+| node::test_stft | OK | OK | OK |
+| node::test_stft_with_window | OK | OK | OK |
+| node::test_string_concat | OK | OK | OK |
+| node::test_string_concat_broadcasting | OK | OK | OK |
+| node::test_string_concat_empty_string | OK | OK | OK |
+| node::test_string_concat_utf8 | OK | OK | OK |
+| node::test_string_concat_zero_dimensional | OK | OK | OK |
+| node::test_string_split_basic | OK | OK | OK |
+| node::test_string_split_consecutive_delimiters | OK | OK | OK |
+| node::test_string_split_empty_string_delimiter | OK | OK | OK |
+| node::test_string_split_empty_tensor | OK | OK | OK |
+| node::test_string_split_maxsplit | OK | OK | OK |
+| node::test_string_split_no_delimiter | OK | OK | OK |
+| node::test_strnormalizer_export_monday_casesensintive_lower | OK | OK | OK |
+| node::test_strnormalizer_export_monday_casesensintive_nochangecase | OK | OK | OK |
+| node::test_strnormalizer_export_monday_casesensintive_upper | OK | OK | OK |
+| node::test_strnormalizer_export_monday_empty_output | OK | OK | OK |
+| node::test_strnormalizer_export_monday_insensintive_upper_twodim | OK | OK | OK |
+| node::test_strnormalizer_nostopwords_nochangecase | OK | OK | OK |
+| node::test_sub | OK | OK | OK |
+| node::test_sub_bcast | OK | OK | OK |
+| node::test_sub_example | OK | OK | OK |
+| node::test_sub_int16 | OK | OK | OK |
+| node::test_sub_int8 | OK | OK | OK |
+| node::test_sub_uint16 | OK | OK | OK |
+| node::test_sub_uint32 | OK | OK | OK |
+| node::test_sub_uint64 | OK | OK | OK |
+| node::test_sub_uint8 | OK | OK | OK |
+| node::test_sum_example | OK | OK | OK |
+| node::test_sum_one_input | OK | OK | OK |
+| node::test_sum_two_inputs | OK | OK | OK |
+| node::test_swiglu | OK | OK | OK |
+| node::test_swiglu_alpha | OK | OK | OK |
+| node::test_swiglu_alpha_expanded | OK | OK | OK |
+| node::test_swiglu_expanded | OK | OK | OK |
+| node::test_swiglu_float16 | OK | OK | OK |
+| node::test_swiglu_float16_expanded | OK | OK | OK |
+| node::test_swish | OK | OK | OK |
+| node::test_swish_expanded | OK | OK | OK |
+| node::test_tan | OK | OK | OK |
+| node::test_tan_example | OK | OK | OK |
+| node::test_tanh | OK | OK | OK |
+| node::test_tanh_example | OK | OK | OK |
+| node::test_tensorscatter | OK | OK | OK |
+| node::test_tensorscatter_3d | OK | OK | OK |
+| node::test_tensorscatter_circular | OK | OK | OK |
+| node::test_tfidfvectorizer_tf_batch_onlybigrams_skip0 | OK | OK | OK |
+| node::test_tfidfvectorizer_tf_batch_onlybigrams_skip5 | OK | OK | OK |
+| node::test_tfidfvectorizer_tf_batch_uniandbigrams_skip5 | OK | OK | OK |
+| node::test_tfidfvectorizer_tf_only_bigrams_skip0 | OK | OK | OK |
+| node::test_tfidfvectorizer_tf_onlybigrams_levelempty | OK | OK | OK |
+| node::test_tfidfvectorizer_tf_onlybigrams_skip5 | OK | OK | OK |
+| node::test_tfidfvectorizer_tf_uniandbigrams_skip5 | OK | OK | OK |
+| node::test_thresholdedrelu | OK | OK | OK |
+| node::test_thresholdedrelu_default | OK | OK | OK |
+| node::test_thresholdedrelu_default_expanded_ver18 | OK | OK | OK |
+| node::test_thresholdedrelu_example | OK | OK | OK |
+| node::test_thresholdedrelu_example_expanded_ver18 | OK | OK | OK |
+| node::test_thresholdedrelu_expanded_ver18 | OK | OK | OK |
+| node::test_tile | OK | OK | OK |
+| node::test_tile_precomputed | OK | OK | OK |
+| node::test_top_k | OK | OK | OK |
+| node::test_top_k_negative_axis | OK | OK | OK |
+| node::test_top_k_same_values | OK | OK | OK |
+| node::test_top_k_same_values_2d | OK | OK | OK |
+| node::test_top_k_same_values_largest | OK | OK | OK |
+| node::test_top_k_smallest | OK | OK | OK |
+| node::test_top_k_uint64 | OK | OK | OK |
+| node::test_training_dropout | OK | OK | OK |
+| node::test_training_dropout_default | OK | OK | OK |
+| node::test_training_dropout_default_mask | OK | OK | OK |
+| node::test_training_dropout_mask | OK | OK | OK |
+| node::test_training_dropout_zero_ratio | OK | OK | OK |
+| node::test_training_dropout_zero_ratio_mask | OK | OK | OK |
+| node::test_transpose_all_permutations_0 | OK | OK | OK |
+| node::test_transpose_all_permutations_1 | OK | OK | OK |
+| node::test_transpose_all_permutations_2 | OK | OK | OK |
+| node::test_transpose_all_permutations_3 | OK | OK | OK |
+| node::test_transpose_all_permutations_4 | OK | OK | OK |
+| node::test_transpose_all_permutations_5 | OK | OK | OK |
+| node::test_transpose_default | OK | OK | OK |
+| node::test_tril | OK | OK | OK |
+| node::test_tril_neg | OK | OK | OK |
+| node::test_tril_one_row_neg | OK | OK | OK |
+| node::test_tril_out_neg | OK | OK | OK |
+| node::test_tril_out_pos | OK | OK | OK |
+| node::test_tril_pos | OK | OK | OK |
+| node::test_tril_square | OK | OK | OK |
+| node::test_tril_square_neg | OK | OK | OK |
+| node::test_tril_zero | OK | OK | OK |
+| node::test_triu | OK | OK | OK |
+| node::test_triu_neg | OK | OK | OK |
+| node::test_triu_one_row | OK | OK | OK |
+| node::test_triu_out_neg_out | OK | OK | OK |
+| node::test_triu_out_pos | OK | OK | OK |
+| node::test_triu_pos | OK | OK | OK |
+| node::test_triu_square | OK | OK | OK |
+| node::test_triu_square_neg | OK | OK | OK |
+| node::test_triu_zero | OK | OK | OK |
+| node::test_unique_bfloat16_sorted_without_axis | OK | OK | OK |
+| node::test_unique_length_1 | OK | OK | OK |
+| node::test_unique_not_sorted_without_axis | OK | OK | OK |
+| node::test_unique_sorted_with_axis | OK | OK | OK |
+| node::test_unique_sorted_with_axis_3d | OK | OK | OK |
+| node::test_unique_sorted_with_negative_axis | OK | OK | OK |
+| node::test_unique_sorted_without_axis | OK | OK | OK |
+| node::test_unsqueeze_axis_0 | OK | OK | OK |
+| node::test_unsqueeze_axis_1 | OK | OK | OK |
+| node::test_unsqueeze_axis_2 | OK | OK | OK |
+| node::test_unsqueeze_negative_axes | OK | OK | OK |
+| node::test_unsqueeze_three_axes | OK | OK | OK |
+| node::test_unsqueeze_two_axes | OK | OK | OK |
+| node::test_unsqueeze_unsorted_axes | OK | OK | OK |
+| node::test_upsample_nearest | OK | OK | OK |
+| node::test_where_example | OK | OK | OK |
+| node::test_where_long_example | OK | OK | OK |
+| node::test_wrap_pad | OK | OK | OK |
+| node::test_xor2d | OK | OK | OK |
+| node::test_xor3d | OK | OK | OK |
+| node::test_xor4d | OK | OK | OK |
+| node::test_xor_bcast3v1d | OK | OK | OK |
+| node::test_xor_bcast3v2d | OK | OK | OK |
+| node::test_xor_bcast4v2d | OK | OK | OK |
+| node::test_xor_bcast4v3d | OK | OK | OK |
+| node::test_xor_bcast4v4d | OK | OK | OK |
+| pytorch-converted::test_AvgPool1d | OK | OK | OK |
+| pytorch-converted::test_AvgPool1d_stride | OK | OK | OK |
+| pytorch-converted::test_AvgPool2d | OK | OK | OK |
+| pytorch-converted::test_AvgPool2d_stride | OK | OK | OK |
+| pytorch-converted::test_AvgPool3d | OK | OK | OK |
+| pytorch-converted::test_AvgPool3d_stride | OK | OK | OK |
+| pytorch-converted::test_AvgPool3d_stride1_pad0_gpu_input | OK | OK | OK |
+| pytorch-converted::test_BatchNorm1d_3d_input_eval | OK | OK | OK |
+| pytorch-converted::test_BatchNorm2d_eval | OK | OK | OK |
+| pytorch-converted::test_BatchNorm2d_momentum_eval | OK | OK | OK |
+| pytorch-converted::test_BatchNorm3d_eval | OK | OK | OK |
+| pytorch-converted::test_BatchNorm3d_momentum_eval | OK | OK | OK |
+| pytorch-converted::test_ConstantPad2d | OK | OK | OK |
+| pytorch-converted::test_Conv1d | OK | OK | OK |
+| pytorch-converted::test_Conv1d_dilated | OK | OK | OK |
+| pytorch-converted::test_Conv1d_groups | OK | OK | OK |
+| pytorch-converted::test_Conv1d_pad1 | OK | OK | OK |
+| pytorch-converted::test_Conv1d_pad1size1 | OK | OK | OK |
+| pytorch-converted::test_Conv1d_pad2 | OK | OK | OK |
+| pytorch-converted::test_Conv1d_pad2size1 | OK | OK | OK |
+| pytorch-converted::test_Conv1d_stride | OK | OK | OK |
+| pytorch-converted::test_Conv2d | OK | OK | OK |
+| pytorch-converted::test_Conv2d_depthwise | OK | OK | OK |
+| pytorch-converted::test_Conv2d_depthwise_padded | OK | OK | OK |
+| pytorch-converted::test_Conv2d_depthwise_strided | OK | OK | OK |
+| pytorch-converted::test_Conv2d_depthwise_with_multiplier | OK | OK | OK |
+| pytorch-converted::test_Conv2d_dilated | OK | OK | OK |
+| pytorch-converted::test_Conv2d_groups | OK | OK | OK |
+| pytorch-converted::test_Conv2d_groups_thnn | OK | OK | OK |
+| pytorch-converted::test_Conv2d_no_bias | OK | OK | OK |
+| pytorch-converted::test_Conv2d_padding | OK | OK | OK |
+| pytorch-converted::test_Conv2d_strided | OK | OK | OK |
+| pytorch-converted::test_Conv3d | OK | OK | OK |
+| pytorch-converted::test_Conv3d_dilated | OK | OK | OK |
+| pytorch-converted::test_Conv3d_dilated_strided | OK | OK | OK |
+| pytorch-converted::test_Conv3d_groups | OK | OK | OK |
+| pytorch-converted::test_Conv3d_no_bias | OK | OK | OK |
+| pytorch-converted::test_Conv3d_stride | OK | OK | OK |
+| pytorch-converted::test_Conv3d_stride_padding | OK | OK | OK |
+| pytorch-converted::test_ConvTranspose2d | OK | OK | OK |
+| pytorch-converted::test_ConvTranspose2d_no_bias | OK | OK | OK |
+| pytorch-converted::test_ELU | OK | OK | OK |
+| pytorch-converted::test_Embedding | OK | OK | OK |
+| pytorch-converted::test_Embedding_sparse | OK | OK | OK |
+| pytorch-converted::test_GLU | OK | OK | OK |
+| pytorch-converted::test_GLU_dim | OK | OK | OK |
+| pytorch-converted::test_LeakyReLU | OK | OK | OK |
+| pytorch-converted::test_LeakyReLU_with_negval | OK | OK | OK |
+| pytorch-converted::test_Linear | OK | OK | OK |
+| pytorch-converted::test_Linear_no_bias | OK | OK | OK |
+| pytorch-converted::test_LogSoftmax | OK | OK | OK |
+| pytorch-converted::test_MaxPool1d | OK | OK | OK |
+| pytorch-converted::test_MaxPool1d_stride | OK | OK | OK |
+| pytorch-converted::test_MaxPool1d_stride_padding_dilation | OK | OK | OK |
+| pytorch-converted::test_MaxPool2d | OK | OK | OK |
+| pytorch-converted::test_MaxPool2d_stride_padding_dilation | OK | OK | OK |
+| pytorch-converted::test_MaxPool3d | OK | OK | OK |
+| pytorch-converted::test_MaxPool3d_stride | OK | OK | OK |
+| pytorch-converted::test_MaxPool3d_stride_padding | OK | OK | OK |
+| pytorch-converted::test_PReLU_1d | OK | OK | OK |
+| pytorch-converted::test_PReLU_1d_multiparam | OK | OK | OK |
+| pytorch-converted::test_PReLU_2d | OK | OK | OK |
+| pytorch-converted::test_PReLU_2d_multiparam | OK | OK | OK |
+| pytorch-converted::test_PReLU_3d | OK | OK | OK |
+| pytorch-converted::test_PReLU_3d_multiparam | OK | OK | OK |
+| pytorch-converted::test_PixelShuffle | OK | OK | OK |
+| pytorch-converted::test_PoissonNLLLLoss_no_reduce | OK | OK | OK |
+| pytorch-converted::test_ReLU | OK | OK | OK |
+| pytorch-converted::test_ReflectionPad2d | OK | OK | OK |
+| pytorch-converted::test_ReplicationPad2d | OK | OK | OK |
+| pytorch-converted::test_SELU | OK | OK | OK |
+| pytorch-converted::test_Sigmoid | OK | OK | OK |
+| pytorch-converted::test_Softmax | OK | OK | OK |
+| pytorch-converted::test_Softmin | OK | OK | OK |
+| pytorch-converted::test_Softplus | OK | OK | OK |
+| pytorch-converted::test_Softsign | OK | OK | OK |
+| pytorch-converted::test_Tanh | OK | OK | OK |
+| pytorch-converted::test_ZeroPad2d | OK | OK | OK |
+| pytorch-converted::test_log_softmax_dim3 | OK | OK | OK |
+| pytorch-converted::test_log_softmax_lastdim | OK | OK | OK |
+| pytorch-converted::test_softmax_functional_dim3 | OK | OK | OK |
+| pytorch-converted::test_softmax_lastdim | OK | OK | OK |
+| pytorch-operator::test_operator_add_broadcast | OK | OK | OK |
+| pytorch-operator::test_operator_add_size1_broadcast | OK | OK | OK |
+| pytorch-operator::test_operator_add_size1_right_broadcast | OK | OK | OK |
+| pytorch-operator::test_operator_add_size1_singleton_broadcast | OK | OK | OK |
+| pytorch-operator::test_operator_addconstant | OK | OK | OK |
+| pytorch-operator::test_operator_addmm | OK | OK | OK |
+| pytorch-operator::test_operator_basic | OK | OK | OK |
+| pytorch-operator::test_operator_chunk | OK | OK | OK |
+| pytorch-operator::test_operator_clip | OK | OK | OK |
+| pytorch-operator::test_operator_concat2 | OK | OK | OK |
+| pytorch-operator::test_operator_conv | OK | OK | OK |
+| pytorch-operator::test_operator_convtranspose | OK | OK | OK |
+| pytorch-operator::test_operator_exp | OK | OK | OK |
+| pytorch-operator::test_operator_flatten | OK | OK | OK |
+| pytorch-operator::test_operator_index | OK | OK | OK |
+| pytorch-operator::test_operator_max | OK | OK | OK |
+| pytorch-operator::test_operator_maxpool | OK | OK | OK |
+| pytorch-operator::test_operator_min | OK | OK | OK |
+| pytorch-operator::test_operator_mm | OK | OK | OK |
+| pytorch-operator::test_operator_non_float_params | OK | OK | OK |
+| pytorch-operator::test_operator_pad | OK | OK | OK |
+| pytorch-operator::test_operator_params | OK | OK | OK |
+| pytorch-operator::test_operator_permute2 | OK | OK | OK |
+| pytorch-operator::test_operator_pow | OK | OK | OK |
+| pytorch-operator::test_operator_reduced_mean | OK | OK | OK |
+| pytorch-operator::test_operator_reduced_mean_keepdim | OK | OK | OK |
+| pytorch-operator::test_operator_reduced_sum | OK | OK | OK |
+| pytorch-operator::test_operator_reduced_sum_keepdim | OK | OK | OK |
+| pytorch-operator::test_operator_repeat | OK | OK | OK |
+| pytorch-operator::test_operator_repeat_dim_overflow | OK | OK | OK |
+| pytorch-operator::test_operator_selu | OK | OK | OK |
+| pytorch-operator::test_operator_sqrt | OK | OK | OK |
+| pytorch-operator::test_operator_symbolic_override | OK | OK | OK |
+| pytorch-operator::test_operator_symbolic_override_nested | OK | OK | OK |
+| pytorch-operator::test_operator_view | OK | OK | OK |
+| real::test_bvlc_alexnet | OK | OK | OK |
+| real::test_densenet121 | OK | OK | OK |
+| real::test_inception_v1 | OK | OK | OK |
+| real::test_inception_v2 | OK | OK | OK |
+| real::test_resnet50 | OK | OK | OK |
+| real::test_shufflenet | OK | OK | OK |
+| real::test_squeezenet | OK | OK | OK |
+| real::test_vgg19 | OK | OK | OK |
+| real::test_zfnet512 | OK | OK | OK |
+| simple::test_expand_shape_model1 | OK | OK | OK |
+| simple::test_expand_shape_model2 | OK | OK | OK |
+| simple::test_expand_shape_model3 | OK | OK | OK |
+| simple::test_expand_shape_model4 | OK | OK | OK |
+| simple::test_gradient_of_add | OK | OK | OK |
+| simple::test_gradient_of_add_and_mul | OK | OK | OK |
+| simple::test_sequence_model1 | OK | OK | OK |
+| simple::test_sequence_model2 | OK | OK | OK |
+| simple::test_sequence_model3 | OK | OK | OK |
+| simple::test_sequence_model4 | OK | OK | OK |
+| simple::test_sequence_model5 | OK | OK | OK |
+| simple::test_sequence_model6 | OK | OK | OK |
+| simple::test_sequence_model7 | OK | OK | OK |
+| simple::test_sequence_model8 | OK | OK | OK |
+| simple::test_shrink | OK | OK | OK |
+| simple::test_sign_model | OK | OK | OK |
+| simple::test_single_relu_model | OK | OK | OK |
+| simple::test_strnorm_model_monday_casesensintive_lower | OK | OK | OK |
+| simple::test_strnorm_model_monday_casesensintive_nochangecase | OK | OK | OK |
+| simple::test_strnorm_model_monday_casesensintive_upper | OK | OK | OK |
+| simple::test_strnorm_model_monday_empty_output | OK | OK | OK |
+| simple::test_strnorm_model_monday_insensintive_upper_twodim | OK | OK | OK |
+| simple::test_strnorm_model_nostopwords_nochangecase | OK | OK | OK |
