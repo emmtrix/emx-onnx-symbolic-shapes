@@ -356,8 +356,12 @@ def test_concat_adds_symbolic_axis_sizes(infer_shapes: Callable) -> None:
         ([["N", 4], [3, 4]], [3, 8]),
         ([[3, 4], ["N", 4]], [3, 8]),
         ([["N", 4], ["M", 4], [3, 4]], [3, 12]),
-        # An unknown dimension takes the name of a later input.
+        ([[None, 4], [3, 4]], [3, 8]),
+        # An unknown dimension or a placeholder takes the name of a later
+        # input.
         ([[None, 4], ["N", 4]], ["N", 8]),
+        ([["unk__0", 4], ["N", 4]], ["N", 8]),
+        ([["N", 4], ["unk__0", 4]], ["N", 8]),
         # Two names stay the first one.
         ([["N", 4], ["M", 4]], ["N", 8]),
     ],

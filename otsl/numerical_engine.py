@@ -280,8 +280,9 @@ def _builtin_concat_shape(args: list[Any]) -> list[int | None]:
         else:
             # All inputs have the same size here, so a known size wins over a
             # symbolic or unknown one, and two different known sizes are an
-            # error wherever they occur.  Otherwise the first input's
-            # dimension (or the first one that is not unknown) is kept.
+            # error wherever they occur.  Otherwise the first real name is
+            # kept; an anonymous unknown or an ``unk__N`` placeholder gives
+            # way to a later name.
             ref = first[j]
             for shape in input_shapes[1:]:
                 current = shape[j]
@@ -292,7 +293,11 @@ def _builtin_concat_shape(args: list[Any]) -> list[int | None]:
                         raise ValueError(
                             f"concat_shape mismatch at axis {j}: {ref} vs {current}"
                         )
-                elif ref is None:
+                elif ref is None or (
+                    _is_unknown_placeholder(ref)
+                    and current is not None
+                    and not _is_unknown_placeholder(current)
+                ):
                     ref = current
             result.append(ref)
     return result
