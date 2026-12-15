@@ -116,6 +116,43 @@ def _dim_floordiv(a: Any, b: Any) -> Any:
     return current_algebra().floordiv(a, b)
 
 
+def _dim_ceildiv(a: Any, b: Any) -> Any:
+    """``ceil(a / b)``; unknown unless *b* is a known positive integer or
+    both operands are known."""
+    if _is_known_int(a) and _is_known_int(b):
+        return -((-a) // b)
+    if _is_known_int(b) and b > 0:
+        return _dim_floordiv(_dim_add(a, b - 1), b)
+    return None
+
+
+def _dim_prod(dims: Any) -> Any:
+    """Product of the dimensions *dims* (``1`` for none)."""
+    result: Any = 1
+    for d in dims:
+        result = _dim_mul(result, d)
+    return result
+
+
+def _dim_decide(op: str, a: Any, b: Any) -> bool | None:
+    """Evaluate the comparison *op* on two dimensions with the algebra in
+    effect; ``None`` when an operand is unknown or the algebra cannot
+    decide it.
+
+    Every algebra signals an undecidable ordering with a ``TypeError``
+    (a name against an integer in the numerical algebra,
+    ``UndecidableComparison`` in the sympy algebra), so all of them count
+    as "not decided".  Only pass dimensions.
+    """
+    if a is None or b is None:
+        return None
+    algebra = current_algebra()
+    try:
+        return algebra.truth(algebra.compare(op, a, b))
+    except TypeError:
+        return None
+
+
 def _to_shape(val: Any) -> list[DimValue]:
     """Coerce *val* to a shape (list of dimension ints or None)."""
     if isinstance(val, (list, tuple)):
@@ -236,13 +273,9 @@ def _builtin_concat_shape(args: list[Any]) -> list[int | None]:
     result: list[int | None] = []
     for j in range(r):
         if j == axis:
-            total: int | None = 0
+            total: Any = 0
             for shape in input_shapes:
-                d = shape[j]
-                if not _is_known_int(d) or total is None:
-                    total = None
-                else:
-                    total += d
+                total = _dim_add(total, shape[j])
             result.append(total)
         else:
             ref = first[j]
@@ -376,51 +409,30 @@ def _builtin_resolve_reshape(args: list[Any]) -> list[int | None]:
         else:
             result.append(t)
 
-    # Handle -1: infer from total
+    # Handle -1: infer from total.  The element counts are products in the
+    # dimension algebra, so a symbolic input can still resolve the -1
+    # (e.g. [N, 3, 4] to [0, -1] gives 12 when the algebra cancels N).
+    total = _dim_prod(input_shape)
     if neg_idx is not None:
         # The -1 placeholder must never leak into the result; it stays
         # unknown unless the total size below can be resolved.
         result[neg_idx] = None
-        known_total = 1
-        for d in input_shape:
-            if not _is_known_int(d):
-                known_total = None
-                break
-            known_total *= d
-
-        if known_total is not None:
-            known_output = 1
-            for i, d in enumerate(result):
-                if i == neg_idx:
-                    continue
-                elif not _is_known_int(d):
-                    known_output = None
-                    break
-                else:
-                    known_output *= d
-
-            if known_output is not None and known_output > 0:
-                if known_total % known_output != 0:
+        other = _dim_prod(d for i, d in enumerate(result) if i != neg_idx)
+        if _is_known_int(total) and _is_known_int(other):
+            if other > 0:
+                if total % other != 0:
                     raise ValueError("reshape total element count is inconsistent")
-                result[neg_idx] = known_total // known_output
-            else:
-                result[neg_idx] = None
+                result[neg_idx] = total // other
+        elif total is not None and other is not None and not _is_const(other, 0):
+            # Exact for a valid model, whose element count is divisible.
+            result[neg_idx] = _dim_floordiv(total, other)
     else:
-        known_total = 1
-        for d in input_shape:
-            if not _is_known_int(d):
-                known_total = None
-                break
-            known_total *= d
-        if known_total is not None:
-            output_total = 1
-            for d in result:
-                if not _is_known_int(d):
-                    output_total = None
-                    break
-                output_total *= d
-            if output_total is not None and output_total != known_total:
-                raise ValueError("reshape total element count is inconsistent")
+        output_total = _dim_prod(result)
+        if (
+            _is_known_int(total) and _is_known_int(output_total)
+            and output_total != total
+        ):
+            raise ValueError("reshape total element count is inconsistent")
 
     return result
 
@@ -459,10 +471,7 @@ def _builtin_unsqueeze_shape(args: list[Any]) -> list[int | None]:
 
 def _builtin_prod(args: list[Any]) -> int | None:
     """``prod(shape)`` - product of dimension values."""
-    result: Any = 1
-    for v in _to_shape(args[0]):
-        result = _dim_mul(result, v)
-    return result
+    return _dim_prod(_to_shape(args[0]))
 
 
 def _builtin_subshape(args: list[Any]) -> list[int | None]:
@@ -672,6 +681,47 @@ def _builtin_split_shapes(args: list[Any]) -> list[list[int | None]]:
     return outputs
 
 
+def _effective_kernel(k: Any, dilation: Any) -> Any:
+    """Extent of a dilated kernel: ``(k - 1) * dilation + 1``."""
+    return _dim_add(_dim_mul(_dim_sub(k, 1), dilation), 1)
+
+
+def _window_output_dim(
+    d: Any, k: Any, stride: Any, dilation: Any,
+    pad_begin: Any, pad_end: Any, auto_pad: Any, ceil_mode: Any,
+) -> Any:
+    """Output size of one spatial axis of a sliding window (Conv, pooling).
+
+    Computed in the dimension algebra, so a symbolic input size gives an
+    expression where the algebra builds one (``floor(H/2)`` for a 2x2
+    pooling with stride 2) and
+    unknown otherwise.  A known result is clamped at 0; an expression is
+    not, it assumes a valid model.  With *ceil_mode* a last window that
+    starts inside the end padding is dropped; when the algebra cannot
+    decide that, the size is unknown.
+    """
+    effective_k = _effective_kernel(k, dilation)
+    if isinstance(auto_pad, str) and auto_pad in ("SAME_UPPER", "SAME_LOWER"):
+        out = _dim_ceildiv(d, stride)
+    elif isinstance(auto_pad, str) and auto_pad == "VALID":
+        out = _dim_ceildiv(_dim_add(_dim_sub(d, effective_k), 1), stride)
+    else:
+        # NOTSET or explicit pads
+        span = _dim_sub(_dim_add(_dim_add(d, pad_begin), pad_end), effective_k)
+        if ceil_mode:
+            out = _dim_add(_dim_ceildiv(span, stride), 1)
+            # Drop the last window if it starts inside the end padding.
+            last_start = _dim_mul(_dim_sub(out, 1), stride)
+            starts_in_padding = _dim_decide(">=", last_start, _dim_add(d, pad_begin))
+            if starts_in_padding is None:
+                return None
+            if starts_in_padding:
+                out = _dim_sub(out, 1)
+        else:
+            out = _dim_add(_dim_floordiv(span, stride), 1)
+    return max(out, 0) if _is_known_int(out) else out
+
+
 def _builtin_pool_shape(args: list[Any]) -> list[int | None]:
     """``pool_shape(input, kernel, strides, pads, dilations, ceil_mode, auto_pad)``."""
     input_shape, kernel_shape, strides, pads, dilations, ceil_mode, auto_pad = args
@@ -692,30 +742,13 @@ def _builtin_pool_shape(args: list[Any]) -> list[int | None]:
     for i in range(spatial_rank):
         d = input_shape[i + 2]
         k = kernel_shape[i] if i < len(kernel_shape) else 1
-        if not (_is_known_int(d) and _is_known_int(k)):
-            result.append(None)
-            continue
         s = strides[i] if i < len(strides) else 1
         dil = dilations[i] if i < len(dilations) else 1
         pad_begin = pads[i] if i < len(pads) else 0
         pad_end = pads[i + spatial_rank] if (i + spatial_rank) < len(pads) else 0
-
-        effective_k = (k - 1) * dil + 1
-
-        if isinstance(auto_pad, str) and auto_pad in ("SAME_UPPER", "SAME_LOWER"):
-            out = math.ceil(d / s)
-        elif isinstance(auto_pad, str) and auto_pad == "VALID":
-            out = math.ceil((d - effective_k + 1) / s)
-        else:
-            # NOTSET or explicit pads
-            if ceil_mode:
-                out = math.ceil((d + pad_begin + pad_end - effective_k) / s) + 1
-                # Adjust if the last pooling starts inside padding
-                if (out - 1) * s >= d + pad_begin:
-                    out -= 1
-            else:
-                out = math.floor((d + pad_begin + pad_end - effective_k) / s) + 1
-        result.append(max(out, 0))
+        result.append(
+            _window_output_dim(d, k, s, dil, pad_begin, pad_end, auto_pad, ceil_mode)
+        )
     return result
 
 
@@ -749,23 +782,13 @@ def _builtin_conv_shape(args: list[Any]) -> list[int | None]:
     for i in range(spatial_rank):
         d = x_shape[i + 2]
         k = kernel_shape[i] if i < len(kernel_shape) else 1
-        if not (_is_known_int(d) and _is_known_int(k)):
-            result.append(None)
-            continue
         s = strides[i] if i < len(strides) else 1
         dil = dilations[i] if i < len(dilations) else 1
         pad_begin = pads[i] if i < len(pads) else 0
         pad_end = pads[i + spatial_rank] if (i + spatial_rank) < len(pads) else 0
-
-        effective_k = (k - 1) * dil + 1
-
-        if isinstance(auto_pad, str) and auto_pad in ("SAME_UPPER", "SAME_LOWER"):
-            out = math.ceil(d / s)
-        elif isinstance(auto_pad, str) and auto_pad == "VALID":
-            out = math.ceil((d - effective_k + 1) / s)
-        else:
-            out = math.floor((d + pad_begin + pad_end - effective_k) / s) + 1
-        result.append(max(out, 0))
+        result.append(
+            _window_output_dim(d, k, s, dil, pad_begin, pad_end, auto_pad, False)
+        )
     return result
 
 
@@ -799,24 +822,26 @@ def _builtin_convtranspose_shape(args: list[Any]) -> list[int | None]:
     for i in range(spatial_rank):
         d = x_shape[i + 2]
         k = kernel_shape[i] if i < len(kernel_shape) else 1
-        if not (_is_known_int(d) and _is_known_int(k)):
-            result.append(None)
-            continue
         s = strides[i] if i < len(strides) else 1
         dil = dilations[i] if i < len(dilations) else 1
         pad_begin = pads[i] if i < len(pads) else 0
         pad_end = pads[i + spatial_rank] if (i + spatial_rank) < len(pads) else 0
         opad = output_padding[i] if i < len(output_padding) else 0
 
-        effective_k = (k - 1) * dil + 1
+        effective_k = _effective_kernel(k, dil)
 
         if isinstance(auto_pad, str) and auto_pad in ("SAME_UPPER", "SAME_LOWER"):
-            out = d * s
+            out = _dim_mul(d, s)
         elif isinstance(auto_pad, str) and auto_pad == "VALID":
-            out = d * s + max(effective_k - s, 0)
+            overhang = _dim_sub(effective_k, s)
+            if _is_known_int(overhang):
+                out = _dim_add(_dim_mul(d, s), max(overhang, 0))
+            else:
+                out = None
         else:
-            out = (d - 1) * s + effective_k - pad_begin - pad_end + opad
-        result.append(max(out, 0))
+            out = _dim_add(_dim_mul(_dim_sub(d, 1), s), effective_k)
+            out = _dim_add(_dim_sub(_dim_sub(out, pad_begin), pad_end), opad)
+        result.append(max(out, 0) if _is_known_int(out) else out)
     return result
 
 
@@ -945,8 +970,9 @@ def _builtin_resize_shape(args: list[Any]) -> list[int | None]:
             s = scales[i] if i < len(scales) else None
             if _is_known_int(d) and s is not None:
                 result.append(int(math.floor(d * s)))
-            elif s == 1:
-                result.append(d)
+            elif _is_known_number(s) and s >= 0 and float(s).is_integer():
+                # A whole scale multiplies a symbolic size exactly.
+                result.append(_dim_mul(d, int(s)))
             else:
                 result.append(None)
         return result
