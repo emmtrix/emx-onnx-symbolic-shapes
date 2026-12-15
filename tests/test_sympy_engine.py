@@ -3,8 +3,8 @@
 * :func:`parse_dim_param` and :class:`SympyDimAlgebra` on their own,
 * the engine on hand-written models with symbolic dimensions,
 * every ``onnx.backend.test`` case against ``onnx.shape_inference`` with the
-  frozen result in ``tests/data/test_sympy_engine_expected.json`` (the same
-  comparison as ``tests/test_numpy_engine.py``).
+  frozen result in ``tests/data/test_sympy_engine_expected.json``, without
+  injecting the test's input data (``compare_official_case_without_inputs``).
 """
 
 from __future__ import annotations
@@ -31,13 +31,13 @@ from otsl.sympy_engine import (
     infer_shapes,
     parse_dim_param,
 )
-from tests.test_numpy_engine import (
+from tests.official_numerical_engine_suite import load_expected_results
+from tests.test_numerical_engine import (
     OfficialCaseExpectation,
     build_case_expectations,
-    compare_official_case_with_onnx,
-    load_expected_results,
+    compare_official_case_without_inputs,
 )
-from tests.test_numpy_engine import _OFFICIAL_CASES as OFFICIAL_CASES
+from tests.test_numerical_engine import _OFFICIAL_CASES as OFFICIAL_CASES
 
 EXPECTED_RESULTS_PATH = (
     Path(__file__).resolve().parent / "data" / "test_sympy_engine_expected.json"
@@ -358,7 +358,7 @@ else:
 
 def compare_official_case_with_onnx_sympy(case: Any) -> str:
     """Return ``OK`` or a deterministic error string for one official test."""
-    return compare_official_case_with_onnx(case, SYMPY_ENGINE)
+    return compare_official_case_without_inputs(case, SYMPY_ENGINE)
 
 
 def test_expected_results_cover_all_official_cases() -> None:

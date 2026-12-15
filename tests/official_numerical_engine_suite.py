@@ -20,9 +20,6 @@ OFFICIAL_TEST_KINDS = (
 EXPECTED_RESULTS_PATH = (
     Path(__file__).resolve().parent / "data" / "test_numerical_engine_expected.json"
 )
-NUMPY_EXPECTED_RESULTS_PATH = (
-    Path(__file__).resolve().parent / "data" / "test_numpy_engine_expected.json"
-)
 SYMPY_EXPECTED_RESULTS_PATH = (
     Path(__file__).resolve().parent / "data" / "test_sympy_engine_expected.json"
 )
@@ -217,21 +214,20 @@ def load_expected_results(path: Path = EXPECTED_RESULTS_PATH) -> dict[str, Any]:
 
 def render_status_page(
     document: dict[str, Any],
-    numpy_document: dict[str, Any] | None = None,
     reference_status: dict[str, Any] | None = None,
     sympy_document: dict[str, Any] | None = None,
 ) -> str:
     """Render a markdown status page from the expected-results JSON documents.
 
-    *document* holds the numerical engine results.  Each of *numpy_document*
-    and *sympy_document* that is provided adds a histogram and a column for
-    that engine.  When *reference_status* (the frozen shape reference
-    comparison) is provided, a shape reference section is added.
+    *document* holds the numerical engine results.  *sympy_document*, if
+    provided, adds a histogram and a column for the sympy engine.  When
+    *reference_status* (the frozen shape reference comparison) is provided,
+    a shape reference section is added.
     """
     tests = document["tests"]
     engines = [("Numerical", tests)] + [
         (label, other["tests"])
-        for label, other in (("Numpy", numpy_document), ("Sympy", sympy_document))
+        for label, other in (("Sympy", sympy_document),)
         if other is not None
     ]
 

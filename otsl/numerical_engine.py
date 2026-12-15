@@ -3287,20 +3287,6 @@ class OtslNumericalShapeInferenceEngine:
     #: Dimension algebra the engine evaluates with (``otsl.dim_algebra``).
     dim_algebra: DimAlgebra = NUMERICAL_ALGEBRA
 
-    # Representation hooks: the numpy engine stores integers as ``np.int64``.
-
-    def _shape(self, shape: list[DimValue]) -> list[Any]:
-        """Internal representation of a shape read from the model."""
-        return shape
-
-    def _values(self, values: list[Any]) -> list[Any]:
-        """Internal representation of tensor contents."""
-        return values
-
-    def _float_initializer_value(self, value: float) -> Any:
-        """Internal representation of one float initializer element."""
-        return int(value) if value == int(value) else value
-
     def _infer_graph(
         self,
         graph: onnx.GraphProto,
@@ -3335,7 +3321,7 @@ class OtslNumericalShapeInferenceEngine:
         for inp in graph.input:
             s = _get_shape_from_type(inp.type)
             if s is not None:
-                known_shapes[inp.name] = self._shape(s)
+                known_shapes[inp.name] = s
             known_elem_types[inp.name] = _get_elem_type(inp.type)
             known_types[inp.name] = copy.deepcopy(inp.type)
 
@@ -3343,7 +3329,7 @@ class OtslNumericalShapeInferenceEngine:
         for vi in graph.value_info:
             s = _get_shape_from_type(vi.type)
             if s is not None:
-                known_shapes[vi.name] = self._shape(s)
+                known_shapes[vi.name] = s
             known_elem_types[vi.name] = _get_elem_type(vi.type)
             known_types[vi.name] = copy.deepcopy(vi.type)
 
@@ -3354,7 +3340,7 @@ class OtslNumericalShapeInferenceEngine:
         initializer_values: dict[str, list[int | float]] = {}
         for init in graph.initializer:
             arr = numpy_helper.to_array(init)
-            known_shapes[init.name] = self._shape(list(arr.shape))
+            known_shapes[init.name] = list(arr.shape)
             known_elem_types.setdefault(init.name, init.data_type)
             known_types.setdefault(init.name, _make_type_proto(list(arr.shape), init.data_type))
             # Keep integer values for shape-tensor resolution
@@ -3364,9 +3350,7 @@ class OtslNumericalShapeInferenceEngine:
                 TensorProto.INT16,
                 TensorProto.INT8,
             ):
-                initializer_values[init.name] = self._values(
-                    arr.flatten().astype(int).tolist()
-                )
+                initializer_values[init.name] = arr.flatten().astype(int).tolist()
             # Also extract float values for operators that need them
             # (e.g. Resize/Upsample scales, Range start/limit/delta).
             elif init.data_type in (
@@ -3380,11 +3364,11 @@ class OtslNumericalShapeInferenceEngine:
                     continue
                 # Store integer-valued floats as int for compatibility
                 initializer_values[init.name] = [
-                    self._float_initializer_value(v) for v in flat
+                    int(v) if v == int(v) else v for v in flat
                 ]
             tensor_values = _get_tensor_values(init)
             if tensor_values is not None:
-                known_tensor_values[init.name] = self._values(tensor_values)
+                known_tensor_values[init.name] = tensor_values
 
         # Forward pass: infer shapes node by node -----------------------------
         value_info_names = {vi.name for vi in graph.value_info}
@@ -3466,7 +3450,7 @@ class OtslNumericalShapeInferenceEngine:
                         elif onnx_name in known_types:
                             shape = _get_shape_from_type(known_types[onnx_name])
                             if shape is not None:
-                                input_shapes[inp_decl.name] = self._shape(shape)
+                                input_shapes[inp_decl.name] = shape
                         if onnx_name in known_elem_types:
                             input_elem_types[inp_decl.name] = known_elem_types[onnx_name]
                         elif onnx_name in known_types:
@@ -3546,7 +3530,6 @@ class OtslNumericalShapeInferenceEngine:
                         tp = TypeProto()
                         tp.tensor_type.elem_type = et
                     else:
-                        out_shape = self._shape(out_shape)
                         _merge_or_set_shape(known_shapes, onnx_out, out_shape)
                         tp = _make_type_proto(out_shape, et)
                     if et != TensorProto.UNDEFINED:
@@ -3574,7 +3557,7 @@ class OtslNumericalShapeInferenceEngine:
                         _merge_or_set_type(known_types, onnx_out, tp)
                         shape = _get_shape_from_type(tp)
                         if shape is not None:
-                            _merge_or_set_shape(known_shapes, onnx_out, self._shape(shape))
+                            _merge_or_set_shape(known_shapes, onnx_out, shape)
                         elem_type = _get_elem_type(tp)
                         if elem_type != TensorProto.UNDEFINED:
                             known_elem_types[onnx_out] = elem_type
@@ -3621,7 +3604,7 @@ class OtslNumericalShapeInferenceEngine:
                         _merge_or_set_type(known_types, onnx_out, output_tp)
                         shape = _get_shape_from_type(output_tp)
                         if shape is not None:
-                            _merge_or_set_shape(known_shapes, onnx_out, self._shape(shape))
+                            _merge_or_set_shape(known_shapes, onnx_out, shape)
                         elem_type = _get_elem_type(output_tp)
                         if elem_type != TensorProto.UNDEFINED:
                             known_elem_types[onnx_out] = elem_type
@@ -3668,9 +3651,7 @@ class OtslNumericalShapeInferenceEngine:
                             vi.type.CopyFrom(known_types[onnx_out])
                             value_info_names.add(onnx_out)
                     if out_name in output_values:
-                        known_tensor_values[onnx_out] = self._values(
-                            list(output_values[out_name])
-                        )
+                        known_tensor_values[onnx_out] = list(output_values[out_name])
 
                     try:
                         tensor_values = _infer_tensor_value_output(
@@ -3683,7 +3664,7 @@ class OtslNumericalShapeInferenceEngine:
                     except (TypeError, ValueError, IndexError, ZeroDivisionError):
                         tensor_values = None
                     if tensor_values is not None:
-                        known_tensor_values[onnx_out] = self._values(tensor_values)
+                        known_tensor_values[onnx_out] = tensor_values
 
         # Patch graph outputs with inferred shapes ----------------------------
         for out in graph.output:

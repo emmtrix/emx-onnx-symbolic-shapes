@@ -349,7 +349,7 @@ d1 * d2
 floordiv(d1,d2)
 ```
 
-When both operands are concrete, arithmetic uses ordinary integer semantics. When an operand is a symbolic dimension (for example `N`) or an anonymous unknown, the numerical and numpy engines only apply exact identities (`d + 0 = d`, `d - 0 = d`, `N - N = 0`, `d * 1 = d`, `d * 0 = 0`, `floordiv(d, 1) = d`) and otherwise yield an anonymous unknown dimension. They do not build symbolic expression terms such as `N*3`. Built-ins that compute dimensions (for example `prod`, `tile_shape`, `concat_shape`, `resolve_reshape`, `conv_shape`, `pool_shape`) follow the same rules, so the identities can still give an exact result (`concat_shape` of a single input keeps its name, `Conv` with `SAME` padding and stride 1 keeps the spatial name, `Reshape` of `[N, 1]` to `[-1]` gives `N`). The sympy engine builds expression terms instead (see "Dimension Expressions in the Sympy Engine" below).
+When both operands are concrete, arithmetic uses ordinary integer semantics. When an operand is a symbolic dimension (for example `N`) or an anonymous unknown, the numerical engine only applies exact identities (`d + 0 = d`, `d - 0 = d`, `N - N = 0`, `d * 1 = d`, `d * 0 = 0`, `floordiv(d, 1) = d`) and otherwise yields an anonymous unknown dimension. It does not build symbolic expression terms such as `N*3`. Built-ins that compute dimensions (for example `prod`, `tile_shape`, `concat_shape`, `resolve_reshape`, `conv_shape`, `pool_shape`) follow the same rules, so the identities can still give an exact result (`concat_shape` of a single input keeps its name, `Conv` with `SAME` padding and stride 1 keeps the spatial name, `Reshape` of `[N, 1]` to `[-1]` gives `N`). The sympy engine builds expression terms instead (see "Dimension Expressions in the Sympy Engine" below).
 
 Conditional behavior is expressed with:
 
@@ -405,7 +405,7 @@ The sympy engine (`otsl/sympy_engine.py`) evaluates the same specs with a dimens
 
 The OTSL surface language is intentionally minimal. Most operator-specific behavior therefore lives in built-ins.
 
-The current reference implementation ships a fixed built-in library in `otsl.numerical_engine` and `otsl.numpy_engine`. These built-ins fall into five rough groups:
+The current reference implementation ships a fixed built-in library in `otsl.numerical_engine`, which the sympy engine (`otsl.sympy_engine`) shares. These built-ins fall into five rough groups:
 
 - core shape helpers such as `shape`, `dim`, `rank`, `dim_known` (whether a dimension value is a concrete integer, e.g. before comparing it), `prefix`, `suffix`, `concat`, `subshape(list, start, end)`, `broadcast`, `broadcast_all` (multidirectional broadcast of a whole variadic input family, e.g. `Sum`, `Max`, `Min`, `Mean`), and `normalize_axis`. `subshape`, `concat` and `length` also slice, join and count other lists, such as the shapes of a variadic input family or the element types `type(Xs)` gives for one. Broadcasting a known dimension other than 1 against a symbolic or unknown one yields the known dimension, since the other must be 1 or equal to it.
 - shape-input helpers such as `shape_value`, `known_value`, `value_known`, `input_present`, `tensor_value`, `resolve_reshape`, `slice_shape`, `resize_shape`, `split_shapes`, and `pad_shape`
@@ -655,7 +655,7 @@ The current AST includes:
 - statement nodes: `RequireStmt`, `LetStmt`, `ResultStmt`
 - expression nodes: `NumberLit`, `UnknownDim`, `Identifier`, `StringLit`, `BinOp`, `FuncCall`, `ShapeLiteral`, `IndexExpr`, `IfExpr`
 
-The textual syntax is parsed by `otsl.parser` into this AST and then evaluated directly by the numerical, numpy and sympy engines.
+The textual syntax is parsed by `otsl.parser` into this AST and then evaluated directly by the numerical and the sympy engine.
 
 Embedding an equivalent canonical AST into ONNX schema definitions is future work rather than current reference-implementation behavior.
 
@@ -770,10 +770,10 @@ A reference implementation should:
 
 The Python reference implementation evaluates dimensions through a *dimension algebra* (`otsl/dim_algebra.py`): it decides which values are concrete dimensions and which are names, how `dim_param` values and fresh `?` names are represented, how dimension arithmetic (`+`, `-`, `*`, `floordiv`) and the comparison operators evaluate, what counts as true in `require`, `if`, `and` and `or`, and how a dimension is read from and written back to ONNX. Two algebras are shipped:
 
-- the numerical algebra (integers, names as strings, exact identities only; sections 5 and 8), used by the numerical and the numpy engine;
+- the numerical algebra (integers, names as strings, exact identities only; sections 5 and 8), used by the numerical engine;
 - the sympy algebra (integers and sympy expressions over non-negative integer names; section 8, "Dimension Expressions in the Sympy Engine"), used by the sympy engine.
 
-The engines share the evaluator, the built-ins and the specs. On concrete shapes they give the same results; on symbolic shapes the sympy engine can give an expression where the others give an anonymous unknown dimension.
+The engines share the evaluator, the built-ins and the specs. On concrete shapes they give the same results; on symbolic shapes the sympy engine can give an expression where the numerical engine gives an anonymous unknown dimension.
 
 Suitable implementation languages include:
 
