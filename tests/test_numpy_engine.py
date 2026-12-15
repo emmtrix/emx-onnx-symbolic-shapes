@@ -20,6 +20,8 @@ from otsl.numpy_engine import infer_shapes as otsl_infer_shapes
 from tests.official_numerical_engine_suite import (
     OfficialTestCase,
     collect_official_test_cases,
+    declared_dim_params,
+    first_output_mismatch,
 )
 
 # Suppress numpy overflow warnings emitted during ONNX test-case collection.
@@ -104,14 +106,17 @@ def compare_official_case_with_onnx(case: OfficialTestCase) -> str:
     """
     try:
         model = _load_model(case)
-        # No injection – run both engines on the model directly.
+        # No injection – run both engines on the model directly.  The
+        # declared names are read before inference, which may write into
+        # the model.
+        declared = declared_dim_params(model)
         onnx_outputs = _get_output_signatures(
             shape_inference.infer_shapes(copy.deepcopy(model))
         )
         otsl_outputs = _get_output_signatures(
             NUMPY_ENGINE.infer_shapes(model)
         )
-        return _first_output_mismatch(onnx_outputs, otsl_outputs) or "OK"
+        return first_output_mismatch(onnx_outputs, otsl_outputs, declared) or "OK"
     except Exception as exc:  # noqa: BLE001
         return f"{type(exc).__name__}: {exc}"
 
@@ -146,28 +151,6 @@ def _resolve_model_path(case: OfficialTestCase) -> Path:
     raise FileNotFoundError(
         f"Unable to resolve model path for official test {case.case_id!r}"
     )
-
-
-def _first_output_mismatch(
-    onnx_outputs: dict[str, dict[str, Any]],
-    otsl_outputs: dict[str, dict[str, Any]],
-) -> str | None:
-    if set(onnx_outputs) != set(otsl_outputs):
-        return (
-            "output names differ: "
-            f"OTSL={sorted(otsl_outputs)} ONNX={sorted(onnx_outputs)}"
-        )
-
-    for out_name in sorted(onnx_outputs):
-        onnx_sig = onnx_outputs[out_name]
-        otsl_sig = otsl_outputs[out_name]
-        if otsl_sig != onnx_sig:
-            return (
-                f"output {out_name!r} mismatch: "
-                f"OTSL={json.dumps(otsl_sig, sort_keys=True)} "
-                f"ONNX={json.dumps(onnx_sig, sort_keys=True)}"
-            )
-    return None
 
 
 def _get_output_signatures(model: ModelProto) -> dict[str, dict[str, Any]]:
