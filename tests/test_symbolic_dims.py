@@ -386,6 +386,39 @@ def test_max_pool_ceil_mode_with_a_symbolic_size(infer_shapes: Callable) -> None
     assert _output_shapes(infer_shapes(model)) == {"y": [1, 3, "?"]}
 
 
+@ENGINES
+@pytest.mark.parametrize(
+    ("auto_pad", "expected"), [("SAME_UPPER", "2*H"), ("VALID", "2*H + 1")]
+)
+def test_conv_transpose_auto_pad_with_a_symbolic_size(
+    infer_shapes: Callable, auto_pad: str, expected: str
+) -> None:
+    model = _model(
+        [helper.make_node(
+            "ConvTranspose", ["x", "w"], ["y"], auto_pad=auto_pad, strides=[2],
+        )],
+        [("x", F, [1, 4, "H"]), ("w", F, [4, 2, 3])],
+        [("y", F)],
+    )
+    assert _output_shapes(infer_shapes(model)) == {
+        "y": [1, 2, _expr(infer_shapes, expected)]
+    }
+
+
+@ENGINES
+def test_max_pool_ceil_mode_decided_for_a_symbolic_size(infer_shapes: Callable) -> None:
+    # The last of the H windows starts at H - 1, never in the padding.
+    model = _model(
+        [helper.make_node(
+            "MaxPool", ["x"], ["y"], kernel_shape=[1], strides=[1], ceil_mode=1,
+        )],
+        [("x", F, [1, 3, "H"])],
+        [("y", F)],
+    )
+    expected = "H" if infer_shapes is sympy_infer_shapes else "?"
+    assert _output_shapes(infer_shapes(model)) == {"y": [1, 3, expected]}
+
+
 # ---------------------------------------------------------------------------
 # Naming of fresh ``?`` dimensions: subgraphs and failed evaluations
 # ---------------------------------------------------------------------------

@@ -137,7 +137,13 @@ def _dim_prod(dims: Any) -> Any:
 def _dim_decide(op: str, a: Any, b: Any) -> bool | None:
     """Evaluate the comparison *op* on two dimensions with the algebra in
     effect; ``None`` when an operand is unknown or the algebra cannot
-    decide it."""
+    decide it.
+
+    Every algebra signals an undecidable ordering with a ``TypeError``
+    (a name against an integer in the numerical algebra,
+    ``UndecidableComparison`` in the sympy algebra), so all of them count
+    as "not decided".  Only pass dimensions.
+    """
     if a is None or b is None:
         return None
     algebra = current_algebra()
@@ -687,7 +693,8 @@ def _window_output_dim(
     """Output size of one spatial axis of a sliding window (Conv, pooling).
 
     Computed in the dimension algebra, so a symbolic input size gives an
-    expression where the algebra builds one (``floor((H - 3)/2) + 1``) and
+    expression where the algebra builds one (``floor(H/2)`` for a 2x2
+    pooling with stride 2) and
     unknown otherwise.  A known result is clamped at 0; an expression is
     not, it assumes a valid model.  With *ceil_mode* a last window that
     starts inside the end padding is dropped; when the algebra cannot
