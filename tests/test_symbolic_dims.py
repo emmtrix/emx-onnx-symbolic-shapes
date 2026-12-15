@@ -257,7 +257,9 @@ def test_conv_symbolic_spatial_keeps_rank(infer_shapes: Callable) -> None:
         [("x", F, ["N", 3, "H", 32]), ("w", F, [8, 3, 3, 3])],
         [("y", F)],
     )
-    assert _output_shapes(infer_shapes(model)) == {"y": ["N", 8, "?", 30]}
+    assert _output_shapes(infer_shapes(model)) == {
+        "y": ["N", 8, _expr(infer_shapes, "H - 2"), 30]
+    }
 
 
 @ENGINES
@@ -267,7 +269,9 @@ def test_conv_symbolic_kernel_from_weight(infer_shapes: Callable) -> None:
         [("x", F, [1, 3, 16, 16]), ("w", F, [8, 3, "K", 3])],
         [("y", F)],
     )
-    assert _output_shapes(infer_shapes(model)) == {"y": [1, 8, "?", 14]}
+    assert _output_shapes(infer_shapes(model)) == {
+        "y": [1, 8, _expr(infer_shapes, "17 - K"), 14]
+    }
 
 
 @ENGINES
@@ -277,7 +281,9 @@ def test_max_pool_symbolic_spatial_keeps_rank(infer_shapes: Callable) -> None:
         [("x", F, ["N", 3, "H", 8])],
         [("y", F)],
     )
-    assert _output_shapes(infer_shapes(model)) == {"y": ["N", 3, "?", 4]}
+    assert _output_shapes(infer_shapes(model)) == {
+        "y": ["N", 3, _expr(infer_shapes, "floor(H/2)"), 4]
+    }
 
 
 @ENGINES
@@ -292,16 +298,21 @@ def test_conv_transpose_symbolic_dims(
     )
     if c_out == "?":
         c_out = _expr(infer_shapes, "2*C")
-    assert _output_shapes(infer_shapes(model)) == {"y": [1, c_out, "?", 7]}
+    assert _output_shapes(infer_shapes(model)) == {
+        "y": [1, c_out, _expr(infer_shapes, "H + 2"), 7]
+    }
 
 
 @ENGINES
 @pytest.mark.parametrize(
-    ("in_shape", "target", "expected"),
+    ("in_shape", "target", "expected", "sympy_expected"),
     [
-        (["N", 3], [0, 3], ["N", 3]),
-        (["N", 3, 4], [0, 12], ["N", 12]),
-        (["N", 3, 4], [0, -1], ["N", "?"]),
+        (["N", 3], [0, 3], ["N", 3], None),
+        (["N", 3, 4], [0, 12], ["N", 12], None),
+        (["N", 3, 4], [0, -1], ["N", "?"], ["N", 12]),
+        (["N", 3, 4], [-1, 4], ["?", 4], ["3*N", 4]),
+        (["N", 1], [-1], ["N"], None),
+        (["N", 0], [-1, 3], [0, 3], None),
     ],
 )
 def test_reshape_symbolic_input(
@@ -309,6 +320,7 @@ def test_reshape_symbolic_input(
     in_shape: list[int | str],
     target: list[int],
     expected: list[int | str],
+    sympy_expected: list[int | str] | None,
 ) -> None:
     model = _model(
         [helper.make_node("Reshape", ["x", "s"], ["y"])],
@@ -316,7 +328,62 @@ def test_reshape_symbolic_input(
         [("y", F)],
         initializers={"s": target},
     )
+    if infer_shapes is sympy_infer_shapes and sympy_expected is not None:
+        expected = sympy_expected
     assert _output_shapes(infer_shapes(model)) == {"y": expected}
+
+
+@ENGINES
+def test_concat_adds_symbolic_axis_sizes(infer_shapes: Callable) -> None:
+    model = _model(
+        [
+            helper.make_node("Concat", ["a", "b"], ["y"], axis=1),
+            helper.make_node("Concat", ["a"], ["z"], axis=1),
+        ],
+        [("a", F, ["N", "K"]), ("b", F, ["N", 3])],
+        [("y", F), ("z", F)],
+    )
+    assert _output_shapes(infer_shapes(model)) == {
+        "y": ["N", _expr(infer_shapes, "K + 3")],
+        "z": ["N", "K"],
+    }
+
+
+@ENGINES
+@pytest.mark.parametrize(
+    ("attrs", "expected", "sympy_expected"),
+    [
+        # SAME with stride 1 keeps the size, even without expressions.
+        ({"auto_pad": "SAME_UPPER"}, "H", "H"),
+        ({"auto_pad": "SAME_UPPER", "strides": [2, 2]}, "?", "floor(H/2 + 1/2)"),
+        ({"auto_pad": "VALID", "strides": [2, 2]}, "?", "floor(H/2 - 1/2)"),
+        ({"pads": [1, 1, 1, 1], "dilations": [2, 2]}, "?", "H - 2"),
+    ],
+)
+def test_conv_symbolic_spatial_attributes(
+    infer_shapes: Callable, attrs: dict, expected: str, sympy_expected: str
+) -> None:
+    model = _model(
+        [helper.make_node("Conv", ["x", "w"], ["y"], kernel_shape=[3, 3], **attrs)],
+        [("x", F, [1, 3, "H", "H"]), ("w", F, [8, 3, 3, 3])],
+        [("y", F)],
+    )
+    if infer_shapes is sympy_infer_shapes:
+        expected = sympy_expected
+    assert _output_shapes(infer_shapes(model)) == {"y": [1, 8, expected, expected]}
+
+
+@ENGINES
+def test_max_pool_ceil_mode_with_a_symbolic_size(infer_shapes: Callable) -> None:
+    # Whether the last window starts in the padding depends on H.
+    model = _model(
+        [helper.make_node(
+            "MaxPool", ["x"], ["y"], kernel_shape=[3], strides=[2], ceil_mode=1,
+        )],
+        [("x", F, [1, 3, "H"])],
+        [("y", F)],
+    )
+    assert _output_shapes(infer_shapes(model)) == {"y": [1, 3, "?"]}
 
 
 # ---------------------------------------------------------------------------
@@ -798,6 +865,21 @@ def test_resize_scales_keep_symbolic_dims_with_unit_scale(infer_shapes: Callable
         numpy_helper.from_array(np.array([1.0, 1.0, 2.0, 0.5], dtype=np.float32), name="scales")
     )
     assert _output_shapes(infer_shapes(model)) == {"y": ["N", 3, 8, 2]}
+
+
+@ENGINES
+def test_resize_whole_scale_multiplies_a_symbolic_dim(infer_shapes: Callable) -> None:
+    model = _model(
+        [helper.make_node("Resize", ["x", "", "scales"], ["y"])],
+        [("x", F, ["N", 3, "H", "W"])],
+        [("y", F)],
+    )
+    model.graph.initializer.append(
+        numpy_helper.from_array(np.array([1.0, 1.0, 2.0, 0.5], dtype=np.float32), name="scales")
+    )
+    assert _output_shapes(infer_shapes(model)) == {
+        "y": ["N", 3, _expr(infer_shapes, "2*H"), "?"]
+    }
 
 
 # ---------------------------------------------------------------------------
