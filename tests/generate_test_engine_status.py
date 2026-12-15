@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from tests.official_numerical_engine_suite import (
-    NUMPY_EXPECTED_RESULTS_PATH,
     STATUS_PAGE_PATH,
     SYMPY_EXPECTED_RESULTS_PATH,
     load_expected_results,
@@ -14,11 +13,6 @@ from tests.shape_reference import REFERENCE_STATUS_PATH, load_reference_status
 
 def main() -> None:
     STATUS_PAGE_PATH.parent.mkdir(parents=True, exist_ok=True)
-    numpy_document = (
-        load_expected_results(NUMPY_EXPECTED_RESULTS_PATH)
-        if NUMPY_EXPECTED_RESULTS_PATH.exists()
-        else None
-    )
     sympy_document = (
         load_expected_results(SYMPY_EXPECTED_RESULTS_PATH)
         if SYMPY_EXPECTED_RESULTS_PATH.exists()
@@ -27,7 +21,6 @@ def main() -> None:
     STATUS_PAGE_PATH.write_text(
         render_status_page(
             load_expected_results(),
-            numpy_document,
             load_reference_status() if REFERENCE_STATUS_PATH.exists() else None,
             sympy_document,
         ),

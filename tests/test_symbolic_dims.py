@@ -1,9 +1,9 @@
 """Regression tests for symbolic (``dim_param``) and unknown dimensions.
 
 These cases are not covered by the official ONNX backend suite, which only
-uses concrete shapes.  Every test runs against all three engines.  Where the
-sympy engine keeps a dimension expression the other engines leave unknown,
-the expectation is written with :func:`_expr`.
+uses concrete shapes.  Every test runs against both engines.  Where the
+sympy engine keeps a dimension expression the numerical engine leaves
+unknown, the expectation is written with :func:`_expr`.
 """
 
 from __future__ import annotations
@@ -26,16 +26,14 @@ from otsl.numerical_engine import (
     _execute_spec,
 )
 from otsl.numerical_engine import infer_shapes as numerical_infer_shapes
-from otsl.numpy_engine import OtslNumpyShapeInferenceEngine
-from otsl.numpy_engine import infer_shapes as numpy_infer_shapes
 from otsl.parser import parse
 from otsl.sympy_engine import OtslSympyShapeInferenceEngine
 from otsl.sympy_engine import infer_shapes as sympy_infer_shapes
 
 ENGINES = pytest.mark.parametrize(
     "infer_shapes",
-    [numerical_infer_shapes, numpy_infer_shapes, sympy_infer_shapes],
-    ids=["numerical", "numpy", "sympy"],
+    [numerical_infer_shapes, sympy_infer_shapes],
+    ids=["numerical", "sympy"],
 )
 
 
@@ -453,10 +451,9 @@ def test_unknown_dim_namer_rollback_releases_names() -> None:
     "engine_cls",
     [
         OtslNumericalShapeInferenceEngine,
-        OtslNumpyShapeInferenceEngine,
         OtslSympyShapeInferenceEngine,
     ],
-    ids=["numerical", "numpy", "sympy"],
+    ids=["numerical", "sympy"],
 )
 def test_failed_spec_does_not_consume_unknown_names(engine_cls: type) -> None:
     engine = engine_cls()

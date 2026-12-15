@@ -17,11 +17,11 @@ The RFC documents the behavior the reference implementation actually ships (RFC 
 - The language core has exactly **three statement forms**: `require <predicate>;`, `let <name> = <expr>;`, `result <output>.<field> = <expr>;`, where `<field>` is `shape`, `type`, `value` (flattened tensor values, e.g. for `Shape`) or `onnx_type` (a full ONNX type, e.g. sequences and optionals). There is no `when` statement; conditionals are `if <cond> then <a> else <b>` expressions (RFC sections 6-8).
 - Rules are declarative and non-Turing-complete: no loops, recursion, or user-defined functions. Complex algorithms live in **built-in functions** with fixed names and signatures (RFC sections 9, 10, 20).
 - The textual syntax is the authoring format. The authoritative in-memory representation is the Python AST in `otsl/ast.py` (RFC section 16). A serialized/JSON AST embedded in ONNX schemas is future work.
-- Dimensions are evaluated eagerly; in the numerical algebra (numerical and numpy engines) they are Python values (RFC sections 5, 8, 12):
+- Dimensions are evaluated eagerly; in the numerical algebra (numerical engine) they are Python values (RFC sections 5, 8, 12):
   - concrete `int`,
   - symbolic name `str` (a `dim_param` such as `"N"`, or a fresh `"unk__N"` produced by `?`),
   - anonymous unknown `None` (e.g. from `unknown_nonnegative()` or unresolved arithmetic).
-- In the numerical and numpy engines, arithmetic with a symbolic or unknown operand only applies exact identities (`d + 0`, `d * 1`, `d * 0`, `N - N`, `floordiv(d, 1)`); everything else yields `None`. No symbolic expression terms are built.
+- In the numerical engine, arithmetic with a symbolic or unknown operand only applies exact identities (`d + 0`, `d * 1`, `d * 0`, `N - N`, `floordiv(d, 1)`); everything else yields `None`. No symbolic expression terms are built.
 - The sympy engine evaluates the same specs with the sympy dimension algebra: names are sympy symbols, arithmetic on them builds expressions (`N + 1`, `floor(N/2)`) that are written as `dim_param` in sympy's printed form, and an ordering sympy cannot decide raises `TypeError` (RFC section 8, "Dimension Expressions in the Sympy Engine"). Never parse a `dim_param` with `sympy.sympify`/`parse_expr` (they `eval`); use `parse_dim_param`.
 - Each evaluation of the `?` literal yields a new `unk__N` name that is unique within the model, so comparing a value against a `?` literal is always false (a name bound once via `let u = ?;` still equals itself). Use `attribute(name, default)` to handle absent attributes.
 - `require` is checked immediately; a falsy predicate raises `ConstraintViolation` (RFC sections 13, 17).
@@ -64,12 +64,11 @@ otsl/
   loader.py            # loads otsl/specs/*.otsl, keyed by lowercase op_type
   numerical_engine.py  # evaluator, built-in library, model-level inference
   dim_algebra.py       # dimension algebras: representation, arithmetic and comparison of dims
-  numpy_engine.py      # variant using numpy scalars; reuses the numerical engine's evaluator
   sympy_engine.py      # variant keeping symbolic dimension expressions (sympy algebra, dim_param parser)
   specs/               # one .otsl file per ONNX operator
 tests/
   test_lexer.py, test_parser.py, test_loader.py
-  test_numerical_engine.py, test_numpy_engine.py   # incl. comparison against onnx.backend.test
+  test_numerical_engine.py                         # incl. comparison against onnx.backend.test
   test_sympy_engine.py                             # parser, algebra, engine, comparison against onnx
   test_dim_algebra.py                              # the algebra interface and the numerical algebra
   test_symbolic_dims.py                            # symbolic / unknown dimension regressions
@@ -114,15 +113,14 @@ Every change goes through a pull request and an agentic code review. There are n
 
 - Install: `pip install -r requirements.txt && pip install -e .`
 - Run: `python -m pytest tests/` (`pyproject.toml` adds `-n auto`, which requires `pytest-xdist`).
-- `test_numerical_engine.py`, `test_numpy_engine.py` and `test_sympy_engine.py` compare the engines against `onnx.shape_inference` on every `onnx.backend.test` case and assert the frozen result in `tests/data/*_expected.json`. A dimension name that onnx generates may be replaced by any name or known value, consistently for each onnx name (`first_output_mismatch` in `tests/official_numerical_engine_suite.py`). If a change intentionally alters these results, regenerate them and the status page:
-  - `python -m tests.generate_test_numerical_engine_expected`
-  - `python -m tests.generate_test_numpy_engine_expected`
+- `test_numerical_engine.py` and `test_sympy_engine.py` compare the engines against `onnx.shape_inference` on every `onnx.backend.test` case and assert the frozen result in `tests/data/*_expected.json`. The numerical engine is compared twice, with the test's input data injected and on the model as-is (`compare_official_case_without_inputs`, frozen in `test_numerical_engine_without_inputs_expected.json`); the sympy engine is compared on the model as-is. A dimension name that onnx generates may be replaced by any name or known value, consistently for each onnx name (`first_output_mismatch` in `tests/official_numerical_engine_suite.py`). If a change intentionally alters these results, regenerate them and the status page:
+  - `python -m tests.generate_test_numerical_engine_expected` (writes both numerical files)
   - `python -m tests.generate_test_sympy_engine_expected`
   - `python -m tests.generate_test_engine_status`
 - `test_shape_references.py` compares every named tensor of every official case with the maintained reference in `tests/reference` (format and comparison rules: `tests/reference/README.md`) and asserts the frozen result in `tests/data/shape_reference_status.json`.
   - Engine result changed and the reference is still right: `python -m tests.generate_shape_reference_status`, then `python -m tests.generate_test_engine_status`.
   - The reference itself is wrong or the expected result changes: edit the reference file, or write it from an engine result with `python -m tests.update_shape_references <case pattern>` and check the diff. New official cases after an onnx upgrade: `python -m tests.update_shape_references --missing-only`.
-- The official suite uses concrete shapes only. Add symbolic/unknown-dimension cases to `tests/test_symbolic_dims.py`, running against all engines; where the sympy engine gives an expression and the others give an unknown dimension, write the expectation with `_expr`.
+- The official suite uses concrete shapes only. Add symbolic/unknown-dimension cases to `tests/test_symbolic_dims.py`, running against both engines; where the sympy engine gives an expression and the numerical engine gives an unknown dimension, write the expectation with `_expr`.
 
 ## Out of Scope
 

@@ -20,6 +20,7 @@ from otsl.numerical_engine import infer_shapes as otsl_infer_shapes
 from otsl.parser import parse
 from tests.official_numerical_engine_suite import (
     EXPECTED_RESULTS_PATH,
+    WITHOUT_INPUTS_EXPECTED_RESULTS_PATH,
     OfficialTestCase,
     collect_official_test_cases,
     declared_dim_params,
@@ -110,6 +111,55 @@ def compare_official_case_with_onnx(case: OfficialTestCase) -> str:
         return first_output_mismatch(onnx_outputs, otsl_outputs, declared) or "OK"
     except Exception as exc:  # noqa: BLE001
         return f"{type(exc).__name__}: {exc}"
+
+
+def compare_official_case_without_inputs(
+    case: OfficialTestCase, engine: OtslNumericalShapeInferenceEngine
+) -> str:
+    """Like :func:`compare_official_case_with_onnx`, for *engine* and without
+    injecting the test's input data: both inferences see the model as-is."""
+    try:
+        model = _load_model(case)
+        # Read before inference, which may write into the model.
+        declared = declared_dim_params(model)
+        onnx_outputs = _get_output_signatures(
+            shape_inference.infer_shapes(copy.deepcopy(model))
+        )
+        otsl_outputs = _get_output_signatures(engine.infer_shapes(model))
+        return first_output_mismatch(onnx_outputs, otsl_outputs, declared) or "OK"
+    except Exception as exc:  # noqa: BLE001
+        return f"{type(exc).__name__}: {exc}"
+
+
+if WITHOUT_INPUTS_EXPECTED_RESULTS_PATH.exists():
+    _WITHOUT_INPUTS_RESULTS = load_expected_results(WITHOUT_INPUTS_EXPECTED_RESULTS_PATH)
+else:
+    _WITHOUT_INPUTS_RESULTS = {"suite": {"case_count": 0}, "tests": {}}
+
+
+def test_expected_results_without_inputs_cover_all_official_cases() -> None:
+    assert WITHOUT_INPUTS_EXPECTED_RESULTS_PATH.exists()
+    assert _WITHOUT_INPUTS_RESULTS["suite"]["case_count"] == len(_OFFICIAL_CASES)
+    assert {case.case_id for case in _OFFICIAL_CASES} == set(
+        _WITHOUT_INPUTS_RESULTS["tests"]
+    )
+
+
+@pytest.mark.parametrize(
+    "expectation",
+    [
+        pytest.param(e, id=e.case.case_id)
+        for e in build_case_expectations(_OFFICIAL_CASES, _WITHOUT_INPUTS_RESULTS)
+    ],
+)
+def test_otsl_numerical_without_inputs_vs_onnx(
+    expectation: OfficialCaseExpectation,
+) -> None:
+    actual = compare_official_case_without_inputs(expectation.case, NUMERICAL_ENGINE)
+    assert actual == expectation.expected_comparison_result, (
+        f"{expectation.case.case_id}: "
+        f"expected {expectation.expected_comparison_result!r}, got {actual!r}"
+    )
 
 
 @pytest.mark.parametrize("expectation", _OFFICIAL_CASE_PARAMS)
@@ -560,6 +610,59 @@ class TestNumericalEngineBasic:
         return helper.make_model(
             graph, opset_imports=[helper.make_opsetid("", 21)]
         )
+
+    @staticmethod
+    def _split_to_sequence_model(
+        data_shape: list[int],
+        split_shape: list[int] | None,
+        *,
+        axis: int,
+        keepdims: int = 1,
+    ) -> ModelProto:
+        inputs = [helper.make_tensor_value_info("data", TensorProto.FLOAT, data_shape)]
+        node_inputs = ["data"]
+        if split_shape is not None:
+            inputs.append(
+                helper.make_tensor_value_info("split", TensorProto.INT64, split_shape)
+            )
+            node_inputs.append("split")
+        outputs = [
+            helper.make_tensor_sequence_value_info("seq", TensorProto.FLOAT, None)
+        ]
+        node = helper.make_node(
+            "SplitToSequence", node_inputs, ["seq"], axis=axis, keepdims=keepdims
+        )
+        graph = helper.make_graph([node], "test_graph", inputs, outputs)
+        return helper.make_model(
+            graph, opset_imports=[helper.make_opsetid("", 17)]
+        )
+
+    def test_split_to_sequence_scalar_split_without_value_keeps_unknown_dim(self) -> None:
+        m = self._split_to_sequence_model([3, 6], [], axis=1)
+        result = otsl_infer_shapes(m)
+        signature = _type_signature(result.graph.output[0].type)
+        assert signature["kind"] == "sequence"
+        assert signature["elem"]["kind"] == "tensor"
+        assert signature["elem"]["elem_type"] == "FLOAT"
+        assert signature["elem"]["shape"][0] == 3
+        assert isinstance(signature["elem"]["shape"][1], str)
+
+    def test_split_to_sequence_vector_split_without_value_keeps_unknown_dim(self) -> None:
+        m = self._split_to_sequence_model([3, 6], [2], axis=0)
+        result = otsl_infer_shapes(m)
+        signature = _type_signature(result.graph.output[0].type)
+        assert signature["kind"] == "sequence"
+        assert signature["elem"]["kind"] == "tensor"
+        assert signature["elem"]["elem_type"] == "FLOAT"
+        assert isinstance(signature["elem"]["shape"][0], str)
+        assert signature["elem"]["shape"][1] == 6
+
+    def test_split_to_sequence_without_split_input_uses_unit_dim(self) -> None:
+        m = self._split_to_sequence_model([3, 6], None, axis=1)
+        result = otsl_infer_shapes(m)
+        signature = _type_signature(result.graph.output[0].type)
+        assert signature["kind"] == "sequence"
+        assert signature["elem"]["shape"] == [3, 1]
 
     def test_type_passthrough(self) -> None:
         """Unary op preserves input type."""

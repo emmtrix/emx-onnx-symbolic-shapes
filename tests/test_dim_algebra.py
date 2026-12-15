@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import warnings
 from typing import Any
 
 import pytest
@@ -13,8 +14,8 @@ from otsl.dim_algebra import (
     current_algebra,
     use_algebra,
 )
+from otsl.loader import load_spec
 from otsl.numerical_engine import OtslNumericalShapeInferenceEngine, _execute_spec
-from otsl.numpy_engine import OtslNumpyShapeInferenceEngine
 from otsl.parser import parse
 
 A = NUMERICAL_ALGEBRA
@@ -126,15 +127,10 @@ _TERM_SPEC = """rules {
 }"""
 
 
-@pytest.mark.parametrize(
-    "engine_base",
-    [OtslNumericalShapeInferenceEngine, OtslNumpyShapeInferenceEngine],
-    ids=["numerical", "numpy"],
-)
-def test_engine_evaluates_with_its_dim_algebra(engine_base: type) -> None:
+def test_engine_evaluates_with_its_dim_algebra() -> None:
     algebra = _TermAlgebra()
 
-    class TermEngine(engine_base):  # type: ignore[misc, valid-type]
+    class TermEngine(OtslNumericalShapeInferenceEngine):
         dim_algebra = algebra
 
     engine = TermEngine()
@@ -173,3 +169,73 @@ def test_spec_execution_uses_the_algebra_in_effect() -> None:
     with use_algebra(_TermAlgebra()):
         shapes, _, _, _ = _execute_spec(spec, {"X": ["N"]}, {})
     assert shapes == {"Y": ["N + 1"]}
+
+
+# ---------------------------------------------------------------------------
+# numpy integers as known dimensions
+# ---------------------------------------------------------------------------
+
+_MAX_POOL_ATTRS = {
+    "kernel_shape": [3, 3],
+    "strides": [2, 2],
+    "pads": [0, 0, 0, 0],
+    "dilations": [1, 1],
+    "auto_pad": "NOTSET",
+    "ceil_mode": 1,
+    "storage_order": 0,
+}
+
+
+@pytest.mark.parametrize(
+    ("op", "shapes", "values", "attributes"),
+    [
+        ("reshape", [[2, 3, 4], [2]], {1: [2, -1]}, {}),
+        ("conv", [[1, 3, 32, 32], [8, 3, 3, 3]], {}, {"strides": [2, 2], "pads": [1, 1, 1, 1]}),
+        ("maxpool", [[1, 3, 32, 32]], {}, _MAX_POOL_ATTRS),
+        ("flatten", [[5, 4, 3, 2]], {}, {"axis": 2}),
+        ("slice", [[10, 20], [1], [1], [1]], {1: [2], 2: [8], 3: [1]}, {}),
+        ("shape", [[2, 3, 4]], {}, {}),
+        ("range", [[], [], []], {0: [1], 1: [10], 2: [3]}, {}),
+    ],
+)
+def test_numpy_integers_are_known_dims(
+    op: str,
+    shapes: list[list[int]],
+    values: dict[int, list[int]],
+    attributes: dict[str, Any],
+) -> None:
+    # A caller may hand the evaluator ``np.int64`` dimensions and tensor
+    # contents: the result equals the one for Python ints.
+    import numpy as np
+
+    spec = load_spec(op)
+    names = [decl.name for decl in spec.inputs]
+
+    def run(to_int: Any) -> tuple[Any, Any]:
+        result = _execute_spec(
+            spec,
+            {n: [to_int(d) for d in s] for n, s in zip(names, shapes)},
+            attributes,
+            {names[i]: [to_int(v) for v in vs] for i, vs in values.items()},
+        )
+        return result[0], result[2]
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        assert run(np.int64) == run(int)
+
+
+def test_numpy_integer_values_are_computed_as_python_ints() -> None:
+    import numpy as np
+
+    from otsl.numerical_engine import _builtin_elementwise_values
+
+    shapes = [[2], [2]]
+    with warnings.catch_warnings():
+        # numpy would warn and give 0 for a modulo by zero.
+        warnings.simplefilter("error")
+        values = [[np.int64(-7), np.int64(5)], [np.int64(2), np.int64(3)]]
+        result = _builtin_elementwise_values(["mod", values, shapes])
+        assert result == [1, 2] and all(type(v) is int for v in result)
+        values = [[np.int64(7), np.int64(5)], [np.int64(0), np.int64(3)]]
+        assert _builtin_elementwise_values(["mod", values, shapes]) is None
