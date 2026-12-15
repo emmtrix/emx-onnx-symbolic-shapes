@@ -18,10 +18,10 @@ from onnx import shape_inference
 from otsl.numpy_engine import OtslNumpyShapeInferenceEngine
 from otsl.numpy_engine import infer_shapes as otsl_infer_shapes
 from tests.official_numerical_engine_suite import (
-    declared_dim_params,
-    first_output_mismatch,
     OfficialTestCase,
     collect_official_test_cases,
+    declared_dim_params,
+    first_output_mismatch,
 )
 
 # Suppress numpy overflow warnings emitted during ONNX test-case collection.

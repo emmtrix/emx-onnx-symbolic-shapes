@@ -19,11 +19,11 @@ from otsl.numerical_engine import _execute_spec
 from otsl.numerical_engine import infer_shapes as otsl_infer_shapes
 from otsl.parser import parse
 from tests.official_numerical_engine_suite import (
-    declared_dim_params,
-    first_output_mismatch,
     EXPECTED_RESULTS_PATH,
     OfficialTestCase,
     collect_official_test_cases,
+    declared_dim_params,
+    first_output_mismatch,
     load_expected_results,
 )
 

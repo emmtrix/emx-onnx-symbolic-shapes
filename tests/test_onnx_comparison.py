@@ -69,3 +69,24 @@ def test_declared_dim_params_reads_inputs_outputs_and_value_info() -> None:
     )
     model = helper.make_model(graph)
     assert declared_dim_params(model) == {"N", "S", "M", "K"}
+
+
+def test_declared_dim_params_reads_subgraphs() -> None:
+    def branch(name: str, dim: str) -> object:
+        return helper.make_graph(
+            [helper.make_node("Identity", ["x"], [name])],
+            name,
+            [],
+            [helper.make_tensor_value_info(name, TensorProto.FLOAT, [dim])],
+        )
+
+    node = helper.make_node(
+        "If", ["c"], ["y"], then_branch=branch("t", "T"), else_branch=branch("e", "E")
+    )
+    graph = helper.make_graph(
+        [node],
+        "g",
+        [helper.make_tensor_value_info("c", TensorProto.BOOL, [])],
+        [helper.make_tensor_value_info("y", TensorProto.FLOAT, None)],
+    )
+    assert declared_dim_params(helper.make_model(graph)) == {"T", "E"}

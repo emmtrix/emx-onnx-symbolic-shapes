@@ -98,9 +98,10 @@ def _first_input_values(case: Any) -> tuple[Any, ...] | None:
 def declared_dim_params(model: Any) -> frozenset[str]:
     """Return the dimension names the model itself declares.
 
-    These are the ``dim_param`` values of the graph inputs, outputs and
-    ``value_info`` entries before inference.  Any other name in an inferred
-    type is *generated* by the inference (for example ``unk__0``).
+    These are the ``dim_param`` values of the inputs, outputs and
+    ``value_info`` entries of the graph and of all its subgraphs (control
+    flow bodies) before inference.  Any other name in an inferred type is
+    *generated* by the inference (for example ``unk__0``).
     """
     names: set[str] = set()
 
@@ -117,9 +118,17 @@ def declared_dim_params(model: Any) -> frozenset[str]:
         elif kind == "map_type":
             visit(type_proto.map_type.value_type)
 
-    graph = model.graph
-    for value in [*graph.input, *graph.output, *graph.value_info]:
-        visit(value.type)
+    def visit_graph(graph: Any) -> None:
+        for value in [*graph.input, *graph.output, *graph.value_info]:
+            visit(value.type)
+        for node in graph.node:
+            for attribute in node.attribute:
+                if attribute.HasField("g"):
+                    visit_graph(attribute.g)
+                for subgraph in attribute.graphs:
+                    visit_graph(subgraph)
+
+    visit_graph(model.graph)
     return frozenset(names)
 
 
@@ -136,7 +145,9 @@ def first_output_mismatch(
     as long as every occurrence of the onnx name gets the same one across
     all outputs.  So the engine may use one name where onnx uses several (it
     knows that the dimensions are equal), but not several for one onnx name,
-    and not an anonymous ``?``.
+    and not an anonymous ``?``.  Everything else is compared literally, so an
+    anonymous onnx dimension or a missing onnx shape must also be missing in
+    the engine result.
     """
     if set(onnx_outputs) != set(otsl_outputs):
         return (
