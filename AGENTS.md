@@ -113,8 +113,8 @@ Every change goes through a pull request and an agentic code review. There are n
 
 - Install: `pip install -r requirements.txt && pip install -e .`
 - Run: `python -m pytest tests/` (`pyproject.toml` adds `-n auto`, which requires `pytest-xdist`).
-- `test_numerical_engine.py` and `test_sympy_engine.py` compare the engines against `onnx.shape_inference` on every `onnx.backend.test` case and assert the frozen result in `tests/data/*_expected.json`. A dimension name that onnx generates may be replaced by any name or known value, consistently for each onnx name (`first_output_mismatch` in `tests/official_numerical_engine_suite.py`). If a change intentionally alters these results, regenerate them and the status page:
-  - `python -m tests.generate_test_numerical_engine_expected`
+- `test_numerical_engine.py` and `test_sympy_engine.py` compare the engines against `onnx.shape_inference` on every `onnx.backend.test` case and assert the frozen result in `tests/data/*_expected.json`. The numerical engine is compared twice, with the test's input data injected and on the model as-is (`compare_official_case_without_inputs`, frozen in `test_numerical_engine_without_inputs_expected.json`); the sympy engine is compared on the model as-is. A dimension name that onnx generates may be replaced by any name or known value, consistently for each onnx name (`first_output_mismatch` in `tests/official_numerical_engine_suite.py`). If a change intentionally alters these results, regenerate them and the status page:
+  - `python -m tests.generate_test_numerical_engine_expected` (writes both numerical files)
   - `python -m tests.generate_test_sympy_engine_expected`
   - `python -m tests.generate_test_engine_status`
 - `test_shape_references.py` compares every named tensor of every official case with the maintained reference in `tests/reference` (format and comparison rules: `tests/reference/README.md`) and asserts the frozen result in `tests/data/shape_reference_status.json`.

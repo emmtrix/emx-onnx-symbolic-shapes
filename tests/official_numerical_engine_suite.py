@@ -20,6 +20,11 @@ OFFICIAL_TEST_KINDS = (
 EXPECTED_RESULTS_PATH = (
     Path(__file__).resolve().parent / "data" / "test_numerical_engine_expected.json"
 )
+WITHOUT_INPUTS_EXPECTED_RESULTS_PATH = (
+    Path(__file__).resolve().parent
+    / "data"
+    / "test_numerical_engine_without_inputs_expected.json"
+)
 SYMPY_EXPECTED_RESULTS_PATH = (
     Path(__file__).resolve().parent / "data" / "test_sympy_engine_expected.json"
 )

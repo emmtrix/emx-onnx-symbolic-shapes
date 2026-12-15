@@ -20,6 +20,7 @@ from otsl.numerical_engine import infer_shapes as otsl_infer_shapes
 from otsl.parser import parse
 from tests.official_numerical_engine_suite import (
     EXPECTED_RESULTS_PATH,
+    WITHOUT_INPUTS_EXPECTED_RESULTS_PATH,
     OfficialTestCase,
     collect_official_test_cases,
     declared_dim_params,
@@ -128,6 +129,37 @@ def compare_official_case_without_inputs(
         return first_output_mismatch(onnx_outputs, otsl_outputs, declared) or "OK"
     except Exception as exc:  # noqa: BLE001
         return f"{type(exc).__name__}: {exc}"
+
+
+if WITHOUT_INPUTS_EXPECTED_RESULTS_PATH.exists():
+    _WITHOUT_INPUTS_RESULTS = load_expected_results(WITHOUT_INPUTS_EXPECTED_RESULTS_PATH)
+else:
+    _WITHOUT_INPUTS_RESULTS = {"suite": {"case_count": 0}, "tests": {}}
+
+
+def test_expected_results_without_inputs_cover_all_official_cases() -> None:
+    assert WITHOUT_INPUTS_EXPECTED_RESULTS_PATH.exists()
+    assert _WITHOUT_INPUTS_RESULTS["suite"]["case_count"] == len(_OFFICIAL_CASES)
+    assert {case.case_id for case in _OFFICIAL_CASES} == set(
+        _WITHOUT_INPUTS_RESULTS["tests"]
+    )
+
+
+@pytest.mark.parametrize(
+    "expectation",
+    [
+        pytest.param(e, id=e.case.case_id)
+        for e in build_case_expectations(_OFFICIAL_CASES, _WITHOUT_INPUTS_RESULTS)
+    ],
+)
+def test_otsl_numerical_without_inputs_vs_onnx(
+    expectation: OfficialCaseExpectation,
+) -> None:
+    actual = compare_official_case_without_inputs(expectation.case, NUMERICAL_ENGINE)
+    assert actual == expectation.expected_comparison_result, (
+        f"{expectation.case.case_id}: "
+        f"expected {expectation.expected_comparison_result!r}, got {actual!r}"
+    )
 
 
 @pytest.mark.parametrize("expectation", _OFFICIAL_CASE_PARAMS)
