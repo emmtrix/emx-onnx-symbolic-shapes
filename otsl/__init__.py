@@ -1,11 +1,26 @@
 """OTSL - ONNX Type and Shape Language reference implementation."""
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from .loader import load_all_specs, load_spec
 from .parser import parse
 
-__all__ = ["parse", "load_spec", "load_all_specs"]
+if TYPE_CHECKING:
+    from onnx import ModelProto
 
-# The engines are importable but not auto-loaded to avoid onnx/numpy
-# dependency for pure parsing use cases. Use:
-# ``from otsl.numerical_engine import infer_shapes``
-# ``from otsl.sympy_engine import infer_shapes``
+__all__ = ["parse", "load_spec", "load_all_specs", "infer_shapes"]
+
+
+def infer_shapes(model: ModelProto) -> ModelProto:
+    """Infer shapes for *model* with the reference engine (the sympy engine).
+
+    Drop-in replacement for ``onnx.shape_inference.infer_shapes``.  The engines
+    are imported on first use, so parsing and loading specs needs neither
+    onnx, numpy nor sympy.  The numerical engine, which keeps no dimension
+    expressions, is ``otsl.numerical_engine.infer_shapes``.
+    """
+    from .sympy_engine import infer_shapes as sympy_infer_shapes
+
+    return sympy_infer_shapes(model)

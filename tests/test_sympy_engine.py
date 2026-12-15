@@ -245,6 +245,31 @@ def test_expressions_flow_into_later_nodes() -> None:
     assert _output_shapes(infer_shapes(model)) == {"t": ["2*N", 3], "y": [1, "6*N"]}
 
 
+def test_package_infer_shapes_is_the_sympy_engine() -> None:
+    import otsl
+
+    model = _model(
+        [helper.make_node("Concat", ["a", "b"], ["y"], axis=0)],
+        [("a", ["N"]), ("b", [3])],
+        ["y"],
+    )
+    assert _output_shapes(otsl.infer_shapes(model)) == {"y": ["N + 3"]}
+
+
+def test_importing_the_package_loads_no_engine_dependency() -> None:
+    import subprocess
+    import sys
+
+    code = (
+        "import sys, otsl; "
+        "print(sorted(m for m in ('onnx', 'numpy', 'sympy') if m in sys.modules))"
+    )
+    out = subprocess.run(
+        [sys.executable, "-c", code], capture_output=True, text=True, check=True
+    )
+    assert out.stdout.strip() == "[]"
+
+
 def test_expression_dim_params_are_read_back() -> None:
     # A written expression is read back as the same expression.
     model = _model(

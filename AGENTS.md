@@ -17,12 +17,13 @@ The RFC documents the behavior the reference implementation actually ships (RFC 
 - The language core has exactly **three statement forms**: `require <predicate>;`, `let <name> = <expr>;`, `result <output>.<field> = <expr>;`, where `<field>` is `shape`, `type`, `value` (flattened tensor values, e.g. for `Shape`) or `onnx_type` (a full ONNX type, e.g. sequences and optionals). There is no `when` statement; conditionals are `if <cond> then <a> else <b>` expressions (RFC sections 6-8).
 - Rules are declarative and non-Turing-complete: no loops, recursion, or user-defined functions. Complex algorithms live in **built-in functions** with fixed names and signatures (RFC sections 9, 10, 20).
 - The textual syntax is the authoring format. The authoritative in-memory representation is the Python AST in `otsl/ast.py` (RFC section 16). A serialized/JSON AST embedded in ONNX schemas is future work.
+- There are two engines over the same evaluator, built-ins and specs (RFC section 21). The **sympy engine** (`otsl/sympy_engine.py`, `otsl.infer_shapes`) is the reference engine and keeps dimension expressions. The **numerical engine** (`otsl/numerical_engine.py`) is the conservative variant without dimension expressions; it also holds the evaluator and the built-ins. On concrete shapes both give the same results.
+- The sympy engine evaluates the specs with the sympy dimension algebra: names are sympy symbols, arithmetic on them builds expressions (`N + 1`, `floor(N/2)`) that are written as `dim_param` in sympy's printed form, and an ordering sympy cannot decide raises `TypeError` (RFC section 8, "Dimension Expressions in the Sympy Engine"). Never parse a `dim_param` with `sympy.sympify`/`parse_expr` (they `eval`); use `parse_dim_param`.
 - Dimensions are evaluated eagerly; in the numerical algebra (numerical engine) they are Python values (RFC sections 5, 8, 12):
   - concrete `int`,
   - symbolic name `str` (a `dim_param` such as `"N"`, or a fresh `"unk__N"` produced by `?`),
   - anonymous unknown `None` (e.g. from `unknown_nonnegative()` or unresolved arithmetic).
 - In the numerical engine, arithmetic with a symbolic or unknown operand only applies exact identities (`d + 0`, `d * 1`, `d * 0`, `N - N`, `floordiv(d, 1)`); everything else yields `None`. No symbolic expression terms are built.
-- The sympy engine evaluates the same specs with the sympy dimension algebra: names are sympy symbols, arithmetic on them builds expressions (`N + 1`, `floor(N/2)`) that are written as `dim_param` in sympy's printed form, and an ordering sympy cannot decide raises `TypeError` (RFC section 8, "Dimension Expressions in the Sympy Engine"). Never parse a `dim_param` with `sympy.sympify`/`parse_expr` (they `eval`); use `parse_dim_param`.
 - Each evaluation of the `?` literal yields a new `unk__N` name that is unique within the model, so comparing a value against a `?` literal is always false (a name bound once via `let u = ?;` still equals itself). Use `attribute(name, default)` to handle absent attributes.
 - `require` is checked immediately; a falsy predicate raises `ConstraintViolation` (RFC sections 13, 17).
 - Partial inference is conservative: missing information yields unknown dimensions or omitted output fields. At model level, a node-local evaluation failure fails only its statement: an undecidable `require` is skipped, a failing `result` is not recorded, a failing `let` fails the statements that use it, and the other results of the node are kept. A falsy `require` still leaves the whole node uninferred (RFC sections 12, 17, 18). There is **no** public `exact` / `symbolic` / `partial` / `unknown` / `invalid` status lattice.
@@ -62,9 +63,10 @@ otsl/
   parser.py            # tokens -> AST (recursive descent)
   ast.py               # AST node definitions (authoritative representation)
   loader.py            # loads otsl/specs/*.otsl, keyed by lowercase op_type
-  numerical_engine.py  # evaluator, built-in library, model-level inference
+  __init__.py          # otsl.infer_shapes: the reference (sympy) engine, imported on first use
+  numerical_engine.py  # evaluator, built-in library, model-level inference; the numerical engine
   dim_algebra.py       # dimension algebras: representation, arithmetic and comparison of dims
-  sympy_engine.py      # variant keeping symbolic dimension expressions (sympy algebra, dim_param parser)
+  sympy_engine.py      # reference engine keeping symbolic dimension expressions (sympy algebra, dim_param parser)
   specs/               # one .otsl file per ONNX operator
 tests/
   test_lexer.py, test_parser.py, test_loader.py
@@ -119,7 +121,7 @@ Every change goes through a pull request and an agentic code review. There are n
   - `python -m tests.generate_test_engine_status`
 - `test_shape_references.py` compares every named tensor of every official case with the maintained reference in `tests/reference` (format and comparison rules: `tests/reference/README.md`) and asserts the frozen result in `tests/data/shape_reference_status.json`.
   - Engine result changed and the reference is still right: `python -m tests.generate_shape_reference_status`, then `python -m tests.generate_test_engine_status`.
-  - The reference itself is wrong or the expected result changes: edit the reference file, or write it from an engine result with `python -m tests.update_shape_references <case pattern>` and check the diff. New official cases after an onnx upgrade: `python -m tests.update_shape_references --missing-only`.
+  - The reference itself is wrong or the expected result changes: edit the reference file, or write it from an engine result with `python -m tests.update_shape_references <case pattern>` (the sympy engine by default, `--source numerical|onnx` for another) and check the diff. New official cases after an onnx upgrade: `python -m tests.update_shape_references --missing-only`.
 - The official suite uses concrete shapes only. Add symbolic/unknown-dimension cases to `tests/test_symbolic_dims.py`, running against both engines; where the sympy engine gives an expression and the numerical engine gives an unknown dimension, write the expectation with `_expr`.
 
 ## Out of Scope

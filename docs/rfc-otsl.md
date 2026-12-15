@@ -349,7 +349,7 @@ d1 * d2
 floordiv(d1,d2)
 ```
 
-When both operands are concrete, arithmetic uses ordinary integer semantics. When an operand is a symbolic dimension (for example `N`) or an anonymous unknown, the numerical engine only applies exact identities (`d + 0 = d`, `d - 0 = d`, `N - N = 0`, `d * 1 = d`, `d * 0 = 0`, `floordiv(d, 1) = d`) and otherwise yields an anonymous unknown dimension. It does not build symbolic expression terms such as `N*3`. Built-ins that compute dimensions (for example `prod`, `tile_shape`, `concat_shape`, `resolve_reshape`, `conv_shape`, `pool_shape`) follow the same rules, so the identities can still give an exact result (`concat_shape` of a single input keeps its name, `Conv` with `SAME` padding and stride 1 keeps the spatial name, `Reshape` of `[N, 1]` to `[-1]` gives `N`). The sympy engine builds expression terms instead (see "Dimension Expressions in the Sympy Engine" below).
+When both operands are concrete, arithmetic uses ordinary integer semantics. When an operand is a symbolic dimension (for example `N`), the reference engine (the sympy engine) builds an exact expression term such as `N + 1` (see "Dimension Expressions in the Sympy Engine" below). With an anonymous unknown operand, and in the numerical engine also with a symbolic one, arithmetic only applies exact identities (`d + 0 = d`, `d - 0 = d`, `N - N = 0`, `d * 1 = d`, `d * 0 = 0`, `floordiv(d, 1) = d`) and otherwise yields an anonymous unknown dimension. The numerical engine never builds expression terms such as `N*3`. Built-ins that compute dimensions (for example `prod`, `tile_shape`, `concat_shape`, `resolve_reshape`, `conv_shape`, `pool_shape`) use the same arithmetic, so in the numerical engine the identities can still give an exact result (`concat_shape` of a single input keeps its name, `Conv` with `SAME` padding and stride 1 keeps the spatial name, `Reshape` of `[N, 1]` to `[-1]` gives `N`).
 
 Conditional behavior is expressed with:
 
@@ -511,7 +511,7 @@ Possible dimension forms include:
 | known constant | `32` |
 | symbolic unknown | `?` |
 | anonymous unknown | `unknown_nonnegative()` |
-| expression (sympy engine only) | `N + 1` |
+| expression (not in the numerical engine) | `N + 1` |
 
 The implementation distinguishes two common cases:
 
@@ -774,6 +774,8 @@ The Python reference implementation evaluates dimensions through a *dimension al
 - the sympy algebra (integers and sympy expressions over non-negative integer names; section 8, "Dimension Expressions in the Sympy Engine"), used by the sympy engine.
 
 The engines share the evaluator, the built-ins and the specs. On concrete shapes they give the same results; on symbolic shapes the sympy engine can give an expression where the numerical engine gives an anonymous unknown dimension.
+
+The sympy engine is the reference engine: `otsl.infer_shapes` runs it, and its results define the shipped behavior on symbolic shapes. The numerical engine (`otsl.numerical_engine.infer_shapes`) is a conservative variant that builds no dimension expressions; it shows what an implementation without a symbolic algebra can infer from the same specs.
 
 Suitable implementation languages include:
 

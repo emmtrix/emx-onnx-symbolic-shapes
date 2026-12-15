@@ -11,9 +11,9 @@ license = {text = "MIT"}
 
 [project.optional-dependencies]
 # Parsing and loading specs needs no third-party packages; the inference
-# engines need onnx and numpy (otsl.numerical_engine); otsl.sympy_engine
-# also needs sympy.
-engines = ["onnx>=1.23", "numpy>=1.24.0"]
+# engines need onnx, numpy and sympy (the reference engine, otsl.infer_shapes,
+# is the sympy engine).  ``sympy`` is kept as an alias of ``engines``.
+engines = ["onnx>=1.23", "numpy>=1.24.0", "sympy>=1.12"]
 sympy = ["onnx>=1.23", "numpy>=1.24.0", "sympy>=1.12"]
 dev = ["pytest>=7.0", "pytest-xdist>=3.6.0"]
 
