@@ -130,3 +130,18 @@ def test_deviations_are_less_precise_than_the_reference() -> None:
             assert len(shape) == len(source["shape"])
             for got, want in zip(shape, source["shape"]):
                 assert got is None or got == want, (name, output, shape, source["shape"])
+
+
+@pytest.mark.parametrize("engine_name", sorted(ENGINES))
+def test_matmulnbits_rejects_a_known_size_other_than_k(engine_name: str) -> None:
+    """A last dimension of A that is known and not K leaves the node uninferred."""
+    case = CASES_BY_NAME["matmulnbits"]
+    bad = ContribCase(
+        "matmulnbits_wrong_k",
+        case.op_type,
+        case.domain,
+        [("a", TensorProto.FLOAT, [2, 3, 10]), *case.inputs[1:]],
+        case.outputs,
+        attrs=case.attrs,
+    )
+    assert _engine_outputs(bad, ENGINES[engine_name]) == {"y": (None, None)}

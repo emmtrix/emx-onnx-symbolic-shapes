@@ -4,6 +4,8 @@ rules {
   outputs output, present_key, present_value;
   attributes num_heads, kv_num_heads;
 
+  # output_qk (with qk_output) is not inferred.
+  #
   # query is (batch, sequence, num_heads * head_size), or packed QKV with
   # (num_heads + 2 * kv_num_heads) * head_size when key and value are absent.
   let heads = attribute("num_heads", 0);

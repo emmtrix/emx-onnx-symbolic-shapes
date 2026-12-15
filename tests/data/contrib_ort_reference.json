@@ -1183,6 +1183,18 @@
         }
       }
     },
+    "matmulnbits_symbolic_k": {
+      "static": {
+        "y": {
+          "type": "FLOAT",
+          "shape": [
+            "B",
+            "S",
+            8
+          ]
+        }
+      }
+    },
     "matmulnbits_bias": {
       "static": {
         "y": {

@@ -83,6 +83,7 @@ tests/
   reference/<kind>/<test>.json                     # maintained shape reference per official case
   data/*_expected.json                             # frozen per-case comparison results vs. onnx
   data/shape_reference_status.json                 # frozen per-case comparison results vs. reference
+  data/contrib_ort_reference.json                  # ONNX Runtime results for the contrib cases
   generate_*.py                                    # regenerate frozen results and status page
 docs/
   rfc-otsl.md               # normative RFC

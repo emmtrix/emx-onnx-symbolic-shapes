@@ -463,6 +463,17 @@ def _cases() -> list[ContribCase]:
                 attrs=nbits_attrs,
             )
         )
+    # A symbolic last dimension of A is not checked against K.
+    cases.append(
+        ContribCase(
+            "matmulnbits_symbolic_k",
+            "MatMulNBits",
+            MICROSOFT,
+            [("a", F, ["B", "S", "K"]), ("b", U8, [8, 1, 8]), ("scales", F, [8, 1])],
+            ["y"],
+            attrs=nbits_attrs,
+        )
+    )
     cases.append(
         ContribCase(
             "matmulnbits_bias",
