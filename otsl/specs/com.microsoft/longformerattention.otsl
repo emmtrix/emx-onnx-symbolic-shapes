@@ -1,0 +1,9 @@
+rules {
+  inputs input, weight, bias, mask, global_weight, global_bias, global;
+  outputs output;
+
+  # Sliding-window attention with global tokens; the output has the shape
+  # of input (batch, sequence, hidden).
+  result output.shape = shape(input);
+  result output.type = type(input);
+}

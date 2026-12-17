@@ -1,0 +1,11 @@
+rules {
+  inputs A, B, absmax;
+  outputs Y;
+
+  # A (..., K) times the dequantized 4-bit (K, N) weight in B.
+  let n = attribute("N", 0);
+  require n > 0;
+
+  result Y.shape = concat(prefix(shape(A), -1), [n]);
+  result Y.type = type(A);
+}

@@ -1,0 +1,9 @@
+rules {
+  inputs input, token_offset;
+  outputs output;
+
+  # input is (token_count, hidden); token_offset (batch, sequence) gives
+  # the padded layout of the output (batch, sequence, hidden).
+  result output.shape = [dim(token_offset, 0), dim(token_offset, 1), dim(input, -1)];
+  result output.type = type(input);
+}

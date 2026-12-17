@@ -1,0 +1,9 @@
+rules {
+  inputs A, B;
+  outputs C;
+
+  # Complex products of (..., 2) tensors (real and imaginary part) with
+  # numpy broadcasting.
+  result C.shape = broadcast(shape(A), shape(B));
+  result C.type = type(A);
+}

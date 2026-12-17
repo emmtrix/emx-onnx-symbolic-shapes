@@ -1,0 +1,15 @@
+rules {
+  inputs x;
+  outputs y, idx, counts;
+
+  # The unique values of the 1-D x, the index of each element of x in y and
+  # the count of each unique value. Their number depends on the values.
+  require rank(x) == 1;
+
+  result y.shape = [unknown_nonnegative()];
+  result y.type = type(x);
+  result idx.shape = shape(x);
+  result idx.type = int64;
+  result counts.shape = [unknown_nonnegative()];
+  result counts.type = int64;
+}

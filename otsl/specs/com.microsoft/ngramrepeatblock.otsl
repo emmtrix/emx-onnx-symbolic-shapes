@@ -1,0 +1,8 @@
+rules {
+  inputs input_ids, scores;
+  outputs scores_out;
+
+  # The scores with repeated n-grams blocked.
+  result scores_out.shape = shape(scores);
+  result scores_out.type = type(scores);
+}

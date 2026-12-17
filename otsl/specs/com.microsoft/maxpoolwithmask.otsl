@@ -1,0 +1,9 @@
+rules {
+  inputs X, M;
+  outputs Y;
+
+  # MaxPool that only considers the positions M marks.
+  result Y.shape = pool_shape(shape(X), attribute("kernel_shape", []), attribute("strides", []),
+    attribute("pads", []), [], 0, attribute("auto_pad", "NOTSET"));
+  result Y.type = type(X);
+}

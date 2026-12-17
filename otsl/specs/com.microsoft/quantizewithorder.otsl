@@ -1,0 +1,8 @@
+rules {
+  inputs input, scale_input;
+  outputs output;
+
+  # Quantization to int8 in the given memory order.
+  result output.shape = shape(input);
+  result output.type = int8;
+}

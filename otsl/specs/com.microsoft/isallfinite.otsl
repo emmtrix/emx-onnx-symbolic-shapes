@@ -1,0 +1,8 @@
+rules {
+  inputs input[];
+  outputs output;
+
+  # One bool for all elements of all inputs.
+  result output.shape = [];
+  result output.type = bool;
+}
