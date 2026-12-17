@@ -40,7 +40,10 @@ _TOTAL_UNKNOWN = (
     "value of total_sequence_length is not known; ONNX Runtime's static "
     "inference assumes a shared buffer and keeps the past length"
 )
+_VALUE_DEPENDENT = "the number of unique values depends on the values of the input"
 DEVIATIONS: dict[tuple[str, str], tuple[list[Any], str]] = {
+    ("unique", "y"): ([None], _VALUE_DEPENDENT),
+    ("unique", "counts"): ([None], _VALUE_DEPENDENT),
     ("groupqueryattention_total_unknown", "present_key"): ([1, 2, None, 8], _TOTAL_UNKNOWN),
     ("groupqueryattention_total_unknown", "present_value"): ([1, 2, None, 8], _TOTAL_UNKNOWN),
     ("groupqueryattention_symbolic", "present_key"): (["B", 2, None, 8], _TOTAL_UNKNOWN),
@@ -50,8 +53,9 @@ DEVIATIONS: dict[tuple[str, str], tuple[list[Any], str]] = {
 # Cases ONNX Runtime cannot load on the CPU provider (no kernel), so it
 # gives no reference: the expected output type and shape. Where
 # onnxruntime.tools.symbolic_shape_infer has a handler (BiasSplitGelu,
-# GemmFastGelu, GroupNorm, SkipGroupNorm, RelativePositionBias) it gives the
-# same shapes; NhwcConv follows that tool's channels-last weight layout
+# GemmFastGelu, GroupNorm, SkipGroupNorm, RelativePositionBias,
+# PackedAttention, PackedMultiHeadAttention, RemovePadding, RestorePadding,
+# LongformerAttention, GemmFloat8) it gives the same shapes; NhwcConv follows that tool's channels-last weight layout
 # (M, kernel..., C / group); MatMulInteger16 follows the schema's type
 # constraint (uint32 for two uint16 inputs).
 WITHOUT_ORT: dict[str, dict[str, tuple[str, list[Any]]]] = {
@@ -70,6 +74,32 @@ WITHOUT_ORT: dict[str, dict[str, tuple[str, list[Any]]]] = {
     "nhwcconv": {"y": ("FLOAT", [1, 2, 3, 4])},
     "relativepositionbias": {"y": ("FLOAT", [1, 2, 3, 5])},
     "skipgroupnorm": {"y": ("FLOAT", [1, 4, 4, 8]), "s": ("FLOAT", [1, 4, 4, 8])},
+    "complexmul": {"c": ("FLOAT", [2, 3, 2])},
+    "complexmulconj": {"c": ("FLOAT", [2, 3, 2])},
+    # Shared cache buffer: present keeps the past shape.
+    "decodermaskedselfattention": {"y": ("FLOAT", [2, 1, 8]), "present": ("FLOAT", [2, 2, 2, 10, 4])},
+    "dequantizewithorder": {"y": ("FLOAT", [2, 3])},
+    "fusedmatmulactivation": {"y": ("FLOAT", [2, 3, 5])},
+    "gemmarotaryembedding": {"output1": ("FLOAT16", [2, 2, 3, 4]), "output2": ("FLOAT16", [2, 2, 3, 4])},
+    "gemmfloat8": {"y": ("FLOAT", [3, 5])},
+    "isallfinite": {"y": ("BOOL", [])},
+    "longformerattention": {"y": ("FLOAT", [1, 4, 8])},
+    "nhwcfusedconv": {"y": ("FLOAT", [1, 2, 3, 4])},
+    "packedattention": {"y": ("FLOAT", [5, 8])},
+    "packedmultiheadattention": {"y": ("FLOAT", [5, 8])},
+    "packedmultiheadattention_packed_qkv": {"y": ("FLOAT", [5, 8])},
+    "qlinearreducemean_keepdims_0": {"y": ("UINT8", [2, 4])},
+    "qlinearreducemean_keepdims_1": {"y": ("UINT8", [2, 1, 4])},
+    "quantizewithorder": {"y": ("INT8", [2, 3])},
+    # The token count depends on the values of sequence_token_count.
+    "removepadding": {
+        "y": ("FLOAT", [None, 8]),
+        "token_offset": ("INT32", [2, 4]),
+        "cumulated_seq_len": ("INT32", [3]),
+        "max_seq_len": ("INT32", [1]),
+    },
+    "restorepadding": {"y": ("FLOAT", [2, 4, 8])},
+    "torchembedding": {"y": ("FLOAT", [2, 3, 4])},
 }
 
 

@@ -1,0 +1,16 @@
+rules {
+  inputs X, rois, batch_indices, crop_size;
+  outputs Y;
+
+  # One (channels, crop height, crop width) crop of X per row of rois; the
+  # crop sizes are the values of crop_size (unknown when those are not known).
+  let crop = tensor_value(crop_size);
+  let known = value_known(crop_size);
+
+  result Y.shape = [
+    dim(rois, 0), dim(X, 1),
+    if known then crop[0] else unknown_nonnegative(),
+    if known then crop[1] else unknown_nonnegative()
+  ];
+  result Y.type = type(X);
+}

@@ -1,0 +1,8 @@
+rules {
+  inputs data, data_scale, data_zero_point, reduced_scale, reduced_zero_point;
+  outputs reduced;
+
+  # Quantized ReduceMean over the axes attribute.
+  result reduced.shape = reduce_shape(shape(data), attribute("axes", []), attribute("keepdims", 1));
+  result reduced.type = type(data);
+}

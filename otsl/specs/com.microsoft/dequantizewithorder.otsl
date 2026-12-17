@@ -1,0 +1,9 @@
+rules {
+  inputs input, scale_input;
+  outputs output;
+
+  # Dequantization from int8 in the given memory order; the to attribute
+  # gives the output type.
+  result output.shape = shape(input);
+  result output.type = attribute("to", 1);
+}

@@ -576,6 +576,8 @@ def _cases() -> list[ContribCase]:
     cases += _fused_cases()
     cases += _quantized_cases()
     cases += _tensor_cases()
+    cases += _round3_attention_cases()
+    cases += _round3_other_cases()
     return cases
 
 
@@ -1111,6 +1113,371 @@ def _tensor_cases() -> list[ContribCase]:
                 constants=frozenset({"pads"}),
             )
         )
+    return cases
+
+
+def _round3_attention_cases() -> list[ContribCase]:
+    """Packed, sparse, Longformer and decoder attention; padding removal."""
+    cases: list[ContribCase] = []
+    heads = {"num_heads": 2}
+    offsets = np.array([[0, 1, 2, 4], [5, 6, 7, 3]], np.int32)
+    cumulative = np.array([0, 3, 5], np.int32)
+    # Five tokens of two sequences (lengths 3 and 2) padded to 4.
+    cases.append(
+        _case(
+            "packedattention",
+            "PackedAttention",
+            [
+                ("x", F, [5, 8]),
+                ("w", F, [8, 24]),
+                ("bias", F, [24]),
+                ("token_offset", I32, [2, 4]),
+                ("cumulative_sequence_length", I32, [3]),
+            ],
+            ["y"],
+            attrs=heads,
+            feeds={"token_offset": offsets, "cumulative_sequence_length": cumulative},
+        )
+    )
+    cases.append(
+        _case(
+            "packedmultiheadattention",
+            "PackedMultiHeadAttention",
+            [
+                ("q", F, [5, 8]),
+                ("k", F, [5, 8]),
+                ("v", F, [5, 8]),
+                None,
+                ("token_offset", I32, [2, 4]),
+                ("cumulative_sequence_length", I32, [3]),
+            ],
+            ["y"],
+            attrs=heads,
+            feeds={"token_offset": offsets, "cumulative_sequence_length": cumulative},
+        )
+    )
+    cases.append(
+        _case(
+            "packedmultiheadattention_packed_qkv",
+            "PackedMultiHeadAttention",
+            [
+                ("q", F, [5, 2, 3, 4]),
+                None,
+                None,
+                None,
+                ("token_offset", I32, [2, 4]),
+                ("cumulative_sequence_length", I32, [3]),
+            ],
+            ["y"],
+            attrs=heads,
+            feeds={"token_offset": offsets, "cumulative_sequence_length": cumulative},
+        )
+    )
+    cases.append(
+        _case(
+            "removepadding",
+            "RemovePadding",
+            [("x", F, [2, 4, 8]), ("sequence_token_count", I32, [2])],
+            ["y", "token_offset", "cumulated_seq_len", "max_seq_len"],
+            feeds={"sequence_token_count": np.array([3, 2], np.int32)},
+        )
+    )
+    cases.append(
+        _case(
+            "restorepadding",
+            "RestorePadding",
+            [("x", F, [5, 8]), ("token_offset", I32, [2, 4])],
+            ["y"],
+            feeds={"token_offset": offsets},
+        )
+    )
+    cases.append(
+        _case(
+            "longformerattention",
+            "LongformerAttention",
+            [
+                ("x", F, [1, 4, 8]),
+                ("w", F, [8, 24]),
+                ("bias", F, [24]),
+                ("mask", F, [1, 4]),
+                ("global_weight", F, [8, 24]),
+                ("global_bias", F, [24]),
+                ("global", I32, [1, 4]),
+            ],
+            ["y"],
+            attrs={**heads, "window": 2},
+            feeds={"global": np.zeros((1, 4), np.int32)},
+        )
+    )
+    # A shared cache buffer of length 10 (decoding one token).
+    cases.append(
+        _case(
+            "decodermaskedselfattention",
+            "DecoderMaskedSelfAttention",
+            [
+                ("x", F, [2, 1, 8]),
+                ("w", F, [8, 24]),
+                ("bias", F, [24]),
+                None,
+                ("past", F, [2, 2, 2, 10, 4]),
+                None,
+                ("past_sequence_length", I32, [1]),
+            ],
+            ["y", "present"],
+            attrs={**heads, "past_present_share_buffer": 1},
+            feeds={"past_sequence_length": np.array([4], np.int32)},
+        )
+    )
+    # Head size 8, a cache buffer of 16. The CPU kernel only runs with past and
+    # present bound to one buffer, so the batch is symbolic (static inference
+    # only).
+    for suffix, q, kv in (("", ["B", 3, 16], ["B", 3, 16]), ("_packed_qkv", ["B", 3, 48], None)):
+        cases.append(
+            _case(
+                f"sparseattention{suffix}",
+                "SparseAttention",
+                [
+                    ("q", F, q),
+                    ("k", F, kv) if kv else None,
+                    ("v", F, kv) if kv else None,
+                    ("past_key", F, ["B", 2, 16, 8]),
+                    ("past_value", F, ["B", 2, 16, 8]),
+                    ("block_row_indices", I32, [1, 5]),
+                    ("block_col_indices", I32, [1, 10]),
+                    ("total_sequence_length", I32, []),
+                    ("key_total_sequence_lengths", I32, ["B"]),
+                ],
+                ["y", "present_key", "present_value"],
+                attrs={**heads, "kv_num_heads": 2, "sparse_block_size": 4},
+                feeds={
+                    "block_row_indices": np.array([[0, 1, 3, 6, 10]], np.int32),
+                    "block_col_indices": np.array([[0, 0, 1, 0, 1, 2, 0, 1, 2, 3]], np.int32),
+                    "total_sequence_length": np.array(3, np.int32),
+                    "key_total_sequence_lengths": np.array([3], np.int32),
+                },
+            )
+        )
+    return cases
+
+
+def _round3_other_cases() -> list[ContribCase]:
+    """Reductions, embeddings, convolutions, matmuls and elementwise operators."""
+    cases: list[ContribCase] = []
+    qparams = [("data_scale", F, []), ("data_zp", U8, []), ("reduced_scale", F, []), ("reduced_zp", U8, [])]
+    for keepdims in (0, 1):
+        cases.append(
+            _case(
+                f"qlinearreducemean_keepdims_{keepdims}",
+                "QLinearReduceMean",
+                [("data", U8, [2, 3, 4]), *qparams],
+                ["y"],
+                attrs={"axes": [1], "keepdims": keepdims},
+            )
+        )
+    ids = np.array([[1, 2, 3], [4, 5, 6]], np.int32)
+    cases.append(
+        _case(
+            "qembedlayernormalization",
+            "QEmbedLayerNormalization",
+            [
+                ("input_ids", I32, [2, 3]),
+                ("segment_ids", I32, [2, 3]),
+                ("word_embedding", U8, [10, 8]),
+                ("position_embedding", U8, [6, 8]),
+                ("segment_embedding", U8, [2, 8]),
+                ("gamma", U8, [8]),
+                ("beta", U8, [8]),
+                ("mask", I32, [2, 3]),
+                ("word_embedding_scale", F, []),
+                ("position_embedding_scale", F, []),
+                ("segment_embedding_scale", F, []),
+                ("gamma_scale", F, []),
+                ("beta_scale", F, []),
+                ("word_embedding_zero_point", U8, []),
+                ("position_embedding_zero_point", U8, []),
+                ("segment_embedding_zero_point", U8, []),
+                ("gamma_zero_point", U8, []),
+                ("beta_zero_point", U8, []),
+            ],
+            ["y", "mask_index"],
+            feeds={"input_ids": ids, "segment_ids": ids % 2, "mask": np.ones((2, 3), np.int32)},
+        )
+    )
+    cases.append(
+        _case(
+            "moe",
+            "MoE",
+            [
+                ("x", F, [4, 8]),
+                ("router_probs", F, [4, 2]),
+                ("fc1", F, [2, 16, 8]),
+                None,
+                ("fc2", F, [2, 8, 16]),
+            ],
+            ["y"],
+        )
+    )
+    cases.append(_case("cdist", "CDist", [("a", F, [3, 4]), ("b", F, [5, 4])], ["c"]))
+    for op in ("ComplexMul", "ComplexMulConj"):
+        cases.append(_case(op.lower(), op, [("a", F, [2, 3, 2]), ("b", F, [3, 2])], ["c"]))
+    cases.append(
+        _case(
+            "convtransposewithdynamicpads",
+            "ConvTransposeWithDynamicPads",
+            [("x", F, [1, 2, 3, 3]), ("w", F, [2, 4, 3, 3]), ("pads", I64, [4])],
+            ["y"],
+            attrs={"strides": [2, 2]},
+            feeds={"pads": np.array([1, 1, 1, 1], np.int64)},
+            constants=frozenset({"pads"}),
+        )
+    )
+    cases.append(
+        _case(
+            "cropandresize",
+            "CropAndResize",
+            [("x", F, [1, 2, 8, 8]), ("rois", F, [3, 4]), ("batch_indices", I32, [3]), ("crop_size", I32, [2])],
+            ["y"],
+            feeds={
+                "rois": np.array([[0, 0, 0.5, 0.5], [0.1, 0.1, 0.9, 0.9], [0, 0, 1, 1]], np.float32),
+                "batch_indices": np.zeros(3, np.int32),
+                "crop_size": np.array([4, 5], np.int32),
+            },
+            constants=frozenset({"crop_size"}),
+        )
+    )
+    cases.append(_case("gridsample", "GridSample", [("x", F, [1, 2, 4, 5]), ("grid", F, [1, 3, 6, 2])], ["y"]))
+    cases.append(
+        _case(
+            "maxpoolwithmask",
+            "MaxpoolWithMask",
+            [("x", F, [1, 2, 5, 5]), ("m", I32, [1, 2, 5, 5])],
+            ["y"],
+            attrs={"kernel_shape": [3, 2], "strides": [2, 1]},
+        )
+    )
+    for positive in (1, 0):
+        cases.append(
+            _case(
+                f"murmurhash3_positive_{positive}",
+                "MurmurHash3",
+                [("x", I32, [2, 3])],
+                ["y"],
+                attrs={"positive": positive},
+            )
+        )
+    cases.append(
+        _case(
+            "unique",
+            "Unique",
+            [("x", F, [6])],
+            ["y", "idx", "counts"],
+            feeds={"x": np.array([1, 2, 2, 3, 3, 3], np.float32)},
+        )
+    )
+    cases.append(
+        _case(
+            "fusedmatmulactivation",
+            "FusedMatMulActivation",
+            [("a", F, [2, 3, 4]), ("b", F, [4, 5])],
+            ["y"],
+            attrs={"activation": "Relu"},
+        )
+    )
+    cases.append(
+        _case(
+            "nhwcfusedconv",
+            "NhwcFusedConv",
+            [("x", F, [1, 5, 5, 2]), ("w", F, [4, 3, 3, 2]), ("b", F, [4])],
+            ["y"],
+            attrs={"activation": "Relu", "strides": [2, 1]},
+        )
+    )
+    cases.append(
+        _case(
+            "matmulbnb4",
+            "MatMulBnb4",
+            [("a", F, [2, 3, 16]), ("b", U8, [64]), ("absmax", F, [8])],
+            ["y"],
+            attrs={"K": 16, "N": 8, "block_size": 16, "quant_type": 0},
+        )
+    )
+    cases.append(
+        _case("gemmfloat8", "GemmFloat8", [("a", F, [3, 4]), ("b", F, [4, 5])], ["y"], attrs={"dtype": 1})
+    )
+    cases.append(
+        _case(
+            "gemmarotaryembedding",
+            "GemmaRotaryEmbedding",
+            [("emb", F, [2, 3, 4]), ("q", F16, [2, 2, 3, 4]), ("q_rot", F16, [2, 2, 3, 4]),
+             ("k", F16, [2, 2, 3, 4]), ("k_rot", F16, [2, 2, 3, 4])],
+            ["output1", "output2"],
+        )
+    )
+    cases.append(
+        _case(
+            "torchembedding",
+            "TorchEmbedding",
+            [("weight", F, [10, 4]), ("indices", I64, [2, 3])],
+            ["y"],
+            feeds={"indices": np.array([[1, 2, 3], [4, 5, 6]], np.int64)},
+        )
+    )
+    cases.append(
+        _case(
+            "ngramrepeatblock",
+            "NGramRepeatBlock",
+            [("input_ids", I64, [2, 5]), ("scores", F, [2, 10])],
+            ["y"],
+            attrs={"ngram_size": 2},
+            feeds={"input_ids": np.array([[1, 2, 3, 1, 2], [4, 5, 6, 7, 8]], np.int64)},
+        )
+    )
+    cases.append(_case("isallfinite", "IsAllFinite", [("a", F, [2, 3]), ("b", F, [4])], ["y"]))
+    cases.append(
+        _case(
+            "unfoldtensor",
+            "UnfoldTensor",
+            [("x", F, [2, 10, 3])],
+            ["y"],
+            attrs={"dim": 1, "size": 4, "step": 2},
+        )
+    )
+    cases.append(
+        _case(
+            "dynamicquantizelstm",
+            "DynamicQuantizeLSTM",
+            [
+                ("x", F, [5, 2, 3]),
+                ("w", I8, [1, 3, 16]),
+                ("r", I8, [1, 4, 16]),
+                None,
+                None,
+                None,
+                None,
+                None,
+                ("w_scale", F, [1]),
+                ("w_zero_point", I8, [1]),
+                ("r_scale", F, [1]),
+                ("r_zero_point", I8, [1]),
+            ],
+            ["y", "y_h", "y_c"],
+            attrs={"hidden_size": 4},
+            feeds={"w_zero_point": np.zeros(1, np.int8), "r_zero_point": np.zeros(1, np.int8)},
+        )
+    )
+    order = {"order_input": 1, "order_output": 1}
+    cases.append(
+        _case("quantizewithorder", "QuantizeWithOrder", [("x", F, [2, 3]), ("scale", F, [])], ["y"], attrs=order)
+    )
+    cases.append(
+        _case(
+            "dequantizewithorder",
+            "DequantizeWithOrder",
+            [("x", I8, [2, 3]), ("scale", F, [])],
+            ["y"],
+            attrs={**order, "to": TensorProto.FLOAT},
+        )
+    )
     return cases
 
 
