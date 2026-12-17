@@ -4,12 +4,12 @@ A model carries the spec of a custom operator in ``ModelProto.metadata_props``
 under the key ``otsl/<domain>/<op_type>``, the value being the OTSL source (one
 or more rule blocks).  The layout follows the spec files
 (``otsl/specs/<domain>/<op_type>.otsl``).  Specs can be embedded for operators
-of any domain except the default ONNX domain, whose operators the bundled
+of any domain except the standard ONNX domains, whose operators the bundled
 specs define; for that (domain, op_type) the embedded spec takes the place of a
 bundled one.
 
 OTSL is not Turing-complete and evaluating it runs no host code, so a spec read
-from a model is as safe to evaluate as a bundled one.
+from a model cannot execute code; its use of time and memory is not bounded.
 """
 
 from __future__ import annotations
@@ -25,18 +25,29 @@ from .parser import ParseError, parse_rules
 if TYPE_CHECKING:
     from onnx import ModelProto
 
-__all__ = ["METADATA_PREFIX", "embed_spec", "embedded_specs", "remove_spec"]
+__all__ = [
+    "METADATA_PREFIX",
+    "STANDARD_DOMAINS",
+    "embed_spec",
+    "embedded_specs",
+    "remove_spec",
+]
 
 #: Prefix of the ``metadata_props`` keys that hold embedded specs.
 METADATA_PREFIX = "otsl/"
 
+#: The standard ONNX domains (normalized): their operators cannot be embedded.
+STANDARD_DOMAINS = frozenset(
+    {"", "ai.onnx.ml", "ai.onnx.preview.training", "ai.onnx.training"}
+)
+
 
 def _key(domain: str, op_type: str) -> str:
     domain = normalize_domain(domain)
-    if not domain:
+    if domain in STANDARD_DOMAINS:
         raise ValueError(
-            "Specs of the default ONNX domain cannot be embedded; "
-            "the bundled specs define its operators"
+            f"Specs of the standard ONNX domain {domain or 'ai.onnx'!r} cannot be "
+            "embedded; the bundled specs define its operators"
         )
     if "/" in domain or not op_type or "/" in op_type:
         raise ValueError(f"Invalid domain or op_type: {domain!r}, {op_type!r}")
@@ -57,11 +68,14 @@ def embed_spec(model: ModelProto, domain: str, op_type: str, source: str) -> Non
     """Store the OTSL *source* of operator (*domain*, *op_type*) in *model*.
 
     The source is parsed first, so a spec with errors is not stored
-    (``ParseError`` / ``LexError``).  An earlier spec of the operator is
-    replaced.
+    (``ParseError`` / ``LexError``, ``ValueError`` when it nests too deeply).
+    An earlier spec of the operator is replaced.
     """
     key = _key(domain, op_type)
-    parse_rules(source)
+    try:
+        parse_rules(source)
+    except RecursionError:
+        raise ValueError("the spec nests too deeply") from None
     remove_spec(model, domain, op_type)
     entry = model.metadata_props.add()
     entry.key = key
@@ -98,10 +112,10 @@ def embedded_specs(
 ) -> dict[str, dict[str, list[ShapeSpec]]]:
     """Return the specs embedded in *model*: domain -> lowercase op_type -> blocks.
 
-    With *strict*, an invalid entry (a malformed key, a default-domain
-    operator, a spec that does not parse, two entries for one operator) raises
-    ``ValueError``, ``ParseError`` or ``LexError``; otherwise it is skipped
-    with a warning.
+    With *strict*, an invalid entry (a malformed key, an operator of a
+    standard ONNX domain, a spec that does not parse or nests too deeply, two
+    entries for one operator) raises ``ValueError``, ``ParseError`` or
+    ``LexError``; otherwise it is skipped with a warning.
     """
     specs: dict[str, dict[str, list[ShapeSpec]]] = {}
     for prop in model.metadata_props:
@@ -112,7 +126,11 @@ def embedded_specs(
             op = op_type.lower()
             if op in specs.get(domain, {}):
                 raise ValueError(f"Two embedded specs for {domain}/{op_type}")
-            specs.setdefault(domain, {})[op] = parse_rules(prop.value)
+            try:
+                blocks = parse_rules(prop.value)
+            except RecursionError:
+                raise ValueError("the spec nests too deeply") from None
+            specs.setdefault(domain, {})[op] = blocks
         except (ValueError, ParseError, LexError) as exc:
             if strict:
                 raise

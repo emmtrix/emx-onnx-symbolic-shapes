@@ -113,10 +113,27 @@ def test_embed_replaces_and_remove_deletes() -> None:
     assert embedded_specs(model) == {}
 
 
-@pytest.mark.parametrize("domain", ["", "ai.onnx"])
-def test_default_domain_cannot_be_embedded(domain: str) -> None:
-    with pytest.raises(ValueError, match="default ONNX domain"):
+@pytest.mark.parametrize(
+    "domain", ["", "ai.onnx", "ai.onnx.ml", "ai.onnx.preview.training", "ai.onnx.training"]
+)
+def test_standard_domains_cannot_be_embedded(domain: str) -> None:
+    with pytest.raises(ValueError, match="standard ONNX domain"):
         embed_spec(_model(), domain, "Relu", STACK2)
+
+
+_DEEP = "rules { inputs X; outputs Y; let a = " + "(" * 3000 + "1" + ")" * 3000 + "; }"
+
+
+def test_a_spec_that_nests_too_deeply_is_rejected() -> None:
+    model = _model()
+    with pytest.raises(ValueError, match="nests too deeply"):
+        embed_spec(model, "com.example", "Stack2", _DEEP)
+    model.metadata_props.add(key="otsl/com.example/Stack2", value=_DEEP)
+    with pytest.raises(ValueError, match="nests too deeply"):
+        embedded_specs(model)
+    with pytest.warns(UserWarning, match="nests too deeply"):
+        inferred = otsl.infer_shapes(model)
+    assert _shape(inferred, "z") == (0, None)
 
 
 def test_embed_rejects_a_spec_that_does_not_parse() -> None:
@@ -135,6 +152,7 @@ def test_embed_rejects_a_spec_that_does_not_parse() -> None:
         ("otsl/Relu", STACK2),  # no domain
         ("otsl//Relu", STACK2),  # default domain
         ("otsl/ai.onnx/Relu", STACK2),  # default domain
+        ("otsl/ai.onnx.ml/TreeEnsemble", STACK2),  # standard domain
         ("otsl/com.example/a/b", STACK2),  # malformed
     ],
 )
