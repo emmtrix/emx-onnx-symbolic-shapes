@@ -255,6 +255,26 @@ rules {
 
 A variadic output is declared as `outputs Ys[];` and must be the only output; it stands for every output of the node (section 7).
 
+### Rule Block Conditions
+
+A spec may consist of several rule blocks. A block may carry a condition between `rules` and `{`; it applies only to the nodes the condition holds for:
+
+```
+rules opset < 10 {
+  ...
+}
+
+rules 7 <= opset < 13 {
+  ...
+}
+
+rules opset >= 13 {
+  ...
+}
+```
+
+A condition compares a condition variable with an integer literal (`==`, `!=`, `<`, `<=`, `>`, `>=`, with the variable on either side) and combines such comparisons with `and` and `or`. A range is a chained comparison: `7 <= opset < 13` stands for `7 <= opset and opset < 13`; chaining is part of conditions only, not of expressions in statements. The only condition variable is `opset`, the opset version the model imports (`opset_import`) for the domain of the node; a model that does not import that domain gets the block for the latest opset. A block without a condition applies to every node. No two blocks of a spec may apply to the same opset; the parser rejects overlapping blocks, so the block for a node is unambiguous. When no block applies, the node has no spec (section 19). Each block declares its own inputs, outputs and attributes. Conditions select a block before evaluation; they are not statements, so the three statement forms are unchanged. Further condition variables may be added later.
+
 The core DSL does not include statement-level conditionals, shape-tensor declarations, or structural iteration constructs. These semantics are provided by expressions and built-ins.
 
 ---
@@ -653,7 +673,7 @@ For this repository, the authoritative in-memory representation is the Python AS
 
 The current AST includes:
 
-- top-level declarations: `InputDecl` and `ShapeSpec` (whose `variadic_output` flag marks an `outputs Ys[];` declaration)
+- top-level declarations: `InputDecl` and `ShapeSpec` (whose `variadic_output` flag marks an `outputs Ys[];` declaration and whose `condition` holds the block condition of section 6 as `BinOp` / `Identifier` / `NumberLit` nodes, with chained comparisons split into `and`, or `None`); a spec with several rule blocks is a list of `ShapeSpec` (`otsl.parser.parse_rules`)
 - statement nodes: `RequireStmt`, `LetStmt`, `ResultStmt`
 - expression nodes: `NumberLit`, `UnknownDim`, `Identifier`, `StringLit`, `BinOp`, `FuncCall`, `ShapeLiteral`, `IndexExpr`, `IfExpr`
 
@@ -667,6 +687,7 @@ Embedding an equivalent canonical AST into ONNX schema definitions is future wor
 
 Evaluation of an OTSL rule block is deterministic and proceeds as follows:
 
+0. Select the rule block whose condition holds for the node (section 6); without one, the node is skipped (section 19).
 1. Bind the schema-declared inputs, outputs, attributes, variadic families, and any schema metadata referenced by built-ins.
 2. Initialize the environment with the available input shapes, element types, full ONNX types, attribute values, and any shape-carrying tensor values already available to inference.
 3. Evaluate statements in source order.
@@ -692,7 +713,8 @@ The current reference implementation distinguishes two layers:
 
 - spec execution (`_execute_spec`) may either produce output field values or raise an exception such as `ConstraintViolation` or `ValueError`
 - model-level inference (`infer_shapes`) catches a bounded set of node-local evaluation exceptions per statement and degrades conservatively by leaving the affected output fields unknown; a falsy `require` or conflicting assignments leave the whole node uninferred
-- a node without a spec for its domain and `op_type` is not an error: model-level inference skips it (section 19)
+- a node without a spec for its domain and `op_type`, or without a rule block for the opset its model imports, is not an error: model-level inference skips it (section 19)
+- overlapping rule blocks and invalid block conditions are parse errors of the spec
 
 The public API does not currently expose a separate `exact` / `symbolic` / `partial` / `unknown` status lattice.
 
@@ -704,7 +726,7 @@ A future ONNX integration may attach OTSL rule specifications to `OpSchema` defi
 
 In this repository, OTSL rules are consumed directly by the Python reference engines rather than embedded into ONNX schema metadata.
 
-In this repository, specs are loaded from `otsl/specs` and keyed by operator domain and lowercase `op_type`: specs of the default ONNX domain (`""`, also spelled `ai.onnx`) are `otsl/specs/<op_type>.otsl`, specs of another domain are `otsl/specs/<domain>/<op_type>.otsl` (for example `otsl/specs/ai.onnx.ml/treeensemble.otsl`). A node gets the spec of its own domain only, so an operator of another domain never gets the spec of an ONNX operator with the same name. During model-level inference a node without a spec for its domain and `op_type` (a custom operator, a model-local function, an operator without a spec yet) is skipped, as `onnx.shape_inference` skips operators it has no schema for: its outputs keep the types the model's `value_info` declares, and nodes behind it are inferred from those. The repository also ships specs for 81 of the 117 ONNX Runtime contrib operators of `com.microsoft` in `otsl/specs/com.microsoft`, and for ONNX Runtime's `SimplifiedLayerNormalization` of the default domain:
+In this repository, specs are loaded from `otsl/specs` and keyed by operator domain and lowercase `op_type`: specs of the default ONNX domain (`""`, also spelled `ai.onnx`) are `otsl/specs/<op_type>.otsl`, specs of another domain are `otsl/specs/<domain>/<op_type>.otsl` (for example `otsl/specs/ai.onnx.ml/treeensemble.otsl`). A node gets the spec of its own domain only, so an operator of another domain never gets the spec of an ONNX operator with the same name. During model-level inference a node without a spec for its domain and `op_type` (a custom operator, a model-local function, an operator without a spec yet), or whose spec has no rule block for the opset the model imports (section 6), is skipped, as `onnx.shape_inference` skips operators it has no schema for: its outputs keep the types the model's `value_info` declares, and nodes behind it are inferred from those. The repository also ships specs for 81 of the 117 ONNX Runtime contrib operators of `com.microsoft` in `otsl/specs/com.microsoft`, and for ONNX Runtime's `SimplifiedLayerNormalization` of the default domain:
 
 - attention: `Attention`, `MultiHeadAttention`, `GroupQueryAttention`, `QAttention`, `PackedAttention`, `PackedMultiHeadAttention`, `SparseAttention`, `LongformerAttention`, `DecoderMaskedSelfAttention`, `RotaryEmbedding`, `GemmaRotaryEmbedding`, `EmbedLayerNormalization`, `QEmbedLayerNormalization`, `RelativePositionBias`, `RemovePadding`, `RestorePadding`, `MoE`;
 - normalization and activations: `SkipLayerNormalization`, `SkipSimplifiedLayerNormalization`, `GroupNorm`, `SkipGroupNorm`, `Gelu`, `QuickGelu`, `FastGelu`, `BiasGelu`, `BiasAdd`, `BiasSplitGelu`, `BiasSoftmax`, `BiasDropout`;
@@ -714,7 +736,7 @@ In this repository, specs are loaded from `otsl/specs` and keyed by operator dom
 
 They follow the shapes ONNX Runtime produces when it runs the operator; where ONNX Runtime's own static inference assumes more than the node tells (the `GroupQueryAttention` cache length without the value of `total_sequence_length`), the spec leaves the dimension unknown. Outputs whose type is not tied to an input (the attention scores `output_qk` of `GroupQueryAttention` and `qk` of `MultiHeadAttention`) are not inferred. Sizes that depend on tensor values (the token count of `RemovePadding`, the number of unique values of `Unique`) are unknown. The other contrib operators (among them `DecoderMaskedMultiHeadAttention`, `PagedAttention`, `QMoE`, `QLinearConcat`, `ReduceSumInteger`, whose output type ONNX Runtime does not derive from the inputs either, `Rfft`, `Irfft`, the `QOrdered*` operators and the generation loops `BeamSearch`, `GreedySearch`, `Sampling` and `WhisperBeamSearch`) have no spec, so their nodes are skipped.
 
-A spec does not know the opset version of a node; there is one spec per operator, written for the latest opset. Older forms of an operator are covered where the node itself tells them apart: an input that later opsets added is absent, so the spec takes the value from the attribute it replaced (`Split` before opset 13 and its `split` attribute, `TopK` before opset 10 and `k`, `Reshape` before opset 5 and `shape`, `Pad` before opset 11 and `pads` or, in opset 1, `paddings`, `Upsample` before opset 9 and `scales` or, in opset 1, `height_scale` and `width_scale`, `Squeeze`, `Unsqueeze` and the reductions and their `axes`); an attribute only older opsets define selects the older semantics (`broadcast` of the binary operators before opset 7, which aligns the second input with the first at the `axis` attribute, so the result has the shape of the first input and constant values are combined along that alignment; the `axis` input of `Tile` before opset 6, whose float `tiles` value leaves the tiled size unknown); a `Resize` with neither `scales` nor `sizes` is the opset-10 form, whose second input holds the scales; `Concat` before opset 4 concatenates along axis 1 by default. Where the node does not tell the versions apart, the spec follows the latest opset: the `mask` output of `Dropout` is `bool` as since opset 10, while opsets 7 to 9 give it the type of the input. Opset-specific dispatch is future work.
+A spec is written for the latest opset; rule block conditions (section 6) give older opsets their own block where the node itself does not tell the versions apart: the `mask` output of `Dropout` has the type of the input in opsets 7 to 9 (`rules opset < 10`) and is `bool` since opset 10. Most older forms of an operator are covered in the one block, where the node itself tells them apart: an input that later opsets added is absent, so the spec takes the value from the attribute it replaced (`Split` before opset 13 and its `split` attribute, `TopK` before opset 10 and `k`, `Reshape` before opset 5 and `shape`, `Pad` before opset 11 and `pads` or, in opset 1, `paddings`, `Upsample` before opset 9 and `scales` or, in opset 1, `height_scale` and `width_scale`, `Squeeze`, `Unsqueeze` and the reductions and their `axes`); an attribute only older opsets define selects the older semantics (`broadcast` of the binary operators before opset 7, which aligns the second input with the first at the `axis` attribute, so the result has the shape of the first input and constant values are combined along that alignment; the `axis` input of `Tile` before opset 6, whose float `tiles` value leaves the tiled size unknown); a `Resize` with neither `scales` nor `sizes` is the opset-10 form, whose second input holds the scales; `Concat` before opset 4 concatenates along axis 1 by default.
 
 If both an OTSL rule set and an imperative `TypeAndShapeInferenceFunction` are present for the same schema version, they must be semantically equivalent. The OTSL rule is the normative portable specification. The imperative function is an allowed implementation technique and backward-compatibility mechanism.
 

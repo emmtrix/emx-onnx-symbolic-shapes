@@ -20,9 +20,10 @@ from .ast import (
     StringLit,
     UnknownDim,
 )
+from .conditions import check_disjoint, validate_condition
 from .lexer import Token, TokenType, tokenize
 
-__all__ = ["ParseError", "parse"]
+__all__ = ["ParseError", "parse", "parse_rules"]
 
 # Comparison token -> operator string (hoisted to module level).
 _CMP_OPS: dict[TokenType, str] = {
@@ -80,6 +81,14 @@ class _Parser:
 
     def parse_spec(self) -> ShapeSpec:
         self._expect(TokenType.RULES)
+        condition: Expr | None = None
+        if not self._peek(TokenType.LBRACE):
+            tok = self._cur()
+            condition = self._parse_condition()
+            try:
+                validate_condition(condition)
+            except ValueError as exc:
+                raise ParseError(str(exc), tok.line, tok.col) from None
         self._expect(TokenType.LBRACE)
 
         inputs: list[InputDecl] = []
@@ -108,7 +117,9 @@ class _Parser:
                 statements.append(self._parse_statement())
 
         self._expect(TokenType.RBRACE)
-        return ShapeSpec(inputs, outputs, attributes, statements, variadic_output)
+        return ShapeSpec(
+            inputs, outputs, attributes, statements, variadic_output, condition
+        )
 
     # -----------------------------------------------------------------
     # Declarations
@@ -209,6 +220,41 @@ class _Parser:
         expr = self._parse_expr()
         self._expect(TokenType.SEMICOLON)
         return ResultStmt(target, field, expr)
+
+    # -----------------------------------------------------------------
+    # Rule block conditions
+    # -----------------------------------------------------------------
+
+    def _parse_condition(self) -> Expr:
+        """``cond ('or' cond)*`` of ``cmp ('and' cmp)*``; a comparison may be
+        chained (``7 <= opset < 10`` is ``7 <= opset and opset < 10``)."""
+        left = self._parse_condition_and()
+        while self._peek(TokenType.OR):
+            self._advance()
+            left = BinOp("or", left, self._parse_condition_and())
+        return left
+
+    def _parse_condition_and(self) -> Expr:
+        left = self._parse_condition_comparison()
+        while self._peek(TokenType.AND):
+            self._advance()
+            left = BinOp("and", left, self._parse_condition_comparison())
+        return left
+
+    def _parse_condition_comparison(self) -> Expr:
+        operand = self._parse_add()
+        comparisons: list[Expr] = []
+        while (op := _CMP_OPS.get(self._cur().type)) is not None:
+            self._advance()
+            right = self._parse_add()
+            comparisons.append(BinOp(op, operand, right))
+            operand = right
+        if not comparisons:
+            return operand
+        result = comparisons[0]
+        for comparison in comparisons[1:]:
+            result = BinOp("and", result, comparison)
+        return result
 
     # -----------------------------------------------------------------
     # Expression grammar (precedence climbing)
@@ -342,17 +388,42 @@ class _Parser:
 # Public API
 # ------------------------------------------------------------------
 
+def parse_rules(source: str) -> list[ShapeSpec]:
+    """Parse an OTSL source with one or more rule blocks.
+
+    Each block may carry a condition (``rules opset < 10 { ... }``); no two
+    blocks may apply to the same node.
+    """
+    parser = _Parser(tokenize(source))
+    blocks: list[ShapeSpec] = []
+    lines: list[int] = []
+    while True:
+        lines.append(parser._cur().line)
+        blocks.append(parser.parse_spec())
+        if parser._peek(TokenType.EOF):
+            break
+        if not parser._peek(TokenType.RULES):
+            tok = parser._cur()
+            raise ParseError(
+                f"Unexpected trailing token {tok.type.name} ({tok.value!r})",
+                tok.line,
+                tok.col,
+            )
+    overlap = check_disjoint(blocks)
+    if overlap is not None:
+        index, message = overlap
+        raise ParseError(message, lines[index], 1)
+    return blocks
+
+
 def parse(source: str) -> ShapeSpec:
-    """Parse an OTSL source string and return a :class:`ShapeSpec` AST."""
-    tokens = tokenize(source)
-    parser = _Parser(tokens)
-    spec = parser.parse_spec()
-    # Ensure we consumed everything
-    if not parser._peek(TokenType.EOF):
-        tok = parser._cur()
+    """Parse an OTSL source with a single rule block into a :class:`ShapeSpec`.
+
+    A source with several conditional blocks is parsed with :func:`parse_rules`.
+    """
+    blocks = parse_rules(source)
+    if len(blocks) != 1:
         raise ParseError(
-            f"Unexpected trailing token {tok.type.name} ({tok.value!r})",
-            tok.line,
-            tok.col,
+            f"Expected one rule block, got {len(blocks)}; use parse_rules", 1, 1
         )
-    return spec
+    return blocks[0]

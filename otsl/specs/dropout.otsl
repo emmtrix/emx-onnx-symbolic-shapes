@@ -1,4 +1,16 @@
-rules {
+# The mask has the type of the input before opset 10 and is bool since.
+
+rules opset < 10 {
+  inputs data;
+  outputs output, mask;
+
+  result output.shape = shape(data);
+  result mask.shape = shape(data);
+  result output.type = type(data);
+  result mask.type = type(data);
+}
+
+rules opset >= 10 {
   inputs data;
   outputs output, mask;
 

@@ -237,7 +237,7 @@
     "r137": {"kind": "internal", "dtype": "float", "dims": [1, 1024, 6, 6]},
     "r138": {"kind": "internal", "dtype": "float", "dims": [1, 1024, 1, 1]},
     "r139": {"kind": "internal", "dtype": "float", "dims": [1, 1024, 1, 1]},
-    "r140": {"kind": "internal", "dtype": "bool", "dims": [1, 1024, 1, 1]},
+    "r140": {"kind": "internal", "dtype": "float", "dims": [1, 1024, 1, 1]},
     "r141": {"kind": "internal", "dtype": "float", "dims": [1, 1024]},
     "r142": {"kind": "internal", "dtype": "float", "dims": [1000, 1024]},
     "r143": {"kind": "internal", "dtype": "float", "dims": [1, 1000]},

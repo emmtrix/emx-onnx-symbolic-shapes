@@ -35,7 +35,8 @@ from .ast import (
     UnknownDim,
 )
 from .dim_algebra import NUMERICAL_ALGEBRA, DimAlgebra, current_algebra, use_algebra
-from .loader import load_all_specs, normalize_domain, spec_domains
+from .conditions import select_spec
+from .loader import load_all_spec_blocks, normalize_domain, spec_domains
 
 __all__ = ["infer_shapes", "OtslNumericalShapeInferenceEngine"]
 
@@ -3302,10 +3303,13 @@ class OtslNumericalShapeInferenceEngine:
     """
 
     def __init__(self) -> None:
-        # Specs by operator domain ("" is the ONNX domain), then lowercase op_type.
+        # Rule blocks by operator domain ("" is the ONNX domain), then
+        # lowercase op_type (a single ShapeSpec stands for itself).
         self._specs: dict[str, dict[str, Any]] = {
-            domain: load_all_specs(domain) for domain in spec_domains()
+            domain: load_all_spec_blocks(domain) for domain in spec_domains()
         }
+        # Opset version the model being inferred imports per (normalized) domain.
+        self._opsets: dict[str, int] = {}
 
     def infer_shapes(self, model: ModelProto) -> ModelProto:
         """Infer shapes for all nodes in *model*.
@@ -3316,6 +3320,9 @@ class OtslNumericalShapeInferenceEngine:
         """
         model = copy.deepcopy(model)
         graph = model.graph
+        self._opsets = {
+            normalize_domain(o.domain): o.version for o in model.opset_import
+        }
         with use_algebra(self.dim_algebra):
             unknown_namer = UnknownDimNamer(_collect_dim_params(graph))
             self._infer_graph(graph, unknown_namer)
@@ -3434,11 +3441,15 @@ class OtslNumericalShapeInferenceEngine:
             return [copy.deepcopy(out.type) for out in target.output]
 
         for node in graph.node:
-            domain_specs = self._specs.get(normalize_domain(node.domain), {})
-            spec = domain_specs.get(node.op_type.lower())
+            domain = normalize_domain(node.domain)
+            spec = select_spec(
+                self._specs.get(domain, {}).get(node.op_type.lower()),
+                self._opsets.get(domain),
+            )
             if spec is None:
-                # No spec for this (domain, op_type), e.g. a custom or
-                # model-local function operator: like onnx, skip the node.
+                # No spec for this (domain, op_type) or none of its rule blocks
+                # applies to the imported opset, e.g. a custom or model-local
+                # function operator: like onnx, skip the node.
                 # Its outputs keep what the model's value_info declares.
                 continue
 

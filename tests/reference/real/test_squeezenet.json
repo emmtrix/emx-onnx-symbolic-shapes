@@ -105,7 +105,7 @@
     "r59": {"kind": "internal", "dtype": "float", "dims": [1, 256, 13, 13]},
     "r60": {"kind": "internal", "dtype": "float", "dims": [1, 512, 13, 13]},
     "r61": {"kind": "internal", "dtype": "float", "dims": [1, 512, 13, 13]},
-    "r62": {"kind": "internal", "dtype": "bool", "dims": [1, 512, 13, 13]},
+    "r62": {"kind": "internal", "dtype": "float", "dims": [1, 512, 13, 13]},
     "r63": {"kind": "internal", "dtype": "float", "dims": [1, 1000, 13, 13]},
     "r64": {"kind": "internal", "dtype": "float", "dims": [1, 1000, 13, 13]},
     "r65": {"kind": "internal", "dtype": "float", "dims": [1, 1000, 1, 1]},

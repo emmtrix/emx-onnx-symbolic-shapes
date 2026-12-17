@@ -143,3 +143,6 @@ class ShapeSpec:
     # ``outputs Ys[];`` - the only output stands for every node output; its
     # ``shape`` / ``type`` results are lists with one entry per node output.
     variadic_output: bool = False
+    # ``rules <condition> { ... }`` - the block applies only to the nodes the
+    # condition holds for (``opset >= 7 and opset < 10``); ``None`` for all.
+    condition: Expr | None = None

@@ -15,6 +15,7 @@ The RFC documents the behavior the reference implementation actually ships (RFC 
 
 - **OTSL** defines type and shape rules for ONNX operators using expressions over shapes, dimensions, types, and attributes.
 - The language core has exactly **three statement forms**: `require <predicate>;`, `let <name> = <expr>;`, `result <output>.<field> = <expr>;`, where `<field>` is `shape`, `type`, `value` (flattened tensor values, e.g. for `Shape`) or `onnx_type` (a full ONNX type, e.g. sequences and optionals). There is no `when` statement; conditionals are `if <cond> then <a> else <b>` expressions (RFC sections 6-8).
+- A spec file holds one or more rule blocks; a block may carry a condition, `rules opset < 10 { ... }` or a range `rules 7 <= opset < 13 { ... }`, that selects it by the opset the model imports for the node's domain (`otsl/conditions.py`). Blocks may not overlap; when none applies the node is skipped (RFC section 6).
 - Rules are declarative and non-Turing-complete: no loops, recursion, or user-defined functions. Complex algorithms live in **built-in functions** with fixed names and signatures (RFC sections 9, 10, 20).
 - The textual syntax is the authoring format. The authoritative in-memory representation is the Python AST in `otsl/ast.py` (RFC section 16). A serialized/JSON AST embedded in ONNX schemas is future work.
 - There are two engines over the same evaluator, built-ins and specs (RFC section 21). The **sympy engine** (`otsl/sympy_engine.py`, `otsl.infer_shapes`) is the reference engine and keeps dimension expressions. The **numerical engine** (`otsl/numerical_engine.py`) is the conservative variant without dimension expressions; it also holds the evaluator and the built-ins. On concrete shapes both give the same results.
@@ -63,6 +64,7 @@ otsl/
   parser.py            # tokens -> AST (recursive descent)
   ast.py               # AST node definitions (authoritative representation)
   loader.py            # loads otsl/specs, keyed by operator domain and lowercase op_type
+  conditions.py        # rule block conditions (opset), overlap check, block selection
   __init__.py          # otsl.infer_shapes: the reference (sympy) engine, imported on first use
   numerical_engine.py  # evaluator, built-in library, model-level inference; the numerical engine
   dim_algebra.py       # dimension algebras: representation, arithmetic and comparison of dims

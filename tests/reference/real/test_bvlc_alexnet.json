@@ -39,11 +39,11 @@
     "r16": {"kind": "internal", "dtype": "float", "dims": [1, 4096]},
     "r17": {"kind": "internal", "dtype": "float", "dims": [1, 4096]},
     "r18": {"kind": "internal", "dtype": "float", "dims": [1, 4096]},
-    "r19": {"kind": "internal", "dtype": "bool", "dims": [1, 4096]},
+    "r19": {"kind": "internal", "dtype": "float", "dims": [1, 4096]},
     "r20": {"kind": "internal", "dtype": "float", "dims": [1, 4096]},
     "r21": {"kind": "internal", "dtype": "float", "dims": [1, 4096]},
     "r22": {"kind": "internal", "dtype": "float", "dims": [1, 4096]},
-    "r23": {"kind": "internal", "dtype": "bool", "dims": [1, 4096]},
+    "r23": {"kind": "internal", "dtype": "float", "dims": [1, 4096]},
     "r24": {"kind": "internal", "dtype": "float", "dims": [1, 1000]},
     "prob_1": {"kind": "output", "dtype": "float", "dims": [1, 1000]}
   }
