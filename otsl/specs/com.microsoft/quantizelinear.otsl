@@ -1,0 +1,8 @@
+rules {
+  inputs x, y_scale, y_zero_point;
+  outputs y;
+
+  # The output has the type of the zero point, uint8 without one.
+  result y.shape = shape(x);
+  result y.type = input_type("y_zero_point", uint8);
+}

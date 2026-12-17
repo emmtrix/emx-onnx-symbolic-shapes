@@ -1,0 +1,17 @@
+rules {
+  inputs input_ids, segment_ids, word_embedding, position_embedding, segment_embedding,
+    gamma, beta, mask, position_ids;
+  outputs output, mask_index, embedding_sum;
+
+  # input_ids is (batch, sequence); the embeddings are (vocabulary, hidden).
+  # mask_index holds one int32 per batch entry.
+  require rank(input_ids) == 2;
+  let embedded = [dim(input_ids, 0), dim(input_ids, 1), dim(word_embedding, 1)];
+
+  result output.shape = embedded;
+  result output.type = type(word_embedding);
+  result mask_index.shape = [dim(input_ids, 0)];
+  result mask_index.type = int32;
+  result embedding_sum.shape = embedded;
+  result embedding_sum.type = type(word_embedding);
+}

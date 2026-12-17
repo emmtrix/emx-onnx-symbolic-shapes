@@ -1,0 +1,17 @@
+rules {
+  inputs A, B;
+  outputs Y;
+
+  # MatMul of 16-bit integers into int32.
+  let a = if rank(A) == 1 then concat([1], shape(A)) else shape(A);
+  let b = if rank(B) == 1 then concat(shape(B), [1]) else shape(B);
+
+  require dim(a, -1) == dim(b, -2);
+
+  let batch = broadcast(prefix(a, -2), prefix(b, -2));
+  let rows = if rank(A) == 1 then [] else [dim(a, -2)];
+  let cols = if rank(B) == 1 then [] else [dim(b, -1)];
+
+  result Y.shape = concat(batch, concat(rows, cols));
+  result Y.type = int32;
+}

@@ -1,0 +1,10 @@
+rules {
+  inputs data, bias, residual, ratio, training_mode;
+  outputs output, mask;
+
+  # Dropout(data + bias) (+ residual); bias broadcasts to data.
+  result output.shape = shape(data);
+  result output.type = type(data);
+  result mask.shape = shape(data);
+  result mask.type = bool;
+}

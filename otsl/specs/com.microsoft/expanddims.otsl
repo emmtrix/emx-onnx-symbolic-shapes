@@ -1,0 +1,9 @@
+rules {
+  inputs X, axis;
+  outputs Y;
+
+  # Inserts a dimension of size 1 at the scalar axis (negative counts from
+  # the end of the output). Not inferred without the value of axis.
+  result Y.shape = unsqueeze_shape(shape(X), known_value(axis));
+  result Y.type = type(X);
+}

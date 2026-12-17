@@ -1,0 +1,17 @@
+rules {
+  inputs x, x_scale, x_zero_point, w, w_scale, w_zero_point, y_scale, y_zero_point, B;
+  outputs y;
+
+  # Quantized Conv; with channels_last x and y are (N, spatial..., C), w
+  # stays (M, C / group, kernel...). The output has the type of y_zero_point.
+  let cl = attribute("channels_last", 0);
+  let xs =
+    if cl then concat([dim(x, 0), dim(x, -1)], subshape(shape(x), 1, rank(x) - 1))
+    else shape(x);
+  let ys = conv_shape(xs, shape(w),
+    attribute("kernel_shape", []), attribute("strides", []), attribute("pads", []),
+    attribute("dilations", []), attribute("group", 1), attribute("auto_pad", "NOTSET"));
+
+  result y.shape = if cl then concat([dim(ys, 0)], concat(suffix(ys, 2), [dim(ys, 1)])) else ys;
+  result y.type = type(y_zero_point);
+}

@@ -1,0 +1,13 @@
+rules {
+  inputs start, limit, delta;
+  outputs Y;
+
+  # As ONNX Range; delta is optional and 1 by default.
+  let s = tensor_value(start);
+  let l = tensor_value(limit);
+  let d = if input_present(delta) then tensor_value(delta) else [1];
+
+  result Y.shape = range_output_shape(s, l, d);
+  result Y.type = type(start);
+  result Y.value = range_values(s, l, d);
+}

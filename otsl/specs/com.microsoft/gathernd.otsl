@@ -1,0 +1,8 @@
+rules {
+  inputs data, indices;
+  outputs output;
+
+  # As ONNX GatherND without batch dimensions.
+  result output.shape = gathernd_shape(shape(data), shape(indices), 0);
+  result output.type = type(data);
+}

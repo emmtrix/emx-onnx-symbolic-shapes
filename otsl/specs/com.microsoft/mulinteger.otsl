@@ -1,0 +1,8 @@
+rules {
+  inputs A, A_zero_point, B, B_zero_point;
+  outputs C;
+
+  # (A - A_zero_point) * (B - B_zero_point) in int32, numpy broadcasting.
+  result C.shape = broadcast(shape(A), shape(B));
+  result C.type = int32;
+}

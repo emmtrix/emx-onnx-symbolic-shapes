@@ -1,0 +1,8 @@
+rules {
+  inputs condition, X, x_scale, x_zero_point, Y, y_scale, y_zero_point, z_scale, z_zero_point;
+  outputs Z;
+
+  # Quantized Where with numpy broadcasting.
+  result Z.shape = broadcast(broadcast(shape(condition), shape(X)), shape(Y));
+  result Z.type = type(X);
+}

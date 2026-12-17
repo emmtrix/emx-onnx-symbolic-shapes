@@ -1,0 +1,8 @@
+rules {
+  inputs data, bias;
+  outputs output;
+
+  # Softmax(data + bias); bias broadcasts to data.
+  result output.shape = shape(data);
+  result output.type = type(data);
+}

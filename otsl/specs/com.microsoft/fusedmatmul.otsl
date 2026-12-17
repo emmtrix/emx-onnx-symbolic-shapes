@@ -1,0 +1,36 @@
+rules {
+  inputs A, B;
+  outputs Y;
+
+  # alpha * MatMul(A, B) after the optional transpositions: transBatchA
+  # moves the first dimension of A behind its batch dimensions (it becomes
+  # the row dimension), transA swaps the last two dimensions; likewise for B.
+  # A 1-D operand is not transposed.
+  let a0 = if rank(A) == 1 then concat([1], shape(A)) else shape(A);
+  let b0 = if rank(B) == 1 then concat(shape(B), [1]) else shape(B);
+  let a1 =
+    if attribute("transBatchA", 0) and rank(A) > 2
+    then concat(subshape(a0, 1, length(a0) - 1), [dim(a0, 0), dim(a0, -1)])
+    else a0;
+  let b1 =
+    if attribute("transBatchB", 0) and rank(B) > 2
+    then concat(subshape(b0, 1, length(b0) - 1), [dim(b0, 0), dim(b0, -1)])
+    else b0;
+  let a =
+    if attribute("transA", 0) and rank(A) > 1
+    then concat(prefix(a1, -2), [dim(a1, -1), dim(a1, -2)])
+    else a1;
+  let b =
+    if attribute("transB", 0) and rank(B) > 1
+    then concat(prefix(b1, -2), [dim(b1, -1), dim(b1, -2)])
+    else b1;
+
+  require dim(a, -1) == dim(b, -2);
+
+  let batch = broadcast(prefix(a, -2), prefix(b, -2));
+  let rows = if rank(A) == 1 then [] else [dim(a, -2)];
+  let cols = if rank(B) == 1 then [] else [dim(b, -1)];
+
+  result Y.shape = concat(batch, concat(rows, cols));
+  result Y.type = type(A);
+}

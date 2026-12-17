@@ -1,0 +1,28 @@
+rules {
+  inputs input, weight, bias, input_scale, weight_scale, mask_index,
+    input_zero_point, weight_zero_point, past;
+  outputs output, present;
+  attributes num_heads;
+
+  # Attention on quantized input and weight: input is (batch, sequence,
+  # input_hidden_size), weight is (input_hidden_size, 3 * hidden_size).
+  # The outputs have the type of bias.
+  let heads = attribute("num_heads", 0);
+  require rank(input) == 3;
+  require heads > 0;
+
+  let hidden = floordiv(dim(weight, 1), 3);
+
+  result output.shape = [dim(input, 0), dim(input, 1), hidden];
+  result output.type = type(bias);
+
+  # present is (2, batch, num_heads, past + sequence, head_size); with
+  # past_present_share_buffer it is the past buffer itself.
+  let share = attribute("past_present_share_buffer", 0);
+  result present.shape =
+    if input_present(past) then
+      (if share then shape(past)
+       else [2, dim(past, 1), dim(past, 2), dim(past, 3) + dim(input, 1), dim(past, 4)])
+    else [2, dim(input, 0), heads, dim(input, 1), floordiv(hidden, heads)];
+  result present.type = type(bias);
+}

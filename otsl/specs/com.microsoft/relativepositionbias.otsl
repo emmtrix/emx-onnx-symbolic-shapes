@@ -1,0 +1,17 @@
+rules {
+  inputs bias_table, query_length, key_length;
+  outputs output;
+
+  # bias_table is (num_buckets, num_heads); the output is (1, num_heads,
+  # query_length, key_length), the lengths being the values of the scalar
+  # inputs (unknown when those are not known).
+  let q = tensor_value(query_length);
+  let k = tensor_value(key_length);
+
+  result output.shape = [
+    1, dim(bias_table, 1),
+    if value_known(query_length) then q[0] else unknown_nonnegative(),
+    if value_known(key_length) then k[0] else unknown_nonnegative()
+  ];
+  result output.type = type(bias_table);
+}

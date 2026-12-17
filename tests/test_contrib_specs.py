@@ -52,6 +52,18 @@ DEVIATIONS: dict[tuple[str, str], tuple[list[Any], str]] = {
 WITHOUT_ORT: dict[str, dict[str, tuple[str, list[Any]]]] = {
     "biasadd": {"y": ("FLOAT", [2, 3, 8])},
     "biasadd_symbolic": {"y": ("FLOAT", ["B", "S", 8])},
+    "biasdropout": {"y": ("FLOAT", [2, 3, 8]), "mask": ("BOOL", [2, 3, 8])},
+    "biassoftmax": {"y": ("FLOAT", [2, 3, 4, 5])},
+    "biassplitgelu": {"y": ("FLOAT", [2, 4, 8])},
+    "biassplitgelu_symbolic": {"y": ("FLOAT", ["N", "HW", 8])},
+    "gemmfastgelu": {"y": ("FLOAT", [2, 4, 5])},
+    "gemmfastgelu_symbolic": {"y": ("FLOAT", ["N", "HW", 5])},
+    "groupnorm": {"y": ("FLOAT", [1, 4, 4, 8])},
+    "mulinteger": {"c": ("INT32", [2, 3])},
+    # (1, 5, 5, 2) with a 3 x 3 kernel and strides (2, 1).
+    "nhwcconv": {"y": ("FLOAT", [1, 2, 3, 4])},
+    "relativepositionbias": {"y": ("FLOAT", [1, 2, 3, 5])},
+    "skipgroupnorm": {"y": ("FLOAT", [1, 4, 4, 8]), "s": ("FLOAT", [1, 4, 4, 8])},
 }
 
 
