@@ -1,0 +1,9 @@
+rules {
+  inputs X;
+  outputs Y;
+
+  # The inverses of the square matrices in the last two dimensions.
+  require dim(X, -1) == dim(X, -2);
+  result Y.shape = shape(X);
+  result Y.type = type(X);
+}

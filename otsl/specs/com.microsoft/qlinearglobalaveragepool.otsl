@@ -1,0 +1,14 @@
+rules {
+  inputs X, x_scale, x_zero_point, y_scale, y_zero_point;
+  outputs Y;
+
+  # Quantized GlobalAveragePool; with channels_last X and Y are
+  # (N, spatial..., C).
+  let cl = attribute("channels_last", 0);
+  let ones_ = ones(rank(X) - 2);
+
+  result Y.shape =
+    if cl then concat([dim(X, 0)], concat(ones_, [dim(X, -1)]))
+    else concat([dim(X, 0), dim(X, 1)], ones_);
+  result Y.type = type(X);
+}

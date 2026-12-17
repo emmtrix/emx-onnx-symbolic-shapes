@@ -1,0 +1,9 @@
+rules {
+  inputs X, bias;
+  outputs Y;
+
+  # X + bias is split in two halves along the last axis; the output is
+  # left * Gelu(right).
+  result Y.shape = concat(prefix(shape(X), -1), [floordiv(dim(X, -1), 2)]);
+  result Y.type = type(X);
+}

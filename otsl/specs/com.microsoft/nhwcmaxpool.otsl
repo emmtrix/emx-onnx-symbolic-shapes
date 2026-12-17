@@ -1,0 +1,13 @@
+rules {
+  inputs x;
+  outputs y;
+
+  # MaxPool on channels-last data: x and y are (N, spatial..., C).
+  let xs = concat([dim(x, 0), dim(x, -1)], subshape(shape(x), 1, rank(x) - 1));
+  let ys = pool_shape(xs, attribute("kernel_shape", []), attribute("strides", []),
+    attribute("pads", []), attribute("dilations", []), attribute("ceil_mode", 0),
+    attribute("auto_pad", "NOTSET"));
+
+  result y.shape = concat([dim(ys, 0)], concat(suffix(ys, 2), [dim(ys, 1)]));
+  result y.type = type(x);
+}

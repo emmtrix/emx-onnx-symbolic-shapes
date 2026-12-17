@@ -1,0 +1,8 @@
+rules {
+  inputs x, x_scale, x_zero_point;
+  outputs y;
+
+  # The output has the type of the scale.
+  result y.shape = shape(x);
+  result y.type = type(x_scale);
+}

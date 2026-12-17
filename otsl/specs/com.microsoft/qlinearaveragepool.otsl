@@ -1,0 +1,15 @@
+rules {
+  inputs X, x_scale, x_zero_point, y_scale, y_zero_point;
+  outputs Y;
+
+  # Quantized AveragePool; with channels_last X and Y are (N, spatial..., C).
+  let cl = attribute("channels_last", 0);
+  let x =
+    if cl then concat([dim(X, 0), dim(X, -1)], subshape(shape(X), 1, rank(X) - 1))
+    else shape(X);
+  let y = pool_shape(x, attribute("kernel_shape", []), attribute("strides", []),
+    attribute("pads", []), [], attribute("ceil_mode", 0), attribute("auto_pad", "NOTSET"));
+
+  result Y.shape = if cl then concat([dim(y, 0)], concat(suffix(y, 2), [dim(y, 1)])) else y;
+  result Y.type = type(X);
+}

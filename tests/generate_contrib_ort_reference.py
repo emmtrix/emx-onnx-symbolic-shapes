@@ -34,7 +34,11 @@ _TYPE_NAMES = {
     "tensor(float16)": "FLOAT16",
     "tensor(bfloat16)": "BFLOAT16",
     "tensor(double)": "DOUBLE",
+    "tensor(bool)": "BOOL",
     "tensor(int8)": "INT8",
+    "tensor(int16)": "INT16",
+    "tensor(uint16)": "UINT16",
+    "tensor(uint32)": "UINT32",
     "tensor(uint8)": "UINT8",
     "tensor(int32)": "INT32",
     "tensor(int64)": "INT64",
@@ -46,7 +50,7 @@ def _session(case: ContribCase) -> ort.InferenceSession:
     options.graph_optimization_level = ort.GraphOptimizationLevel.ORT_DISABLE_ALL
     options.log_severity_level = 3
     return ort.InferenceSession(
-        case.model().SerializeToString(), options, providers=["CPUExecutionProvider"]
+        case.model(constants_as_inputs=case.ort_constants_as_inputs).SerializeToString(), options, providers=["CPUExecutionProvider"]
     )
 
 
@@ -65,7 +69,7 @@ def _static(session: ort.InferenceSession) -> dict[str, Any]:
 def _feed(case: ContribCase, rng: np.random.Generator) -> dict[str, np.ndarray]:
     feeds: dict[str, np.ndarray] = {}
     for inp in case.inputs:
-        if inp is None or inp[0] in case.constants:
+        if inp is None or (inp[0] in case.constants and not case.ort_constants_as_inputs):
             continue
         name, elem_type, shape = inp
         if name in case.feeds:
@@ -74,9 +78,12 @@ def _feed(case: ContribCase, rng: np.random.Generator) -> dict[str, np.ndarray]:
         dtype = helper.tensor_dtype_to_np_dtype(elem_type)
         if np.issubdtype(dtype, np.integer):
             info = np.iinfo(dtype)
-            feeds[name] = rng.integers(max(info.min, -8), min(info.max, 8), size=shape).astype(dtype)
+            feeds[name] = np.asarray(rng.integers(max(info.min, -8), min(info.max, 8), size=shape)).astype(dtype)
+        elif "scale" in name:
+            # Quantization scales must be positive.
+            feeds[name] = np.asarray(np.abs(rng.standard_normal(size=shape)) + 0.1).astype(dtype)
         else:
-            feeds[name] = rng.standard_normal(size=shape).astype(dtype)
+            feeds[name] = np.asarray(rng.standard_normal(size=shape)).astype(dtype)
     return feeds
 
 

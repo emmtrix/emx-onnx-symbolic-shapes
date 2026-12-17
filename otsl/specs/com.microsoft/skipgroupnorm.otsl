@@ -1,0 +1,10 @@
+rules {
+  inputs X, gamma, beta, skip, bias;
+  outputs Y, S;
+
+  # Group normalization of S = X + skip (+ bias); S is an optional output.
+  result Y.shape = shape(X);
+  result Y.type = type(X);
+  result S.shape = shape(X);
+  result S.type = type(X);
+}

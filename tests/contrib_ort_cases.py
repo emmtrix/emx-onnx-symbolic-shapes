@@ -30,8 +30,11 @@ F = TensorProto.FLOAT
 F16 = TensorProto.FLOAT16
 I8 = TensorProto.INT8
 U8 = TensorProto.UINT8
+I16 = TensorProto.INT16
+U16 = TensorProto.UINT16
 I32 = TensorProto.INT32
 I64 = TensorProto.INT64
+BOOL = TensorProto.BOOL
 
 Shape = list[int | str]
 
@@ -44,7 +47,9 @@ class ContribCase:
     leaves an optional input out. *feeds* fixes input values for the
     ONNX Runtime run (other inputs get random values); the inputs named in
     *constants* are initializers with their *feeds* value instead of graph
-    inputs, so the engines see their contents.
+    inputs, so the engines see their contents. With *ort_constants_as_inputs*
+    ONNX Runtime gets them as graph inputs fed with the same values (for
+    operators whose static inference crashes on an initializer).
     """
 
     name: str
@@ -55,6 +60,7 @@ class ContribCase:
     attrs: dict[str, Any] = field(default_factory=dict)
     feeds: dict[str, np.ndarray] = field(default_factory=dict)
     constants: frozenset[str] = frozenset()
+    ort_constants_as_inputs: bool = False
 
     @property
     def concrete(self) -> bool:
@@ -63,7 +69,7 @@ class ContribCase:
             isinstance(d, int) for inp in self.inputs if inp is not None for d in inp[2]
         )
 
-    def model(self) -> onnx.ModelProto:
+    def model(self, *, constants_as_inputs: bool = False) -> onnx.ModelProto:
         node = helper.make_node(
             self.op_type,
             [inp[0] if inp is not None else "" for inp in self.inputs],
@@ -78,13 +84,13 @@ class ContribCase:
             [
                 helper.make_tensor_value_info(name, elem_type, shape)
                 for name, elem_type, shape in present
-                if name not in self.constants
+                if constants_as_inputs or name not in self.constants
             ],
             [onnx.ValueInfoProto(name=name) for name in self.outputs],
             initializer=[
                 numpy_helper.from_array(self.feeds[name], name=name)
                 for name, _, _ in present
-                if name in self.constants
+                if not constants_as_inputs and name in self.constants
             ],
         )
         return helper.make_model(
@@ -566,6 +572,545 @@ def _cases() -> list[ContribCase]:
             ["y"],
         )
     )
+    cases += _attention_cases()
+    cases += _fused_cases()
+    cases += _quantized_cases()
+    cases += _tensor_cases()
+    return cases
+
+
+def _case(name: str, op: str, inputs: list[Any], outputs: list[str], **kwargs: Any) -> ContribCase:
+    return ContribCase(name, op, MICROSOFT, inputs, outputs, **kwargs)
+
+
+def _scalar(value: Any, dtype: Any) -> np.ndarray:
+    return np.array(value, dtype=dtype)
+
+
+def _attention_cases() -> list[ContribCase]:
+    """Attention, MultiHeadAttention, QAttention, EmbedLayerNormalization, RelativePositionBias.
+
+    Two heads of size 4 (hidden size 8) unless noted.
+    """
+    cases: list[ContribCase] = []
+    heads = {"num_heads": 2}
+    for suffix, shape in (("", [2, 3, 8]), ("_symbolic", ["B", "S", 8])):
+        cases.append(
+            _case(
+                f"attention{suffix}",
+                "Attention",
+                [("x", F, shape), ("w", F, [8, 24]), ("bias", F, [24])],
+                ["y", "present"],
+                attrs=heads,
+            )
+        )
+    # A past of length 5: the present holds 5 + 3 positions.
+    cases.append(
+        _case(
+            "attention_past",
+            "Attention",
+            [("x", F, [2, 3, 8]), ("w", F, [8, 24]), ("bias", F, [24]), None, ("past", F, [2, 2, 2, 5, 4])],
+            ["y", "present"],
+            attrs={**heads, "unidirectional": 1},
+        )
+    )
+    # Value hidden size 4 (q, k: 8): the output has the value hidden size.
+    cases.append(
+        _case(
+            "attention_qkv_hidden_sizes",
+            "Attention",
+            [("x", F, [2, 3, 8]), ("w", F, [8, 20]), ("bias", F, [20])],
+            ["y"],
+            attrs={**heads, "qkv_hidden_sizes": [8, 8, 4]},
+        )
+    )
+    for suffix, q, kv in (("", [2, 3, 8], [2, 5, 8]), ("_symbolic", ["B", "S", 8], ["B", "L", 8])):
+        cases.append(
+            _case(
+                f"multiheadattention{suffix}",
+                "MultiHeadAttention",
+                [("q", F, q), ("k", F, kv), ("v", F, kv)],
+                ["y", "present_key", "present_value"],
+                attrs=heads,
+            )
+        )
+    # Past key and value of length 4 in BNSH: the present holds 4 + 5 positions.
+    cases.append(
+        _case(
+            "multiheadattention_past",
+            "MultiHeadAttention",
+            [
+                ("q", F, [2, 3, 8]),
+                ("k", F, [2, 5, 8]),
+                ("v", F, [2, 5, 8]),
+                None,
+                None,
+                None,
+                ("past_key", F, [2, 2, 4, 4]),
+                ("past_value", F, [2, 2, 4, 4]),
+            ],
+            ["y", "present_key", "present_value"],
+            attrs=heads,
+        )
+    )
+    # With past_sequence_length past and present share one buffer of length 10.
+    cases.append(
+        _case(
+            "multiheadattention_shared_buffer",
+            "MultiHeadAttention",
+            [
+                ("q", F, [2, 1, 8]),
+                ("k", F, [2, 1, 8]),
+                ("v", F, [2, 1, 8]),
+                None,
+                None,
+                None,
+                ("past_key", F, [2, 2, 10, 4]),
+                ("past_value", F, [2, 2, 10, 4]),
+                ("past_sequence_length", I32, [1]),
+            ],
+            ["y", "present_key", "present_value"],
+            attrs=heads,
+            feeds={"past_sequence_length": np.array([4], np.int32)},
+        )
+    )
+    # The value has its own hidden size (12, head size 6).
+    cases.append(
+        _case(
+            "multiheadattention_value_hidden_size",
+            "MultiHeadAttention",
+            [("q", F, [2, 3, 8]), ("k", F, [2, 5, 8]), ("v", F, [2, 5, 12])],
+            ["y", "present_key", "present_value"],
+            attrs=heads,
+        )
+    )
+    # Key and value already in BNSH (cross attention).
+    cases.append(
+        _case(
+            "multiheadattention_bnsh_kv",
+            "MultiHeadAttention",
+            [("q", F, [2, 3, 8]), ("k", F, [2, 2, 5, 4]), ("v", F, [2, 2, 5, 4])],
+            ["y", "present_key", "present_value"],
+            attrs=heads,
+        )
+    )
+    # Packed QKV: query (batch, sequence, heads, 3, head size). The CPU
+    # provider has no kernel for the packed layouts, so the batch is symbolic
+    # (no run, only static inference).
+    cases.append(
+        _case(
+            "multiheadattention_packed_qkv",
+            "MultiHeadAttention",
+            [("q", F, ["B", 3, 2, 3, 4])],
+            ["y"],
+            attrs=heads,
+        )
+    )
+    # Packed KV: key (batch, kv sequence, heads, 2, head size).
+    cases.append(
+        _case(
+            "multiheadattention_packed_kv",
+            "MultiHeadAttention",
+            [("q", F, ["B", 3, 8]), ("k", F, ["B", 5, 2, 2, 4])],
+            ["y"],
+            attrs=heads,
+        )
+    )
+    for suffix, shape in (("", [2, 3, 8]), ("_symbolic", ["B", "S", 8])):
+        cases.append(
+            _case(
+                f"qattention{suffix}",
+                "QAttention",
+                [
+                    ("x", U8, shape),
+                    ("w", U8, [8, 24]),
+                    ("bias", F, [24]),
+                    ("x_scale", F, []),
+                    ("w_scale", F, []),
+                    None,
+                    ("x_zero_point", U8, []),
+                    ("w_zero_point", U8, []),
+                ],
+                ["y", "present"],
+                attrs=heads,
+            )
+        )
+    for suffix, shape, attrs in (
+        ("", [2, 3], {}),
+        ("_symbolic", ["B", "S"], {}),
+        # mask_index_type 0 still gives a mask_index in ONNX Runtime.
+        ("_mask_index_type_0", [2, 3], {"mask_index_type": 0}),
+    ):
+        ids = np.array([[1, 2, 3], [4, 5, 6]], dtype=np.int32)
+        cases.append(
+            _case(
+                f"embedlayernormalization{suffix}",
+                "EmbedLayerNormalization",
+                [
+                    ("input_ids", I32, shape),
+                    ("segment_ids", I32, shape),
+                    ("word_embedding", F, [10, 8]),
+                    ("position_embedding", F, [6, 8]),
+                    ("segment_embedding", F, [2, 8]),
+                    ("gamma", F, [8]),
+                    ("beta", F, [8]),
+                    ("mask", I32, shape),
+                ],
+                ["y", "mask_index", "embedding_sum"],
+                attrs=attrs,
+                feeds={"input_ids": ids, "segment_ids": ids % 2, "mask": np.ones((2, 3), np.int32)},
+            )
+        )
+    cases.append(
+        _case(
+            "relativepositionbias",
+            "RelativePositionBias",
+            [("bias_table", F, [32, 2]), ("query_length", I64, []), ("key_length", I64, [])],
+            ["y"],
+            attrs={"max_distance": 16, "is_bidirectional": 1},
+            feeds={"query_length": _scalar(3, np.int64), "key_length": _scalar(5, np.int64)},
+            constants=frozenset({"query_length", "key_length"}),
+        )
+    )
+    return cases
+
+
+def _fused_cases() -> list[ContribCase]:
+    """Fused convolutions, GEMMs and matmuls, bias activations, group norms."""
+    cases: list[ContribCase] = []
+    for suffix, shape in (("", [1, 2, 5, 5]), ("_symbolic", ["N", 2, "H", "W"])):
+        cases.append(
+            _case(
+                f"fusedconv{suffix}",
+                "FusedConv",
+                [("x", F, shape), ("w", F, [4, 2, 3, 3]), ("b", F, [4])],
+                ["y"],
+                attrs={"activation": "Relu", "pads": [1, 0, 1, 0], "strides": [1, 2]},
+            )
+        )
+    cases.append(
+        _case(
+            "nhwcconv",
+            "NhwcConv",
+            [("x", F, [1, 5, 5, 2]), ("w", F, [4, 3, 3, 2]), ("b", F, [4])],
+            ["y"],
+            attrs={"strides": [2, 1]},
+        )
+    )
+    for suffix, a in (("", [3, 4]), ("_symbolic", ["M", 4])):
+        cases.append(
+            _case(
+                f"fusedgemm{suffix}",
+                "FusedGemm",
+                [("a", F, a), ("b", F, [4, 5]), ("c", F, [5])],
+                ["y"],
+                attrs={"activation": "Relu"},
+            )
+        )
+    cases.append(
+        _case(
+            "fusedgemm_trans",
+            "FusedGemm",
+            [("a", F, [4, 3]), ("b", F, [5, 4])],
+            ["y"],
+            attrs={"activation": "LeakyRelu", "activation_alpha": 0.1, "transA": 1, "transB": 1},
+        )
+    )
+    for suffix, a in (("", [2, 3, 4]), ("_symbolic", ["B", "S", 4])):
+        cases.append(
+            _case(f"fusedmatmul{suffix}", "FusedMatMul", [("a", F, a), ("b", F, [4, 5])], ["y"], attrs={"alpha": 0.5})
+        )
+    cases.append(
+        _case(
+            "fusedmatmul_trans",
+            "FusedMatMul",
+            [("a", F, [2, 4, 3]), ("b", F, [2, 5, 4])],
+            ["y"],
+            attrs={"transA": 1, "transB": 1},
+        )
+    )
+    # transBatchA moves the first dimension of A behind its batch dimensions:
+    # A (3, 2, 6, 4) is used as (2, 6, 3, 4); B (5, 2, 6, 4) as (2, 6, 4, 5).
+    cases.append(
+        _case(
+            "fusedmatmul_trans_batch",
+            "FusedMatMul",
+            [("a", F, [3, 2, 6, 4]), ("b", F, [5, 2, 6, 4])],
+            ["y"],
+            attrs={"transBatchA": 1, "transBatchB": 1, "transB": 1},
+        )
+    )
+    cases.append(
+        _case(
+            "transposematmul",
+            "TransposeMatMul",
+            [("a", F, [2, 4, 3]), ("b", F, [2, 4, 5])],
+            ["y"],
+            attrs={"transA": 1},
+        )
+    )
+    cases.append(
+        _case(
+            "biassoftmax",
+            "BiasSoftmax",
+            [("data", F, [2, 3, 4, 5]), ("bias", F, [2, 1, 4, 5])],
+            ["y"],
+            attrs={"axis": -1, "is_inner_broadcast": 0},
+        )
+    )
+    cases.append(
+        _case("biasdropout", "BiasDropout", [("data", F, [2, 3, 8]), ("bias", F, [8])], ["y", "mask"])
+    )
+    for suffix, shape in (("", [2, 4, 16]), ("_symbolic", ["N", "HW", 16])):
+        cases.append(
+            _case(f"biassplitgelu{suffix}", "BiasSplitGelu", [("x", F, shape), ("bias", F, [16])], ["y"])
+        )
+        cases.append(
+            _case(
+                f"gemmfastgelu{suffix}",
+                "GemmFastGelu",
+                [("x", F, shape), ("w", F, [16, 5]), ("bias", F, [5])],
+                ["y"],
+            )
+        )
+    norm_attrs = {"groups": 2, "activation": 0, "channels_last": 1}
+    cases.append(
+        _case(
+            "groupnorm",
+            "GroupNorm",
+            [("x", F, [1, 4, 4, 8]), ("gamma", F, [8]), ("beta", F, [8])],
+            ["y"],
+            attrs=norm_attrs,
+        )
+    )
+    cases.append(
+        _case(
+            "skipgroupnorm",
+            "SkipGroupNorm",
+            [("x", F, [1, 4, 4, 8]), ("gamma", F, [8]), ("beta", F, [8]), ("skip", F, [1, 4, 4, 8])],
+            ["y", "s"],
+            attrs=norm_attrs,
+        )
+    )
+    return cases
+
+
+def _quantized_cases() -> list[ContribCase]:
+    """com.microsoft QuantizeLinear / DequantizeLinear and the QLinear operators."""
+    cases: list[ContribCase] = []
+    cases.append(
+        _case("quantizelinear", "QuantizeLinear", [("x", F, [2, 3]), ("scale", F, []), ("zp", I8, [])], ["y"])
+    )
+    cases.append(_case("quantizelinear_no_zero_point", "QuantizeLinear", [("x", F, [2, 3]), ("scale", F, [])], ["y"]))
+    cases.append(
+        _case("dequantizelinear", "DequantizeLinear", [("x", I8, [2, 3]), ("scale", F, []), ("zp", I8, [])], ["y"])
+    )
+    for op in ("QLinearAdd", "QLinearMul"):
+        for suffix, shape in (("", [2, 3, 4]), ("_symbolic", ["B", "S", 4])):
+            cases.append(
+                _case(
+                    f"{op.lower()}{suffix}",
+                    op,
+                    [
+                        ("a", U8, shape),
+                        ("a_scale", F, []),
+                        ("a_zp", U8, []),
+                        ("b", U8, [4]),
+                        ("b_scale", F, []),
+                        ("b_zp", U8, []),
+                        ("c_scale", F, []),
+                        ("c_zp", U8, []),
+                    ],
+                    ["c"],
+                )
+            )
+    for op, attrs in (
+        ("QLinearSigmoid", {}),
+        ("QLinearLeakyRelu", {"alpha": 0.2}),
+        ("QLinearSoftmax", {"axis": -1, "opset": 13}),
+    ):
+        cases.append(
+            _case(
+                op.lower(),
+                op,
+                [("x", I8, [2, 3, 4]), ("x_scale", F, []), ("x_zp", I8, []), ("y_scale", F, []), ("y_zp", I8, [])],
+                ["y"],
+                attrs=attrs,
+            )
+        )
+    pool_inputs = [("x_scale", F, []), ("x_zp", U8, []), ("y_scale", F, []), ("y_zp", U8, [])]
+    for suffix, shape, channels_last in (("", [1, 2, 5, 5], 0), ("_channels_last", [1, 5, 5, 2], 1)):
+        cases.append(
+            _case(
+                f"qlinearaveragepool{suffix}",
+                "QLinearAveragePool",
+                [("x", U8, shape), *pool_inputs],
+                ["y"],
+                attrs={"kernel_shape": [3, 2], "strides": [2, 1], "channels_last": channels_last},
+            )
+        )
+        cases.append(
+            _case(
+                f"qlinearglobalaveragepool{suffix}",
+                "QLinearGlobalAveragePool",
+                [("x", U8, shape), *pool_inputs],
+                ["y"],
+                attrs={"channels_last": channels_last},
+            )
+        )
+        cases.append(
+            _case(
+                f"qlinearconv{suffix}",
+                "QLinearConv",
+                [
+                    ("x", U8, shape),
+                    ("x_scale", F, []),
+                    ("x_zp", U8, []),
+                    ("w", I8, [4, 2, 3, 3]),
+                    ("w_scale", F, []),
+                    ("w_zp", I8, []),
+                    ("y_scale", F, []),
+                    ("y_zp", U8, []),
+                    ("b", I32, [4]),
+                ],
+                ["y"],
+                attrs={"pads": [1, 1, 1, 1], "strides": [2, 2], "channels_last": channels_last},
+                feeds={"w_zp": _scalar(0, np.int8)},
+                constants=frozenset({"w_zp"}),
+            )
+        )
+    cases.append(
+        _case(
+            "nhwcmaxpool",
+            "NhwcMaxPool",
+            [("x", U8, [1, 5, 5, 2])],
+            ["y"],
+            attrs={"kernel_shape": [3, 2], "strides": [2, 1]},
+        )
+    )
+    gemm_inputs = [
+        ("a", U8, [3, 4]),
+        ("a_scale", F, []),
+        ("a_zp", U8, []),
+        ("b", I8, [4, 5]),
+        ("b_scale", F, []),
+        ("b_zp", I8, []),
+        ("c", I32, [5]),
+    ]
+    cases.append(
+        _case("qgemm", "QGemm", [*gemm_inputs, ("y_scale", F, []), ("y_zp", U8, [])], ["y"])
+    )
+    # Without y_scale, or without y_zero_point, the output is float.
+    cases.append(_case("qgemm_float", "QGemm", gemm_inputs, ["y"]))
+    cases.append(_case("qgemm_no_y_zero_point", "QGemm", [*gemm_inputs, ("y_scale", F, [])], ["y"]))
+    cases.append(
+        _case(
+            "qlinearwhere",
+            "QLinearWhere",
+            [
+                ("cond", BOOL, [2, 3]),
+                ("x", U8, [3]),
+                ("x_scale", F, []),
+                ("x_zp", U8, []),
+                ("y", U8, [2, 1]),
+                ("y_scale", F, []),
+                ("y_zp", U8, []),
+                ("z_scale", F, []),
+                ("z_zp", U8, []),
+            ],
+            ["z"],
+        )
+    )
+    cases.append(
+        _case("matmulinteger16", "MatMulInteger16", [("a", I16, [2, 3, 4]), ("b", I16, [4, 5])], ["y"])
+    )
+    cases.append(
+        _case("matmulinteger16_uint16", "MatMulInteger16", [("a", U16, [2, 3]), ("b", U16, [3, 4])], ["y"])
+    )
+    cases.append(
+        _case(
+            "mulinteger",
+            "MulInteger",
+            [("a", U8, [2, 3]), ("a_zp", U8, []), ("b", U8, [3]), ("b_zp", U8, [])],
+            ["c"],
+        )
+    )
+    return cases
+
+
+def _tensor_cases() -> list[ContribCase]:
+    """ExpandDims, Inverse, Trilu, Range, GatherND, Pad of com.microsoft."""
+    cases: list[ContribCase] = []
+    for suffix, axis in (("", -1), ("_front", 0)):
+        cases.append(
+            _case(
+                f"expanddims{suffix}",
+                "ExpandDims",
+                [("x", F, [2, 3]), ("axis", I32, [])],
+                ["y"],
+                feeds={"axis": _scalar(axis, np.int32)},
+                constants=frozenset({"axis"}),
+                # ONNX Runtime 1.27 crashes on an initializer axis.
+                ort_constants_as_inputs=True,
+            )
+        )
+    cases.append(_case("inverse", "Inverse", [("x", F, [2, 3, 3])], ["y"]))
+    cases.append(
+        _case(
+            "trilu",
+            "Trilu",
+            [("x", F, [2, 3, 4]), ("k", I64, [])],
+            ["y"],
+            attrs={"upper": 0},
+            feeds={"k": _scalar(1, np.int64)},
+            constants=frozenset({"k"}),
+        )
+    )
+    cases.append(
+        _case(
+            "range",
+            "Range",
+            [("start", I64, []), ("limit", I64, []), ("delta", I64, [])],
+            ["y"],
+            feeds={
+                "start": _scalar(1, np.int64),
+                "limit": _scalar(10, np.int64),
+                "delta": _scalar(3, np.int64),
+            },
+            constants=frozenset({"start", "limit", "delta"}),
+        )
+    )
+    # Without delta the step is 1.
+    cases.append(
+        _case(
+            "range_no_delta",
+            "Range",
+            [("start", F, []), ("limit", F, [])],
+            ["y"],
+            feeds={"start": _scalar(0.5, np.float32), "limit": _scalar(4.0, np.float32)},
+            constants=frozenset({"start", "limit"}),
+        )
+    )
+    cases.append(
+        _case(
+            "gathernd",
+            "GatherND",
+            [("data", F, [2, 3, 4]), ("indices", I64, [5, 2])],
+            ["y"],
+            feeds={"indices": np.array([[0, 1], [1, 2], [0, 0], [1, 0], [0, 2]], np.int64)},
+        )
+    )
+    for suffix, pads in (("", np.array([0, 1, 0, 2], np.int64)), ("_2d_pads", np.array([[1, 0, 0, 1]], np.int64))):
+        cases.append(
+            _case(
+                f"pad{suffix}",
+                "Pad",
+                [("data", F, [2, 3]), ("pads", I64, list(pads.shape))],
+                ["y"],
+                feeds={"pads": pads},
+                constants=frozenset({"pads"}),
+            )
+        )
     return cases
 
 

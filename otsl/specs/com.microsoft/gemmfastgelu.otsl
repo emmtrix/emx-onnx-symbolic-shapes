@@ -1,0 +1,17 @@
+rules {
+  inputs X, W, bias;
+  outputs Y;
+
+  # FastGelu(MatMul(X, W) + bias).
+  let a = if rank(X) == 1 then concat([1], shape(X)) else shape(X);
+  let b = if rank(W) == 1 then concat(shape(W), [1]) else shape(W);
+
+  require dim(a, -1) == dim(b, -2);
+
+  let batch = broadcast(prefix(a, -2), prefix(b, -2));
+  let rows = if rank(X) == 1 then [] else [dim(a, -2)];
+  let cols = if rank(W) == 1 then [] else [dim(b, -1)];
+
+  result Y.shape = concat(batch, concat(rows, cols));
+  result Y.type = type(X);
+}

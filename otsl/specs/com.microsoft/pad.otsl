@@ -1,0 +1,9 @@
+rules {
+  inputs data, pads, value;
+  outputs output;
+
+  # pads holds 2 * rank values (begins, then ends), as a 1-D tensor or of
+  # shape (1, 2 * rank).
+  result output.shape = pad_shape(shape(data), shape_value(pads), []);
+  result output.type = type(data);
+}
