@@ -8,6 +8,7 @@ rules {
   let size = attribute("size", 0);
   let step = attribute("step", 1);
   require size > 0 and step > 0;
+  require dim(input, d) >= size;
 
   let windows = floordiv(dim(input, d) - size, step) + 1;
 

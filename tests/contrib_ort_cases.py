@@ -32,7 +32,6 @@ I8 = TensorProto.INT8
 U8 = TensorProto.UINT8
 I16 = TensorProto.INT16
 U16 = TensorProto.UINT16
-U32 = TensorProto.UINT32
 I32 = TensorProto.INT32
 I64 = TensorProto.INT64
 BOOL = TensorProto.BOOL
