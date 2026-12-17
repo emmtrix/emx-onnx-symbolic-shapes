@@ -224,19 +224,28 @@ Value Evaluator::call(const Expr& c) {
       // follows from its static shape (_unknown_tensor_value).
       auto shape = in_.shapes.find(input);
       bool known = shape != in_.shapes.end() && shape->second.is_list();
-      int64_t count = 1;
+      // The element count as in the Python engine: 0 with a zero dimension,
+      // none for a negative product; its magnitude saturates above the limit.
+      bool zero = false;
+      bool negative = false;
+      int64_t magnitude = 1;
       if (known) {
         for (const auto& d : shape->second.items()) {
           if (!is_known(d)) {
             known = false;
             break;
           }
-          count *= d.int_value();
+          const int64_t n = d.int_value();
+          if (n == 0) zero = true;
+          if (n < 0) negative = !negative;
+          const int64_t m = n < -kMaxValueElements || n > kMaxValueElements ? kMaxValueElements + 1 : (n < 0 ? -n : n);
+          magnitude = std::min<int64_t>(magnitude * m, kMaxValueElements + 1);
         }
       }
       if (!known) value_error("value and element count of input '" + input + "' are unknown");
-      if (count > kMaxValueElements) value_error("input '" + input + "' is too large to be a shape tensor");
-      return Value::list(List(static_cast<size_t>(count), Value()));
+      if (zero || negative) return Value::list();
+      if (magnitude > kMaxValueElements) value_error("input '" + input + "' is too large to be a shape tensor");
+      return Value::list(List(static_cast<size_t>(magnitude), Value()));
     }
     if (!has_variable(input)) return Value::list();
   }

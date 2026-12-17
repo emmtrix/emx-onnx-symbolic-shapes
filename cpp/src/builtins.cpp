@@ -99,7 +99,9 @@ int64_t ceil_div_int(int64_t a, int64_t b) {
 }
 
 bool is_unknown_placeholder(const Value& v) {
-  static const std::regex unk("unk__\\d+");
+  // unk__N as the reference implementation and onnx name them, unk__otslN as
+  // the onnx adapter names fresh dimensions (DimNamer).
+  static const std::regex unk("unk__(otsl)?\\d+");
   return is_name(v) && (FreshNames::is_fresh_name(v) || std::regex_match(v.str_value(), unk));
 }
 
@@ -1091,6 +1093,23 @@ Value b_maximum(const List& args) {
 // An element of an element-wise value operation that cannot be decided.
 struct UnknownElement {};
 
+// The element count of a shape of known dimensions, or -1 when a dimension
+// is negative or the count exceeds the propagation limit.
+int64_t bounded_count(const List& shape) {
+  int64_t count = 1;
+  for (const auto& d : shape) {
+    const int64_t n = d.int_value();
+    if (n < 0) return -1;
+    if (n == 0) return 0;
+    if (count > kMaxValueElements || n > kMaxValueElements) {
+      count = kMaxValueElements + 1;
+    } else {
+      count *= n;
+    }
+  }
+  return count > kMaxValueElements ? -1 : count;
+}
+
 bool is_dim_arithmetic(const std::string& op) { return op == "add" || op == "sub" || op == "mul"; }
 
 Value value_op(const std::string& op, const List& operands, bool has_dim_names) {
@@ -1213,15 +1232,12 @@ Value b_elementwise_values(const List& args) {
       }
     }
     for (size_t k = 0; k < flats.size(); ++k) {
-      int64_t count = 1;
-      for (const auto& d : shapes[k]) count *= d.int_value();
-      if (static_cast<int64_t>(flats[k].size()) != count) return Value();
+      if (bounded_count(shapes[k]) != static_cast<int64_t>(flats[k].size())) return Value();
     }
     List out_shape;
     for (const auto& s : shapes) out_shape = broadcast_two(out_shape, s);
-    int64_t out_count = 1;
-    for (const auto& d : out_shape) out_count *= d.int_value();
-    if (out_count > kMaxValueElements) return Value();
+    const int64_t out_count = bounded_count(out_shape);
+    if (out_count < 0 || out_count > kMaxValueElements) return Value();
     // Index of the source element of every output element, per operand.
     const size_t rank = out_shape.size();
     List result;
@@ -1357,12 +1373,10 @@ Value b_fill_values(const List& args) {
   expect_args(args, 2, "fill_values");
   auto dims = known_layout(args[0]);
   if (!dims) return Value();
-  int64_t count = 1;
-  for (int64_t d : *dims) {
-    if (d < 0) return Value();
-    count *= d;
-    if (count > kMaxValueElements) return Value();
-  }
+  List shape;
+  for (int64_t d : *dims) shape.push_back(I(d));
+  const int64_t count = bounded_count(shape);
+  if (count < 0) return Value();
   return Value::list(List(static_cast<size_t>(count), args[1]));
 }
 

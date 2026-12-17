@@ -102,3 +102,33 @@ def test_cpp_interpreter_skips_custom_op_without_spec(tmp_path: Path) -> None:
     line = run_batch(BINARY, [(src, dst)])[str(src)]
     assert "error" not in line
     assert not onnx.load(dst).graph.output[0].type.tensor_type.HasField("shape")
+
+
+def test_cpp_interpreter_fresh_dims_give_way_to_names(tmp_path: Path) -> None:
+    # A fresh `?` dimension, written as a generated name, still counts as an
+    # unknown placeholder for later nodes: Concat keeps the real name N.
+    assert BINARY is not None
+    nodes = [
+        helper.make_node("Fresh", ["x"], ["f"], domain="com.example"),
+        helper.make_node("Concat", ["f", "x"], ["y"], axis=1),
+    ]
+    graph = helper.make_graph(
+        nodes,
+        "g",
+        [helper.make_tensor_value_info("x", TensorProto.FLOAT, ["N", 2])],
+        [helper.make_tensor_value_info("y", TensorProto.UNDEFINED, None)],
+    )
+    model = helper.make_model(
+        graph,
+        opset_imports=[helper.make_opsetid("", 21), helper.make_opsetid("com.example", 1)],
+    )
+    embed_spec(
+        model,
+        "com.example",
+        "Fresh",
+        "rules { inputs x; outputs y; result y.shape = [?, 1]; result y.type = type(x); }",
+    )
+    src, dst = tmp_path / "in.onnx", tmp_path / "out.onnx"
+    onnx.save(model, src)
+    run_batch(BINARY, [(src, dst)])
+    assert _output_dims(onnx.load(dst)) == (TensorProto.FLOAT, ["N", 3])

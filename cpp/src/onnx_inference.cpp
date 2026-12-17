@@ -55,8 +55,16 @@ double half_to_double(uint16_t h) {
 std::optional<List> tensor_values(const onnx::TensorProto& t) {
   if (t.data_location() == onnx::TensorProto::EXTERNAL) return std::nullopt;
   int64_t count = 1;
-  for (int64_t d : t.dims()) count *= d;
-  if (count < 0 || count > kMaxValueElements) return std::nullopt;
+  for (int64_t d : t.dims()) {
+    if (d < 0) return std::nullopt;
+    if (d == 0) count = 0;
+  }
+  for (int64_t d : t.dims()) {
+    if (count == 0) break;
+    if (d > kMaxValueElements) return std::nullopt;
+    count *= d;
+    if (count > kMaxValueElements) return std::nullopt;
+  }
   const size_t n = static_cast<size_t>(count);
   const std::string& raw = t.raw_data();
   const bool has_raw = t.has_raw_data();
@@ -140,6 +148,25 @@ std::optional<List> tensor_values(const onnx::TensorProto& t) {
         }
       }
       return out;
+    case onnx::TensorProto::BFLOAT16: {
+      // The upper 16 bits of a float32.
+      auto bf16 = [](uint16_t b) {
+        const uint32_t bits = static_cast<uint32_t>(b) << 16;
+        float f;
+        std::memcpy(&f, &bits, sizeof(f));
+        return static_cast<double>(f);
+      };
+      if (has_raw) {
+        if (raw.size() != n * sizeof(uint16_t)) return std::nullopt;
+        for (size_t k = 0; k < n; ++k) out.push_back(Value::real(bf16(read_raw<uint16_t>(raw, k))));
+      } else {
+        if (static_cast<size_t>(t.int32_data_size()) != n) return std::nullopt;
+        for (size_t k = 0; k < n; ++k) {
+          out.push_back(Value::real(bf16(static_cast<uint16_t>(t.int32_data(static_cast<int>(k))))));
+        }
+      }
+      return out;
+    }
     default:
       return std::nullopt;
   }
