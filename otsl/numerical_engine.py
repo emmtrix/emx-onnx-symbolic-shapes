@@ -160,6 +160,20 @@ def _to_shape(val: Any) -> list[DimValue]:
     raise TypeError(f"Cannot coerce {type(val).__name__} to shape: {val!r}")
 
 
+def _to_elem_type(val: Any) -> int:
+    """Coerce *val* to an element type (a ``TensorProto.DataType`` value).
+
+    A string names the data type (``"FLOAT"``, ``"int32"``), as the ``to``
+    attribute of Cast before opset 6 does.
+    """
+    if isinstance(val, str):
+        name = val.upper()
+        if name == "UNDEFINED" or name not in TensorProto.DataType.keys():
+            raise ValueError(f"unknown element type name {val!r}")
+        return TensorProto.DataType.Value(name)
+    return int(val)
+
+
 def _builtin_shape(args: list[Any]) -> list[DimValue]:
     """``shape(X)`` - return the shape of tensor *X*."""
     (val,) = args
@@ -2554,9 +2568,9 @@ def _store_variadic_result(
         results = shape_results
     elif stmt.field == "type":
         if isinstance(val, (list, tuple)):
-            new_value = [int(item) for item in val]
+            new_value = [_to_elem_type(item) for item in val]
         else:
-            new_value = int(val)
+            new_value = _to_elem_type(val)
         results = type_results
     else:
         raise TypeError(
@@ -2688,7 +2702,7 @@ def _execute_spec(
                 shape_results[stmt.target] = new_value
             elif stmt.field == "type":
                 val = _eval_expr(stmt.expr, env)
-                new_value = int(val)
+                new_value = _to_elem_type(val)
                 if (
                     stmt.target in type_results
                     and type_results[stmt.target] != new_value

@@ -3,7 +3,11 @@ rules {
   outputs Y;
   attributes axes, keep_aspect_ratio_policy;
 
-  let raw_sc = shape_value(scales);
+  # Resize-10 has the inputs (X, scales). A later Resize needs scales or
+  # sizes, so a node with neither has its scales in the second input.
+  let raw_sc =
+    if input_present(scales) or input_present(sizes) then shape_value(scales)
+    else shape_value(roi);
   let raw_sz = shape_value(sizes);
   let ax = attribute("axes", []);
   let sc = if raw_sc == [] then [] else overlay(raw_sc, ones(rank(X)), ax);

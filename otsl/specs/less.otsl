@@ -2,7 +2,16 @@ rules {
   inputs A, B;
   outputs C;
 
-  result C.shape = broadcast(shape(A), shape(B));
+  # Up to opset 6, broadcast = 1 broadcasts B to A with B aligned at the
+  # attribute axis (by default at the trailing axes): B is used with ones
+  # around it.
+  let b_shape =
+    if attribute("broadcast", 0)
+    then concat(concat(ones(attribute("axis", rank(A) - rank(B))), shape(B)),
+      ones(rank(A) - attribute("axis", rank(A) - rank(B)) - rank(B)))
+    else shape(B);
+
+  result C.shape = broadcast(shape(A), b_shape);
   result C.type = bool;
-  result C.value = elementwise_values("less", [tensor_value(A), tensor_value(B)], [shape(A), shape(B)]);
+  result C.value = elementwise_values("less", [tensor_value(A), tensor_value(B)], [shape(A), b_shape]);
 }

@@ -4,7 +4,8 @@ rules {
   attributes axis;
 
   let ax = normalize_axis(axis, rank(X));
-  let k_val = tensor_value(K);
+  # k is an input since opset 10 and an attribute before.
+  let k_val = if input_present(K) then tensor_value(K) else [attribute("k")];
 
   result Values.shape = topk_shape(shape(X), ax, k_val);
   result Indices.shape = topk_shape(shape(X), ax, k_val);

@@ -3,6 +3,7 @@ rules {
   outputs Y;
   attributes axis;
 
-  result Y.shape = concat_shape(Xs, axis);
+  # axis is required since opset 4 and 1 by default before.
+  result Y.shape = concat_shape(Xs, attribute("axis", 1));
   result Y.type = type(Xs[0]);
 }
