@@ -168,7 +168,7 @@ def _to_elem_type(val: Any) -> int:
     """
     if isinstance(val, str):
         name = val.upper()
-        if name not in TensorProto.DataType.keys():
+        if name == "UNDEFINED" or name not in TensorProto.DataType.keys():
             raise ValueError(f"unknown element type name {val!r}")
         return TensorProto.DataType.Value(name)
     return int(val)

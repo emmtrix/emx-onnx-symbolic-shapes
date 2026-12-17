@@ -8,7 +8,7 @@ rules {
   let raw_sc =
     if input_present(scales) then shape_value(scales)
     else attribute("scales",
-      [1, 1, attribute("height_scale", 1), attribute("width_scale", 1)]);
+      [1, 1, attribute("height_scale"), attribute("width_scale")]);
   let ax = attribute("axes", []);
   let sc = if raw_sc == [] then [] else overlay(raw_sc, ones(rank(X)), ax);
 

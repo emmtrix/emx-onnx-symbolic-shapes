@@ -14,7 +14,7 @@ import numpy as np
 import pytest
 from onnx import TensorProto, helper, numpy_helper
 
-from otsl.numerical_engine import OtslNumericalShapeInferenceEngine
+from otsl.numerical_engine import OtslNumericalShapeInferenceEngine, _to_elem_type
 from otsl.sympy_engine import OtslSympyShapeInferenceEngine
 
 ENGINES = {
@@ -72,6 +72,13 @@ CASES: list[tuple[str, int, str, list[Any], dict[str, Any], dict[str, np.ndarray
         10, "Resize", [X, ("scales", F, [3])], {}, {"scales": np.array([1, 2, 2], np.float32)},
         {"y": (F, [4, 12, 16])},
     ),
+    # A later Resize keeps reading scales and sizes from their own inputs.
+    (
+        "resize_13_sizes",
+        13, "Resize", [X, ("", F, []), ("", F, []), ("sizes", I64, [3])], {},
+        {"sizes": np.array([4, 3, 2], np.int64)},
+        {"y": (F, [4, 3, 2])},
+    ),
     (
         "resize_10_unknown_scales",
         10, "Resize", [X, ("scales", F, [3])], {}, {},
@@ -103,15 +110,27 @@ CASES: list[tuple[str, int, str, list[Any], dict[str, Any], dict[str, np.ndarray
         {"c": (F, [2, 3, 4, 5])},
     ),
     (
+        "add_6_broadcast_trailing",
+        6, "Add", [("a", F, [2, 3, 4, 5]), ("b", F, [5])], {"broadcast": 1}, {},
+        {"c": (F, [2, 3, 4, 5])},
+    ),
+    (
         "mul_1_broadcast_axis_0",
         1, "Mul", [("a", F, [2, 3, 4]), ("b", F, [2])], {"broadcast": 1, "axis": 0}, {},
         {"c": (F, [2, 3, 4])},
     ),
     (
-        "tile_1",
+        "tile_1_integer_values",
         1, "Tile", [X, ("tiles", I64, []), ("axis", I64, [])], {},
         {"tiles": np.array(3, np.int64), "axis": np.array(1, np.int64)},
         {"y": (F, [4, 18, 8])},
+    ),
+    # Tile-1 defines tiles and axis as float tensors: the tiled size stays unknown.
+    (
+        "tile_1",
+        1, "Tile", [X, ("tiles", F, []), ("axis", F, [])], {},
+        {"tiles": np.array(3, np.float32), "axis": np.array(1, np.float32)},
+        {"y": (F, [4, None, 8])},
     ),
     (
         "concat_1_default_axis",
@@ -122,6 +141,12 @@ CASES: list[tuple[str, int, str, list[Any], dict[str, Any], dict[str, np.ndarray
         "upsample_1",
         1, "Upsample", [("x", F, [1, 2, 4, 5])], {"height_scale": 2.0, "width_scale": 3.0}, {},
         {"y": (F, [1, 2, 8, 15])},
+    ),
+    # Without any scales the scaled sizes are unknown.
+    (
+        "upsample_1_without_scales",
+        1, "Upsample", [("x", F, [1, 2, 4, 5])], {}, {},
+        {"y": (F, [1, 2, None, None])},
     ),
     (
         "upsample_7",
@@ -139,6 +164,48 @@ CASES: list[tuple[str, int, str, list[Any], dict[str, Any], dict[str, np.ndarray
         {"y": (F, [4, 8, 8])},
     ),
 ]
+
+
+def test_type_name_undefined_is_rejected() -> None:
+    with pytest.raises(ValueError):
+        _to_elem_type("UNDEFINED")
+    with pytest.raises(ValueError):
+        _to_elem_type("NO_SUCH_TYPE")
+    assert _to_elem_type("int32") == TensorProto.INT32
+
+
+def test_legacy_broadcast_axis_aligns_constant_values() -> None:
+    """Equal with broadcast = 1 and axis = 0 compares B with the rows of A.
+
+    A = [[1, 4], [3, 4]], B = [1, 4]: row-wise [[T, F], [F, T]], where numpy
+    alignment would compare columns ([[T, T], [F, T]]). The values become the
+    target shape of a Reshape, [1, 0, 0, 1], which keeps (1, 5, 7, 1).
+    """
+    def const(name: str, value: np.ndarray) -> Any:
+        return numpy_helper.from_array(value, name)
+
+    nodes = [
+        helper.make_node("Equal", ["a", "b"], ["c"], broadcast=1, axis=0),
+        helper.make_node("Where", ["c", "one", "zero"], ["w"]),
+        helper.make_node("Reshape", ["w", "flat"], ["target"]),
+        helper.make_node("Reshape", ["data", "target"], ["y"]),
+    ]
+    graph = helper.make_graph(
+        nodes,
+        "legacy_equal",
+        [helper.make_tensor_value_info("data", F, [1, 5, 7, 1])],
+        [helper.make_tensor_value_info("y", TensorProto.UNDEFINED, None)],
+        initializer=[
+            const("a", np.array([[1, 4], [3, 4]], np.int64)),
+            const("b", np.array([1, 4], np.int64)),
+            const("one", np.array([1], np.int64)),
+            const("zero", np.array([0], np.int64)),
+            const("flat", np.array([4], np.int64)),
+        ],
+    )
+    model = helper.make_model(graph, opset_imports=[helper.make_opsetid("", 9)])
+    for engine in ENGINES.values():
+        assert _outputs(engine.infer_shapes(model)) == {"y": (F, [1, 5, 7, 1])}
 
 
 def _outputs(model: Any) -> dict[str, tuple[int, list[Any] | None]]:
