@@ -42,11 +42,16 @@ rules {
   result output.shape = [dim(query, 0), dim(query, 1), v_hidden];
   result output.type = type(query);
 
-  # The caches are (batch, num_heads, past + kv_sequence, head_size).
+  # The caches are (batch, num_heads, past + kv_sequence, head_size). With
+  # past_sequence_length the past and present caches share one buffer
+  # (decoding), so they keep the past shape.
   let total = if input_present(past_key) then dim(past_key, 2) + kv_length else kv_length;
+  let shared = input_present(past_sequence_length) and input_present(past_key);
 
-  result present_key.shape = [dim(query, 0), heads, total, k_head_size];
+  result present_key.shape =
+    if shared then shape(past_key) else [dim(query, 0), heads, total, k_head_size];
   result present_key.type = type(query);
-  result present_value.shape = [dim(query, 0), heads, total, v_head_size];
+  result present_value.shape =
+    if shared then shape(past_value) else [dim(query, 0), heads, total, v_head_size];
   result present_value.type = type(query);
 }

@@ -31,6 +31,7 @@ F16 = TensorProto.FLOAT16
 I8 = TensorProto.INT8
 U8 = TensorProto.UINT8
 I16 = TensorProto.INT16
+U16 = TensorProto.UINT16
 I32 = TensorProto.INT32
 I64 = TensorProto.INT64
 BOOL = TensorProto.BOOL
@@ -652,6 +653,27 @@ def _attention_cases() -> list[ContribCase]:
             attrs=heads,
         )
     )
+    # With past_sequence_length past and present share one buffer of length 10.
+    cases.append(
+        _case(
+            "multiheadattention_shared_buffer",
+            "MultiHeadAttention",
+            [
+                ("q", F, [2, 1, 8]),
+                ("k", F, [2, 1, 8]),
+                ("v", F, [2, 1, 8]),
+                None,
+                None,
+                None,
+                ("past_key", F, [2, 2, 10, 4]),
+                ("past_value", F, [2, 2, 10, 4]),
+                ("past_sequence_length", I32, [1]),
+            ],
+            ["y", "present_key", "present_value"],
+            attrs=heads,
+            feeds={"past_sequence_length": np.array([4], np.int32)},
+        )
+    )
     # The value has its own hidden size (12, head size 6).
     cases.append(
         _case(
@@ -713,7 +735,12 @@ def _attention_cases() -> list[ContribCase]:
                 attrs=heads,
             )
         )
-    for suffix, shape in (("", [2, 3]), ("_symbolic", ["B", "S"])):
+    for suffix, shape, attrs in (
+        ("", [2, 3], {}),
+        ("_symbolic", ["B", "S"], {}),
+        # mask_index_type 0 still gives a mask_index in ONNX Runtime.
+        ("_mask_index_type_0", [2, 3], {"mask_index_type": 0}),
+    ):
         ids = np.array([[1, 2, 3], [4, 5, 6]], dtype=np.int32)
         cases.append(
             _case(
@@ -730,6 +757,7 @@ def _attention_cases() -> list[ContribCase]:
                     ("mask", I32, shape),
                 ],
                 ["y", "mask_index", "embedding_sum"],
+                attrs=attrs,
                 feeds={"input_ids": ids, "segment_ids": ids % 2, "mask": np.ones((2, 3), np.int32)},
             )
         )
@@ -972,8 +1000,9 @@ def _quantized_cases() -> list[ContribCase]:
     cases.append(
         _case("qgemm", "QGemm", [*gemm_inputs, ("y_scale", F, []), ("y_zp", U8, [])], ["y"])
     )
-    # Without y_scale the output is float.
+    # Without y_scale, or without y_zero_point, the output is float.
     cases.append(_case("qgemm_float", "QGemm", gemm_inputs, ["y"]))
+    cases.append(_case("qgemm_no_y_zero_point", "QGemm", [*gemm_inputs, ("y_scale", F, [])], ["y"]))
     cases.append(
         _case(
             "qlinearwhere",
@@ -994,6 +1023,9 @@ def _quantized_cases() -> list[ContribCase]:
     )
     cases.append(
         _case("matmulinteger16", "MatMulInteger16", [("a", I16, [2, 3, 4]), ("b", I16, [4, 5])], ["y"])
+    )
+    cases.append(
+        _case("matmulinteger16_uint16", "MatMulInteger16", [("a", U16, [2, 3]), ("b", U16, [3, 4])], ["y"])
     )
     cases.append(
         _case(

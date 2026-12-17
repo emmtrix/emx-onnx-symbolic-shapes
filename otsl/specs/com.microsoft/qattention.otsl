@@ -17,7 +17,8 @@ rules {
   result output.type = type(bias);
 
   # present is (2, batch, num_heads, past + sequence, head_size); with
-  # past_present_share_buffer it is the past buffer itself.
+  # past_present_share_buffer it is the past buffer itself, of shape
+  # (2, batch, num_heads, max_sequence_length, head_size).
   let share = attribute("past_present_share_buffer", 0);
   result present.shape =
     if input_present(past) then

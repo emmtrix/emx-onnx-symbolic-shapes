@@ -1627,6 +1627,56 @@
         }
       }
     },
+    "multiheadattention_shared_buffer": {
+      "static": {
+        "y": {
+          "type": "FLOAT",
+          "shape": [
+            2,
+            1,
+            8
+          ]
+        },
+        "present_key": {
+          "type": "FLOAT",
+          "shape": null
+        },
+        "present_value": {
+          "type": "FLOAT",
+          "shape": null
+        }
+      },
+      "runtime": {
+        "outputs": {
+          "y": {
+            "type": "FLOAT",
+            "shape": [
+              2,
+              1,
+              8
+            ]
+          },
+          "present_key": {
+            "type": "FLOAT",
+            "shape": [
+              2,
+              2,
+              10,
+              4
+            ]
+          },
+          "present_value": {
+            "type": "FLOAT",
+            "shape": [
+              2,
+              2,
+              10,
+              4
+            ]
+          }
+        }
+      }
+    },
     "multiheadattention_value_hidden_size": {
       "static": {
         "y": {
@@ -1880,6 +1930,56 @@
             "S",
             8
           ]
+        }
+      }
+    },
+    "embedlayernormalization_mask_index_type_0": {
+      "static": {
+        "y": {
+          "type": "FLOAT",
+          "shape": [
+            2,
+            3,
+            8
+          ]
+        },
+        "mask_index": {
+          "type": "INT32",
+          "shape": null
+        },
+        "embedding_sum": {
+          "type": "FLOAT",
+          "shape": [
+            2,
+            3,
+            8
+          ]
+        }
+      },
+      "runtime": {
+        "outputs": {
+          "y": {
+            "type": "FLOAT",
+            "shape": [
+              2,
+              3,
+              8
+            ]
+          },
+          "mask_index": {
+            "type": "INT32",
+            "shape": [
+              2
+            ]
+          },
+          "embedding_sum": {
+            "type": "FLOAT",
+            "shape": [
+              2,
+              3,
+              8
+            ]
+          }
         }
       }
     },
@@ -2553,6 +2653,28 @@
         }
       }
     },
+    "qgemm_no_y_zero_point": {
+      "static": {
+        "y": {
+          "type": "FLOAT",
+          "shape": [
+            3,
+            5
+          ]
+        }
+      },
+      "runtime": {
+        "outputs": {
+          "y": {
+            "type": "FLOAT",
+            "shape": [
+              3,
+              5
+            ]
+          }
+        }
+      }
+    },
     "qlinearwhere": {
       "static": {
         "z": {
@@ -2598,6 +2720,9 @@
           }
         }
       }
+    },
+    "matmulinteger16_uint16": {
+      "load_error": "[ONNXRuntimeError] : 9 : NOT_IMPLEMENTED : Could not find an implementation for MatMulInteger16(1) node with name ''"
     },
     "mulinteger": {
       "load_error": "[ONNXRuntimeError] : 9 : NOT_IMPLEMENTED : Could not find an implementation for MulInteger(1) node with name ''"

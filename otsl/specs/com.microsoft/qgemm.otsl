@@ -2,8 +2,8 @@ rules {
   inputs A, a_scale, a_zero_point, B, b_scale, b_zero_point, C, y_scale, y_zero_point;
   outputs Y;
 
-  # Quantized Gemm. With y_scale the output is quantized to the type of
-  # y_zero_point (uint8 without one), else it is float.
+  # Quantized Gemm. With y_scale and y_zero_point the output is quantized to
+  # the type of y_zero_point, else it is float.
   let ta = attribute("transA", 0);
   let tb = attribute("transB", 0);
   let m = if ta then dim(A, -1) else dim(A, -2);
@@ -13,5 +13,5 @@ rules {
   require k1 == k2;
 
   result Y.shape = [m, n];
-  result Y.type = if input_present(y_scale) then input_type("y_zero_point", uint8) else float;
+  result Y.type = if input_present(y_scale) then input_type("y_zero_point", float) else float;
 }

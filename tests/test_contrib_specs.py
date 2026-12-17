@@ -48,7 +48,12 @@ DEVIATIONS: dict[tuple[str, str], tuple[list[Any], str]] = {
 }
 
 # Cases ONNX Runtime cannot load on the CPU provider (no kernel), so it
-# gives no reference: the expected output type and shape.
+# gives no reference: the expected output type and shape. Where
+# onnxruntime.tools.symbolic_shape_infer has a handler (BiasSplitGelu,
+# GemmFastGelu, GroupNorm, SkipGroupNorm, RelativePositionBias) it gives the
+# same shapes; NhwcConv follows that tool's channels-last weight layout
+# (M, kernel..., C / group); MatMulInteger16 follows the schema's type
+# constraint (uint32 for two uint16 inputs).
 WITHOUT_ORT: dict[str, dict[str, tuple[str, list[Any]]]] = {
     "biasadd": {"y": ("FLOAT", [2, 3, 8])},
     "biasadd_symbolic": {"y": ("FLOAT", ["B", "S", 8])},
@@ -59,6 +64,7 @@ WITHOUT_ORT: dict[str, dict[str, tuple[str, list[Any]]]] = {
     "gemmfastgelu": {"y": ("FLOAT", [2, 4, 5])},
     "gemmfastgelu_symbolic": {"y": ("FLOAT", ["N", "HW", 5])},
     "groupnorm": {"y": ("FLOAT", [1, 4, 4, 8])},
+    "matmulinteger16_uint16": {"y": ("UINT32", [2, 4])},
     "mulinteger": {"c": ("INT32", [2, 3])},
     # (1, 5, 5, 2) with a 3 x 3 kernel and strides (2, 1).
     "nhwcconv": {"y": ("FLOAT", [1, 2, 3, 4])},
