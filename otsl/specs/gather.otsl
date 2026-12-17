@@ -3,8 +3,11 @@ rules {
   outputs output;
   attributes axis;
 
+  let axis = attribute("axis", 0);
+
   let ax = normalize_axis(axis, rank(data));
 
   result output.shape = concat(concat(prefix(data, ax), shape(indices)), suffix(data, ax + 1));
   result output.type = type(data);
+  result output.value = gather_values(tensor_value(data), shape(data), tensor_value(indices), ax);
 }

@@ -3,6 +3,8 @@ rules {
   outputs output;
   attributes axis;
 
+  let axis = attribute("axis", -1);
+
   let d = tensor_value(depth);
   let ax = normalize_axis(axis, rank(indices) + 1);
 

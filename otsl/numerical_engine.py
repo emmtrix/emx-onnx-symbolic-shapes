@@ -8,6 +8,7 @@ OTSL operator specifications to compute output shapes numerically.
 from __future__ import annotations
 
 import copy
+import itertools
 import math
 from dataclasses import dataclass
 import operator
@@ -1208,6 +1209,16 @@ def _value_mod(a: Any, b: Any) -> Any:
     return a % b
 
 
+def _value_div(a: Any, b: Any) -> Any:
+    """ONNX ``Div``: integer division truncates toward zero."""
+    if isinstance(a, int) and isinstance(b, int):
+        if b == 0:
+            raise ZeroDivisionError("integer division by zero")
+        q = abs(a) // abs(b)
+        return q if (a < 0) == (b < 0) else -q
+    return a / b
+
+
 def _value_fmod(a: Any, b: Any) -> Any:
     """ONNX ``Mod`` with ``fmod=1``: the result takes the sign of the dividend."""
     if isinstance(a, (float, np.floating)) or isinstance(b, (float, np.floating)):
@@ -1232,6 +1243,12 @@ _VALUE_OPS: dict[str, Any] = {
     "mod": _value_mod,
     "fmod": _value_fmod,
     "where": lambda c, x, y: x if c else y,
+    "add": operator.add,
+    "sub": operator.sub,
+    "mul": operator.mul,
+    "div": lambda a, b: _value_div(a, b),
+    "max": max,
+    "min": min,
 }
 
 
@@ -1267,7 +1284,14 @@ def _where_with_dim_names(c: Any, x: Any, y: Any) -> Any:
 _DIM_NAME_VALUE_OPS: dict[str, Any] = {
     "equal": _equal_with_dim_names,
     "where": _where_with_dim_names,
+    "add": lambda a, b: _dim_add(a, b),
+    "sub": lambda a, b: _dim_sub(a, b),
+    "mul": lambda a, b: _dim_mul(a, b),
 }
+
+# Value operations on dimensions: their elements may also be unknown
+# (``None``), and the dimension arithmetic of section 8 applies.
+_DIM_ARITHMETIC_VALUE_OPS = frozenset({"add", "sub", "mul"})
 
 
 def _builtin_elementwise_values(args: list[Any]) -> list[Any] | None:
@@ -1300,19 +1324,35 @@ def _builtin_elementwise_values(args: list[Any]) -> list[Any] | None:
         shapes = [_to_shape(s) for s in shapes]
         if not all(_is_known_int(d) for s in shapes for d in s):
             return _UNKNOWN
-        flats = [list(v) for v in values]
-        has_dim_names = any(_is_dim_name(e) for flat in flats for e in flat)
-        if has_dim_names:
+        # Plain Python scalars: numpy integers would wrap or warn instead of
+        # raising (e.g. on a modulo by zero).
+        flats = [[_python_scalar(e) for e in v] for v in values]
+        dim_arithmetic = op in _DIM_ARITHMETIC_VALUE_OPS
+        has_dims = any(
+            _is_dim_name(e) or (dim_arithmetic and e is _UNKNOWN)
+            for flat in flats
+            for e in flat
+        )
+        if has_dims:
             fn = _DIM_NAME_VALUE_OPS.get(op)
             if fn is None:
                 return _UNKNOWN
+            if dim_arithmetic:
+                # Dimensions are integers: no float elements.
+                if not all(
+                    e is _UNKNOWN or _is_dim_name(e) or isinstance(e, int)
+                    for flat in flats
+                    for e in flat
+                ):
+                    return _UNKNOWN
         if not all(
-            _is_known_number(e) or _is_dim_name(e) for flat in flats for e in flat
+            _is_known_number(e)
+            or _is_dim_name(e)
+            or (has_dims and dim_arithmetic and e is _UNKNOWN)
+            for flat in flats
+            for e in flat
         ):
             return _UNKNOWN
-        # Plain Python scalars: numpy integers would wrap or warn instead of
-        # raising (e.g. on a modulo by zero).
-        flats = [[_python_scalar(e) for e in flat] for flat in flats]
         if any(len(flat) != math.prod(s) for flat, s in zip(flats, shapes)):
             return _UNKNOWN
         out_shape: list[DimValue] = []
@@ -1352,6 +1392,225 @@ def _builtin_range_values(args: list[Any]) -> list[Any] | None:
     if count > _MAX_VALUE_ELEMENTS:
         return _UNKNOWN
     return [start + i * delta for i in range(count)]
+
+
+def _known_layout(shape: Any) -> list[int] | None:
+    """A fully known static shape as plain ints, else ``None``."""
+    if shape is _UNKNOWN:
+        return None
+    dims = _to_shape(shape)
+    if not all(_is_known_int(d) for d in dims):
+        return None
+    return [int(d) for d in dims]
+
+
+def _value_matches(value: Any, shape: list[int]) -> bool:
+    return value is not _UNKNOWN and len(value) == math.prod(shape)
+
+
+def _value_element_index(value: Any) -> int | None:
+    """An index element as a plain int, else ``None``."""
+    value = _python_scalar(value)
+    if isinstance(value, bool) or not isinstance(value, int):
+        return None
+    return value
+
+
+# Integer element types: (minimum, maximum) of the value range.
+_INTEGER_TYPE_RANGES: dict[int, tuple[int, int]] = {
+    TensorProto.UINT8: (0, 2**8 - 1),
+    TensorProto.INT8: (-(2**7), 2**7 - 1),
+    TensorProto.UINT16: (0, 2**16 - 1),
+    TensorProto.INT16: (-(2**15), 2**15 - 1),
+    TensorProto.INT32: (-(2**31), 2**31 - 1),
+    TensorProto.INT64: (-(2**63), 2**63 - 1),
+    TensorProto.UINT32: (0, 2**32 - 1),
+    TensorProto.UINT64: (0, 2**64 - 1),
+}
+
+
+def _builtin_cast_values(args: list[Any]) -> list[Any] | None:
+    """``cast_values(value, to)`` - contents converted to element type *to*.
+
+    To an integer type numbers are truncated toward zero; dimension names
+    and unknown elements stay as they are (a dimension is an integer).  To
+    ``float`` or ``double`` numbers become floats and dimension names stay.
+    To ``bool`` numbers become booleans.  The result is unknown for any
+    other type, an element that does not fit the integer type, a non-finite
+    float cast to an integer, or an element that is neither a number, a
+    dimension name nor unknown.
+    """
+    value, to = args
+    if value is _UNKNOWN:
+        return _UNKNOWN
+    to = _python_scalar(to)
+    result: list[Any] = []
+    for element in value:
+        element = _python_scalar(element)
+        if element is _UNKNOWN or _is_dim_name(element):
+            if to in _INTEGER_TYPE_RANGES or to in (TensorProto.FLOAT, TensorProto.DOUBLE):
+                result.append(element)
+                continue
+            if to == TensorProto.BOOL:
+                result.append(_UNKNOWN)
+                continue
+            return _UNKNOWN
+        if not _is_known_number(element):
+            return _UNKNOWN
+        if to in _INTEGER_TYPE_RANGES:
+            if isinstance(element, float) and not math.isfinite(element):
+                return _UNKNOWN
+            converted = int(element)
+            low, high = _INTEGER_TYPE_RANGES[to]
+            if not low <= converted <= high:
+                return _UNKNOWN
+            result.append(converted)
+        elif to in (TensorProto.FLOAT, TensorProto.DOUBLE):
+            result.append(float(element))
+        elif to == TensorProto.BOOL:
+            result.append(bool(element))
+        else:
+            return _UNKNOWN
+    return result
+
+
+def _builtin_fill_values(args: list[Any]) -> list[Any] | None:
+    """``fill_values(shape, element)`` - a tensor of *shape* filled with *element*.
+
+    Unknown when *shape* is not fully known, has a negative dimension, or
+    the result has more than 64 elements.
+    """
+    shape, element = args
+    dims = _known_layout(shape)
+    if dims is None or any(d < 0 for d in dims):
+        return _UNKNOWN
+    count = math.prod(dims)
+    if count > _MAX_VALUE_ELEMENTS:
+        return _UNKNOWN
+    return [_python_scalar(element)] * count
+
+
+def _builtin_gather_values(args: list[Any]) -> list[Any] | None:
+    """``gather_values(value, shape, indices, axis)`` - contents of a ``Gather``.
+
+    *value* holds the contents of a tensor of static *shape*; *indices* the
+    flattened indices along *axis* (negative ones count from the end).
+    Unknown when an operand or the shape is unknown, an index is not a known
+    integer or out of range, *axis* is out of range, or the result has more
+    than 64 elements.
+    """
+    value, shape, indices, axis = args
+    dims = _known_layout(shape)
+    if dims is None or not _value_matches(value, dims) or indices is _UNKNOWN:
+        return _UNKNOWN
+    axis = _value_element_index(axis)
+    if axis is None or not -len(dims) <= axis < len(dims):
+        return _UNKNOWN
+    axis %= len(dims)
+    size = dims[axis]
+    positions: list[int] = []
+    for raw in indices:
+        index = _value_element_index(raw)
+        if index is None or not -size <= index < size:
+            return _UNKNOWN
+        positions.append(index % size)
+    outer = math.prod(dims[:axis])
+    inner = math.prod(dims[axis + 1 :])
+    if outer * len(positions) * inner > _MAX_VALUE_ELEMENTS:
+        return _UNKNOWN
+    result: list[Any] = []
+    for o in range(outer):
+        for index in positions:
+            start = (o * size + index) * inner
+            result.extend(value[start : start + inner])
+    return result
+
+
+def _builtin_slice_values(args: list[Any]) -> list[Any] | None:
+    """``slice_values(value, shape, starts, ends, axes, steps)`` - contents of a ``Slice``.
+
+    The parameters are those of ONNX ``Slice`` with *axes* and *steps*
+    given explicitly; out-of-range starts and ends are clamped.  Unknown
+    when an operand or the shape is unknown, a parameter is not a known
+    integer, the parameter lengths differ, an axis is out of range or
+    repeated, or a step is 0.
+    """
+    value, shape, starts, ends, axes, steps = args
+    dims = _known_layout(shape)
+    if dims is None or not _value_matches(value, dims):
+        return _UNKNOWN
+    params = []
+    for param in (starts, ends, axes, steps):
+        if param is _UNKNOWN:
+            return _UNKNOWN
+        ints = [_value_element_index(e) for e in param]
+        if any(e is None for e in ints):
+            return _UNKNOWN
+        params.append(ints)
+    starts, ends, axes, steps = params
+    if not len(starts) == len(ends) == len(axes) == len(steps):
+        return _UNKNOWN
+    picks = [list(range(d)) for d in dims]
+    seen: set[int] = set()
+    for start, end, axis, step in zip(starts, ends, axes, steps):
+        if not -len(dims) <= axis < len(dims) or step == 0:
+            return _UNKNOWN
+        axis %= len(dims)
+        if axis in seen:
+            return _UNKNOWN
+        seen.add(axis)
+        size = dims[axis]
+        if start < 0:
+            start += size
+        if end < 0:
+            end += size
+        if step > 0:
+            start = min(max(start, 0), size)
+            end = min(max(end, 0), size)
+        else:
+            start = min(max(start, 0), size - 1)
+            end = min(max(end, -1), size - 1)
+        picks[axis] = list(range(start, end, step))
+    if math.prod(len(p) for p in picks) > _MAX_VALUE_ELEMENTS:
+        return _UNKNOWN
+    strides = [math.prod(dims[k + 1 :]) for k in range(len(dims))]
+    result: list[Any] = []
+    for position in itertools.product(*picks):
+        result.append(value[sum(i * st for i, st in zip(position, strides))])
+    return result
+
+
+def _builtin_concat_values(args: list[Any]) -> list[Any] | None:
+    """``concat_values(values, shapes, axis)`` - contents of a ``Concat``.
+
+    *values* holds the contents of the operands, *shapes* their static
+    shapes.  Unknown when an operand or a shape is unknown, the ranks
+    differ, *axis* is out of range, or the result has more than 64 elements.
+    """
+    values, shapes, axis = args
+    if values is _UNKNOWN or shapes is _UNKNOWN or len(values) != len(shapes) or not values:
+        return _UNKNOWN
+    layouts = [_known_layout(s) for s in shapes]
+    if any(d is None for d in layouts):
+        return _UNKNOWN
+    rank = len(layouts[0])
+    if any(len(d) != rank for d in layouts):
+        return _UNKNOWN
+    if not all(_value_matches(v, d) for v, d in zip(values, layouts)):
+        return _UNKNOWN
+    axis = _value_element_index(axis)
+    if axis is None or not -rank <= axis < rank:
+        return _UNKNOWN
+    axis %= rank
+    if sum(len(v) for v in values) > _MAX_VALUE_ELEMENTS:
+        return _UNKNOWN
+    outer = math.prod(layouts[0][:axis])
+    chunks = [math.prod(d[axis:]) for d in layouts]
+    result: list[Any] = []
+    for o in range(outer):
+        for v, chunk in zip(values, chunks):
+            result.extend(v[o * chunk : (o + 1) * chunk])
+    return result
 
 
 def _builtin_sequence_type(args: list[Any]) -> TypeProto:
@@ -1448,6 +1707,11 @@ _BUILTINS: dict[str, Any] = {
     "shape_value": lambda args: list(args[0]),  # identity; value already resolved
     "elementwise_values": _builtin_elementwise_values,
     "range_values": _builtin_range_values,
+    "cast_values": _builtin_cast_values,
+    "fill_values": _builtin_fill_values,
+    "gather_values": _builtin_gather_values,
+    "slice_values": _builtin_slice_values,
+    "concat_values": _builtin_concat_values,
     "resolve_reshape": _builtin_resolve_reshape,
     "squeeze_shape": _builtin_squeeze_shape,
     "unsqueeze_shape": _builtin_unsqueeze_shape,
@@ -2782,45 +3046,6 @@ def _execute_spec(
 # ONNX helper utilities
 # ---------------------------------------------------------------------------
 
-# Default attribute values for operators (used when the attribute is absent).
-_DEFAULT_ATTRS: dict[str, dict[str, Any]] = {
-    "Bernoulli": {"dtype": 0},
-    "EyeLike": {"dtype": 0},
-    "Flatten": {"axis": 1},
-    "Gather": {"axis": 0},
-    "GatherND": {"batch_dims": 0},
-    "Gemm": {"transA": 0, "transB": 0},
-    "QuantizeLinear": {"output_dtype": 0},
-    "Softmax": {"axis": -1},
-    "LogSoftmax": {"axis": -1},
-    "Hardmax": {"axis": -1},
-    "ArgMax": {"axis": 0, "keepdims": 1},
-    "ArgMin": {"axis": 0, "keepdims": 1},
-    "ReduceMax": {"keepdims": 1, "noop_with_empty_axes": 0},
-    "ReduceMean": {"keepdims": 1, "noop_with_empty_axes": 0},
-    "ReduceMin": {"keepdims": 1, "noop_with_empty_axes": 0},
-    "ReduceProd": {"keepdims": 1, "noop_with_empty_axes": 0},
-    "ReduceSum": {"keepdims": 1, "noop_with_empty_axes": 0},
-    "ReduceLogSum": {"keepdims": 1, "noop_with_empty_axes": 0},
-    "ReduceLogSumExp": {"keepdims": 1, "noop_with_empty_axes": 0},
-    "ReduceL1": {"keepdims": 1, "noop_with_empty_axes": 0},
-    "ReduceL2": {"keepdims": 1, "noop_with_empty_axes": 0},
-    "ReduceSumSquare": {"keepdims": 1, "noop_with_empty_axes": 0},
-    "AveragePool": {"strides": [], "pads": [], "dilations": [], "ceil_mode": 0, "auto_pad": "NOTSET"},
-    "MaxPool": {"strides": [], "pads": [], "dilations": [], "ceil_mode": 0, "auto_pad": "NOTSET", "storage_order": 0},
-    "LpPool": {"strides": [], "pads": [], "dilations": [], "ceil_mode": 0, "auto_pad": "NOTSET"},
-    "Conv": {"strides": [], "pads": [], "dilations": [], "group": 1, "auto_pad": "NOTSET"},
-    "ConvTranspose": {"strides": [], "pads": [], "dilations": [], "group": 1, "auto_pad": "NOTSET", "output_padding": [], "output_shape": []},
-    "DepthToSpace": {"blocksize": 1},
-    "SpaceToDepth": {"blocksize": 1},
-    "Split": {"axis": 0, "num_outputs": 0},
-    "OneHot": {"axis": -1},
-    "TopK": {"axis": -1},
-    "NegativeLogLikelihoodLoss": {"reduction": "mean"},
-    "SoftmaxCrossEntropyLoss": {"reduction": "mean"},
-    "RoiAlign": {"output_height": 1, "output_width": 1},
-}
-
 
 def _get_shape_from_type(tp: TypeProto) -> list[DimValue] | None:
     """Extract a shape from an ONNX TypeProto."""
@@ -3018,205 +3243,6 @@ def _get_tensor_values(initializer: TensorProto) -> list[Any] | None:
     if isinstance(values, list):
         return values
     return [values]
-
-
-def _get_constant_values(node_attr_map: dict[str, Any]) -> list[Any] | None:
-    """Extract flattened Constant node payload values when available."""
-    if "value" in node_attr_map:
-        attr = node_attr_map["value"]
-        if attr.type == onnx.AttributeProto.TENSOR:
-            return _get_tensor_values(attr.t)
-    if "value_int" in node_attr_map:
-        return [node_attr_map["value_int"].i]
-    if "value_float" in node_attr_map:
-        return [node_attr_map["value_float"].f]
-    if "value_ints" in node_attr_map:
-        return list(node_attr_map["value_ints"].ints)
-    if "value_floats" in node_attr_map:
-        return list(node_attr_map["value_floats"].floats)
-    return None
-
-
-def _flatten_single_value(values: list[Any]) -> Any:
-    """Return the only element from a scalar-like flattened tensor."""
-    if len(values) != 1:
-        raise ValueError("expected a single flattened tensor value")
-    return values[0]
-
-
-def _broadcast_values(
-    left: list[Any],
-    right: list[Any],
-    left_shape: list[DimValue] | None = None,
-    right_shape: list[DimValue] | None = None,
-) -> tuple[list[Any], list[Any]]:
-    """Broadcast flattened tensors where one is a single element or both
-    have the same layout.
-
-    Two multi-element operands pair up element by element only when their
-    shapes are known and agree after left-padding with 1s; otherwise (e.g.
-    ``[2, 1]`` against ``[1, 2]``) a ``ValueError`` records no value.
-    """
-    if len(left) > 1 and len(right) > 1:
-        if left_shape is None or right_shape is None:
-            raise ValueError("flattened tensor layout is unknown")
-        r = max(len(left_shape), len(right_shape))
-        padded_left = [1] * (r - len(left_shape)) + list(left_shape)
-        padded_right = [1] * (r - len(right_shape)) + list(right_shape)
-        if padded_left != padded_right or len(left) != len(right):
-            raise ValueError("flattened tensors need a real broadcast")
-        return left, right
-    if len(left) == len(right):
-        return left, right
-    if len(left) == 1:
-        return left * len(right), right
-    if len(right) == 1:
-        return left, right * len(left)
-    raise ValueError("incompatible flattened tensor lengths")
-
-
-def _int_div(a: int, b: int) -> int:
-    """Integer division truncating toward zero, as ONNX ``Div`` does."""
-    q = abs(a) // abs(b)
-    return q if (a < 0) == (b < 0) else -q
-
-
-_ELEMENTWISE_OPS: dict[str, Any] = {
-    "Add": operator.add,
-    "Sub": operator.sub,
-    "Mul": operator.mul,
-    "Div": lambda a, b: _int_div(a, b) if _is_known_int(a) and _is_known_int(b) else a / b,
-    "Max": max,
-    "Min": min,
-}
-
-# Dimension-safe variants for values that hold symbolic or unknown dims
-# (e.g. the output of ``Shape``): ``"N" * 2`` must not become ``"NN"``.
-_ELEMENTWISE_DIM_OPS: dict[str, Any] = {
-    "Add": _dim_add,
-    "Sub": _dim_sub,
-    "Mul": _dim_mul,
-}
-
-
-def _elementwise_values(
-    left: list[Any],
-    right: list[Any],
-    op: str,
-    left_shape: list[DimValue] | None = None,
-    right_shape: list[DimValue] | None = None,
-) -> list[Any]:
-    """Apply a simple elementwise operation to flattened tensors."""
-    fn = _ELEMENTWISE_OPS.get(op)
-    if fn is None:
-        raise ValueError(f"unsupported op {op!r}")
-    left = [_python_scalar(v) for v in left]
-    right = [_python_scalar(v) for v in right]
-    if not all(_is_known_number(v) for v in left + right):
-        fn = _ELEMENTWISE_DIM_OPS.get(op)
-        if fn is None:
-            raise ValueError(f"{op} of symbolic or unknown values")
-    left, right = _broadcast_values(left, right, left_shape, right_shape)
-    return [fn(a, b) for a, b in zip(left, right)]
-
-
-def _shape_tensor_values(shape: list[DimValue]) -> list[int] | None:
-    """Convert a fully known shape into a concrete shape-tensor payload."""
-    return None if any(not _is_known_int(d) for d in shape) else [int(d) for d in shape]
-
-
-def _infer_tensor_value_output(
-    node: Any,
-    known_shapes: dict[str, list[int | None]],
-    known_tensor_values: dict[str, list[Any]],
-    attrs: dict[str, Any],
-    node_attr_map: dict[str, Any],
-) -> list[Any] | None:
-    """Infer flattened tensor values for shape-relevant helper tensors."""
-    op_type = node.op_type
-
-    if op_type == "Identity" and len(node.input) >= 1 and node.input[0] in known_tensor_values:
-        return list(known_tensor_values[node.input[0]])
-
-    if op_type == "Cast" and len(node.input) >= 1 and node.input[0] in known_tensor_values:
-        return list(known_tensor_values[node.input[0]])
-
-    if op_type == "ConstantOfShape" and node.input and node.input[0] in known_tensor_values:
-        dims = [int(v) for v in known_tensor_values[node.input[0]]]
-        if any(dim < 0 for dim in dims):
-            return None
-        size = 1
-        for dim in dims:
-            size *= dim
-        if size > 64:
-            return None
-        fill_value = 0
-        values = _get_constant_values(node_attr_map)
-        if values:
-            fill_value = values[0]
-        return [fill_value] * size
-
-    if op_type == "Gather" and len(node.input) >= 2:
-        data_name, indices_name = node.input[:2]
-        if data_name in known_tensor_values and indices_name in known_tensor_values:
-            axis = attrs.get("axis", 0)
-            if axis != 0:
-                return None
-            data = known_tensor_values[data_name]
-            result: list[Any] = []
-            for raw_index in known_tensor_values[indices_name]:
-                index = int(raw_index)
-                if index < 0:
-                    index += len(data)
-                result.append(data[index])
-            return result
-
-    # Variadic ``Max`` / ``Min`` with more than two inputs are not folded.
-    if op_type in _ELEMENTWISE_OPS and len(node.input) == 2:
-        left_name, right_name = node.input
-        if left_name in known_tensor_values and right_name in known_tensor_values:
-            return _elementwise_values(
-                known_tensor_values[left_name],
-                known_tensor_values[right_name],
-                op_type,
-                known_shapes.get(left_name),
-                known_shapes.get(right_name),
-            )
-
-    if op_type == "Concat":
-        axis = attrs.get("axis", 0)
-        if axis != 0:
-            return None
-        result: list[Any] = []
-        for name in node.input:
-            if name not in known_tensor_values:
-                return None
-            result.extend(known_tensor_values[name])
-        return result
-
-    if op_type == "Slice" and node.input:
-        data_name = node.input[0]
-        if data_name not in known_tensor_values:
-            return None
-        data = known_tensor_values[data_name]
-        starts_name = node.input[1] if len(node.input) >= 2 else ""
-        ends_name = node.input[2] if len(node.input) >= 3 else ""
-        axes_name = node.input[3] if len(node.input) >= 4 else ""
-        steps_name = node.input[4] if len(node.input) >= 5 else ""
-        if starts_name not in known_tensor_values or ends_name not in known_tensor_values:
-            return None
-        starts = known_tensor_values[starts_name]
-        ends = known_tensor_values[ends_name]
-        axes = known_tensor_values[axes_name] if axes_name in known_tensor_values else [0]
-        steps = known_tensor_values[steps_name] if steps_name in known_tensor_values else [1]
-        if len(axes) != 1 or int(axes[0]) != 0:
-            return None
-        start = int(_flatten_single_value(starts))
-        end = int(_flatten_single_value(ends))
-        step = int(_flatten_single_value(steps))
-        return list(data[start:end:step])
-
-    return None
 
 
 def _get_attribute_value(attr: onnx.AttributeProto) -> Any:
@@ -3508,6 +3534,13 @@ class OtslNumericalShapeInferenceEngine:
                         var_types.append(TensorProto.UNDEFINED)
                 input_shapes[var_name] = var_shapes  # type: ignore[assignment]
                 input_elem_types[var_name] = var_types
+                # The contents of every member, unknown where not known.
+                tensor_vals[var_name] = [  # type: ignore[assignment]
+                    list(known_tensor_values[onnx_in])
+                    if onnx_in and onnx_in in known_tensor_values
+                    else _UNKNOWN
+                    for onnx_in in node.input
+                ]
             else:
                 for i, inp_decl in enumerate(spec.inputs):
                     if i < len(node.input) and node.input[i]:
@@ -3533,9 +3566,6 @@ class OtslNumericalShapeInferenceEngine:
 
             # Map node attributes -> OTSL attribute names
             attrs: dict[str, Any] = {}
-            # Start with default attribute values
-            if node.op_type in _DEFAULT_ATTRS:
-                attrs.update(_DEFAULT_ATTRS[node.op_type])
             node_attr_map = {a.name: a for a in node.attribute}
             for attr_name, attr in node_attr_map.items():
                 attrs[attr_name] = _get_attribute_value(attr)
@@ -3720,18 +3750,6 @@ class OtslNumericalShapeInferenceEngine:
                     if out_name in output_values:
                         known_tensor_values[onnx_out] = list(output_values[out_name])
 
-                    try:
-                        tensor_values = _infer_tensor_value_output(
-                            node,
-                            known_shapes,
-                            known_tensor_values,
-                            attrs,
-                            node_attr_map,
-                        )
-                    except (TypeError, ValueError, IndexError, ZeroDivisionError):
-                        tensor_values = None
-                    if tensor_values is not None:
-                        known_tensor_values[onnx_out] = tensor_values
 
         # Patch graph outputs with inferred shapes ----------------------------
         for out in graph.output:

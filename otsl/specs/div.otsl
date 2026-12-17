@@ -13,4 +13,5 @@ rules {
 
   result C.shape = broadcast(shape(A), b_shape);
   result C.type = type(A);
+  result C.value = elementwise_values("div", [tensor_value(A), tensor_value(B)], [shape(A), b_shape]);
 }

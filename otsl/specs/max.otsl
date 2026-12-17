@@ -4,4 +4,5 @@ rules {
 
   result Y.shape = broadcast_all(Xs);
   result Y.type = type(Xs[0]);
+  result Y.value = elementwise_values("max", tensor_value(Xs), Xs);
 }

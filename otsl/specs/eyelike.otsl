@@ -3,6 +3,8 @@ rules {
   outputs output;
   attributes dtype;
 
+  let dtype = attribute("dtype", 0);
+
   result output.shape = shape(input);
   result output.type = if dtype != 0 then dtype else type(input);
 }

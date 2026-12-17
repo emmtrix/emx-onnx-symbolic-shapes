@@ -3,6 +3,9 @@ rules {
   outputs Y;
   attributes transA, transB;
 
+  let transA = attribute("transA", 0);
+  let transB = attribute("transB", 0);
+
   let m = if transA then dim(A,-1) else dim(A,-2);
   let k1 = if transA then dim(A,-2) else dim(A,-1);
   let k2 = if transB then dim(B,-1) else dim(B,-2);

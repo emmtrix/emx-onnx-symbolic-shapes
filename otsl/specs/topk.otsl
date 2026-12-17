@@ -3,6 +3,8 @@ rules {
   outputs Values, Indices;
   attributes axis;
 
+  let axis = attribute("axis", -1);
+
   let ax = normalize_axis(axis, rank(X));
   # k is an input since opset 10 and an attribute before.
   let k_val = if input_present(K) then tensor_value(K) else [attribute("k")];

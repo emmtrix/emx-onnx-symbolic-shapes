@@ -3,6 +3,8 @@ rules {
   outputs output;
   attributes batch_dims;
 
+  let batch_dims = attribute("batch_dims", 0);
+
   result output.shape = gathernd_shape(shape(data), shape(indices), batch_dims);
   result output.type = type(data);
 }
