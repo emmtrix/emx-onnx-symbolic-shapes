@@ -1,0 +1,8 @@
+rules {
+  inputs X, Grid;
+  outputs Y;
+
+  # As ONNX GridSample (4-D): (N, C, grid height, grid width).
+  result Y.shape = gridsample_shape(shape(X), shape(Grid));
+  result Y.type = type(X);
+}

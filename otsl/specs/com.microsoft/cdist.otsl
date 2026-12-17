@@ -1,0 +1,9 @@
+rules {
+  inputs A, B;
+  outputs C;
+
+  # Pairwise distances of the rows of A (N, K) and B (M, K): (N, M).
+  require dim(A, 1) == dim(B, 1);
+  result C.shape = [dim(A, 0), dim(B, 0)];
+  result C.type = type(A);
+}

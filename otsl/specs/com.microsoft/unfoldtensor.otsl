@@ -1,0 +1,16 @@
+rules {
+  inputs input;
+  outputs output;
+
+  # The windows of the given size along dim, step apart: dim becomes the
+  # number of windows and a last dimension of the window size is added.
+  let d = normalize_axis(attribute("dim", -1), rank(input));
+  let size = attribute("size", 0);
+  let step = attribute("step", 1);
+  require size > 0 and step > 0;
+
+  let windows = floordiv(dim(input, d) - size, step) + 1;
+
+  result output.shape = concat(overlay([windows], shape(input), [d]), [size]);
+  result output.type = type(input);
+}

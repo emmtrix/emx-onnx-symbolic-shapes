@@ -1,0 +1,18 @@
+rules {
+  inputs input, sequence_token_count;
+  outputs output, token_offset, cumulated_seq_len, max_seq_len;
+
+  # input is (batch, sequence, hidden); the output holds only the tokens of
+  # the sequences, a number that depends on the values of
+  # sequence_token_count.
+  require rank(input) == 3;
+
+  result output.shape = [unknown_nonnegative(), dim(input, 2)];
+  result output.type = type(input);
+  result token_offset.shape = [dim(input, 0), dim(input, 1)];
+  result token_offset.type = int32;
+  result cumulated_seq_len.shape = [dim(input, 0) + 1];
+  result cumulated_seq_len.type = int32;
+  result max_seq_len.shape = [1];
+  result max_seq_len.type = int32;
+}

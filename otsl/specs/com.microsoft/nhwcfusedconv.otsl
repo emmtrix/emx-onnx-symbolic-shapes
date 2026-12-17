@@ -1,0 +1,16 @@
+rules {
+  inputs X, W, B, Z;
+  outputs Y;
+
+  # Conv followed by an activation (and the addition of Z) on channels-last
+  # data: X is (N, spatial..., C), W is (M, kernel..., C / group) and Y is
+  # (N, spatial..., M).
+  let x = concat([dim(X, 0), dim(X, -1)], subshape(shape(X), 1, rank(X) - 1));
+  let w = concat([dim(W, 0), dim(W, -1)], subshape(shape(W), 1, rank(W) - 1));
+  let y = conv_shape(x, w,
+    attribute("kernel_shape", []), attribute("strides", []), attribute("pads", []),
+    attribute("dilations", []), attribute("group", 1), attribute("auto_pad", "NOTSET"));
+
+  result Y.shape = concat([dim(y, 0)], concat(suffix(y, 2), [dim(y, 1)]));
+  result Y.type = type(X);
+}

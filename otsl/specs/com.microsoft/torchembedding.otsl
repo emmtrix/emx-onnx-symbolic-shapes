@@ -1,0 +1,8 @@
+rules {
+  inputs weight, indices, padding_idx, scale_grad_by_freq;
+  outputs Y;
+
+  # One row of weight (num_embeddings, embedding_dim) per index.
+  result Y.shape = concat(shape(indices), [dim(weight, 1)]);
+  result Y.type = type(weight);
+}

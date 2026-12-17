@@ -1,0 +1,13 @@
+rules {
+  inputs X, W, Pads, B;
+  outputs Y;
+
+  # ConvTranspose whose pads may come from the Pads input.
+  let pads = if input_present(Pads) then shape_value(Pads) else attribute("pads", []);
+
+  result Y.shape = convtranspose_shape(shape(X), shape(W),
+    attribute("kernel_shape", []), attribute("strides", []), pads,
+    attribute("dilations", []), attribute("group", 1), attribute("auto_pad", "NOTSET"),
+    attribute("output_padding", []), []);
+  result Y.type = type(X);
+}

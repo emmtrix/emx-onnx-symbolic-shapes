@@ -1,0 +1,20 @@
+rules {
+  inputs X, W, R, B, sequence_lens, initial_h, initial_c, P, W_scale, W_zero_point,
+    R_scale, R_zero_point;
+  outputs Y, Y_h, Y_c;
+
+  # LSTM with quantized weights: X is (sequence, batch, input_size), W
+  # (num_directions, input_size, 4 * hidden_size) and R (num_directions,
+  # hidden_size, 4 * hidden_size).
+  let seq = dim(X, 0);
+  let batch = dim(X, 1);
+  let nd = dim(W, 0);
+  let hs = attribute("hidden_size", dim(R, 1));
+
+  result Y.shape = [seq, nd, batch, hs];
+  result Y.type = type(X);
+  result Y_h.shape = [nd, batch, hs];
+  result Y_h.type = type(X);
+  result Y_c.shape = [nd, batch, hs];
+  result Y_c.type = type(X);
+}

@@ -2914,6 +2914,517 @@
           }
         }
       }
+    },
+    "packedattention": {
+      "load_error": "[ONNXRuntimeError] : 9 : NOT_IMPLEMENTED : Could not find an implementation for PackedAttention(1) node with name ''"
+    },
+    "packedmultiheadattention": {
+      "load_error": "[ONNXRuntimeError] : 9 : NOT_IMPLEMENTED : Could not find an implementation for PackedMultiHeadAttention(1) node with name ''"
+    },
+    "packedmultiheadattention_packed_qkv": {
+      "load_error": "[ONNXRuntimeError] : 9 : NOT_IMPLEMENTED : Could not find an implementation for PackedMultiHeadAttention(1) node with name ''"
+    },
+    "removepadding": {
+      "load_error": "[ONNXRuntimeError] : 9 : NOT_IMPLEMENTED : Could not find an implementation for RemovePadding(1) node with name ''"
+    },
+    "restorepadding": {
+      "load_error": "[ONNXRuntimeError] : 9 : NOT_IMPLEMENTED : Could not find an implementation for RestorePadding(1) node with name ''"
+    },
+    "longformerattention": {
+      "load_error": "[ONNXRuntimeError] : 9 : NOT_IMPLEMENTED : Could not find an implementation for LongformerAttention(1) node with name ''"
+    },
+    "decodermaskedselfattention": {
+      "load_error": "[ONNXRuntimeError] : 9 : NOT_IMPLEMENTED : Could not find an implementation for DecoderMaskedSelfAttention(1) node with name ''"
+    },
+    "sparseattention": {
+      "static": {
+        "y": {
+          "type": "FLOAT",
+          "shape": [
+            "B",
+            3,
+            16
+          ]
+        },
+        "present_key": {
+          "type": "FLOAT",
+          "shape": [
+            "B",
+            2,
+            16,
+            8
+          ]
+        },
+        "present_value": {
+          "type": "FLOAT",
+          "shape": [
+            "B",
+            2,
+            16,
+            8
+          ]
+        }
+      }
+    },
+    "sparseattention_packed_qkv": {
+      "static": {
+        "y": {
+          "type": "FLOAT",
+          "shape": [
+            "B",
+            3,
+            16
+          ]
+        },
+        "present_key": {
+          "type": "FLOAT",
+          "shape": [
+            "B",
+            2,
+            16,
+            8
+          ]
+        },
+        "present_value": {
+          "type": "FLOAT",
+          "shape": [
+            "B",
+            2,
+            16,
+            8
+          ]
+        }
+      }
+    },
+    "qlinearreducemean_keepdims_0": {
+      "load_error": "[ONNXRuntimeError] : 9 : NOT_IMPLEMENTED : Could not find an implementation for QLinearReduceMean(1) node with name ''"
+    },
+    "qlinearreducemean_keepdims_1": {
+      "load_error": "[ONNXRuntimeError] : 9 : NOT_IMPLEMENTED : Could not find an implementation for QLinearReduceMean(1) node with name ''"
+    },
+    "qembedlayernormalization": {
+      "static": {
+        "y": {
+          "type": "FLOAT",
+          "shape": [
+            2,
+            3,
+            8
+          ]
+        },
+        "mask_index": {
+          "type": "INT32",
+          "shape": [
+            2
+          ]
+        }
+      },
+      "runtime": {
+        "outputs": {
+          "y": {
+            "type": "FLOAT",
+            "shape": [
+              2,
+              3,
+              8
+            ]
+          },
+          "mask_index": {
+            "type": "INT32",
+            "shape": [
+              2
+            ]
+          }
+        }
+      }
+    },
+    "moe": {
+      "static": {
+        "y": {
+          "type": "FLOAT",
+          "shape": [
+            4,
+            8
+          ]
+        }
+      },
+      "runtime": {
+        "outputs": {
+          "y": {
+            "type": "FLOAT",
+            "shape": [
+              4,
+              8
+            ]
+          }
+        }
+      }
+    },
+    "cdist": {
+      "static": {
+        "c": {
+          "type": "FLOAT",
+          "shape": null
+        }
+      },
+      "runtime": {
+        "outputs": {
+          "c": {
+            "type": "FLOAT",
+            "shape": [
+              3,
+              5
+            ]
+          }
+        }
+      }
+    },
+    "complexmul": {
+      "load_error": "[ONNXRuntimeError] : 9 : NOT_IMPLEMENTED : Could not find an implementation for ComplexMul(1) node with name ''"
+    },
+    "complexmulconj": {
+      "load_error": "[ONNXRuntimeError] : 9 : NOT_IMPLEMENTED : Could not find an implementation for ComplexMulConj(1) node with name ''"
+    },
+    "convtransposewithdynamicpads": {
+      "static": {
+        "y": {
+          "type": "FLOAT",
+          "shape": [
+            1,
+            4,
+            5,
+            5
+          ]
+        }
+      },
+      "runtime": {
+        "outputs": {
+          "y": {
+            "type": "FLOAT",
+            "shape": [
+              1,
+              4,
+              5,
+              5
+            ]
+          }
+        }
+      }
+    },
+    "cropandresize": {
+      "static": {
+        "y": {
+          "type": "FLOAT",
+          "shape": null
+        }
+      },
+      "runtime": {
+        "outputs": {
+          "y": {
+            "type": "FLOAT",
+            "shape": [
+              3,
+              2,
+              4,
+              5
+            ]
+          }
+        }
+      }
+    },
+    "gridsample": {
+      "static": {
+        "y": {
+          "type": "FLOAT",
+          "shape": [
+            1,
+            2,
+            3,
+            6
+          ]
+        }
+      },
+      "runtime": {
+        "outputs": {
+          "y": {
+            "type": "FLOAT",
+            "shape": [
+              1,
+              2,
+              3,
+              6
+            ]
+          }
+        }
+      }
+    },
+    "maxpoolwithmask": {
+      "static": {
+        "y": {
+          "type": "FLOAT",
+          "shape": [
+            1,
+            2,
+            2,
+            4
+          ]
+        }
+      },
+      "runtime": {
+        "outputs": {
+          "y": {
+            "type": "FLOAT",
+            "shape": [
+              1,
+              2,
+              2,
+              4
+            ]
+          }
+        }
+      }
+    },
+    "murmurhash3_positive_1": {
+      "static": {
+        "y": {
+          "type": "UINT32",
+          "shape": [
+            2,
+            3
+          ]
+        }
+      },
+      "runtime": {
+        "outputs": {
+          "y": {
+            "type": "UINT32",
+            "shape": [
+              2,
+              3
+            ]
+          }
+        }
+      }
+    },
+    "murmurhash3_positive_0": {
+      "static": {
+        "y": {
+          "type": "INT32",
+          "shape": [
+            2,
+            3
+          ]
+        }
+      },
+      "runtime": {
+        "outputs": {
+          "y": {
+            "type": "INT32",
+            "shape": [
+              2,
+              3
+            ]
+          }
+        }
+      }
+    },
+    "unique": {
+      "static": {
+        "y": {
+          "type": "FLOAT",
+          "shape": [
+            null
+          ]
+        },
+        "idx": {
+          "type": "INT64",
+          "shape": [
+            6
+          ]
+        },
+        "counts": {
+          "type": "INT64",
+          "shape": [
+            null
+          ]
+        }
+      },
+      "runtime": {
+        "outputs": {
+          "y": {
+            "type": "FLOAT",
+            "shape": [
+              3
+            ]
+          },
+          "idx": {
+            "type": "INT64",
+            "shape": [
+              6
+            ]
+          },
+          "counts": {
+            "type": "INT64",
+            "shape": [
+              3
+            ]
+          }
+        }
+      }
+    },
+    "fusedmatmulactivation": {
+      "load_error": "[ONNXRuntimeError] : 9 : NOT_IMPLEMENTED : Could not find an implementation for FusedMatMulActivation(1) node with name ''"
+    },
+    "nhwcfusedconv": {
+      "load_error": "[ONNXRuntimeError] : 9 : NOT_IMPLEMENTED : Could not find an implementation for NhwcFusedConv(1) node with name ''"
+    },
+    "matmulbnb4": {
+      "static": {
+        "y": {
+          "type": "FLOAT",
+          "shape": [
+            2,
+            3,
+            8
+          ]
+        }
+      },
+      "runtime": {
+        "outputs": {
+          "y": {
+            "type": "FLOAT",
+            "shape": [
+              2,
+              3,
+              8
+            ]
+          }
+        }
+      }
+    },
+    "gemmfloat8": {
+      "load_error": "[ONNXRuntimeError] : 9 : NOT_IMPLEMENTED : Could not find an implementation for GemmFloat8(1) node with name ''"
+    },
+    "gemmarotaryembedding": {
+      "load_error": "[ONNXRuntimeError] : 10 : INVALID_GRAPH : This is an invalid model. Type Error: Type 'tensor(float)' of input parameter (InsertedPrecisionFreeCast_q) of operator (GemmaRotaryEmbedding) in node () is invalid."
+    },
+    "torchembedding": {
+      "load_error": "[ONNXRuntimeError] : 9 : NOT_IMPLEMENTED : Could not find an implementation for TorchEmbedding(1) node with name ''"
+    },
+    "ngramrepeatblock": {
+      "static": {
+        "y": {
+          "type": "FLOAT",
+          "shape": [
+            2,
+            10
+          ]
+        }
+      },
+      "runtime": {
+        "outputs": {
+          "y": {
+            "type": "FLOAT",
+            "shape": [
+              2,
+              10
+            ]
+          }
+        }
+      }
+    },
+    "isallfinite": {
+      "load_error": "[ONNXRuntimeError] : 9 : NOT_IMPLEMENTED : Could not find an implementation for IsAllFinite(1) node with name ''"
+    },
+    "unfoldtensor": {
+      "static": {
+        "y": {
+          "type": "FLOAT",
+          "shape": [
+            2,
+            4,
+            3,
+            4
+          ]
+        }
+      },
+      "runtime": {
+        "outputs": {
+          "y": {
+            "type": "FLOAT",
+            "shape": [
+              2,
+              4,
+              3,
+              4
+            ]
+          }
+        }
+      }
+    },
+    "dynamicquantizelstm": {
+      "static": {
+        "y": {
+          "type": "FLOAT",
+          "shape": [
+            5,
+            1,
+            2,
+            4
+          ]
+        },
+        "y_h": {
+          "type": "FLOAT",
+          "shape": [
+            1,
+            2,
+            4
+          ]
+        },
+        "y_c": {
+          "type": "FLOAT",
+          "shape": [
+            1,
+            2,
+            4
+          ]
+        }
+      },
+      "runtime": {
+        "outputs": {
+          "y": {
+            "type": "FLOAT",
+            "shape": [
+              5,
+              1,
+              2,
+              4
+            ]
+          },
+          "y_h": {
+            "type": "FLOAT",
+            "shape": [
+              1,
+              2,
+              4
+            ]
+          },
+          "y_c": {
+            "type": "FLOAT",
+            "shape": [
+              1,
+              2,
+              4
+            ]
+          }
+        }
+      }
+    },
+    "quantizewithorder": {
+      "load_error": "[ONNXRuntimeError] : 9 : NOT_IMPLEMENTED : Could not find an implementation for QuantizeWithOrder(1) node with name ''"
+    },
+    "dequantizewithorder": {
+      "load_error": "[ONNXRuntimeError] : 9 : NOT_IMPLEMENTED : Could not find an implementation for DequantizeWithOrder(1) node with name ''"
     }
   }
 }

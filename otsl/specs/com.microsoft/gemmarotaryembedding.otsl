@@ -1,0 +1,10 @@
+rules {
+  inputs emb, q, q_rot, k, k_rot;
+  outputs output1, output2;
+
+  # Rotary embedding of q and k; each output has the shape of its input.
+  result output1.shape = shape(q);
+  result output1.type = type(q);
+  result output2.shape = shape(k);
+  result output2.type = type(k);
+}

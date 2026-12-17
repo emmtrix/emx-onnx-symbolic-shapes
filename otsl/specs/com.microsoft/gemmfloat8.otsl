@@ -1,0 +1,16 @@
+rules {
+  inputs A, B, C, scaleA, scaleB, scaleY;
+  outputs Y;
+
+  # Gemm on float8 (or wider) inputs; the output type is the dtype attribute.
+  let ta = attribute("transA", 0);
+  let tb = attribute("transB", 0);
+  let m = if ta then dim(A, -1) else dim(A, -2);
+  let k1 = if ta then dim(A, -2) else dim(A, -1);
+  let k2 = if tb then dim(B, -1) else dim(B, -2);
+  let n = if tb then dim(B, -2) else dim(B, -1);
+  require k1 == k2;
+
+  result Y.shape = [m, n];
+  result Y.type = attribute("dtype", 1);
+}

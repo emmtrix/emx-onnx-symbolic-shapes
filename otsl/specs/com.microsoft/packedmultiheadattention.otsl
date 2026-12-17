@@ -1,0 +1,16 @@
+rules {
+  inputs query, key, value, bias, token_offset, cumulative_sequence_length, attention_bias;
+  outputs output;
+
+  # Multi-head attention on the tokens of all sequences without padding:
+  # query is (token_count, hidden_size), or packed QKV (token_count,
+  # num_heads, 3, head_size) without key and value.
+  require rank(query) == 2 or rank(query) == 4;
+  let hidden =
+    if rank(query) == 4 then dim(query, 1) * dim(query, 3)
+    else if input_present(value) then dim(value, -1)
+    else dim(query, 1);
+
+  result output.shape = [dim(query, 0), hidden];
+  result output.type = type(query);
+}
