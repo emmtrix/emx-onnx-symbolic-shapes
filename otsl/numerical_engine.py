@@ -3308,8 +3308,6 @@ class OtslNumericalShapeInferenceEngine:
         self._specs: dict[str, dict[str, Any]] = {
             domain: load_all_spec_blocks(domain) for domain in spec_domains()
         }
-        # Opset version the model being inferred imports per (normalized) domain.
-        self._opsets: dict[str, int] = {}
 
     def infer_shapes(self, model: ModelProto) -> ModelProto:
         """Infer shapes for all nodes in *model*.
@@ -3320,12 +3318,11 @@ class OtslNumericalShapeInferenceEngine:
         """
         model = copy.deepcopy(model)
         graph = model.graph
-        self._opsets = {
-            normalize_domain(o.domain): o.version for o in model.opset_import
-        }
+        # Opset version the model imports per (normalized) domain.
+        opsets = {normalize_domain(o.domain): o.version for o in model.opset_import}
         with use_algebra(self.dim_algebra):
             unknown_namer = UnknownDimNamer(_collect_dim_params(graph))
-            self._infer_graph(graph, unknown_namer)
+            self._infer_graph(graph, unknown_namer, opsets)
         return model
 
     #: Dimension algebra the engine evaluates with (``otsl.dim_algebra``).
@@ -3335,9 +3332,13 @@ class OtslNumericalShapeInferenceEngine:
         self,
         graph: onnx.GraphProto,
         unknown_namer: UnknownDimNamer,
+        opsets: dict[str, int],
         scope: _GraphScope | None = None,
     ) -> None:
         """Infer shapes for the nodes of *graph* in place.
+
+        *opsets* maps each (normalized) domain to the opset version the model
+        imports; it selects the rule block of each node's spec.
 
         *scope* holds what is known about the values of enclosing graphs when
         *graph* is a subgraph (a control-flow body). Nodes of a subgraph
@@ -3428,6 +3429,7 @@ class OtslNumericalShapeInferenceEngine:
             self._infer_graph(
                 target,
                 unknown_namer,
+                opsets,
                 _GraphScope(
                     known_shapes, known_elem_types, known_types, known_tensor_values
                 ),
@@ -3444,7 +3446,7 @@ class OtslNumericalShapeInferenceEngine:
             domain = normalize_domain(node.domain)
             spec = select_spec(
                 self._specs.get(domain, {}).get(node.op_type.lower()),
-                self._opsets.get(domain),
+                opsets.get(domain),
             )
             if spec is None:
                 # No spec for this (domain, op_type) or none of its rule blocks

@@ -235,11 +235,19 @@ class _Parser:
         return left
 
     def _parse_condition_and(self) -> Expr:
-        left = self._parse_condition_comparison()
+        left = self._parse_condition_term()
         while self._peek(TokenType.AND):
             self._advance()
-            left = BinOp("and", left, self._parse_condition_comparison())
+            left = BinOp("and", left, self._parse_condition_term())
         return left
+
+    def _parse_condition_term(self) -> Expr:
+        if self._peek(TokenType.LPAREN):
+            self._advance()
+            inner = self._parse_condition()
+            self._expect(TokenType.RPAREN)
+            return inner
+        return self._parse_condition_comparison()
 
     def _parse_condition_comparison(self) -> Expr:
         operand = self._parse_add()
@@ -388,12 +396,8 @@ class _Parser:
 # Public API
 # ------------------------------------------------------------------
 
-def parse_rules(source: str) -> list[ShapeSpec]:
-    """Parse an OTSL source with one or more rule blocks.
-
-    Each block may carry a condition (``rules opset < 10 { ... }``); no two
-    blocks may apply to the same node.
-    """
+def _parse_blocks(source: str) -> tuple[list[ShapeSpec], list[int]]:
+    """Parse the rule blocks of *source* and the line each block starts on."""
     parser = _Parser(tokenize(source))
     blocks: list[ShapeSpec] = []
     lines: list[int] = []
@@ -409,6 +413,16 @@ def parse_rules(source: str) -> list[ShapeSpec]:
                 tok.line,
                 tok.col,
             )
+    return blocks, lines
+
+
+def parse_rules(source: str) -> list[ShapeSpec]:
+    """Parse an OTSL source with one or more rule blocks.
+
+    Each block may carry a condition (``rules opset < 10 { ... }``); no two
+    blocks may apply to the same node.
+    """
+    blocks, lines = _parse_blocks(source)
     overlap = check_disjoint(blocks)
     if overlap is not None:
         index, message = overlap
@@ -421,9 +435,9 @@ def parse(source: str) -> ShapeSpec:
 
     A source with several conditional blocks is parsed with :func:`parse_rules`.
     """
-    blocks = parse_rules(source)
+    blocks, lines = _parse_blocks(source)
     if len(blocks) != 1:
         raise ParseError(
-            f"Expected one rule block, got {len(blocks)}; use parse_rules", 1, 1
+            f"Expected one rule block, got {len(blocks)}; use parse_rules", lines[1], 1
         )
     return blocks[0]

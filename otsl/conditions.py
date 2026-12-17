@@ -101,15 +101,16 @@ def check_disjoint(blocks: list[ShapeSpec]) -> tuple[int, str] | None:
     """Find a block that applies to the same node as an earlier block.
 
     Returns the index of that block and a message, or ``None`` when the blocks
-    are disjoint.  A condition only changes its value at the integers it
-    compares with: above the largest of them every condition keeps the value
-    it has one past it (also for the latest opset), so testing each opset up
-    to there covers all opsets.
+    are disjoint.  A comparison with an integer n only changes its value at
+    n, so between the integers the conditions compare with every condition
+    keeps its value: testing 1 and each n - 1, n and n + 1 covers all opsets
+    (above the largest n also the latest opset).
     """
     if len(blocks) < 2:
         return None
-    bounds = [n for b in blocks for n in _literals(b.condition)]
-    for opset in range(1, max([0, *bounds]) + 2):
+    bounds = {n for b in blocks for n in _literals(b.condition)}
+    candidates = sorted({1} | {m for n in bounds for m in (n - 1, n, n + 1) if m >= 1})
+    for opset in candidates:
         env = {"opset": opset}
         matching = [i for i, b in enumerate(blocks) if eval_condition(b.condition, env)]
         if len(matching) > 1:

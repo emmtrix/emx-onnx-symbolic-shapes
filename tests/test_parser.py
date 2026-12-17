@@ -305,6 +305,17 @@ class TestConditions:
         # A model that imports no opset of the domain: the latest block.
         assert select_spec(blocks, None) is blocks[2]
 
+    def test_parenthesized_condition(self) -> None:
+        spec = parse(f"rules (7 <= opset < 10) or opset == 1 {_BODY}")
+        assert _opsets([spec], 11) == [0] + [None] * 5 + [0, 0, 0] + [None, None]
+
+    def test_large_bounds_are_checked_at_the_boundaries(self) -> None:
+        blocks = parse_rules(f"rules opset < 1000000 {_BODY}\nrules opset >= 1000000 {_BODY}")
+        assert select_spec(blocks, 999999) is blocks[0]
+        assert select_spec(blocks, None) is blocks[1]
+        with pytest.raises(ParseError, match="opset 1000000"):
+            parse_rules(f"rules opset <= 1000000 {_BODY}\nrules opset >= 1000000 {_BODY}")
+
     def test_gap_selects_nothing(self) -> None:
         blocks = parse_rules(f"rules opset == 1 or opset >= 5 {_BODY}")
         assert _opsets(blocks, 6) == [0, None, None, None, 0, 0]
@@ -326,7 +337,7 @@ class TestConditions:
             parse(f"rules {condition} {_BODY}")
 
     def test_parse_needs_a_single_block(self) -> None:
-        with pytest.raises(ParseError, match="parse_rules"):
+        with pytest.raises(ParseError, match="at 2:1: .*parse_rules"):
             parse(f"rules opset < 10 {_BODY}\nrules opset >= 10 {_BODY}")
 
     def test_trailing_tokens(self) -> None:

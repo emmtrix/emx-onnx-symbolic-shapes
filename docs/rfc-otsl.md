@@ -260,7 +260,7 @@ A variadic output is declared as `outputs Ys[];` and must be the only output; it
 A spec may consist of several rule blocks. A block may carry a condition between `rules` and `{`; it applies only to the nodes the condition holds for:
 
 ```
-rules opset < 10 {
+rules opset < 7 {
   ...
 }
 
@@ -273,7 +273,7 @@ rules opset >= 13 {
 }
 ```
 
-A condition compares a condition variable with an integer literal (`==`, `!=`, `<`, `<=`, `>`, `>=`, with the variable on either side) and combines such comparisons with `and` and `or`. A range is a chained comparison: `7 <= opset < 13` stands for `7 <= opset and opset < 13`; chaining is part of conditions only, not of expressions in statements. The only condition variable is `opset`, the opset version the model imports (`opset_import`) for the domain of the node; a model that does not import that domain gets the block for the latest opset. A block without a condition applies to every node. No two blocks of a spec may apply to the same opset; the parser rejects overlapping blocks, so the block for a node is unambiguous. When no block applies, the node has no spec (section 19). Each block declares its own inputs, outputs and attributes. Conditions select a block before evaluation; they are not statements, so the three statement forms are unchanged. Further condition variables may be added later.
+A condition compares a condition variable with an integer literal (`==`, `!=`, `<`, `<=`, `>`, `>=`, with the variable on either side) and combines such comparisons with `and` and `or`. A range is a chained comparison: `7 <= opset < 13` stands for `7 <= opset and opset < 13`; chaining is part of conditions only, not of expressions in statements. Parentheses group parts of a condition (`(7 <= opset < 10) or opset == 1`). The only condition variable is `opset`, the opset version the model imports (`opset_import`) for the domain of the node; a model that does not import that domain gets the block for the latest opset. A block without a condition applies to every node. No two blocks of a spec may apply to the same opset; the parser rejects overlapping blocks, so the block for a node is unambiguous. When no block applies, the node has no spec (section 19). Each block declares its own inputs, outputs and attributes. Conditions select a block before evaluation; they are not statements, so the three statement forms are unchanged. Further condition variables may be added later.
 
 The core DSL does not include statement-level conditionals, shape-tensor declarations, or structural iteration constructs. These semantics are provided by expressions and built-ins.
 
