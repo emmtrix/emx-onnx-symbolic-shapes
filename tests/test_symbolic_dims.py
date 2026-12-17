@@ -1229,6 +1229,8 @@ def test_slice_values_builtin(args: list, expected: list | None) -> None:
         ([[[1], None], [[1], [1]], 0], None),
         ([[[1], [2]], [[1], [1]], 1], None),
         ([[[1], [2]], [[1], [1, 1]], 0], None),
+        # The dimensions other than the axis must agree.
+        ([[[1, 2], [3]], [[2, 1], [1, 1]], 1], None),
     ],
 )
 def test_concat_values_builtin(args: list, expected: list | None) -> None:

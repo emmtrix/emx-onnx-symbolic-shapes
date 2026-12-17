@@ -1584,8 +1584,9 @@ def _builtin_concat_values(args: list[Any]) -> list[Any] | None:
     """``concat_values(values, shapes, axis)`` - contents of a ``Concat``.
 
     *values* holds the contents of the operands, *shapes* their static
-    shapes.  Unknown when an operand or a shape is unknown, the ranks
-    differ, *axis* is out of range, or the result has more than 64 elements.
+    shapes.  Unknown when an operand or a shape is unknown, the shapes
+    differ in rank or in a dimension other than *axis*, *axis* is out of
+    range, or the result has more than 64 elements.
     """
     values, shapes, axis = args
     if values is _UNKNOWN or shapes is _UNKNOWN or len(values) != len(shapes) or not values:
@@ -1602,6 +1603,8 @@ def _builtin_concat_values(args: list[Any]) -> list[Any] | None:
     if axis is None or not -rank <= axis < rank:
         return _UNKNOWN
     axis %= rank
+    if any(d[:axis] + d[axis + 1 :] != layouts[0][:axis] + layouts[0][axis + 1 :] for d in layouts):
+        return _UNKNOWN
     if sum(len(v) for v in values) > _MAX_VALUE_ELEMENTS:
         return _UNKNOWN
     outer = math.prod(layouts[0][:axis])
