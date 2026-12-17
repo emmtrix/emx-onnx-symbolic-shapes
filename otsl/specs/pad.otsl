@@ -2,7 +2,11 @@ rules {
   inputs data, pads, constant_value, axes;
   outputs output;
 
-  let pad_vals = shape_value(pads);
+  # The pads are an input since opset 11, the pads attribute in opset 2
+  # and the paddings attribute in opset 1.
+  let pad_vals =
+    if input_present(pads) then shape_value(pads)
+    else attribute("pads", attribute("paddings", []));
   let axes_vals = shape_value(axes);
 
   result output.shape = pad_shape(shape(data), pad_vals, axes_vals);

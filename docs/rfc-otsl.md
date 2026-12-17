@@ -297,7 +297,7 @@ result Y.shape = [dim(A,0), dim(B,1)];
 result Y.type = type(A);
 ```
 
-The target must name an output field defined by the schema, such as `Y.shape` or `Y.type`.
+The target must name an output field defined by the schema, such as `Y.shape` or `Y.type`. An element type is a `TensorProto.DataType` value; a string names one (`"FLOAT"`, `"int32"`), as the `to` attribute of `Cast` before opset 6 does. A string that names no data type fails the `result`.
 
 Conditional behavior is expressed inside expressions rather than through a separate statement form:
 
@@ -605,7 +605,8 @@ rules {
   outputs Y;
   attributes axis;
 
-  result Y.shape = concat_shape(Xs, axis);
+  # axis is required since opset 4 and 1 by default before.
+  result Y.shape = concat_shape(Xs, attribute("axis", 1));
   result Y.type = type(Xs[0]);
 }
 ```
@@ -620,7 +621,8 @@ rules {
   outputs reshaped;
   attributes allowzero;
 
-  let target = shape_value(shape_input);
+  # The target shape is an input since opset 5 and an attribute before.
+  let target = if input_present(shape_input) then shape_value(shape_input) else attribute("shape");
   let az = attribute("allowzero", 0);
   result reshaped.shape = resolve_reshape(shape(data), target, az);
   result reshaped.type = type(data);
@@ -710,7 +712,9 @@ In this repository, specs are loaded from `otsl/specs` and keyed by operator dom
 - quantization: `MatMulNBits`, `GatherBlockQuantized`, `DynamicQuantizeMatMul`, `MatMulIntegerToFloat`, `MatMulInteger16`, `MulInteger`, `QuantizeLinear`, `DequantizeLinear`, `QGemm`, `QLinearAdd`, `QLinearMul`, `QLinearSigmoid`, `QLinearLeakyRelu`, `QLinearSoftmax`, `QLinearWhere`, `QLinearConv`, `QLinearAveragePool`, `QLinearGlobalAveragePool`;
 - tensor operators: `ExpandDims`, `GatherND`, `Inverse`, `Pad`, `Range`, `Trilu`.
 
-They follow the shapes ONNX Runtime produces when it runs the operator; where ONNX Runtime's own static inference assumes more than the node tells (the `GroupQueryAttention` cache length without the value of `total_sequence_length`), the spec leaves the dimension unknown. Outputs whose type is not tied to an input (the attention scores `output_qk` of `GroupQueryAttention` and `qk` of `MultiHeadAttention`) are not inferred. The other contrib operators (among them `DecoderMaskedMultiHeadAttention`, `PackedAttention`, `SparseAttention`, `PagedAttention`, `MoE`, `QLinearConcat`, the `QOrdered*` operators and the generation loops `BeamSearch`, `GreedySearch` and `Sampling`) have no spec, so their nodes are skipped. Opset-specific dispatch is future work.
+They follow the shapes ONNX Runtime produces when it runs the operator; where ONNX Runtime's own static inference assumes more than the node tells (the `GroupQueryAttention` cache length without the value of `total_sequence_length`), the spec leaves the dimension unknown. Outputs whose type is not tied to an input (the attention scores `output_qk` of `GroupQueryAttention` and `qk` of `MultiHeadAttention`) are not inferred. The other contrib operators (among them `DecoderMaskedMultiHeadAttention`, `PackedAttention`, `SparseAttention`, `PagedAttention`, `MoE`, `QLinearConcat`, the `QOrdered*` operators and the generation loops `BeamSearch`, `GreedySearch` and `Sampling`) have no spec, so their nodes are skipped.
+
+A spec does not know the opset version of a node; there is one spec per operator, written for the latest opset. Older forms of an operator are covered where the node itself tells them apart: an input that later opsets added is absent, so the spec takes the value from the attribute it replaced (`Split` before opset 13 and its `split` attribute, `TopK` before opset 10 and `k`, `Reshape` before opset 5 and `shape`, `Pad` before opset 11 and `pads` or, in opset 1, `paddings`, `Upsample` before opset 9 and `scales` or, in opset 1, `height_scale` and `width_scale`, `Squeeze`, `Unsqueeze` and the reductions and their `axes`); an attribute only older opsets define selects the older semantics (`broadcast` of the binary operators before opset 7, whose result has the shape of the first input; the `axis` input of `Tile` before opset 6); a `Resize` with neither `scales` nor `sizes` is the opset-10 form, whose second input holds the scales; `Concat` before opset 4 concatenates along axis 1 by default. Where the node does not tell the versions apart, the spec follows the latest opset: the `mask` output of `Dropout` is `bool` as since opset 10, while opsets 7 to 9 give it the type of the input. Opset-specific dispatch is future work.
 
 If both an OTSL rule set and an imperative `TypeAndShapeInferenceFunction` are present for the same schema version, they must be semantically equivalent. The OTSL rule is the normative portable specification. The imperative function is an allowed implementation technique and backward-compatibility mechanism.
 

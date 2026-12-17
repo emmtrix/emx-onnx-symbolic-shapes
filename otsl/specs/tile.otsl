@@ -1,8 +1,13 @@
 rules {
-  inputs input, repeats;
+  inputs input, repeats, axis;
   outputs output;
 
-  let reps = shape_value(repeats);
+  # Up to opset 5 the inputs are (input, tiles, axis): tiles copies along
+  # one axis.
+  let reps =
+    if input_present(axis)
+    then overlay(known_value(repeats), ones(rank(input)), known_value(axis))
+    else shape_value(repeats);
 
   result output.shape = tile_shape(shape(input), reps);
   result output.type = type(input);

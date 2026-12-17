@@ -74,6 +74,7 @@ tests/
   test_sympy_engine.py                             # parser, algebra, engine, comparison against onnx
   test_dim_algebra.py                              # the algebra interface and the numerical algebra
   test_symbolic_dims.py                            # symbolic / unknown dimension regressions
+  test_old_opsets.py                               # older opset forms (attributes that became inputs)
   test_shape_references.py                         # all engines vs. tests/reference (all tensors)
   test_engine_status.py                            # snapshot of docs/test-engine-status.md
   test_contrib_specs.py                            # ONNX Runtime contrib specs vs. data/contrib_ort_reference.json

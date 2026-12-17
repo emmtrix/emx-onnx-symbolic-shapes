@@ -3,7 +3,8 @@ rules {
   outputs reshaped;
   attributes allowzero;
 
-  let target = shape_value(shape_input);
+  # The target shape is an input since opset 5 and an attribute before.
+  let target = if input_present(shape_input) then shape_value(shape_input) else attribute("shape");
   let az = attribute("allowzero", 0);
 
   result reshaped.shape = resolve_reshape(shape(data), target, az);

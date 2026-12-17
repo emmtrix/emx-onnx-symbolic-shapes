@@ -2,7 +2,10 @@ rules {
   inputs A, B;
   outputs C;
 
-  result C.shape = broadcast(shape(A), shape(B));
+  # Up to opset 6, broadcast = 1 broadcasts B to A (aligned at the
+  # attribute axis); the result has the shape of A.
+  result C.shape =
+    if attribute("broadcast", 0) then shape(A) else broadcast(shape(A), shape(B));
   result C.type = bool;
   result C.value = elementwise_values("equal", [tensor_value(A), tensor_value(B)], [shape(A), shape(B)]);
 }

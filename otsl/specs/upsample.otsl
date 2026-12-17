@@ -3,7 +3,12 @@ rules {
   outputs Y;
   attributes axes;
 
-  let raw_sc = shape_value(scales);
+  # The scales are an input since opset 9, the scales attribute in opset 7
+  # and height_scale / width_scale of a 4-D X in opset 1.
+  let raw_sc =
+    if input_present(scales) then shape_value(scales)
+    else attribute("scales",
+      [1, 1, attribute("height_scale", 1), attribute("width_scale", 1)]);
   let ax = attribute("axes", []);
   let sc = if raw_sc == [] then [] else overlay(raw_sc, ones(rank(X)), ax);
 
