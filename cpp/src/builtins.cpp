@@ -1492,6 +1492,11 @@ Value b_concat_values(const List& args) {
   auto axis = element_index(args[2]);
   if (!axis || !(-rank <= *axis && *axis < rank)) return Value();
   const size_t ax = static_cast<size_t>(*axis < 0 ? *axis + rank : *axis);
+  for (const auto& layout : layouts) {
+    for (size_t k = 0; k < layout.size(); ++k) {
+      if (k != ax && layout[k] != layouts[0][k]) return Value();
+    }
+  }
   if (total > kMaxValueElements) return Value();
   const int64_t outer = product(layouts[0], 0, ax);
   List result;
