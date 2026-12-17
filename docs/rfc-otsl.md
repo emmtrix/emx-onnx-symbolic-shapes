@@ -679,7 +679,7 @@ The current AST includes:
 
 The textual syntax is parsed by `otsl.parser` into this AST and then evaluated directly by the numerical and the sympy engine.
 
-Embedding an equivalent canonical AST into ONNX schema definitions is future work rather than current reference-implementation behavior.
+A model can embed the textual specs of its custom operators (section 19). Embedding an equivalent canonical AST into ONNX schema definitions is future work rather than current reference-implementation behavior.
 
 ---
 
@@ -725,6 +725,10 @@ The public API does not currently expose a separate `exact` / `symbolic` / `part
 A future ONNX integration may attach OTSL rule specifications to `OpSchema` definitions.
 
 In this repository, OTSL rules are consumed directly by the Python reference engines rather than embedded into ONNX schema metadata.
+
+### Specs Embedded in a Model
+
+A model can carry the specs of its custom operators, so that any consumer infers them without a spec library of its own. The spec of operator `op_type` of domain `domain` is an entry of `ModelProto.metadata_props` with the key `otsl/<domain>/<op_type>` and the OTSL source (one or more rule blocks, section 6) as its value, for example the key `otsl/com.example/Stack2`. The layout follows the spec files (`otsl/specs/<domain>/<op_type>.otsl`), and the `op_type` is matched case-insensitively like theirs. Specs of the default ONNX domain cannot be embedded: the bundled specs define its operators. For any other (domain, `op_type`) an embedded spec takes the place of a bundled one for the nodes of that model, and its block conditions test the opset the model imports for that domain. Model-level inference reads the embedded specs before inferring; an invalid entry (a malformed key, a default-domain operator, a source that does not parse, a second entry for the same operator) is skipped with a warning, and the operator is treated as if it had no embedded spec. `otsl.embed_spec` stores a spec after parsing it, `otsl.remove_spec` removes one and `otsl.embedded_specs` reads them. Since OTSL is not Turing-complete and its evaluation runs no host code, a spec read from a model is as safe to evaluate as a bundled one.
 
 In this repository, specs are loaded from `otsl/specs` and keyed by operator domain and lowercase `op_type`: specs of the default ONNX domain (`""`, also spelled `ai.onnx`) are `otsl/specs/<op_type>.otsl`, specs of another domain are `otsl/specs/<domain>/<op_type>.otsl` (for example `otsl/specs/ai.onnx.ml/treeensemble.otsl`). A node gets the spec of its own domain only, so an operator of another domain never gets the spec of an ONNX operator with the same name. During model-level inference a node without a spec for its domain and `op_type` (a custom operator, a model-local function, an operator without a spec yet), or whose spec has no rule block for the opset the model imports (section 6), is skipped, as `onnx.shape_inference` skips operators it has no schema for: its outputs keep the types the model's `value_info` declares, and nodes behind it are inferred from those. The repository also ships specs for 81 of the 117 ONNX Runtime contrib operators of `com.microsoft` in `otsl/specs/com.microsoft`, and for ONNX Runtime's `SimplifiedLayerNormalization` of the default domain:
 

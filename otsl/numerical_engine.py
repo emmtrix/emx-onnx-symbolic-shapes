@@ -36,6 +36,7 @@ from .ast import (
 )
 from .dim_algebra import NUMERICAL_ALGEBRA, DimAlgebra, current_algebra, use_algebra
 from .conditions import select_spec
+from .embedding import embedded_specs
 from .loader import load_all_spec_blocks, normalize_domain, spec_domains
 
 __all__ = ["infer_shapes", "OtslNumericalShapeInferenceEngine"]
@@ -3293,6 +3294,28 @@ class _GraphScope:
     values: dict[str, list[Any]]
 
 
+@dataclass(frozen=True)
+class _ModelSpecs:
+    """The specs for the nodes of one model."""
+
+    # Bundled rule blocks by domain, then lowercase op_type.
+    bundled: dict[str, dict[str, Any]]
+    # Rule blocks the model embeds (otsl.embedding); they take the place of
+    # bundled ones.
+    embedded: dict[str, dict[str, list[ShapeSpec]]]
+    # Opset version the model imports per (normalized) domain.
+    opsets: dict[str, int]
+
+    def spec_for(self, node: onnx.NodeProto) -> ShapeSpec | None:
+        """The rule block for *node*, or ``None`` when it has none."""
+        domain = normalize_domain(node.domain)
+        op = node.op_type.lower()
+        blocks = self.embedded.get(domain, {}).get(op)
+        if blocks is None:
+            blocks = self.bundled.get(domain, {}).get(op)
+        return select_spec(blocks, self.opsets.get(domain))
+
+
 class OtslNumericalShapeInferenceEngine:
     """Numerical shape inference engine backed by OTSL operator specifications.
 
@@ -3318,11 +3341,17 @@ class OtslNumericalShapeInferenceEngine:
         """
         model = copy.deepcopy(model)
         graph = model.graph
-        # Opset version the model imports per (normalized) domain.
-        opsets = {normalize_domain(o.domain): o.version for o in model.opset_import}
+        specs = _ModelSpecs(
+            self._specs,
+            # Specs the model embeds for its custom operators; an invalid
+            # one is skipped with a warning.
+            embedded_specs(model, strict=False),
+            # Opset version the model imports per (normalized) domain.
+            {normalize_domain(o.domain): o.version for o in model.opset_import},
+        )
         with use_algebra(self.dim_algebra):
             unknown_namer = UnknownDimNamer(_collect_dim_params(graph))
-            self._infer_graph(graph, unknown_namer, opsets)
+            self._infer_graph(graph, unknown_namer, specs)
         return model
 
     #: Dimension algebra the engine evaluates with (``otsl.dim_algebra``).
@@ -3332,13 +3361,12 @@ class OtslNumericalShapeInferenceEngine:
         self,
         graph: onnx.GraphProto,
         unknown_namer: UnknownDimNamer,
-        opsets: dict[str, int],
+        specs: _ModelSpecs,
         scope: _GraphScope | None = None,
     ) -> None:
         """Infer shapes for the nodes of *graph* in place.
 
-        *opsets* maps each (normalized) domain to the opset version the model
-        imports; it selects the rule block of each node's spec.
+        *specs* gives the spec of each node of the model.
 
         *scope* holds what is known about the values of enclosing graphs when
         *graph* is a subgraph (a control-flow body). Nodes of a subgraph
@@ -3429,7 +3457,7 @@ class OtslNumericalShapeInferenceEngine:
             self._infer_graph(
                 target,
                 unknown_namer,
-                opsets,
+                specs,
                 _GraphScope(
                     known_shapes, known_elem_types, known_types, known_tensor_values
                 ),
@@ -3443,11 +3471,7 @@ class OtslNumericalShapeInferenceEngine:
             return [copy.deepcopy(out.type) for out in target.output]
 
         for node in graph.node:
-            domain = normalize_domain(node.domain)
-            spec = select_spec(
-                self._specs.get(domain, {}).get(node.op_type.lower()),
-                opsets.get(domain),
-            )
+            spec = specs.spec_for(node)
             if spec is None:
                 # No spec for this (domain, op_type) or none of its rule blocks
                 # applies to the imported opset, e.g. a custom or model-local
