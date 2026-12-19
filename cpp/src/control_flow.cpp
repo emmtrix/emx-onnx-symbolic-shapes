@@ -128,7 +128,7 @@ Value sequence_map_output_types(const NodeContext& node) {
   }
   std::vector<Type> result;
   for (const auto& type : node.infer_graph("body", inputs, true)) {
-    result.push_back(Type::sequence(forget_dim_names(type, keep)));
+    result.push_back(wrap_sequence(forget_dim_names(type, keep)));
   }
   return type_list(result);
 }

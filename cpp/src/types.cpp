@@ -8,6 +8,10 @@ namespace otsl {
 
 namespace {
 
+// _MAX_TYPE_NESTING: protobuf reads at most 100 nested messages, two for each
+// level of a type plus those of the model around it.
+constexpr int kMaxTypeNesting = 16;
+
 // _merge_tensor_shapes
 std::optional<List> merge_shapes(const std::optional<List>& left, const std::optional<List>& right) {
   if (!left) return right;
@@ -139,6 +143,13 @@ Type union_types(const Type& left, const Type& right) {
     case Type::Kind::Optional: return Type::optional(union_types(*left.elem, *right.elem));
     default: return merge_types(left, right);
   }
+}
+
+Type wrap_sequence(Type elem) {
+  int depth = 1;
+  for (const Type* t = &elem; t->elem; t = t->elem.get()) ++depth;
+  if (depth > kMaxTypeNesting) value_error("the sequence type nests too deeply");
+  return Type::sequence(std::move(elem));
 }
 
 Type unwrap_optional_type(const Type& type) {

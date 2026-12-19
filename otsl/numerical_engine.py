@@ -1630,10 +1630,27 @@ def _builtin_tensor_type(args: list[Any]) -> TypeProto:
     return tp
 
 
-# Nested sequence and optional types ``wrap_sequence_type`` gives at most:
-# protobuf reads at most 100 nested messages, two for each level of a type plus
-# those of the model around it.
+# Nested sequence and optional types a built-in gives at most: protobuf reads at
+# most 100 nested messages, two for each level of a type plus those of the model
+# around it.
 _MAX_TYPE_NESTING = 16
+
+
+def _wrap_sequence(elem: TypeProto) -> TypeProto:
+    """The type of a sequence of *elem* values.
+
+    ``ValueError`` when it nests more than 16 sequence and optional types.
+    """
+    depth = 1
+    inner = elem
+    while (kind := inner.WhichOneof("value")) in ("sequence_type", "optional_type"):
+        inner = getattr(inner, kind).elem_type
+        depth += 1
+    if depth > _MAX_TYPE_NESTING:
+        raise ValueError("the sequence type nests too deeply")
+    tp = TypeProto()
+    tp.sequence_type.elem_type.CopyFrom(elem)
+    return tp
 
 
 def _builtin_wrap_sequence_type(args: list[Any]) -> TypeProto | None:
@@ -1643,18 +1660,7 @@ def _builtin_wrap_sequence_type(args: list[Any]) -> TypeProto | None:
     nests more than 16 sequence and optional types.
     """
     (elem,) = args
-    if not isinstance(elem, TypeProto):
-        return None
-    depth = 1
-    inner = elem
-    while (kind := inner.WhichOneof("value")) in ("sequence_type", "optional_type"):
-        inner = getattr(inner, kind).elem_type
-        depth += 1
-    if depth > _MAX_TYPE_NESTING:
-        raise ValueError("wrap_sequence_type: the type nests too deeply")
-    tp = TypeProto()
-    tp.sequence_type.elem_type.CopyFrom(elem)
-    return tp
+    return _wrap_sequence(elem) if isinstance(elem, TypeProto) else None
 
 
 def _builtin_unwrap_sequence_type(args: list[Any]) -> TypeProto | None:
@@ -2350,12 +2356,7 @@ def _eval_sequence_map_output_types_func(
         if tp is not None:
             keep |= _dim_names(tp)
     body_types = _body_output_types(env, body, input_types)
-    result: list[TypeProto] = []
-    for out_tp in body_types:
-        seq = TypeProto()
-        seq.sequence_type.elem_type.CopyFrom(_forget_dim_names(out_tp, keep))
-        result.append(seq)
-    return result
+    return [_wrap_sequence(_forget_dim_names(out_tp, keep)) for out_tp in body_types]
 
 
 def _eval_scan_output_types_func(call: FuncCall, env: _EvalEnv) -> list[TypeProto]:

@@ -66,6 +66,9 @@ Type merge_types(const Type& left, const Type& right);
 Type union_types(const Type& left, const Type& right);
 // `type` without any tensor shape (_strip_shapes).
 Type strip_shapes(const Type& type);
+// A sequence of `elem`; ValueError beyond 16 nested sequence and optional
+// types (_wrap_sequence).
+Type wrap_sequence(Type elem);
 // `type` without one optional layer, if it has one.
 Type unwrap_optional_type(const Type& type);
 // `type` without the dimensions at `axes`; ValueError for an axis out of

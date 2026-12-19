@@ -2972,3 +2972,30 @@ def test_nesting_of_sequence_types_is_limited(
         tp = tp.sequence_type.elem_type
         depth += 1
     assert depth == (levels if known else 0)
+
+
+@ENGINES
+def test_nesting_of_sequence_map_outputs_is_limited(infer_shapes: Callable) -> None:
+    # The body of every node returns the sequence of the previous node, which
+    # adds a level; without a limit protobuf could not read the result.
+    nodes = [helper.make_node("SequenceConstruct", ["x"], ["s1"])]
+    for k in range(1, 60):
+        body = helper.make_graph([], "body", [_untyped("e")], [_untyped(f"s{k}")])
+        nodes.append(helper.make_node("SequenceMap", ["s1"], [f"s{k + 1}"], body=body))
+    graph = helper.make_graph(
+        nodes,
+        "g",
+        [helper.make_tensor_value_info("x", F, [2])],
+        [_untyped("s16"), _untyped("s17")],
+    )
+    model = helper.make_model(graph, opset_imports=[helper.make_opsetid("", 21)])
+    inferred = ModelProto.FromString(infer_shapes(model).SerializeToString())
+    depths = []
+    for output in inferred.graph.output:
+        tp, depth = output.type, 0
+        while tp.HasField("sequence_type"):
+            tp = tp.sequence_type.elem_type
+            depth += 1
+        depths.append(depth)
+    # A type that would nest too deeply stays unknown.
+    assert depths == [16, 0]
