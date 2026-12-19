@@ -233,6 +233,20 @@ AttributeInfo convert_attribute(const onnx::AttributeProto& a) {
 
 // --- types -----------------------------------------------------------------------
 
+// onnx names every anonymous dimension (unk__N), also the one in the element
+// type of a sequence, whose elements may differ in it. Read as a name it
+// would make all elements equal.
+Type forget_onnx_dim_names(const Type& type) {
+  std::set<std::string> names, keep;
+  collect_dim_names(type, names);
+  for (const auto& name : names) {
+    const bool generated = name.size() > 5 && name.compare(0, 5, "unk__") == 0 &&
+                           name.find_first_not_of("0123456789", 5) == std::string::npos;
+    if (!generated) keep.insert(name);
+  }
+  return keep.size() == names.size() ? type : forget_dim_names(type, keep);
+}
+
 Type type_from_proto(const onnx::TypeProto& proto) {
   switch (proto.value_case()) {
     case onnx::TypeProto::VALUE_NOT_SET:
@@ -253,7 +267,7 @@ Type type_from_proto(const onnx::TypeProto& proto) {
       return Type::tensor(tensor.elem_type(), std::move(dims));
     }
     case onnx::TypeProto::kSequenceType:
-      return Type::sequence(type_from_proto(proto.sequence_type().elem_type()));
+      return Type::sequence(forget_onnx_dim_names(type_from_proto(proto.sequence_type().elem_type())));
     case onnx::TypeProto::kOptionalType:
       return Type::optional(type_from_proto(proto.optional_type().elem_type()));
     default: {
@@ -536,10 +550,36 @@ class InferenceView : public NodeView {
       if (impl_->options_.error_mode > 0) throw;
       throw EvalError("ValueError", e.what());
     }
+    type_passed_through_outputs(*body, *outer.outer_scope_value_types_by_name, anonymous);
     return graph_output_types(*body);
   }
 
  private:
+  // onnx gives a type to the graph outputs that a node produces. An output
+  // that is a body input, an initializer or an outer value gets its type here.
+  static void type_passed_through_outputs(onnx::GraphProto& body,
+                                          const std::unordered_map<std::string, onnx::TypeProto*>& outer,
+                                          FreshDimNames& anonymous) {
+    std::set<std::string> produced;
+    for (const auto& node : body.node()) produced.insert(node.output().begin(), node.output().end());
+    auto type_of = [&](const std::string& name) -> MaybeType {
+      for (const auto& input : body.input()) {
+        if (input.name() == name) return type_from_proto(input.type());
+      }
+      for (const auto& init : body.initializer()) {
+        if (init.name() == name) return Type::tensor(init.data_type(), dims_of(init));
+      }
+      auto it = outer.find(name);
+      return it == outer.end() ? std::nullopt : type_from_proto(it->second);
+    };
+    for (auto& output : *body.mutable_output()) {
+      if (produced.count(output.name())) continue;
+      if (const MaybeType type = type_of(output.name())) {
+        write_type(output.mutable_type(), merge_types(type_from_proto(output.type()), *type), anonymous);
+      }
+    }
+  }
+
   onnx::InferenceContext& ctx_;
   onnx::shape_inference::InferenceContextImpl* impl_;
 };

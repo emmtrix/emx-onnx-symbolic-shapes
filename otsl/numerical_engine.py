@@ -1630,14 +1630,28 @@ def _builtin_tensor_type(args: list[Any]) -> TypeProto:
     return tp
 
 
+# Nested sequence and optional types ``wrap_sequence_type`` gives at most:
+# protobuf reads at most 100 nested messages, two for each level of a type plus
+# those of the model around it.
+_MAX_TYPE_NESTING = 16
+
+
 def _builtin_wrap_sequence_type(args: list[Any]) -> TypeProto | None:
     """``wrap_sequence_type(t)`` - the type of a sequence of *t* values.
 
-    Unknown (``None``) when *t* is unknown.
+    Unknown (``None``) when *t* is unknown; ``ValueError`` when the result
+    nests more than 16 sequence and optional types.
     """
     (elem,) = args
     if not isinstance(elem, TypeProto):
         return None
+    depth = 1
+    inner = elem
+    while (kind := inner.WhichOneof("value")) in ("sequence_type", "optional_type"):
+        inner = getattr(inner, kind).elem_type
+        depth += 1
+    if depth > _MAX_TYPE_NESTING:
+        raise ValueError("wrap_sequence_type: the type nests too deeply")
     tp = TypeProto()
     tp.sequence_type.elem_type.CopyFrom(elem)
     return tp
@@ -3439,9 +3453,6 @@ class OtslNumericalShapeInferenceEngine:
             known_elem_types[vi.name] = _get_elem_type(vi.type)
             known_types[vi.name] = copy.deepcopy(vi.type)
 
-        for out in graph.output:
-            known_types.setdefault(out.name, copy.deepcopy(out.type))
-
         # Initialiser shapes and values ----------------------------------------
         initializer_values: dict[str, list[int | float]] = {}
         for init in graph.initializer:
@@ -3475,6 +3486,10 @@ class OtslNumericalShapeInferenceEngine:
             tensor_values = _get_tensor_values(init)
             if tensor_values is not None:
                 known_tensor_values[init.name] = tensor_values
+
+        # After the initializers, which may be outputs themselves.
+        for out in graph.output:
+            known_types.setdefault(out.name, copy.deepcopy(out.type))
 
         # Forward pass: infer shapes node by node -----------------------------
         value_info_names = {vi.name for vi in graph.value_info}

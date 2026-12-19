@@ -1519,8 +1519,9 @@ Value b_concat_values(const List& args) {
 
 // --- full ONNX types ------------------------------------------------------------
 
-// A protobuf message nests at most 100 levels when it is read.
-constexpr int kMaxTypeDepth = 100;
+// _MAX_TYPE_NESTING: protobuf reads at most 100 nested messages, two for each
+// level of a type plus those of the model around it.
+constexpr int kMaxTypeNesting = 16;
 
 Value b_sequence_type(const List& args) {
   expect_args(args, 2, "sequence_type");
@@ -1538,7 +1539,7 @@ Value b_wrap_sequence_type(const List& args) {
   if (!args[0].is_type()) return Value();
   int depth = 1;
   for (const Type* t = &args[0].type_value(); t->elem; t = t->elem.get()) ++depth;
-  if (depth > kMaxTypeDepth) value_error("wrap_sequence_type: the type nests too deeply");
+  if (depth > kMaxTypeNesting) value_error("wrap_sequence_type: the type nests too deeply");
   return Value::type(Type::sequence(args[0].type_value()));
 }
 

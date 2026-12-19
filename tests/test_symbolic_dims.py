@@ -2879,3 +2879,96 @@ def test_type_list_does_not_apply_to_one_of_several_outputs(infer_shapes: Callab
     outputs = infer_shapes(model).graph.output
     assert outputs[0].type.WhichOneof("value") is None
     assert outputs[1].type.tensor_type.elem_type == TensorProto.BOOL
+
+
+@ENGINES
+def test_body_outputs_that_pass_a_value_through(infer_shapes: Callable) -> None:
+    # The body returns its carried input unchanged, also as a scan output.
+    loop_body = helper.make_graph(
+        [], "body", [_untyped("i"), _untyped("cond_in"), _untyped("v")],
+        [_untyped("cond_in"), _untyped("v"), _untyped("v")],
+    )
+    # The branches return values of the main graph, or their own initializers.
+    outer_values = helper.make_node(
+        "If", ["c"], ["y"], then_branch=_branch("t", [], "x"), else_branch=_branch("e", [], "z")
+    )
+    constants = [
+        helper.make_graph(
+            [], "const", [], [_untyped("k")],
+            initializer=[numpy_helper.from_array(np.zeros(shape, dtype=np.float32), name="k")],
+        )
+        for shape in ((2, 3), (4, 3))
+    ]
+    initializers = helper.make_node(
+        "If", ["c"], ["k_out"], then_branch=constants[0], else_branch=constants[1]
+    )
+    loop = helper.make_node("Loop", ["m", "", "x"], ["last", "stacked"], body=loop_body)
+    model = _model(
+        [loop, outer_values, initializers],
+        [("c", TensorProto.BOOL, []), ("x", F, ["N", 3]), ("z", F, [5, 3])],
+        [("last", F), ("stacked", F), ("y", F), ("k_out", F)],
+        initializers={"m": 7},
+    )
+    assert _output_shapes(infer_shapes(model)) == {
+        "last": ["N", 3],
+        "stacked": [7, "N", 3],
+        "y": ["?", 3],
+        "k_out": ["?", 3],
+    }
+
+
+@ENGINES
+def test_elements_of_a_sequence_do_not_share_an_unknown_dimension(infer_shapes: Callable) -> None:
+    # The elements have 1 and 3 entries; their sum broadcasts. An equal name
+    # for both would make the sum, and the concatenation of them, wrong.
+    graph = helper.make_graph(
+        [
+            helper.make_node("SequenceConstruct", ["x"], ["s0"]),
+            helper.make_node("SequenceInsert", ["s0", "y"], ["s"]),
+            helper.make_node("SequenceAt", ["s", "i"], ["a"]),
+            helper.make_node("SequenceAt", ["s", "j"], ["b"]),
+            helper.make_node("Add", ["a", "b"], ["sum"]),
+        ],
+        "g",
+        [
+            helper.make_tensor_value_info("x", F, [1]),
+            helper.make_tensor_value_info("y", F, [3]),
+            helper.make_tensor_value_info("i", TensorProto.INT64, []),
+            helper.make_tensor_value_info("j", TensorProto.INT64, []),
+        ],
+        [_untyped("a"), _untyped("b"), _untyped("sum")],
+    )
+    model = helper.make_model(graph, opset_imports=[helper.make_opsetid("", 21)])
+    assert _output_shapes(infer_shapes(model)) == {"a": ["?"], "b": ["?"], "sum": ["?"]}
+
+
+@ENGINES
+@pytest.mark.parametrize(("levels", "known"), [(16, True), (17, False)])
+def test_nesting_of_sequence_types_is_limited(
+    infer_shapes: Callable, levels: int, known: bool
+) -> None:
+    # protobuf cannot read a model whose types nest too deeply.
+    graph = helper.make_graph(
+        [helper.make_node("Deep", ["x"], ["y"], domain="com.example")],
+        "g",
+        [helper.make_tensor_value_info("x", F, [2])],
+        [_untyped("y")],
+    )
+    model = helper.make_model(
+        graph,
+        opset_imports=[helper.make_opsetid("", 21), helper.make_opsetid("com.example", 1)],
+    )
+    wraps = "".join(f"let t{k + 1} = wrap_sequence_type(t{k}); " for k in range(levels))
+    embed_spec(
+        model,
+        "com.example",
+        "Deep",
+        f"rules {{ inputs x; outputs y; let t0 = full_type(x); {wraps}result y.onnx_type = t{levels}; }}",
+    )
+    inferred = ModelProto.FromString(infer_shapes(model).SerializeToString())
+    tp = inferred.graph.output[0].type
+    depth = 0
+    while tp.HasField("sequence_type"):
+        tp = tp.sequence_type.elem_type
+        depth += 1
+    assert depth == (levels if known else 0)
