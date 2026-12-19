@@ -11,8 +11,10 @@
 #include <optional>
 #include <set>
 #include <string>
+#include <vector>
 
 #include "otsl/ast.h"
+#include "otsl/types.h"
 #include "otsl/value.h"
 
 namespace otsl {
@@ -36,6 +38,30 @@ class NodeContext {
   virtual const AttributeInfo* attribute(const std::string& name) const = 0;
   // Number of node outputs, absent optional ones included.
   virtual int64_t output_count() const = 0;
+
+  // Full types of the node inputs, none for an absent or unknown one, and
+  // what the model already says about the node outputs.
+  virtual std::vector<MaybeType> input_types() const { return {}; }
+  virtual std::vector<MaybeType> output_types() const { return {}; }
+
+  // Number of inputs and outputs of the graph in attribute `name`
+  // (a control-flow body), or none when the node has no such graph.
+  struct GraphSize {
+    size_t inputs = 0;
+    size_t outputs = 0;
+  };
+  virtual std::optional<GraphSize> graph_size(const std::string& /*name*/) const { return std::nullopt; }
+  // Whether infer_graph infers the body; otherwise it gives the declared
+  // output types.
+  virtual bool infers_graphs() const { return false; }
+  // Output types of the graph in attribute `name` whose inputs have
+  // `input_types` (none: as declared), inferred in the scope of the node.
+  // With `commit` the results are written into the graph, otherwise a copy
+  // is inferred.
+  virtual std::vector<Type> infer_graph(const std::string& /*name*/, const std::vector<MaybeType>& /*input_types*/,
+                                        bool /*commit*/) const {
+    return {};
+  }
 };
 
 // The node's inputs bound to the spec's input names.
@@ -45,6 +71,8 @@ struct SpecInputs {
   std::map<std::string, Value> shapes;
   // Element type of each input with a known type; a list for a variadic one.
   std::map<std::string, Value> elem_types;
+  // Full type of each input with a known type.
+  std::map<std::string, Type> full_types;
   // Flattened contents of each input whose value is known.
   std::map<std::string, Value> tensor_values;
   // Spec inputs the node provides.
@@ -57,7 +85,7 @@ struct SpecResults {
   std::map<std::string, Value> shapes;  // a shape, or for a variadic output a list of them
   std::map<std::string, Value> types;   // an element type (int), or a list for a variadic output
   std::map<std::string, Value> values;  // flattened tensor contents
-  bool unsupported = false;             // a statement needed a built-in the interpreter lacks
+  std::map<std::string, Value> onnx_types;  // a full type, or a list of them: one per node output
 };
 
 // Issues the fresh names of the `?` literal. They are unique within one
@@ -77,12 +105,11 @@ class FreshNames {
 // Execute `spec`. With `partial_results` (model-level inference) a statement
 // that fails with an EvalError fails on its own: a require is skipped, a
 // result is not recorded, and a let fails every later use of its name.
-// A statement that needs a built-in the C++ interpreter does not implement
-// fails the same way and sets SpecResults::unsupported.
+// With `values_only` the results other than `value` are not evaluated.
 // Throws ConstraintViolation for a falsy require or conflicting results, and
-// without `partial_results` the first EvalError or Unsupported.
+// without `partial_results` the first EvalError.
 SpecResults execute_spec(const ShapeSpec& spec, const SpecInputs& inputs, const NodeContext& node,
-                         bool partial_results = true);
+                         bool partial_results = true, bool values_only = false);
 
 // TensorProto.DataType value of an element type name ("FLOAT", "int64"), or -1.
 int64_t elem_type_from_name(const std::string& name);

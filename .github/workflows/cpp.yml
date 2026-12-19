@@ -42,4 +42,6 @@ jobs:
       - name: Compare with the numerical engine
         env:
           OTSL_CPP_INFER: build/cpp/otsl_infer
-        run: python -m pytest tests/test_cpp_interpreter.py -v -n 0
+        run: |
+          python -m pytest tests/test_cpp_interpreter.py -v -n 0
+          python -m pytest tests/test_symbolic_dims.py -k cpp

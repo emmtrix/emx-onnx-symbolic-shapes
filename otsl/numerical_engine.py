@@ -3006,7 +3006,11 @@ def _execute_spec(
                             f"Conflicting assignments for {stmt.target}.onnx_type"
                         )
                     onnx_type_results[stmt.target] = new_value
-                elif isinstance(val, list) and all(isinstance(item, TypeProto) for item in val):
+                elif (
+                    isinstance(val, list)
+                    and val
+                    and all(isinstance(item, TypeProto) for item in val)
+                ):
                     new_value = list(val)
                     existing = onnx_type_results.get(stmt.target)
                     if isinstance(existing, list) and len(existing) == len(new_value):
@@ -3511,9 +3515,7 @@ class OtslNumericalShapeInferenceEngine:
             # Map ONNX node inputs -> OTSL spec input names
             input_shapes: dict[str, list[int | None]] = {}
             input_elem_types: dict[str, Any] = {}
-            input_full_types: dict[str, TypeProto] = {
-                name: copy.deepcopy(tp) for name, tp in known_types.items()
-            }
+            input_full_types: dict[str, TypeProto] = {}
             tensor_vals: dict[str, list[int]] = {}
 
             if spec.inputs and spec.inputs[0].variadic:
@@ -3699,7 +3701,9 @@ class OtslNumericalShapeInferenceEngine:
             for j, out_name in enumerate(spec.outputs):
                 if j < len(node.output) and node.output[j]:
                     onnx_out = node.output[j]
-                    if out_name in output_onnx_types:
+                    # A list holds one type per node output; it only applies
+                    # to a spec with a single output (above).
+                    if isinstance(output_onnx_types.get(out_name), TypeProto):
                         output_tp = copy.deepcopy(output_onnx_types[out_name])
                         _merge_or_set_type(known_types, onnx_out, output_tp)
                         shape = _get_shape_from_type(output_tp)

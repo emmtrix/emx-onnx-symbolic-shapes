@@ -1,8 +1,12 @@
 #include "otsl/value.h"
 
+#include <cerrno>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <limits>
+
+#include "otsl/types.h"
 
 namespace otsl {
 
@@ -123,6 +127,18 @@ Value Value::list(std::vector<Value> items) {
   return v;
 }
 
+Value Value::type(Type t) {
+  Value v;
+  v.kind_ = Kind::Type;
+  v.type_ = std::make_shared<const Type>(std::move(t));
+  return v;
+}
+
+const Type& Value::type_value() const {
+  if (kind_ != Kind::Type) type_error("'" + type_name(*this) + "' object is not an ONNX type");
+  return *type_;
+}
+
 const std::vector<Value>& Value::items() const {
   if (kind_ != Kind::List) type_error("'" + type_name(*this) + "' object is not a list");
   return list_;
@@ -160,6 +176,8 @@ std::string Value::repr() const {
       }
       return s + "]";
     }
+    case Kind::Type:
+      return "TypeProto";
   }
   return "?";
 }
@@ -174,6 +192,7 @@ std::string type_name(const Value& v) {
     case Value::Kind::Float: return "float";
     case Value::Kind::Str: return "str";
     case Value::Kind::List: return "list";
+    case Value::Kind::Type: return "TypeProto";
   }
   return "object";
 }
@@ -186,6 +205,7 @@ bool truth(const Value& v) {
     case Value::Kind::Float: return v.float_value() != 0.0;
     case Value::Kind::Str: return !v.str_value().empty();
     case Value::Kind::List: return !v.items().empty();
+    case Value::Kind::Type: return true;
   }
   return false;
 }
@@ -208,6 +228,7 @@ bool py_eq(const Value& a, const Value& b) {
       }
       return true;
     }
+    case Value::Kind::Type: return a.type_value() == b.type_value();
     default: return false;
   }
 }

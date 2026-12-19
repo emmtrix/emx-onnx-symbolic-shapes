@@ -233,30 +233,40 @@ AttributeInfo convert_attribute(const onnx::AttributeProto& a) {
 
 // --- types -----------------------------------------------------------------------
 
-const onnx::TypeProto* unwrap_optional(const onnx::TypeProto* tp) {
-  while (tp && tp->has_optional_type()) tp = &tp->optional_type().elem_type();
-  return tp;
-}
-
-std::optional<List> shape_of(const onnx::TypeProto* tp) {
-  tp = unwrap_optional(tp);
-  if (!tp || !tp->has_tensor_type() || !tp->tensor_type().has_shape()) return std::nullopt;
-  List dims;
-  for (const auto& d : tp->tensor_type().shape().dim()) {
-    if (d.has_dim_value()) {
-      dims.push_back(Value::integer(d.dim_value()));
-    } else if (!d.dim_param().empty()) {
-      dims.push_back(Value::str(d.dim_param()));
-    } else {
-      dims.push_back(Value());
+Type type_from_proto(const onnx::TypeProto& proto) {
+  switch (proto.value_case()) {
+    case onnx::TypeProto::VALUE_NOT_SET:
+      return Type();
+    case onnx::TypeProto::kTensorType: {
+      const auto& tensor = proto.tensor_type();
+      if (!tensor.has_shape()) return Type::tensor(tensor.elem_type());
+      List dims;
+      for (const auto& d : tensor.shape().dim()) {
+        if (d.has_dim_value()) {
+          dims.push_back(Value::integer(d.dim_value()));
+        } else if (!d.dim_param().empty()) {
+          dims.push_back(Value::str(d.dim_param()));
+        } else {
+          dims.push_back(Value());
+        }
+      }
+      return Type::tensor(tensor.elem_type(), std::move(dims));
+    }
+    case onnx::TypeProto::kSequenceType:
+      return Type::sequence(type_from_proto(proto.sequence_type().elem_type()));
+    case onnx::TypeProto::kOptionalType:
+      return Type::optional(type_from_proto(proto.optional_type().elem_type()));
+    default: {
+      Type type;
+      type.kind = Type::Kind::Other;
+      type.other = proto.SerializeAsString();
+      return type;
     }
   }
-  return dims;
 }
 
-int64_t elem_type_of(const onnx::TypeProto* tp) {
-  tp = unwrap_optional(tp);
-  return tp && tp->has_tensor_type() ? tp->tensor_type().elem_type() : 0;
+MaybeType type_from_proto(const onnx::TypeProto* proto) {
+  return proto ? MaybeType(type_from_proto(*proto)) : std::nullopt;
 }
 
 // The names a node's fresh dimensions get: the same fresh dimension in two
@@ -277,20 +287,36 @@ class FreshDimNames {
   std::map<std::string, std::string> names_;
 };
 
-void write_tensor_type(onnx::TypeProto* out, const List* shape, int64_t elem_type, FreshDimNames& fresh) {
-  auto* tensor = out->mutable_tensor_type();
-  tensor->set_elem_type(static_cast<int32_t>(elem_type));
-  if (!shape) return;
-  auto* proto = tensor->mutable_shape();
-  proto->clear_dim();
-  for (const auto& d : *shape) {
-    auto* dim = proto->add_dim();
-    if (is_known(d)) {
-      dim->set_dim_value(d.int_value());
-    } else if (is_name(d)) {
-      const std::string name = FreshNames::is_fresh_name(d) ? fresh.name(d) : d.str_value();
-      if (!name.empty()) dim->set_dim_param(name);
+void write_type(onnx::TypeProto* out, const Type& type, FreshDimNames& fresh) {
+  out->Clear();
+  switch (type.kind) {
+    case Type::Kind::Unset:
+      return;
+    case Type::Kind::Tensor: {
+      auto* tensor = out->mutable_tensor_type();
+      tensor->set_elem_type(static_cast<int32_t>(type.elem_type));
+      if (!type.shape) return;
+      auto* proto = tensor->mutable_shape();
+      for (const auto& d : *type.shape) {
+        auto* dim = proto->add_dim();
+        if (is_known(d)) {
+          dim->set_dim_value(d.int_value());
+        } else if (is_name(d)) {
+          const std::string name = FreshNames::is_fresh_name(d) ? fresh.name(d) : d.str_value();
+          if (!name.empty()) dim->set_dim_param(name);
+        }
+      }
+      return;
     }
+    case Type::Kind::Sequence:
+      write_type(out->mutable_sequence_type()->mutable_elem_type(), *type.elem, fresh);
+      return;
+    case Type::Kind::Optional:
+      write_type(out->mutable_optional_type()->mutable_elem_type(), *type.elem, fresh);
+      return;
+    case Type::Kind::Other:
+      out->ParseFromString(type.other);
+      return;
   }
 }
 
@@ -345,6 +371,35 @@ class NodeView : public NodeContext {
   virtual bool has_output(size_t j) const = 0;
   virtual const onnx::AttributeProto* raw_attribute(const std::string& name) const = 0;
 
+  MaybeType present_input_type(size_t i) const {
+    return has_input(i) ? type_from_proto(input_type(i)) : std::nullopt;
+  }
+  std::vector<MaybeType> input_types() const override {
+    std::vector<MaybeType> types;
+    for (size_t i = 0; i < num_inputs(); ++i) types.push_back(present_input_type(i));
+    return types;
+  }
+
+  std::optional<GraphSize> graph_size(const std::string& name) const override {
+    const onnx::AttributeProto* a = raw_attribute(name);
+    if (!a || !a->has_g()) return std::nullopt;
+    return GraphSize{static_cast<size_t>(a->g().input_size()), static_cast<size_t>(a->g().output_size())};
+  }
+  // Without inference of the body: its declared output types.
+  std::vector<Type> infer_graph(const std::string& name, const std::vector<MaybeType>&, bool) const override {
+    const onnx::AttributeProto* a = raw_attribute(name);
+    return a ? graph_output_types(a->g()) : std::vector<Type>();
+  }
+
+ protected:
+  static std::vector<Type> graph_output_types(const onnx::GraphProto& graph) {
+    std::vector<Type> types;
+    for (const auto& output : graph.output()) types.push_back(type_from_proto(output.type()));
+    return types;
+  }
+
+ public:
+
   const AttributeInfo* attribute(const std::string& name) const override {
     auto it = cache_.find(name);
     if (it == cache_.end()) {
@@ -375,9 +430,30 @@ std::optional<List> shape_proto_values(const onnx::TensorShapeProto& shape) {
   return values;
 }
 
+// A value as onnx's data propagation stores it (booleans as 0 or 1), or
+// none when an element is neither an integer, a boolean, a dimension name
+// nor unknown: onnx holds no floating-point values.
+std::optional<onnx::TensorShapeProto> value_as_shape_proto(const List& value) {
+  onnx::TensorShapeProto proto;
+  for (const auto& e : value) {
+    auto* dim = proto.add_dim();
+    if (is_known(e) || e.is_bool()) {
+      dim->set_dim_value(e.int_value());
+    } else if (is_name(e)) {
+      if (!FreshNames::is_fresh_name(e)) dim->set_dim_param(e.str_value());
+    } else if (!e.is_none()) {
+      return std::nullopt;
+    }
+  }
+  return proto;
+}
+
 class InferenceView : public NodeView {
  public:
-  explicit InferenceView(onnx::InferenceContext& ctx) : ctx_(ctx) {}
+  explicit InferenceView(onnx::InferenceContext& ctx)
+      : ctx_(ctx), impl_(dynamic_cast<onnx::shape_inference::InferenceContextImpl*>(&ctx)) {
+    if (impl_ && !impl_->graphInferenceContext_) impl_ = nullptr;
+  }
   size_t num_inputs() const override { return ctx_.getNumInputs(); }
   bool has_input(size_t i) const override { return ctx_.hasInput(i); }
   const onnx::TypeProto* input_type(size_t i) const override { return ctx_.getInputType(i); }
@@ -393,8 +469,79 @@ class InferenceView : public NodeView {
     return ctx_.getAttribute(name);
   }
 
+  // The types the model declares for the node outputs.
+  std::vector<MaybeType> output_types() const override {
+    std::vector<MaybeType> types(num_outputs());
+    if (!impl_ || !impl_->node_) return types;
+    const auto& known = *impl_->graphInferenceContext_->outer_scope_value_types_by_name;
+    for (size_t j = 0; j < types.size(); ++j) {
+      auto it = known.find(impl_->node_->output(static_cast<int>(j)));
+      if (it != known.end()) types[j] = type_from_proto(it->second);
+    }
+    return types;
+  }
+
+  // Bodies are inferred by onnx's own graph inferencer, which another
+  // implementation of InferenceContext need not offer for a copy of a body.
+  bool infers_graphs() const override { return impl_ != nullptr; }
+
+  std::vector<Type> infer_graph(const std::string& name, const std::vector<MaybeType>& input_types,
+                                bool commit) const override {
+    if (!impl_) return NodeView::infer_graph(name, input_types, commit);
+    auto attribute = impl_->graphProtoAttributesByName_.find(name);
+    if (attribute == impl_->graphProtoAttributesByName_.end()) return {};
+    onnx::GraphProto copy;
+    onnx::GraphProto* body = attribute->second;
+    if (!commit) {
+      copy = *body;
+      body = &copy;
+    }
+    FreshDimNames anonymous(nullptr);
+    for (int i = 0; i < body->input_size() && static_cast<size_t>(i) < input_types.size(); ++i) {
+      const MaybeType& type = input_types[static_cast<size_t>(i)];
+      if (!type) continue;
+      auto* declared = body->mutable_input(i)->mutable_type();
+      write_type(declared, merge_types(type_from_proto(*declared), *type), anonymous);
+    }
+
+    // The scope of the node without the names the body declares itself. The
+    // body gets its own copy of the propagated values: what one pass finds
+    // must not reach the next one, nor the nodes behind this node.
+    const auto& outer = *impl_->graphInferenceContext_;
+    auto types = *outer.outer_scope_value_types_by_name;
+    onnx::shape_inference::DataValueMap values;
+    if (outer.generated_shape_data_by_name) values = *outer.generated_shape_data_by_name;
+    for (const auto& input : body->input()) {
+      types.erase(input.name());
+      values.erase(input.name());
+    }
+    for (const auto& init : body->initializer()) {
+      types.erase(init.name());
+      values.erase(init.name());
+    }
+    for (const auto& node : body->node()) {
+      for (const auto& output : node.output()) values.erase(output);
+    }
+    add_initializer_values(*body, values);
+    onnx::shape_inference::GraphInferenceContext scope(std::move(types), outer.opset_imports, outer.symbol_table,
+                                                       outer.model_local_functions, outer.schema_registry, &values,
+                                                       outer.ir_version);
+    onnx::shape_inference::GraphInferencerImpl inferencer(*body, scope, impl_->options_);
+    const std::vector<const onnx::TypeProto*> as_declared(static_cast<size_t>(body->input_size()), nullptr);
+    try {
+      inferencer.doInferencing(as_declared, {});
+    } catch (const onnx::InferenceError& e) {
+      // In strict mode an error in a body is one of the model; otherwise
+      // only the statement fails.
+      if (impl_->options_.error_mode > 0) throw;
+      throw EvalError("ValueError", e.what());
+    }
+    return graph_output_types(*body);
+  }
+
  private:
   onnx::InferenceContext& ctx_;
+  onnx::shape_inference::InferenceContextImpl* impl_;
 };
 
 class PropagationView : public NodeView {
@@ -433,19 +580,18 @@ class PropagationView : public NodeView {
 };
 
 // Bind the node's inputs to the spec's input names and run the spec.
-SpecResults evaluate(const ShapeSpec& spec, const NodeView& node) {
+SpecResults evaluate(const ShapeSpec& spec, const NodeView& node, bool values_only) {
   const size_t num_inputs = node.num_inputs();
   SpecInputs inputs;
   if (!spec.inputs.empty() && spec.inputs[0].variadic) {
     List shapes, types, values;
     for (size_t i = 0; i < num_inputs; ++i) {
-      const bool present = node.has_input(i);
-      const onnx::TypeProto* tp = present ? node.input_type(i) : nullptr;
-      auto shape = shape_of(tp);
+      const MaybeType type = node.present_input_type(i);
+      auto shape = type ? type_shape(*type) : std::nullopt;
       shapes.push_back(shape ? Value::list(*shape) : Value());
-      types.push_back(Value::integer(elem_type_of(tp)));
+      types.push_back(Value::integer(type ? type_elem_type(*type) : 0));
       // The contents of every member, unknown where not known.
-      auto contents = present ? node.input_values(i) : std::nullopt;
+      auto contents = node.has_input(i) ? node.input_values(i) : std::nullopt;
       values.push_back(contents ? Value::list(*contents) : Value());
     }
     inputs.shapes[spec.inputs[0].name] = Value::list(shapes);
@@ -456,9 +602,11 @@ SpecResults evaluate(const ShapeSpec& spec, const NodeView& node) {
       if (!node.has_input(i)) continue;
       const std::string& name = spec.inputs[i].name;
       inputs.present_inputs.insert(name);
-      const onnx::TypeProto* tp = node.input_type(i);
-      if (auto shape = shape_of(tp)) inputs.shapes[name] = Value::list(*shape);
-      if (tp) inputs.elem_types[name] = Value::integer(elem_type_of(tp));
+      if (MaybeType type = node.present_input_type(i)) {
+        if (auto shape = type_shape(*type)) inputs.shapes[name] = Value::list(*shape);
+        inputs.elem_types[name] = Value::integer(type_elem_type(*type));
+        inputs.full_types[name] = std::move(*type);
+      }
       if (auto values = node.input_values(i)) inputs.tensor_values[name] = Value::list(*values);
     }
   }
@@ -468,25 +616,7 @@ SpecResults evaluate(const ShapeSpec& spec, const NodeView& node) {
       if (node.has_output(j)) inputs.present_outputs->insert(spec.outputs[j]);
     }
   }
-  return execute_spec(spec, inputs, node, /*partial_results=*/true);
-}
-
-// A value as onnx's data propagation stores it (booleans as 0 or 1), or
-// none when an element is neither an integer, a boolean, a dimension name
-// nor unknown: onnx holds no floating-point values.
-std::optional<onnx::TensorShapeProto> value_as_shape_proto(const Value& value) {
-  onnx::TensorShapeProto proto;
-  for (const auto& e : value.items()) {
-    auto* dim = proto.add_dim();
-    if (is_known(e) || e.is_bool()) {
-      dim->set_dim_value(e.int_value());
-    } else if (is_name(e)) {
-      if (!FreshNames::is_fresh_name(e)) dim->set_dim_param(e.str_value());
-    } else if (!e.is_none()) {
-      return std::nullopt;
-    }
-  }
-  return proto;
+  return execute_spec(spec, inputs, node, /*partial_results=*/true, values_only);
 }
 
 }  // namespace
@@ -580,30 +710,33 @@ std::string DimNamer::next() {
   return name;
 }
 
-bool infer_with_spec(const ShapeSpec& spec, onnx::InferenceContext& ctx, DimNamer* namer, bool all_or_nothing) {
+void add_initializer_values(const onnx::GraphProto& graph, onnx::shape_inference::DataValueMap& values) {
+  for (const auto& init : graph.initializer()) {
+    const auto contents = tensor_values(init);
+    if (!contents) continue;
+    if (auto proto = value_as_shape_proto(*contents)) values[init.name()] = std::move(*proto);
+  }
+}
+
+void infer_with_spec(const ShapeSpec& spec, onnx::InferenceContext& ctx, DimNamer* namer) {
   FreshDimNames fresh(namer);
   InferenceView node(ctx);
-  const size_t num_inputs = node.num_inputs();
   const size_t num_outputs = node.num_outputs();
   SpecResults results;
   try {
-    results = evaluate(spec, node);
+    results = evaluate(spec, node, /*values_only=*/false);
   } catch (const ConstraintViolation& e) {
     fail_shape_inference(e.what());
   }
-  if (results.unsupported && all_or_nothing) throw Unsupported("the spec needs a built-in the interpreter lacks");
-
-  // Element type of the first input: the type of an output whose rule gives
-  // a shape but no type.
-  const int64_t first_input_type =
-      num_inputs > 0 && ctx.hasInput(0) ? elem_type_of(ctx.getInputType(0)) : 0;
+  auto write = [&](size_t j, const Type& type) {
+    if (j < num_outputs && ctx.hasOutput(j)) write_type(ctx.getOutputType(j), type, fresh);
+  };
 
   if (spec.variadic_output) {
     const std::string& out_name = spec.outputs[0];
     auto shapes = results.shapes.find(out_name);
     auto types = results.types.find(out_name);
     for (size_t j = 0; j < num_outputs; ++j) {
-      if (!ctx.hasOutput(j)) continue;
       Value shape;
       if (shapes != results.shapes.end() && j < shapes->second.items().size()) shape = shapes->second.items()[j];
       int64_t et = 0;
@@ -614,16 +747,19 @@ bool infer_with_spec(const ShapeSpec& spec, onnx::InferenceContext& ctx, DimName
           et = types->second.int_value();
         }
       }
-      if (shape.is_none()) {
-        if (et == 0) continue;
-        write_tensor_type(ctx.getOutputType(j), nullptr, et, fresh);
-      } else {
-        write_tensor_type(ctx.getOutputType(j), &shape.items(), et, fresh);
+      if (!shape.is_none()) {
+        write(j, Type::tensor(et, shape.items()));
+      } else if (et != 0) {
+        write(j, Type::tensor(et));
       }
     }
-    return !results.unsupported;
+    return;
   }
 
+  // The element type of the first input is the type of an output whose rule
+  // gives a shape but no type.
+  const MaybeType first_input = node.num_inputs() > 0 ? node.present_input_type(0) : std::nullopt;
+  const int64_t first_input_type = first_input ? type_elem_type(*first_input) : 0;
   auto type_or_fallback = [&](const std::string& out_name) {
     auto it = results.types.find(out_name);
     const int64_t et = it == results.types.end() ? 0 : it->second.int_value();
@@ -631,6 +767,13 @@ bool infer_with_spec(const ShapeSpec& spec, onnx::InferenceContext& ctx, DimName
   };
 
   if (spec.outputs.size() == 1) {
+    // One spec output with a list of full types: one per node output.
+    auto types = results.onnx_types.find(spec.outputs[0]);
+    if (types != results.onnx_types.end() && types->second.is_list()) {
+      const List& items = types->second.items();
+      for (size_t j = 0; j < items.size(); ++j) write(j, items[j].type_value());
+      return;
+    }
     // One spec output whose shape is a list of shapes: one per node output.
     auto many = results.shapes.find(spec.outputs[0]);
     if (many != results.shapes.end() && !many->second.items().empty() &&
@@ -638,28 +781,25 @@ bool infer_with_spec(const ShapeSpec& spec, onnx::InferenceContext& ctx, DimName
                     [](const Value& v) { return v.is_list(); })) {
       const int64_t et = type_or_fallback(spec.outputs[0]);
       const List& shapes = many->second.items();
-      for (size_t j = 0; j < num_outputs && j < shapes.size(); ++j) {
-        if (!ctx.hasOutput(j)) continue;
-        write_tensor_type(ctx.getOutputType(j), &shapes[j].items(), et, fresh);
-      }
-      return !results.unsupported;
+      for (size_t j = 0; j < shapes.size(); ++j) write(j, Type::tensor(et, shapes[j].items()));
+      return;
     }
   }
 
   for (size_t j = 0; j < spec.outputs.size() && j < num_outputs; ++j) {
-    if (!ctx.hasOutput(j)) continue;
     const std::string& out_name = spec.outputs[j];
+    Type output;
+    auto full = results.onnx_types.find(out_name);
+    if (full != results.onnx_types.end() && full->second.is_type()) output = full->second.type_value();
     auto shape = results.shapes.find(out_name);
-    if (shape != results.shapes.end()) {
-      write_tensor_type(ctx.getOutputType(j), &shape->second.items(), type_or_fallback(out_name), fresh);
-      continue;
-    }
     auto type = results.types.find(out_name);
-    if (type != results.types.end() && type->second.int_value() != 0) {
-      write_tensor_type(ctx.getOutputType(j), nullptr, type->second.int_value(), fresh);
+    if (shape != results.shapes.end()) {
+      output = merge_types(output, Type::tensor(type_or_fallback(out_name), shape->second.items()));
+    } else if (type != results.types.end() && type->second.int_value() != 0) {
+      output = merge_types(output, Type::tensor(type->second.int_value()));
     }
+    if (output.kind != Type::Kind::Unset) write(j, output);
   }
-  return !results.unsupported;
 }
 
 void propagate_with_spec(const ShapeSpec& spec, onnx::DataPropagationContext& ctx) {
@@ -667,7 +807,7 @@ void propagate_with_spec(const ShapeSpec& spec, onnx::DataPropagationContext& ct
   PropagationView node(ctx);
   SpecResults results;
   try {
-    results = evaluate(spec, node);
+    results = evaluate(spec, node, /*values_only=*/true);
   } catch (const ConstraintViolation&) {
     return;  // type inference reports the invalid node
   }
@@ -675,7 +815,7 @@ void propagate_with_spec(const ShapeSpec& spec, onnx::DataPropagationContext& ct
     if (!node.has_output(j)) continue;
     auto value = results.values.find(spec.outputs[j]);
     if (value == results.values.end()) continue;
-    if (auto proto = value_as_shape_proto(value->second)) ctx.addOutputData(j, std::move(*proto));
+    if (auto proto = value_as_shape_proto(value->second.items())) ctx.addOutputData(j, std::move(*proto));
   }
 }
 
@@ -706,30 +846,20 @@ const onnx::OpSchema* OtslSchemaRegistry::GetSchema(const std::string& key, int 
   // The specs alone: no data propagation by onnx's own functions; the value
   // results of the spec take their place.
   schema->PartialDataPropagationFunction(onnx::DataPropagationFunction());
-  if (spec) {
-    schema->PartialDataPropagationFunction([spec](onnx::DataPropagationContext& ctx) {
-      try {
-        propagate_with_spec(*spec, ctx);
-      } catch (const Unsupported&) {
-        // counted by type inference
-      }
-    });
+  if (spec && std::any_of(spec->statements.begin(), spec->statements.end(), [](const Statement& stmt) {
+        return stmt.kind == Statement::Kind::Result && stmt.field == "value";
+      })) {
+    schema->PartialDataPropagationFunction(
+        [spec](onnx::DataPropagationContext& ctx) { propagate_with_spec(*spec, ctx); });
   }
 
   if (!spec) {
     schema->TypeAndShapeInferenceFunction([this](onnx::InferenceContext&) { ++stats_.no_block; });
   } else {
-    const Fallback fallback = fallback_;
-    schema->TypeAndShapeInferenceFunction([this, spec, base, fallback](onnx::InferenceContext& ctx) {
+    schema->TypeAndShapeInferenceFunction([this, spec](onnx::InferenceContext& ctx) {
       try {
-        const bool complete = infer_with_spec(*spec, ctx, &namer_, fallback == Fallback::kOnnx);
+        infer_with_spec(*spec, ctx, &namer_);
         ++stats_.evaluated;
-        if (!complete) ++stats_.unsupported;
-      } catch (const Unsupported&) {
-        ++stats_.unsupported;
-        if (fallback == Fallback::kOnnx && base && base->has_type_and_shape_inference_function()) {
-          base->GetTypeAndShapeInferenceFunction()(ctx);
-        }
       } catch (const onnx::InferenceError&) {
         ++stats_.invalid;
         throw;

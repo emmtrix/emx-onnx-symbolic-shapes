@@ -39,7 +39,9 @@ endif()
 add_library(otsl_core STATIC
   src/parser.cpp
   src/value.cpp
+  src/types.cpp
   src/builtins.cpp
+  src/control_flow.cpp
   src/interpreter.cpp
 )
 target_include_directories(otsl_core PUBLIC include)

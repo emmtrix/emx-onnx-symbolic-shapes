@@ -226,6 +226,8 @@ The reference implementation additionally supports full ONNX `TypeProto` values 
 - `scan_output_types()`
 - `sequence_map_output_types()`
 
+The control-flow built-ins give a list of types, one per node output. A non-empty list is the result for all node outputs of a spec that declares a single output; an empty list (a node without a body), and a list in a spec with several outputs, infer nothing.
+
 Composite ONNX types are therefore not structurally authorable in the core expression grammar, but they are part of the implemented language surface via these built-ins and result fields.
 
 ---
@@ -763,9 +765,12 @@ The interpreter maps the evaluation model onto onnx's interfaces:
 - onnx's data propagation stores a value as a list of dimensions, so only integer and boolean (as 0 and 1) values propagate between nodes; floating-point values (for example the `Range` of the window functions computed in `float`) do not.
 - A falsy `require` fails the node through `fail_shape_inference`; a statement that fails to evaluate fails on its own (section 12).
 - A fresh `?` dimension is written as a name unique within the model (`unk__otsl<N>`), so two outputs share it where the spec says so; an anonymous unknown dimension is written without value or name, and onnx then gives it a name of its own.
-- The built-ins over full ONNX types (`full_type`, the sequence, optional and control-flow type built-ins, `onnx_type` results) are not implemented: a statement that needs one fails on its own, so sequence, optional and control-flow operators stay uninferred; on request onnx's own inference function takes over for them.
+- A full type (`full_type`, `onnx_type` results) is converted from and to a `TypeProto`; sparse tensor, map and opaque types are only passed through.
+- A control-flow body is inferred with onnx's own graph inferencer, which runs the specs again on the nodes of the body, in the scope of the node. A pass that only widens the shapes of `Loop` (section 9) infers a copy; the final pass writes into the body, as in the Python engines. Every pass starts from the propagated values known before the node, so a value found under the shapes of one pass reaches neither the next pass nor the nodes behind the node. On an implementation of `InferenceContext` other than onnx's the declared output types of a body are used.
+- onnx makes the types of a graph visible in its bodies but not the contents of its initializers; the interpreter records them as propagated values (integers and booleans only).
+- onnx merges an inferred type into the one the model declares. Where the two contradict each other the declared one stays and the node counts as failed, while the Python engines make the contradicting dimension unknown.
 
-On the official ONNX backend tests (`tests/test_cpp_interpreter.py`) the interpreter reaches the result of the Python numerical engine for all but the operators that need the full type built-ins, the floating-point values and the names onnx gives to anonymous dimensions; the remaining differences are frozen in `tests/data/cpp_interpreter_status.json`.
+On the official ONNX backend tests (`tests/test_cpp_interpreter.py`) the interpreter reaches the result of the Python numerical engine except for the floating-point values and the names onnx gives to anonymous dimensions; these differences are frozen in `tests/data/cpp_interpreter_status.json`. The tests with symbolic dimensions (`tests/test_symbolic_dims.py`) run on it as well.
 
 ---
 

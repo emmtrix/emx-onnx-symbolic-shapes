@@ -8,6 +8,7 @@
 #include <set>
 
 #include "otsl/builtins.h"
+#include "otsl/control_flow.h"
 
 namespace otsl {
 
@@ -40,17 +41,6 @@ const std::map<std::string, int64_t>& type_name_constants() {
       {"bool", 9}, {"bfloat16", 16}, {"complex64", 14}, {"complex128", 15}, {"string", 8},
   };
   return names;
-}
-
-// Functions on ONNX type values and control-flow bodies, which the C++
-// interpreter does not implement (yet).
-bool is_unsupported_function(const std::string& name) {
-  static const std::set<std::string> names = {
-      "full_type", "unwrap_optional_type", "if_output_types", "loop_output_types", "scan_output_types",
-      "sequence_map_output_types", "sequence_elem_shape", "sequence_elem_type", "sequence_type",
-      "tensor_type", "wrap_sequence_type", "unwrap_sequence_type", "union_type",
-  };
-  return names.count(name) > 0;
 }
 
 Value to_elem_type(const Value& v) {
@@ -117,6 +107,13 @@ class Evaluator {
     return name.is_str() ? node_.attribute(name.str_value()) : nullptr;
   }
   Value type_of(const ExprPtr& arg);
+  // full_type(arg): null when the type is not known.
+  const Type* full_type_of(const Expr& call) const {
+    if (call.args.empty()) index_error("list index out of range");
+    if (call.args[0]->kind != Expr::Kind::Identifier) return nullptr;
+    auto it = in_.full_types.find(call.args[0]->text);
+    return it == in_.full_types.end() ? nullptr : &it->second;
+  }
 
   const SpecInputs& in_;
   const NodeContext& node_;
@@ -149,13 +146,38 @@ Value Evaluator::type_of(const ExprPtr& arg) {
 
 Value Evaluator::call(const Expr& c) {
   const std::string& name = c.text;
-  if (is_unsupported_function(name)) {
-    throw Unsupported("built-in " + name + "() is not implemented in the C++ interpreter");
-  }
   if (name == "type") {
     if (c.args.empty()) index_error("list index out of range");
     return type_of(c.args[0]);
   }
+  if (name == "full_type") {
+    const Type* tp = full_type_of(c);
+    return tp ? Value::type(*tp) : Value();
+  }
+  if (name == "unwrap_optional_type") {
+    const Type* tp = full_type_of(c);
+    return tp ? Value::type(unwrap_optional_type(*tp)) : Value();
+  }
+  if (name == "sequence_elem_shape") {
+    const Type* tp = full_type_of(c);
+    auto shape = tp && tp->is_sequence() ? type_shape(*tp->elem) : std::nullopt;
+    if (!shape) value_error("sequence element shape is unknown");
+    return Value::list(*shape);
+  }
+  if (name == "sequence_elem_type") {
+    const Value fallback = arg_or(c, 1, Value::integer(kUndefined));
+    const Type* tp = full_type_of(c);
+    const int64_t t = tp && tp->is_sequence() ? type_elem_type(*tp->elem) : kUndefined;
+    return Value::integer(t != kUndefined ? t : py_int(fallback));
+  }
+  if (name == "if_output_types") return if_output_types(node_);
+  if (name == "loop_output_types") {
+    if (c.args.empty()) return loop_output_types(node_, [this] { return fresh_.next(); });
+    const Value iterations = eval(c.args[0]);
+    return loop_output_types(node_, [&iterations] { return iterations; });
+  }
+  if (name == "scan_output_types") return scan_output_types(node_);
+  if (name == "sequence_map_output_types") return sequence_map_output_types(node_);
   if (name == "output_count") return Value::integer(node_.output_count());
   if (name == "attribute") {
     if (c.args.empty()) index_error("list index out of range");
@@ -348,7 +370,7 @@ int64_t elem_type_from_name(const std::string& name) {
 }
 
 SpecResults execute_spec(const ShapeSpec& spec, const SpecInputs& inputs, const NodeContext& node,
-                         bool partial_results) {
+                         bool partial_results, bool values_only) {
   Evaluator env(inputs, node);
   SpecResults results;
 
@@ -366,6 +388,7 @@ SpecResults execute_spec(const ShapeSpec& spec, const SpecInputs& inputs, const 
         break;
     }
     if (inputs.present_outputs && !inputs.present_outputs->count(stmt.name)) return;
+    if (values_only && stmt.field != "value") return;
     if (spec.variadic_output) {
       store_variadic(stmt, env.eval(stmt.expr), results, node.output_count());
       return;
@@ -379,8 +402,12 @@ SpecResults execute_spec(const ShapeSpec& spec, const SpecInputs& inputs, const 
       if (val.is_none()) return;
       store(results.values, stmt.name, "value", as_list_value(val));
     } else if (stmt.field == "onnx_type") {
-      // ONNX type values are not implemented: evaluating one raises Unsupported.
-      env.eval(stmt.expr);
+      // A type, or a list with the types of all node outputs; anything else
+      // (an unknown type) records nothing.
+      const Value val = env.eval(stmt.expr);
+      const bool types = val.is_list() && !val.items().empty() &&
+                         std::all_of(val.items().begin(), val.items().end(), [](const Value& v) { return v.is_type(); });
+      if (val.is_type() || types) store(results.onnx_types, stmt.name, "onnx_type", val);
     }
   };
 
@@ -395,11 +422,6 @@ SpecResults execute_spec(const ShapeSpec& spec, const SpecInputs& inputs, const 
     } catch (const EvalError& error) {
       env.fresh().rollback(checkpoint);
       if (stmt.kind == Statement::Kind::Let) env.fail(stmt.name, error);
-    } catch (const Unsupported& error) {
-      // Like an evaluation error, the statement fails on its own.
-      results.unsupported = true;
-      env.fresh().rollback(checkpoint);
-      if (stmt.kind == Statement::Kind::Let) env.fail(stmt.name, EvalError("Unsupported", error.what()));
     }
   }
   return results;

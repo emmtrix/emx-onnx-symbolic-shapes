@@ -21,6 +21,7 @@
 #include "onnx/defs/schema.h"
 #include "onnx/defs/shape_inference.h"
 #include "onnx/onnx_pb.h"
+#include "onnx/shape_inference/implementation.h"
 #include "otsl/ast.h"
 
 namespace otsl {
@@ -48,11 +49,11 @@ class SpecLibrary {
 // is skipped and described in `warnings`.
 SpecLibrary embedded_specs(const onnx::ModelProto& model, std::vector<std::string>* warnings);
 
-// What happened to the nodes whose schema the registry replaced.
+// What happened to the nodes whose schema the registry replaced. The nodes
+// of a control-flow body count every time the body is inferred.
 struct InferenceStats {
   std::atomic<int64_t> evaluated{0};    // a rule block ran
   std::atomic<int64_t> no_block{0};     // no rule block applies to the opset: node skipped
-  std::atomic<int64_t> unsupported{0};  // a statement needs a built-in the interpreter lacks
   std::atomic<int64_t> invalid{0};      // a require failed or results conflict
 };
 
@@ -72,17 +73,21 @@ class DimNamer {
 
 // Evaluate `spec` on the node of `ctx` and write the inferred output types.
 // A fresh dimension gets a name from `namer`, or stays anonymous without one.
-// Statements that need a built-in the interpreter lacks fail on their own
-// and the function returns false; with `all_or_nothing` it then throws
-// Unsupported instead and writes nothing. Throws onnx::InferenceError
-// (fail_shape_inference) when the node violates a require.
-bool infer_with_spec(const ShapeSpec& spec, onnx::InferenceContext& ctx, DimNamer* namer = nullptr,
-                     bool all_or_nothing = false);
+// Throws onnx::InferenceError (fail_shape_inference) when the node violates
+// a require.
+void infer_with_spec(const ShapeSpec& spec, onnx::InferenceContext& ctx, DimNamer* namer = nullptr);
+
+// Record the contents of the integer and boolean initializers of `graph` (at
+// most 64 elements) as propagated values. onnx hands the types of a graph to
+// a control-flow body inside it but not its initializers; call this for the
+// main graph on the DataValueMap passed to InferShapes, so that the bodies
+// see them.
+void add_initializer_values(const onnx::GraphProto& graph, onnx::shape_inference::DataValueMap& values);
 
 class OtslSchemaRegistry : public onnx::ISchemaRegistry {
  public:
-  // When a spec cannot be evaluated by the C++ interpreter (Unsupported):
-  // kSkip leaves the node uninferred, kOnnx runs onnx's inference function.
+  // When no rule block of an operator's spec applies to the opset: kSkip
+  // leaves the node uninferred, kOnnx runs onnx's inference function.
   enum class Fallback { kSkip, kOnnx };
 
   OtslSchemaRegistry(const SpecLibrary& bundled, SpecLibrary embedded, Fallback fallback = Fallback::kSkip,
