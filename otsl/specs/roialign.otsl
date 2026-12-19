@@ -3,6 +3,9 @@ rules {
   outputs Y;
   attributes output_height, output_width;
 
+  let output_height = attribute("output_height", 1);
+  let output_width = attribute("output_width", 1);
+
   result Y.shape = roialign_shape(shape(X), shape(rois), output_height, output_width);
   result Y.type = type(X);
 }

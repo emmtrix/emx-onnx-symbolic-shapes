@@ -3,6 +3,8 @@ rules {
   outputs output, log_prob;
   attributes reduction;
 
+  let reduction = attribute("reduction", "mean");
+
   result output.shape = nll_loss_shape(shape(scores), shape(labels), reduction);
   result log_prob.shape = shape(scores);
   result output.type = type(scores);

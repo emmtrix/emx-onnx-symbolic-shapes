@@ -3,6 +3,8 @@ rules {
   outputs output;
   attributes blocksize;
 
+  let blocksize = attribute("blocksize", 1);
+
   result output.shape = depthtospace_shape(shape(input), blocksize);
   result output.type = type(input);
 }

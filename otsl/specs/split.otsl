@@ -3,6 +3,9 @@ rules {
   outputs output;
   attributes axis, num_outputs;
 
+  let axis = attribute("axis", 0);
+  let num_outputs = attribute("num_outputs", 0);
+
   let ax = normalize_axis(axis, rank(input));
   # The sizes are an input since opset 13 and the split attribute before.
   let sizes = if input_present(split_sizes) then shape_value(split_sizes) else attribute("split", []);

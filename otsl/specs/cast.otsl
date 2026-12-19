@@ -5,4 +5,5 @@ rules {
 
   result Y.shape = shape(X);
   result Y.type = to;
+  result Y.value = cast_values(tensor_value(X), to);
 }

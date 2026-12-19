@@ -11,4 +11,5 @@ rules {
 
   result output.shape = slice_shape(shape(data), s, e, ax, st);
   result output.type = type(data);
+  result output.value = slice_values(tensor_value(data), shape(data), s, e, ax, st);
 }

@@ -3,7 +3,9 @@ rules {
   outputs output;
 
   let target = shape_value(input);
+  let fill = tensor_attribute_values("value", [0]);
 
   result output.shape = target;
   result output.type = tensor_attribute_type("value", float);
+  result output.value = fill_values(target, fill[0]);
 }

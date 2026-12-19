@@ -3,6 +3,8 @@ rules {
   outputs output;
   attributes axis;
 
+  let axis = attribute("axis", 1);
+
   # axis may also equal the rank: the result is then [prod(shape), 1].
   let ax = if axis == rank(input) then axis else normalize_axis(axis, rank(input));
 

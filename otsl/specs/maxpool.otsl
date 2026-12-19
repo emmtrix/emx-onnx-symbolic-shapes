@@ -3,6 +3,12 @@ rules {
   outputs Y, Indices;
   attributes kernel_shape, strides, pads, dilations, ceil_mode, auto_pad, storage_order;
 
+  let strides = attribute("strides", []);
+  let pads = attribute("pads", []);
+  let dilations = attribute("dilations", []);
+  let ceil_mode = attribute("ceil_mode", 0);
+  let auto_pad = attribute("auto_pad", "NOTSET");
+
   result Y.shape = pool_shape(shape(X), kernel_shape, strides, pads, dilations, ceil_mode, auto_pad);
   result Indices.shape = pool_shape(shape(X), kernel_shape, strides, pads, dilations, ceil_mode, auto_pad);
   result Y.type = type(X);

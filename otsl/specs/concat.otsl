@@ -6,4 +6,5 @@ rules {
   # axis is required since opset 4 and 1 by default before.
   result Y.shape = concat_shape(Xs, attribute("axis", 1));
   result Y.type = type(Xs[0]);
+  result Y.value = concat_values(tensor_value(Xs), Xs, attribute("axis", 1));
 }

@@ -18,10 +18,15 @@ from otsl.numerical_engine import (
     ConstraintViolation,
     OtslNumericalShapeInferenceEngine,
     UnknownDimNamer,
+    _builtin_cast_values,
+    _builtin_concat_values,
     _builtin_elementwise_values,
+    _builtin_fill_values,
+    _builtin_gather_values,
     _builtin_range_output_shape,
     _builtin_range_values,
     _builtin_slice_shape,
+    _builtin_slice_values,
     _collect_dim_params,
     _execute_spec,
 )
@@ -1106,6 +1111,22 @@ def test_broadcast_known_dim_wins_against_symbolic(infer_shapes: Callable) -> No
         ("mod", [[np.int64(1)], [np.int64(0)]], [[1], [1]], None),
         ("neg", [list(range(65))], [[65]], None),
         ("equal", [[1, 2], [1, 2, 3]], [[2], [3]], None),
+        # Arithmetic; integer div truncates toward zero.
+        ("add", [[1, 2], [10]], [[2], [1]], [11, 12]),
+        ("sub", [[1, 2], [10]], [[2], [1]], [-9, -8]),
+        ("mul", [[3], [2.5]], [[1], [1]], [7.5]),
+        ("div", [[-7, 7], [2]], [[2], [1]], [-3, 3]),
+        ("div", [[7.0], [2]], [[1], [1]], [3.5]),
+        ("div", [[1], [0]], [[1], [1]], None),
+        ("max", [[1, 5], [3], [4, 0]], [[2], [1], [2]], [4, 5]),
+        ("min", [[1, 5], [3]], [[2], [1]], [1, 3]),
+        # Dimension arithmetic on names and unknown elements.
+        ("add", [["N", None, 2], [0]], [[3], [1]], ["N", None, 2]),
+        ("sub", [["N"], ["N"]], [[1], [1]], [0]),
+        ("mul", [["N", 3], [1]], [[2], [1]], ["N", 3]),
+        ("add", [["N"], [1.5]], [[1], [1]], None),
+        ("max", [["N"], [1]], [[1], [1]], None),
+        ("div", [[None], [1]], [[1], [1]], None),
     ],
 )
 def test_elementwise_values_builtin(
@@ -1127,6 +1148,118 @@ def test_elementwise_values_builtin(
 )
 def test_range_values_builtin(args: list, expected: list | None) -> None:
     assert _builtin_range_values(args) == expected
+
+
+@pytest.mark.parametrize(
+    ("value", "to", "expected"),
+    [
+        ([1.9, -1.9, True], TensorProto.INT64, [1, -1, 1]),
+        ([300], TensorProto.UINT8, None),
+        ([-1], TensorProto.UINT32, None),
+        ([2, "N", None], TensorProto.INT32, [2, "N", None]),
+        ([2, "N"], TensorProto.FLOAT, [2.0, "N"]),
+        ([0, 2.5, "N"], TensorProto.BOOL, [False, True, None]),
+        ([float("inf")], TensorProto.INT64, None),
+        ([1], TensorProto.FLOAT16, None),
+        ([1], TensorProto.STRING, None),
+        (None, TensorProto.INT64, None),
+    ],
+)
+def test_cast_values_builtin(value: list | None, to: int, expected: list | None) -> None:
+    assert _builtin_cast_values([value, to]) == expected
+
+
+@pytest.mark.parametrize(
+    ("args", "expected"),
+    [
+        ([[2, 3], 7], [7] * 6),
+        ([[], 0], [0]),
+        ([[0, 4], 1], []),
+        ([[2, "N"], 0], None),
+        ([[65], 0], None),
+        ([[-1], 0], None),
+    ],
+)
+def test_fill_values_builtin(args: list, expected: list | None) -> None:
+    assert _builtin_fill_values(args) == expected
+
+
+@pytest.mark.parametrize(
+    ("args", "expected"),
+    [
+        # A shape value: pick dimensions, names move along.
+        ([["N", 3, 4], [3], [0, -1], 0], ["N", 4]),
+        ([[1, 2, 3, 4, 5, 6], [2, 3], [2, 0], 1], [3, 1, 6, 4]),
+        ([[1, 2, 3, 4, 5, 6], [2, 3], [1], -2], [4, 5, 6]),
+        ([[1, 2, 3], [3], [3], 0], None),
+        ([[1, 2, 3], [3], ["N"], 0], None),
+        ([[1, 2, 3], [3], [0], 1], None),
+        ([[1, 2, 3], ["K"], [0], 0], None),
+        ([None, [3], [0], 0], None),
+    ],
+)
+def test_gather_values_builtin(args: list, expected: list | None) -> None:
+    assert _builtin_gather_values(args) == expected
+
+
+@pytest.mark.parametrize(
+    ("args", "expected"),
+    [
+        ([["N", 3, 4], [3], [1], [2**63 - 1], [0], [1]], [3, 4]),
+        ([[1, 2, 3, 4], [4], [-1], [-5], [0], [-1]], [4, 3, 2, 1]),
+        ([[1, 2, 3, 4, 5, 6], [2, 3], [0, 1], [1, 3], [0, 1], [1, 1]], [2, 3]),
+        ([[1, 2, 3, 4, 5, 6], [2, 3], [0], [3], [-1], [2]], [1, 3, 4, 6]),
+        ([[1, 2, 3], [3], [0], [3], [0], [0]], None),
+        ([[1, 2, 3], [3], [0, 0], [3, 3], [0, 0], [1, 1]], None),
+        ([[1, 2, 3], [3], [None], [3], [0], [1]], None),
+        ([[1, 2, 3], [3], [0], [3], [1], [1]], None),
+    ],
+)
+def test_slice_values_builtin(args: list, expected: list | None) -> None:
+    assert _builtin_slice_values(args) == expected
+
+
+@pytest.mark.parametrize(
+    ("args", "expected"),
+    [
+        ([[["N"], [3, 4]], [[1], [2]], 0], ["N", 3, 4]),
+        ([[[1, 2], [3]], [[2, 1], [1, 1]], 0], [1, 2, 3]),
+        ([[[1, 2], [3]], [[1, 2], [1, 1]], -1], [1, 2, 3]),
+        ([[[1, 2, 3, 4], [5, 6]], [[2, 2], [2, 1]], 1], [1, 2, 5, 3, 4, 6]),
+        ([[[1], None], [[1], [1]], 0], None),
+        ([[[1], [2]], [[1], [1]], 1], None),
+        ([[[1], [2]], [[1], [1, 1]], 0], None),
+        # The dimensions other than the axis must agree.
+        ([[[1, 2], [3]], [[2, 1], [1, 1]], 1], None),
+    ],
+)
+def test_concat_values_builtin(args: list, expected: list | None) -> None:
+    assert _builtin_concat_values(args) == expected
+
+
+@ENGINES
+def test_value_operators_drive_reshape(infer_shapes: Callable) -> None:
+    # Shape arithmetic through Gather, Cast, Max, Concat, Slice and
+    # ConstantOfShape decides the target shape of a Reshape.
+    model = _model(
+        [
+            helper.make_node("Shape", ["x"], ["s"]),
+            helper.make_node("Gather", ["s", "zero"], ["n"], axis=0),
+            helper.make_node("Cast", ["n"], ["n32"], to=TensorProto.INT32),
+            helper.make_node("Cast", ["n32"], ["n64"], to=TensorProto.INT64),
+            helper.make_node("Slice", ["s", "one", "big"], ["tail"]),
+            helper.make_node("Max", ["tail", "three", "two"], ["m"]),
+            helper.make_node("Concat", ["n64", "m"], ["target"], axis=0),
+            helper.make_node("Reshape", ["y", "target"], ["r"]),
+            helper.make_node("ConstantOfShape", ["m"], ["c"], value=numpy_helper.from_array(np.array([1], np.int64))),
+            helper.make_node("Shape", ["c"], ["cs"]),
+            helper.make_node("Reshape", ["z", "cs"], ["r2"]),
+        ],
+        [("x", F, ["N", 2, 5]), ("y", F, ["N", 15]), ("z", F, [15])],
+        [("r", F), ("r2", F)],
+        initializers={"zero": [0], "one": [1], "big": [2**62], "three": [3], "two": [2]},
+    )
+    assert _output_shapes(infer_shapes(model)) == {"r": ["N", 3, 5], "r2": [3, 5]}
 
 
 @ENGINES
