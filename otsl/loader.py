@@ -3,7 +3,8 @@
 Specs of the default ONNX domain live in ``otsl/specs/<op>.otsl``; specs of
 another operator domain live in a subdirectory named after the domain, e.g.
 ``otsl/specs/ai.onnx.ml/treeensemble.otsl``.  File names are the lowercase
-``op_type``.
+``op_type``.  A file holds one or more rule blocks; a block's condition
+(``rules opset < 10 { ... }``) says which nodes it applies to.
 """
 
 from __future__ import annotations
@@ -11,9 +12,17 @@ from __future__ import annotations
 from pathlib import Path
 
 from .ast import ShapeSpec
-from .parser import parse
+from .conditions import select_spec
+from .parser import parse_rules
 
-__all__ = ["load_spec", "load_all_specs", "spec_domains", "normalize_domain"]
+__all__ = [
+    "load_spec",
+    "load_all_specs",
+    "load_spec_blocks",
+    "load_all_spec_blocks",
+    "spec_domains",
+    "normalize_domain",
+]
 
 _SPECS_DIR = Path(__file__).resolve().parent / "specs"
 
@@ -40,33 +49,61 @@ def _domain_dir(domain: str) -> Path:
     return _SPECS_DIR / domain
 
 
-def load_spec(name: str, domain: str = "") -> ShapeSpec:
-    """Load a single operator spec by name (without extension).
+def load_spec_blocks(name: str, domain: str = "") -> list[ShapeSpec]:
+    """Load the rule blocks of one operator spec by name (without extension).
 
     *domain* is the operator domain; the default is the ONNX domain.
-
-    Example::
-
-        spec = load_spec("matmul")
-        spec = load_spec("treeensemble", domain="ai.onnx.ml")
     """
     path = _domain_dir(domain) / f"{name}.otsl"
     if not path.exists():
         raise FileNotFoundError(f"No spec file found for {name!r} at {path}")
-    return parse(path.read_text(encoding="utf-8"))
+    return parse_rules(path.read_text(encoding="utf-8"))
 
 
-def load_all_specs(domain: str = "") -> dict[str, ShapeSpec]:
-    """Load every ``.otsl`` file of one operator domain.
+def load_spec(name: str, domain: str = "", opset: int | None = None) -> ShapeSpec:
+    """Load the rule block of an operator spec that applies to *opset*.
 
-    Returns a mapping from operator name (stem of the filename) to the
-    parsed :class:`ShapeSpec`.  *domain* defaults to the ONNX domain; a
-    domain without specs gives an empty mapping.
+    *domain* is the operator domain; the default is the ONNX domain.
+    *opset* is the opset version of that domain; ``None`` selects the block
+    for the latest opset.  Raises ``LookupError`` when no block applies.
+
+    Example::
+
+        spec = load_spec("matmul")
+        spec = load_spec("dropout", opset=7)
+        spec = load_spec("treeensemble", domain="ai.onnx.ml")
+    """
+    spec = select_spec(load_spec_blocks(name, domain), opset)
+    if spec is None:
+        raise LookupError(f"No rule block of {name!r} applies to opset {opset}")
+    return spec
+
+
+def load_all_spec_blocks(domain: str = "") -> dict[str, list[ShapeSpec]]:
+    """Load the rule blocks of every ``.otsl`` file of one operator domain.
+
+    Returns a mapping from operator name (stem of the filename) to its rule
+    blocks.  A domain without specs gives an empty mapping.
     """
     return {
-        p.stem: parse(p.read_text(encoding="utf-8"))
+        p.stem: parse_rules(p.read_text(encoding="utf-8"))
         for p in sorted(_domain_dir(domain).glob("*.otsl"))
     }
+
+
+def load_all_specs(domain: str = "", opset: int | None = None) -> dict[str, ShapeSpec]:
+    """Load every ``.otsl`` file of one operator domain.
+
+    Returns a mapping from operator name (stem of the filename) to the rule
+    block that applies to *opset* (``None``: the latest opset); operators
+    without such a block are left out.  *domain* defaults to the ONNX domain;
+    a domain without specs gives an empty mapping.
+    """
+    selected = {
+        name: select_spec(blocks, opset)
+        for name, blocks in load_all_spec_blocks(domain).items()
+    }
+    return {name: spec for name, spec in selected.items() if spec is not None}
 
 
 def spec_domains() -> list[str]:

@@ -20,7 +20,8 @@ from otsl.ast import (
     StringLit,
     UnknownDim,
 )
-from otsl.parser import ParseError, parse
+from otsl.conditions import select_spec
+from otsl.parser import ParseError, parse, parse_rules
 
 
 # ---------------------------------------------------------------
@@ -254,9 +255,94 @@ _SPECS_DIR = Path(__file__).resolve().parent.parent / "otsl" / "specs"
 )
 def test_all_spec_files_parse(spec_file: Path) -> None:
     src = spec_file.read_text(encoding="utf-8")
-    spec = parse(src)
-    assert isinstance(spec, ShapeSpec)
-    assert len(spec.outputs) >= 1
+    blocks = parse_rules(src)
+    assert blocks
+    for spec in blocks:
+        assert isinstance(spec, ShapeSpec)
+        assert len(spec.outputs) >= 1
+
+
+# ---------------------------------------------------------------
+# Rule block conditions
+# ---------------------------------------------------------------
+
+_BODY = "{ inputs X; outputs Y; result Y.shape = shape(X); }"
+
+
+def _opsets(blocks: list[ShapeSpec], upto: int = 20) -> list[int | None]:
+    """Index of the block that applies to each opset 1..upto (None: none)."""
+    found: list[int | None] = []
+    for opset in range(1, upto + 1):
+        spec = select_spec(blocks, opset)
+        found.append(None if spec is None else blocks.index(spec))
+    return found
+
+
+class TestConditions:
+    def test_no_condition(self) -> None:
+        assert parse(f"rules {_BODY}").condition is None
+
+    def test_single_comparison(self) -> None:
+        spec = parse(f"rules opset < 10 {_BODY}")
+        assert spec.condition == BinOp("<", Identifier("opset"), NumberLit(10))
+
+    def test_chained_range(self) -> None:
+        spec = parse(f"rules 7 <= opset < 10 {_BODY}")
+        assert spec.condition == BinOp(
+            "and",
+            BinOp("<=", NumberLit(7), Identifier("opset")),
+            BinOp("<", Identifier("opset"), NumberLit(10)),
+        )
+        assert _opsets([spec], 11) == [None] * 6 + [0, 0, 0] + [None, None]
+
+    def test_blocks_select_by_opset(self) -> None:
+        blocks = parse_rules(
+            f"rules opset < 7 {_BODY}\n"
+            f"rules 7 <= opset < 13 {_BODY}\n"
+            f"rules opset >= 13 {_BODY}"
+        )
+        assert _opsets(blocks) == [0] * 6 + [1] * 6 + [2] * 8
+        # A model that imports no opset of the domain: the latest block.
+        assert select_spec(blocks, None) is blocks[2]
+
+    def test_parenthesized_condition(self) -> None:
+        spec = parse(f"rules (7 <= opset < 10) or opset == 1 {_BODY}")
+        assert _opsets([spec], 11) == [0] + [None] * 5 + [0, 0, 0] + [None, None]
+
+    def test_large_bounds_are_checked_at_the_boundaries(self) -> None:
+        blocks = parse_rules(f"rules opset < 1000000 {_BODY}\nrules opset >= 1000000 {_BODY}")
+        assert select_spec(blocks, 999999) is blocks[0]
+        assert select_spec(blocks, None) is blocks[1]
+        with pytest.raises(ParseError, match="opset 1000000"):
+            parse_rules(f"rules opset <= 1000000 {_BODY}\nrules opset >= 1000000 {_BODY}")
+
+    def test_gap_selects_nothing(self) -> None:
+        blocks = parse_rules(f"rules opset == 1 or opset >= 5 {_BODY}")
+        assert _opsets(blocks, 6) == [0, None, None, None, 0, 0]
+
+    def test_overlapping_blocks_are_rejected(self) -> None:
+        with pytest.raises(ParseError, match="both apply to opset 9"):
+            parse_rules(f"rules opset < 10 {_BODY}\nrules opset >= 9 {_BODY}")
+        with pytest.raises(ParseError, match="both apply to opset 4"):
+            parse_rules(f"rules opset > 3 {_BODY}\nrules opset != 2 {_BODY}")
+        with pytest.raises(ParseError, match="both apply"):
+            parse_rules(f"rules {_BODY}\nrules opset < 10 {_BODY}")
+
+    @pytest.mark.parametrize(
+        "condition",
+        ["domain < 3", "opset < N", "opset + 1 < 3", "opset", "dim(X, 0) == 1", "3 < 4"],
+    )
+    def test_invalid_conditions(self, condition: str) -> None:
+        with pytest.raises(ParseError):
+            parse(f"rules {condition} {_BODY}")
+
+    def test_parse_needs_a_single_block(self) -> None:
+        with pytest.raises(ParseError, match="at 2:1: .*parse_rules"):
+            parse(f"rules opset < 10 {_BODY}\nrules opset >= 10 {_BODY}")
+
+    def test_trailing_tokens(self) -> None:
+        with pytest.raises(ParseError, match="trailing"):
+            parse_rules(f"rules {_BODY} let")
 
 
 # ---------------------------------------------------------------

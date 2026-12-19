@@ -1,9 +1,10 @@
 """Older opset forms of operators whose attributes later became inputs.
 
-The specs do not know the opset version of a node; they tell the older
-forms apart by what the node has (an absent input, an attribute only older
-versions define). Each case is one node of an older opset, checked in both
-engines against the shapes the operator definition of that opset gives.
+Most specs tell the older forms apart by what the node has (an absent input,
+an attribute only older versions define); where the node does not tell them
+apart, a rule block applies to the older opsets only (``rules opset < 10``).
+Each case is one node of an older opset, checked in both engines against the
+shapes the operator definition of that opset gives.
 """
 
 from __future__ import annotations
@@ -52,6 +53,15 @@ def _model(
 
 # (id, opset, op, inputs, attrs, constants, {output: (type, shape)})
 CASES: list[tuple[str, int, str, list[Any], dict[str, Any], dict[str, np.ndarray], dict[str, Any]]] = [
+    # The mask has the type of the input before opset 10 and is bool since.
+    *(
+        (
+            f"dropout_{opset}",
+            opset, "Dropout", [X], {}, {},
+            {"y": (F, [4, 6, 8]), "mask": (mask, [4, 6, 8])},
+        )
+        for opset, mask in ((7, F), (9, F), (10, TensorProto.BOOL), (13, TensorProto.BOOL))
+    ),
     (
         "split_2_attribute",
         2, "Split", [X], {"axis": 1, "split": [2, 4]}, {},
@@ -206,6 +216,43 @@ def test_legacy_broadcast_axis_aligns_constant_values() -> None:
     model = helper.make_model(graph, opset_imports=[helper.make_opsetid("", 9)])
     for engine in ENGINES.values():
         assert _outputs(engine.infer_shapes(model)) == {"y": (F, [1, 5, 7, 1])}
+
+
+def test_rule_block_follows_the_imported_opset() -> None:
+    """The engine picks the block for the opset the model imports for the
+    node's domain; without an import of the domain, the latest one."""
+    from otsl.parser import parse_rules
+
+    blocks = parse_rules(
+        "rules opset < 5 { inputs X; outputs Y; result Y.shape = [1]; }\n"
+        "rules opset >= 8 { inputs X; outputs Y; result Y.shape = [2]; }"
+    )
+    for engine in ENGINES.values():
+        engine._specs.setdefault("com.example", {})["probe"] = blocks
+    try:
+        for imports, expected in (
+            ([("com.example", 4)], [1]),
+            ([("com.example", 8)], [2]),
+            ([("com.example", 6)], None),  # no block applies: the node is skipped
+            ([], [2]),
+        ):
+            node = helper.make_node("Probe", ["x"], ["y"], domain="com.example")
+            graph = helper.make_graph(
+                [node],
+                "g",
+                [helper.make_tensor_value_info("x", F, [3])],
+                [helper.make_tensor_value_info("y", F, None)],
+            )
+            model = helper.make_model(
+                graph,
+                opset_imports=[helper.make_opsetid("", 17)]
+                + [helper.make_opsetid(d, v) for d, v in imports],
+            )
+            for name, engine in ENGINES.items():
+                assert _outputs(engine.infer_shapes(model))["y"][1] == expected, (name, imports)
+    finally:
+        for engine in ENGINES.values():
+            del engine._specs["com.example"]
 
 
 def _outputs(model: Any) -> dict[str, tuple[int, list[Any] | None]]:

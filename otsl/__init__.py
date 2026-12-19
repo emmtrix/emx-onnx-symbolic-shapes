@@ -5,12 +5,12 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from .loader import load_all_specs, load_spec
-from .parser import parse
+from .parser import parse, parse_rules
 
 if TYPE_CHECKING:
     from onnx import ModelProto
 
-__all__ = ["parse", "load_spec", "load_all_specs", "infer_shapes"]
+__all__ = ["parse", "parse_rules", "load_spec", "load_all_specs", "infer_shapes"]
 
 
 def infer_shapes(model: ModelProto) -> ModelProto:
