@@ -1630,17 +1630,37 @@ def _builtin_tensor_type(args: list[Any]) -> TypeProto:
     return tp
 
 
-def _builtin_wrap_sequence_type(args: list[Any]) -> TypeProto | None:
-    """``wrap_sequence_type(t)`` - the type of a sequence of *t* values.
+# Nested sequence and optional types a built-in gives at most: protobuf reads at
+# most 100 nested messages, two for each level of a type plus those of the model
+# around it.
+_MAX_TYPE_NESTING = 16
 
-    Unknown (``None``) when *t* is unknown.
+
+def _wrap_sequence(elem: TypeProto) -> TypeProto:
+    """The type of a sequence of *elem* values.
+
+    ``ValueError`` when it nests more than 16 sequence and optional types.
     """
-    (elem,) = args
-    if not isinstance(elem, TypeProto):
-        return None
+    depth = 1
+    inner = elem
+    while (kind := inner.WhichOneof("value")) in ("sequence_type", "optional_type"):
+        inner = getattr(inner, kind).elem_type
+        depth += 1
+    if depth > _MAX_TYPE_NESTING:
+        raise ValueError("the sequence type nests too deeply")
     tp = TypeProto()
     tp.sequence_type.elem_type.CopyFrom(elem)
     return tp
+
+
+def _builtin_wrap_sequence_type(args: list[Any]) -> TypeProto | None:
+    """``wrap_sequence_type(t)`` - the type of a sequence of *t* values.
+
+    Unknown (``None``) when *t* is unknown; ``ValueError`` when the result
+    nests more than 16 sequence and optional types.
+    """
+    (elem,) = args
+    return _wrap_sequence(elem) if isinstance(elem, TypeProto) else None
 
 
 def _builtin_unwrap_sequence_type(args: list[Any]) -> TypeProto | None:
@@ -2336,12 +2356,7 @@ def _eval_sequence_map_output_types_func(
         if tp is not None:
             keep |= _dim_names(tp)
     body_types = _body_output_types(env, body, input_types)
-    result: list[TypeProto] = []
-    for out_tp in body_types:
-        seq = TypeProto()
-        seq.sequence_type.elem_type.CopyFrom(_forget_dim_names(out_tp, keep))
-        result.append(seq)
-    return result
+    return [_wrap_sequence(_forget_dim_names(out_tp, keep)) for out_tp in body_types]
 
 
 def _eval_scan_output_types_func(call: FuncCall, env: _EvalEnv) -> list[TypeProto]:
@@ -3006,7 +3021,11 @@ def _execute_spec(
                             f"Conflicting assignments for {stmt.target}.onnx_type"
                         )
                     onnx_type_results[stmt.target] = new_value
-                elif isinstance(val, list) and all(isinstance(item, TypeProto) for item in val):
+                elif (
+                    isinstance(val, list)
+                    and val
+                    and all(isinstance(item, TypeProto) for item in val)
+                ):
                     new_value = list(val)
                     existing = onnx_type_results.get(stmt.target)
                     if isinstance(existing, list) and len(existing) == len(new_value):
@@ -3435,9 +3454,6 @@ class OtslNumericalShapeInferenceEngine:
             known_elem_types[vi.name] = _get_elem_type(vi.type)
             known_types[vi.name] = copy.deepcopy(vi.type)
 
-        for out in graph.output:
-            known_types.setdefault(out.name, copy.deepcopy(out.type))
-
         # Initialiser shapes and values ----------------------------------------
         initializer_values: dict[str, list[int | float]] = {}
         for init in graph.initializer:
@@ -3471,6 +3487,10 @@ class OtslNumericalShapeInferenceEngine:
             tensor_values = _get_tensor_values(init)
             if tensor_values is not None:
                 known_tensor_values[init.name] = tensor_values
+
+        # After the initializers, which may be outputs themselves.
+        for out in graph.output:
+            known_types.setdefault(out.name, copy.deepcopy(out.type))
 
         # Forward pass: infer shapes node by node -----------------------------
         value_info_names = {vi.name for vi in graph.value_info}
@@ -3511,9 +3531,7 @@ class OtslNumericalShapeInferenceEngine:
             # Map ONNX node inputs -> OTSL spec input names
             input_shapes: dict[str, list[int | None]] = {}
             input_elem_types: dict[str, Any] = {}
-            input_full_types: dict[str, TypeProto] = {
-                name: copy.deepcopy(tp) for name, tp in known_types.items()
-            }
+            input_full_types: dict[str, TypeProto] = {}
             tensor_vals: dict[str, list[int]] = {}
 
             if spec.inputs and spec.inputs[0].variadic:
@@ -3699,7 +3717,9 @@ class OtslNumericalShapeInferenceEngine:
             for j, out_name in enumerate(spec.outputs):
                 if j < len(node.output) and node.output[j]:
                     onnx_out = node.output[j]
-                    if out_name in output_onnx_types:
+                    # A list holds one type per node output; it only applies
+                    # to a spec with a single output (above).
+                    if isinstance(output_onnx_types.get(out_name), TypeProto):
                         output_tp = copy.deepcopy(output_onnx_types[out_name])
                         _merge_or_set_type(known_types, onnx_out, output_tp)
                         shape = _get_shape_from_type(output_tp)

@@ -4,15 +4,15 @@
 //   otsl_infer --specs DIR [--fallback-onnx] [--no-data-prop] IN.onnx OUT.onnx
 //   otsl_infer --specs DIR [--fallback-onnx] [--no-data-prop] --batch LIST
 //
-// --fallback-onnx runs onnx's own inference function for an operator whose
-// spec needs a built-in the interpreter lacks and for an opset no rule block
-// covers. Data propagation (the value results of the specs) is on unless
+// --fallback-onnx runs onnx's own inference function for an operator without
+// a rule block for the opset. Data propagation (the value results of the specs) is on unless
 // --no-data-prop is given.
 //
 // LIST holds one "IN<TAB>OUT" pair per line. For every model one JSON line
 // goes to stdout: {"model": IN, "evaluated": n, "no_block": n,
-// "unsupported": n, "invalid": n} or {"model": IN, "error": message}.
+// "invalid": n} or {"model": IN, "error": message}.
 // Warnings about invalid embedded specs go to stderr.
+#include <cstdio>
 #include <fstream>
 #include <iostream>
 #include <sstream>
@@ -60,6 +60,7 @@ std::string infer_one(const otsl::SpecLibrary& specs, otsl::OtslSchemaRegistry::
     for (const auto& w : warnings) std::cerr << in_path << ": " << w << "\n";
     onnx::ShapeInferenceOptions options(/*check_type=*/false, /*strict_mode=*/0, data_prop);
     onnx::shape_inference::DataValueMap generated;
+    if (data_prop) otsl::add_initializer_values(model.graph(), generated);
     onnx::shape_inference::InferShapes(model, &registry, options, data_prop ? &generated : nullptr);
     {
       std::ofstream out(out_path, std::ios::binary);
@@ -68,8 +69,7 @@ std::string infer_one(const otsl::SpecLibrary& specs, otsl::OtslSchemaRegistry::
     const auto& s = registry.stats();
     std::ostringstream line;
     line << "{\"model\": " << json_string(in_path) << ", \"evaluated\": " << s.evaluated
-         << ", \"no_block\": " << s.no_block << ", \"unsupported\": " << s.unsupported
-         << ", \"invalid\": " << s.invalid << "}";
+         << ", \"no_block\": " << s.no_block << ", \"invalid\": " << s.invalid << "}";
     return line.str();
   } catch (const std::exception& e) {
     return "{\"model\": " + json_string(in_path) + ", \"error\": " + json_string(e.what()) + "}";

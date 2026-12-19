@@ -10,8 +10,7 @@ namespace otsl {
 
 using Builtin = Value (*)(const List& args);
 
-// The built-ins by name (the _BUILTINS table of otsl/numerical_engine.py,
-// without the ones on ONNX type values).
+// The built-ins by name (the _BUILTINS table of otsl/numerical_engine.py).
 const std::map<std::string, Builtin>& builtins();
 
 // NumPy-style broadcast of two shapes (_broadcast_two).

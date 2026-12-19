@@ -2,207 +2,71 @@
   "case_count": 2033,
   "deviations": {
     "node::test_affine_grid_2d_align_corners_expanded": {
-      "dtype": [
-        "AffineGrid_test_affine_grid_2d_align_corners_expanded_function_grid_w_steps_float",
-        "AffineGrid_test_affine_grid_2d_align_corners_expanded_function_grid_w_steps",
-        "AffineGrid_test_affine_grid_2d_align_corners_expanded_function_grid_h_steps_float",
-        "AffineGrid_test_affine_grid_2d_align_corners_expanded_function_grid_h_steps",
-        "AffineGrid_test_affine_grid_2d_align_corners_expanded_function_grid_d_steps_float",
-        "AffineGrid_test_affine_grid_2d_align_corners_expanded_function_grid_d_steps"
-      ],
-      "missing": [
-        "AffineGrid_test_affine_grid_2d_align_corners_expanded_function_N",
-        "AffineGrid_test_affine_grid_2d_align_corners_expanded_function_C",
-        "AffineGrid_test_affine_grid_2d_align_corners_expanded_function_D",
-        "AffineGrid_test_affine_grid_2d_align_corners_expanded_function_H",
+      "more_precise": [
         "AffineGrid_test_affine_grid_2d_align_corners_expanded_function_W",
         "AffineGrid_test_affine_grid_2d_align_corners_expanded_function_size_NCDHW",
-        "AffineGrid_test_affine_grid_2d_align_corners_expanded_function_theta_3d",
         "AffineGrid_test_affine_grid_2d_align_corners_expanded_function_constant_D_H_W_shape",
-        "AffineGrid_test_affine_grid_2d_align_corners_expanded_function_start_d",
-        "AffineGrid_test_affine_grid_2d_align_corners_expanded_function_step_d",
-        "AffineGrid_test_affine_grid_2d_align_corners_expanded_function_start_h",
-        "AffineGrid_test_affine_grid_2d_align_corners_expanded_function_step_h",
-        "AffineGrid_test_affine_grid_2d_align_corners_expanded_function_start_w",
+        "AffineGrid_test_affine_grid_2d_align_corners_expanded_function_W_float",
         "AffineGrid_test_affine_grid_2d_align_corners_expanded_function_step_w",
-        "AffineGrid_test_affine_grid_2d_align_corners_expanded_function_grid_w_0",
-        "AffineGrid_test_affine_grid_2d_align_corners_expanded_function_grid_h_0",
-        "AffineGrid_test_affine_grid_2d_align_corners_expanded_function_grid_d_0",
-        "AffineGrid_test_affine_grid_2d_align_corners_expanded_function_grid_w",
-        "AffineGrid_test_affine_grid_2d_align_corners_expanded_function_grid_w_usqzed",
-        "AffineGrid_test_affine_grid_2d_align_corners_expanded_function_original_grid",
-        "AffineGrid_test_affine_grid_2d_align_corners_expanded_function_original_grid_DHW_4",
-        "AffineGrid_test_affine_grid_2d_align_corners_expanded_function_original_grid_4_DHW_",
-        "AffineGrid_test_affine_grid_2d_align_corners_expanded_function_original_grid_4_DHW",
-        "AffineGrid_test_affine_grid_2d_align_corners_expanded_function_grid_N_3_DHW",
-        "AffineGrid_test_affine_grid_2d_align_corners_expanded_function_grid_N_DHW_3",
-        "AffineGrid_test_affine_grid_2d_align_corners_expanded_function_N_D_H_W_3",
-        "AffineGrid_test_affine_grid_2d_align_corners_expanded_function_grid_3d_else_",
-        "AffineGrid_test_affine_grid_2d_align_corners_expanded_function_grid_3d",
-        "grid"
-      ],
-      "more_precise": [
         "AffineGrid_test_affine_grid_2d_align_corners_expanded_function_grid_w_steps_int",
+        "AffineGrid_test_affine_grid_2d_align_corners_expanded_function_grid_w_steps_float",
+        "AffineGrid_test_affine_grid_2d_align_corners_expanded_function_grid_w_steps",
         "AffineGrid_test_affine_grid_2d_align_corners_expanded_function_grid_h_steps_int",
-        "AffineGrid_test_affine_grid_2d_align_corners_expanded_function_grid_d_steps_int"
-      ],
-      "rank": [
-        "AffineGrid_test_affine_grid_2d_align_corners_expanded_function_D_float",
-        "AffineGrid_test_affine_grid_2d_align_corners_expanded_function_H_float",
-        "AffineGrid_test_affine_grid_2d_align_corners_expanded_function_W_float"
+        "AffineGrid_test_affine_grid_2d_align_corners_expanded_function_grid_h_steps_float",
+        "AffineGrid_test_affine_grid_2d_align_corners_expanded_function_grid_h_steps",
+        "AffineGrid_test_affine_grid_2d_align_corners_expanded_function_grid_d_steps_int",
+        "AffineGrid_test_affine_grid_2d_align_corners_expanded_function_grid_d_steps_float",
+        "AffineGrid_test_affine_grid_2d_align_corners_expanded_function_N_D_H_W_3"
       ]
     },
     "node::test_affine_grid_2d_expanded": {
-      "dtype": [
-        "AffineGrid_test_affine_grid_2d_expanded_function_grid_w_steps_float",
-        "AffineGrid_test_affine_grid_2d_expanded_function_grid_w_steps",
-        "AffineGrid_test_affine_grid_2d_expanded_function_grid_h_steps_float",
-        "AffineGrid_test_affine_grid_2d_expanded_function_grid_h_steps",
-        "AffineGrid_test_affine_grid_2d_expanded_function_grid_d_steps_float",
-        "AffineGrid_test_affine_grid_2d_expanded_function_grid_d_steps"
-      ],
-      "missing": [
-        "AffineGrid_test_affine_grid_2d_expanded_function_N",
-        "AffineGrid_test_affine_grid_2d_expanded_function_C",
-        "AffineGrid_test_affine_grid_2d_expanded_function_D",
-        "AffineGrid_test_affine_grid_2d_expanded_function_H",
+      "more_precise": [
         "AffineGrid_test_affine_grid_2d_expanded_function_W",
         "AffineGrid_test_affine_grid_2d_expanded_function_size_NCDHW",
-        "AffineGrid_test_affine_grid_2d_expanded_function_theta_3d",
         "AffineGrid_test_affine_grid_2d_expanded_function_constant_D_H_W_shape",
-        "AffineGrid_test_affine_grid_2d_expanded_function_start_d",
-        "AffineGrid_test_affine_grid_2d_expanded_function_step_d",
-        "AffineGrid_test_affine_grid_2d_expanded_function_start_h",
-        "AffineGrid_test_affine_grid_2d_expanded_function_step_h",
-        "AffineGrid_test_affine_grid_2d_expanded_function_start_w",
+        "AffineGrid_test_affine_grid_2d_expanded_function_W_float",
         "AffineGrid_test_affine_grid_2d_expanded_function_step_w",
-        "AffineGrid_test_affine_grid_2d_expanded_function_grid_w_0",
-        "AffineGrid_test_affine_grid_2d_expanded_function_grid_h_0",
-        "AffineGrid_test_affine_grid_2d_expanded_function_grid_d_0",
-        "AffineGrid_test_affine_grid_2d_expanded_function_grid_w",
-        "AffineGrid_test_affine_grid_2d_expanded_function_grid_w_usqzed",
-        "AffineGrid_test_affine_grid_2d_expanded_function_original_grid",
-        "AffineGrid_test_affine_grid_2d_expanded_function_original_grid_DHW_4",
-        "AffineGrid_test_affine_grid_2d_expanded_function_original_grid_4_DHW_",
-        "AffineGrid_test_affine_grid_2d_expanded_function_original_grid_4_DHW",
-        "AffineGrid_test_affine_grid_2d_expanded_function_grid_N_3_DHW",
-        "AffineGrid_test_affine_grid_2d_expanded_function_grid_N_DHW_3",
-        "AffineGrid_test_affine_grid_2d_expanded_function_N_D_H_W_3",
-        "AffineGrid_test_affine_grid_2d_expanded_function_grid_3d_else_",
-        "AffineGrid_test_affine_grid_2d_expanded_function_grid_3d",
-        "grid"
-      ],
-      "more_precise": [
         "AffineGrid_test_affine_grid_2d_expanded_function_grid_w_steps_int",
+        "AffineGrid_test_affine_grid_2d_expanded_function_grid_w_steps_float",
+        "AffineGrid_test_affine_grid_2d_expanded_function_grid_w_steps",
         "AffineGrid_test_affine_grid_2d_expanded_function_grid_h_steps_int",
-        "AffineGrid_test_affine_grid_2d_expanded_function_grid_d_steps_int"
-      ],
-      "rank": [
-        "AffineGrid_test_affine_grid_2d_expanded_function_D_float",
-        "AffineGrid_test_affine_grid_2d_expanded_function_H_float",
-        "AffineGrid_test_affine_grid_2d_expanded_function_W_float"
+        "AffineGrid_test_affine_grid_2d_expanded_function_grid_h_steps_float",
+        "AffineGrid_test_affine_grid_2d_expanded_function_grid_h_steps",
+        "AffineGrid_test_affine_grid_2d_expanded_function_grid_d_steps_int",
+        "AffineGrid_test_affine_grid_2d_expanded_function_grid_d_steps_float",
+        "AffineGrid_test_affine_grid_2d_expanded_function_N_D_H_W_3"
       ]
     },
     "node::test_affine_grid_3d_align_corners_expanded": {
-      "dtype": [
+      "more_precise": [
+        "AffineGrid_test_affine_grid_3d_align_corners_expanded_function_N",
+        "AffineGrid_test_affine_grid_3d_align_corners_expanded_function_size_NCDHW",
+        "AffineGrid_test_affine_grid_3d_align_corners_expanded_function_constant_D_H_W_shape",
+        "AffineGrid_test_affine_grid_3d_align_corners_expanded_function_grid_w_steps_int",
         "AffineGrid_test_affine_grid_3d_align_corners_expanded_function_grid_w_steps_float",
         "AffineGrid_test_affine_grid_3d_align_corners_expanded_function_grid_w_steps",
+        "AffineGrid_test_affine_grid_3d_align_corners_expanded_function_grid_h_steps_int",
         "AffineGrid_test_affine_grid_3d_align_corners_expanded_function_grid_h_steps_float",
         "AffineGrid_test_affine_grid_3d_align_corners_expanded_function_grid_h_steps",
+        "AffineGrid_test_affine_grid_3d_align_corners_expanded_function_grid_d_steps_int",
         "AffineGrid_test_affine_grid_3d_align_corners_expanded_function_grid_d_steps_float",
-        "AffineGrid_test_affine_grid_3d_align_corners_expanded_function_grid_d_steps"
-      ],
-      "missing": [
-        "AffineGrid_test_affine_grid_3d_align_corners_expanded_function_N",
-        "AffineGrid_test_affine_grid_3d_align_corners_expanded_function_C",
-        "AffineGrid_test_affine_grid_3d_align_corners_expanded_function_D",
-        "AffineGrid_test_affine_grid_3d_align_corners_expanded_function_H",
-        "AffineGrid_test_affine_grid_3d_align_corners_expanded_function_W",
-        "AffineGrid_test_affine_grid_3d_align_corners_expanded_function_size_NCDHW",
-        "AffineGrid_test_affine_grid_3d_align_corners_expanded_function_theta_3d",
-        "AffineGrid_test_affine_grid_3d_align_corners_expanded_function_constant_D_H_W_shape",
-        "AffineGrid_test_affine_grid_3d_align_corners_expanded_function_start_d",
-        "AffineGrid_test_affine_grid_3d_align_corners_expanded_function_step_d",
-        "AffineGrid_test_affine_grid_3d_align_corners_expanded_function_start_h",
-        "AffineGrid_test_affine_grid_3d_align_corners_expanded_function_step_h",
-        "AffineGrid_test_affine_grid_3d_align_corners_expanded_function_start_w",
-        "AffineGrid_test_affine_grid_3d_align_corners_expanded_function_step_w",
-        "AffineGrid_test_affine_grid_3d_align_corners_expanded_function_grid_w_0",
-        "AffineGrid_test_affine_grid_3d_align_corners_expanded_function_grid_h_0",
-        "AffineGrid_test_affine_grid_3d_align_corners_expanded_function_grid_d_0",
-        "AffineGrid_test_affine_grid_3d_align_corners_expanded_function_grid_w",
-        "AffineGrid_test_affine_grid_3d_align_corners_expanded_function_grid_w_usqzed",
-        "AffineGrid_test_affine_grid_3d_align_corners_expanded_function_original_grid",
-        "AffineGrid_test_affine_grid_3d_align_corners_expanded_function_original_grid_DHW_4",
-        "AffineGrid_test_affine_grid_3d_align_corners_expanded_function_original_grid_4_DHW_",
-        "AffineGrid_test_affine_grid_3d_align_corners_expanded_function_original_grid_4_DHW",
-        "AffineGrid_test_affine_grid_3d_align_corners_expanded_function_grid_N_3_DHW",
-        "AffineGrid_test_affine_grid_3d_align_corners_expanded_function_grid_N_DHW_3",
-        "AffineGrid_test_affine_grid_3d_align_corners_expanded_function_N_D_H_W_3",
-        "AffineGrid_test_affine_grid_3d_align_corners_expanded_function_grid_3d_else_",
-        "AffineGrid_test_affine_grid_3d_align_corners_expanded_function_grid_3d",
-        "grid"
-      ],
-      "more_precise": [
-        "AffineGrid_test_affine_grid_3d_align_corners_expanded_function_grid_w_steps_int",
-        "AffineGrid_test_affine_grid_3d_align_corners_expanded_function_grid_h_steps_int",
-        "AffineGrid_test_affine_grid_3d_align_corners_expanded_function_grid_d_steps_int"
-      ],
-      "rank": [
-        "AffineGrid_test_affine_grid_3d_align_corners_expanded_function_D_float",
-        "AffineGrid_test_affine_grid_3d_align_corners_expanded_function_H_float",
-        "AffineGrid_test_affine_grid_3d_align_corners_expanded_function_W_float"
+        "AffineGrid_test_affine_grid_3d_align_corners_expanded_function_N_D_H_W_3"
       ]
     },
     "node::test_affine_grid_3d_expanded": {
-      "dtype": [
+      "more_precise": [
+        "AffineGrid_test_affine_grid_3d_expanded_function_N",
+        "AffineGrid_test_affine_grid_3d_expanded_function_size_NCDHW",
+        "AffineGrid_test_affine_grid_3d_expanded_function_constant_D_H_W_shape",
+        "AffineGrid_test_affine_grid_3d_expanded_function_grid_w_steps_int",
         "AffineGrid_test_affine_grid_3d_expanded_function_grid_w_steps_float",
         "AffineGrid_test_affine_grid_3d_expanded_function_grid_w_steps",
+        "AffineGrid_test_affine_grid_3d_expanded_function_grid_h_steps_int",
         "AffineGrid_test_affine_grid_3d_expanded_function_grid_h_steps_float",
         "AffineGrid_test_affine_grid_3d_expanded_function_grid_h_steps",
+        "AffineGrid_test_affine_grid_3d_expanded_function_grid_d_steps_int",
         "AffineGrid_test_affine_grid_3d_expanded_function_grid_d_steps_float",
-        "AffineGrid_test_affine_grid_3d_expanded_function_grid_d_steps"
-      ],
-      "missing": [
-        "AffineGrid_test_affine_grid_3d_expanded_function_N",
-        "AffineGrid_test_affine_grid_3d_expanded_function_C",
-        "AffineGrid_test_affine_grid_3d_expanded_function_D",
-        "AffineGrid_test_affine_grid_3d_expanded_function_H",
-        "AffineGrid_test_affine_grid_3d_expanded_function_W",
-        "AffineGrid_test_affine_grid_3d_expanded_function_size_NCDHW",
-        "AffineGrid_test_affine_grid_3d_expanded_function_theta_3d",
-        "AffineGrid_test_affine_grid_3d_expanded_function_constant_D_H_W_shape",
-        "AffineGrid_test_affine_grid_3d_expanded_function_start_d",
-        "AffineGrid_test_affine_grid_3d_expanded_function_step_d",
-        "AffineGrid_test_affine_grid_3d_expanded_function_start_h",
-        "AffineGrid_test_affine_grid_3d_expanded_function_step_h",
-        "AffineGrid_test_affine_grid_3d_expanded_function_start_w",
-        "AffineGrid_test_affine_grid_3d_expanded_function_step_w",
-        "AffineGrid_test_affine_grid_3d_expanded_function_grid_w_0",
-        "AffineGrid_test_affine_grid_3d_expanded_function_grid_h_0",
-        "AffineGrid_test_affine_grid_3d_expanded_function_grid_d_0",
-        "AffineGrid_test_affine_grid_3d_expanded_function_grid_w",
-        "AffineGrid_test_affine_grid_3d_expanded_function_grid_w_usqzed",
-        "AffineGrid_test_affine_grid_3d_expanded_function_original_grid",
-        "AffineGrid_test_affine_grid_3d_expanded_function_original_grid_DHW_4",
-        "AffineGrid_test_affine_grid_3d_expanded_function_original_grid_4_DHW_",
-        "AffineGrid_test_affine_grid_3d_expanded_function_original_grid_4_DHW",
-        "AffineGrid_test_affine_grid_3d_expanded_function_grid_N_3_DHW",
-        "AffineGrid_test_affine_grid_3d_expanded_function_grid_N_DHW_3",
-        "AffineGrid_test_affine_grid_3d_expanded_function_N_D_H_W_3",
-        "AffineGrid_test_affine_grid_3d_expanded_function_grid_3d_else_",
-        "AffineGrid_test_affine_grid_3d_expanded_function_grid_3d",
-        "grid"
-      ],
-      "more_precise": [
-        "AffineGrid_test_affine_grid_3d_expanded_function_grid_w_steps_int",
-        "AffineGrid_test_affine_grid_3d_expanded_function_grid_h_steps_int",
-        "AffineGrid_test_affine_grid_3d_expanded_function_grid_d_steps_int"
-      ],
-      "rank": [
-        "AffineGrid_test_affine_grid_3d_expanded_function_D_float",
-        "AffineGrid_test_affine_grid_3d_expanded_function_H_float",
-        "AffineGrid_test_affine_grid_3d_expanded_function_W_float"
+        "AffineGrid_test_affine_grid_3d_expanded_function_N_D_H_W_3"
       ]
     },
     "node::test_blackmanwindow_expanded": {
@@ -314,31 +178,6 @@
         "y"
       ]
     },
-    "node::test_identity_opt": {
-      "missing": [
-        "opt_out"
-      ]
-    },
-    "node::test_identity_sequence": {
-      "missing": [
-        "y"
-      ]
-    },
-    "node::test_if": {
-      "missing": [
-        "res"
-      ]
-    },
-    "node::test_if_opt": {
-      "missing": [
-        "sequence"
-      ]
-    },
-    "node::test_if_seq": {
-      "missing": [
-        "res"
-      ]
-    },
     "node::test_image_decoder_decode_bmp_rgb": {
       "more_precise": [
         "output"
@@ -382,176 +221,6 @@
     "node::test_image_decoder_decode_webp_rgb": {
       "more_precise": [
         "output"
-      ]
-    },
-    "node::test_linear_attention_decode_step_expanded": {
-      "missing": [
-        "LinearAttention_test_linear_attention_decode_step_expanded_function_FinalState",
-        "LinearAttention_test_linear_attention_decode_step_expanded_function_OutputAccum",
-        "LinearAttention_test_linear_attention_decode_step_expanded_function_OutputTransposed",
-        "output"
-      ],
-      "rank": [
-        "present_state"
-      ]
-    },
-    "node::test_linear_attention_delta_expanded": {
-      "missing": [
-        "LinearAttention_test_linear_attention_delta_expanded_function_FinalState",
-        "LinearAttention_test_linear_attention_delta_expanded_function_OutputAccum",
-        "LinearAttention_test_linear_attention_delta_expanded_function_OutputTransposed",
-        "output"
-      ],
-      "rank": [
-        "present_state"
-      ]
-    },
-    "node::test_linear_attention_explicit_scale_expanded": {
-      "missing": [
-        "LinearAttention_test_linear_attention_explicit_scale_expanded_function_FinalState",
-        "LinearAttention_test_linear_attention_explicit_scale_expanded_function_OutputAccum",
-        "LinearAttention_test_linear_attention_explicit_scale_expanded_function_OutputTransposed",
-        "output"
-      ],
-      "rank": [
-        "present_state"
-      ]
-    },
-    "node::test_linear_attention_fp16_expanded": {
-      "missing": [
-        "LinearAttention_test_linear_attention_fp16_expanded_function_FinalState",
-        "LinearAttention_test_linear_attention_fp16_expanded_function_OutputAccum",
-        "LinearAttention_test_linear_attention_fp16_expanded_function_OutputTransposed",
-        "output"
-      ],
-      "rank": [
-        "present_state"
-      ]
-    },
-    "node::test_linear_attention_gated_delta_beta_scalar_expanded": {
-      "missing": [
-        "LinearAttention_test_linear_attention_gated_delta_beta_scalar_expanded_function_FinalState",
-        "LinearAttention_test_linear_attention_gated_delta_beta_scalar_expanded_function_OutputAccum",
-        "LinearAttention_test_linear_attention_gated_delta_beta_scalar_expanded_function_OutputTransposed",
-        "output"
-      ],
-      "rank": [
-        "present_state"
-      ]
-    },
-    "node::test_linear_attention_gated_delta_expanded": {
-      "missing": [
-        "LinearAttention_test_linear_attention_gated_delta_expanded_function_FinalState",
-        "LinearAttention_test_linear_attention_gated_delta_expanded_function_OutputAccum",
-        "LinearAttention_test_linear_attention_gated_delta_expanded_function_OutputTransposed",
-        "output"
-      ],
-      "rank": [
-        "present_state"
-      ]
-    },
-    "node::test_linear_attention_gated_delta_gqa_expanded": {
-      "missing": [
-        "LinearAttention_test_linear_attention_gated_delta_gqa_expanded_function_FinalState",
-        "LinearAttention_test_linear_attention_gated_delta_gqa_expanded_function_OutputAccum",
-        "LinearAttention_test_linear_attention_gated_delta_gqa_expanded_function_OutputTransposed",
-        "output"
-      ],
-      "rank": [
-        "present_state"
-      ]
-    },
-    "node::test_linear_attention_gated_delta_mqa_expanded": {
-      "missing": [
-        "LinearAttention_test_linear_attention_gated_delta_mqa_expanded_function_FinalState",
-        "LinearAttention_test_linear_attention_gated_delta_mqa_expanded_function_OutputAccum",
-        "LinearAttention_test_linear_attention_gated_delta_mqa_expanded_function_OutputTransposed",
-        "output"
-      ],
-      "rank": [
-        "present_state"
-      ]
-    },
-    "node::test_linear_attention_gated_expanded": {
-      "missing": [
-        "LinearAttention_test_linear_attention_gated_expanded_function_FinalState",
-        "LinearAttention_test_linear_attention_gated_expanded_function_OutputAccum",
-        "LinearAttention_test_linear_attention_gated_expanded_function_OutputTransposed",
-        "output"
-      ],
-      "rank": [
-        "present_state"
-      ]
-    },
-    "node::test_linear_attention_gated_per_head_decay_expanded": {
-      "missing": [
-        "LinearAttention_test_linear_attention_gated_per_head_decay_expanded_function_FinalState",
-        "LinearAttention_test_linear_attention_gated_per_head_decay_expanded_function_OutputAccum",
-        "LinearAttention_test_linear_attention_gated_per_head_decay_expanded_function_OutputTransposed",
-        "output"
-      ],
-      "rank": [
-        "present_state"
-      ]
-    },
-    "node::test_linear_attention_linear_expanded": {
-      "missing": [
-        "LinearAttention_test_linear_attention_linear_expanded_function_FinalState",
-        "LinearAttention_test_linear_attention_linear_expanded_function_OutputAccum",
-        "LinearAttention_test_linear_attention_linear_expanded_function_OutputTransposed",
-        "output"
-      ],
-      "rank": [
-        "present_state"
-      ]
-    },
-    "node::test_linear_attention_linear_t1_no_past_expanded": {
-      "missing": [
-        "LinearAttention_test_linear_attention_linear_t1_no_past_expanded_function_FinalState",
-        "LinearAttention_test_linear_attention_linear_t1_no_past_expanded_function_OutputAccum",
-        "LinearAttention_test_linear_attention_linear_t1_no_past_expanded_function_OutputTransposed",
-        "output"
-      ],
-      "rank": [
-        "present_state"
-      ]
-    },
-    "node::test_linear_attention_no_past_explicit_zeros_expanded": {
-      "missing": [
-        "LinearAttention_test_linear_attention_no_past_explicit_zeros_expanded_function_FinalState",
-        "LinearAttention_test_linear_attention_no_past_explicit_zeros_expanded_function_OutputAccum",
-        "LinearAttention_test_linear_attention_no_past_explicit_zeros_expanded_function_OutputTransposed",
-        "output"
-      ],
-      "rank": [
-        "present_state"
-      ]
-    },
-    "node::test_linear_attention_prefill_with_past_expanded": {
-      "missing": [
-        "LinearAttention_test_linear_attention_prefill_with_past_expanded_function_FinalState",
-        "LinearAttention_test_linear_attention_prefill_with_past_expanded_function_OutputAccum",
-        "LinearAttention_test_linear_attention_prefill_with_past_expanded_function_OutputTransposed",
-        "output"
-      ],
-      "rank": [
-        "present_state"
-      ]
-    },
-    "node::test_loop11": {
-      "missing": [
-        "res_y",
-        "res_scan"
-      ]
-    },
-    "node::test_loop13_seq": {
-      "missing": [
-        "seq_res"
-      ]
-    },
-    "node::test_loop16_seq_none": {
-      "missing": [
-        "seq_res"
       ]
     },
     "node::test_nonmaxsuppression_center_point_box_format": {
@@ -609,181 +278,14 @@
         "result"
       ]
     },
-    "node::test_optional_get_element_optional_sequence": {
-      "missing": [
-        "output"
-      ]
-    },
-    "node::test_optional_get_element_optional_tensor": {
-      "missing": [
-        "output"
-      ]
-    },
-    "node::test_optional_get_element_sequence": {
-      "missing": [
-        "output"
-      ]
-    },
-    "node::test_optional_get_element_tensor": {
-      "missing": [
-        "output"
-      ]
-    },
     "node::test_range_bfloat16_type_positive_delta": {
       "more_precise": [
         "output"
       ]
     },
-    "node::test_range_bfloat16_type_positive_delta_expanded": {
-      "missing": [
-        "Range_test_range_bfloat16_type_positive_delta_expanded_function_variadic_output",
-        "Range_test_range_bfloat16_type_positive_delta_expanded_function_output_s"
-      ],
-      "rank": [
-        "output"
-      ]
-    },
-    "node::test_range_float16_type_positive_delta_expanded": {
-      "missing": [
-        "Range_test_range_float16_type_positive_delta_expanded_function_variadic_output",
-        "Range_test_range_float16_type_positive_delta_expanded_function_output_s"
-      ],
-      "rank": [
-        "output"
-      ]
-    },
-    "node::test_range_float_type_positive_delta_expanded": {
-      "missing": [
-        "Range_test_range_float_type_positive_delta_expanded_function_variadic_output",
-        "output"
-      ]
-    },
-    "node::test_range_int32_type_negative_delta_expanded": {
-      "missing": [
-        "Range_test_range_int32_type_negative_delta_expanded_function_variadic_output",
-        "output"
-      ]
-    },
-    "node::test_scan9_multi_state": {
-      "missing": [
-        "y_sum",
-        "y_prod",
-        "z"
-      ]
-    },
-    "node::test_scan9_scalar": {
-      "missing": [
-        "y",
-        "z"
-      ]
-    },
-    "node::test_scan9_sum": {
-      "missing": [
-        "y",
-        "z"
-      ]
-    },
-    "node::test_scan_sum": {
-      "missing": [
-        "y",
-        "z"
-      ]
-    },
-    "node::test_sequence_insert_at_back": {
-      "missing": [
-        "output_sequence"
-      ]
-    },
-    "node::test_sequence_insert_at_front": {
-      "missing": [
-        "output_sequence"
-      ]
-    },
-    "node::test_sequence_map_add_1_sequence_1_tensor": {
-      "missing": [
-        "y0"
-      ]
-    },
-    "node::test_sequence_map_add_1_sequence_1_tensor_expanded": {
-      "missing": [
-        "SequenceMap_test_sequence_map_add_1_sequence_1_tensor_expanded_function_SequenceMap_out_sequence_0_seqempty",
-        "y0"
-      ]
-    },
-    "node::test_sequence_map_add_2_sequences": {
-      "missing": [
-        "y0"
-      ]
-    },
-    "node::test_sequence_map_add_2_sequences_expanded": {
-      "missing": [
-        "SequenceMap_test_sequence_map_add_2_sequences_expanded_function_SequenceMap_out_sequence_0_seqempty",
-        "y0"
-      ]
-    },
-    "node::test_sequence_map_extract_shapes": {
-      "missing": [
-        "shapes"
-      ]
-    },
-    "node::test_sequence_map_extract_shapes_expanded": {
-      "missing": [
-        "SequenceMap_test_sequence_map_extract_shapes_expanded_function_SequenceMap_out_sequence_0_seqempty",
-        "shapes"
-      ]
-    },
     "node::test_sequence_map_identity_1_sequence": {
-      "missing": [
+      "more_precise": [
         "y"
-      ]
-    },
-    "node::test_sequence_map_identity_1_sequence_1_tensor": {
-      "missing": [
-        "y0",
-        "y1"
-      ]
-    },
-    "node::test_sequence_map_identity_1_sequence_1_tensor_expanded": {
-      "missing": [
-        "SequenceMap_test_sequence_map_identity_1_sequence_1_tensor_expanded_function_SequenceMap_out_sequence_0_seqempty",
-        "SequenceMap_test_sequence_map_identity_1_sequence_1_tensor_expanded_function_SequenceMap_out_sequence_1_seqempty",
-        "y0",
-        "y1"
-      ]
-    },
-    "node::test_sequence_map_identity_1_sequence_expanded": {
-      "missing": [
-        "SequenceMap_test_sequence_map_identity_1_sequence_expanded_function_SequenceMap_out_sequence_0_seqempty",
-        "y"
-      ]
-    },
-    "node::test_sequence_map_identity_2_sequences": {
-      "missing": [
-        "y0",
-        "y1"
-      ]
-    },
-    "node::test_sequence_map_identity_2_sequences_expanded": {
-      "missing": [
-        "SequenceMap_test_sequence_map_identity_2_sequences_expanded_function_SequenceMap_out_sequence_0_seqempty",
-        "SequenceMap_test_sequence_map_identity_2_sequences_expanded_function_SequenceMap_out_sequence_1_seqempty",
-        "y0",
-        "y1"
-      ]
-    },
-    "node::test_split_to_sequence_1": {
-      "missing": [
-        "seq"
-      ]
-    },
-    "node::test_split_to_sequence_2": {
-      "missing": [
-        "seq"
-      ]
-    },
-    "node::test_split_to_sequence_nokeepdims": {
-      "missing": [
-        "seq"
       ]
     },
     "node::test_strnormalizer_export_monday_casesensintive_lower": {
@@ -809,58 +311,6 @@
     "node::test_strnormalizer_export_monday_insensintive_upper_twodim": {
       "more_precise": [
         "y"
-      ]
-    },
-    "simple::test_sequence_model1": {
-      "missing": [
-        "Seq_empty",
-        "Seq_1",
-        "Seq_2",
-        "Seq_3",
-        "out"
-      ]
-    },
-    "simple::test_sequence_model2": {
-      "missing": [
-        "seq_1",
-        "seq_2",
-        "out"
-      ]
-    },
-    "simple::test_sequence_model3": {
-      "missing": [
-        "seq_1",
-        "seq_2",
-        "seq_3",
-        "out"
-      ]
-    },
-    "simple::test_sequence_model4": {
-      "missing": [
-        "seq_1",
-        "out"
-      ]
-    },
-    "simple::test_sequence_model5": {
-      "missing": [
-        "seq_1",
-        "out"
-      ]
-    },
-    "simple::test_sequence_model6": {
-      "missing": [
-        "seq_1"
-      ]
-    },
-    "simple::test_sequence_model7": {
-      "missing": [
-        "seq_1",
-        "out"
-      ]
-    },
-    "simple::test_sequence_model8": {
-      "missing": [
-        "seq_1"
       ]
     },
     "simple::test_strnorm_model_monday_casesensintive_lower": {

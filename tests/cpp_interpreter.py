@@ -14,10 +14,13 @@ frozen in ``tests/data/cpp_interpreter_status.json``
 
 from __future__ import annotations
 
+import itertools
 import json
 import os
+import re
 import subprocess
 import tempfile
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
@@ -64,6 +67,52 @@ def run_batch(binary: Path, pairs: list[tuple[Path, Path]], *args: str) -> dict[
         os.unlink(batch.name)
     lines = [json.loads(line) for line in proc.stdout.splitlines() if line.strip()]
     return {line["model"]: line for line in lines}
+
+
+def _graph_dims(graph: onnx.GraphProto) -> Iterator[Any]:
+    """Every dimension in the types of *graph* and its subgraphs."""
+
+    def dims(tp: onnx.TypeProto) -> Iterator[Any]:
+        kind = tp.WhichOneof("value")
+        if kind in ("sequence_type", "optional_type"):
+            yield from dims(getattr(tp, kind).elem_type)
+        elif kind == "tensor_type":
+            yield from tp.tensor_type.shape.dim
+
+    for info in (*graph.input, *graph.output, *graph.value_info):
+        yield from dims(info.type)
+    for node in graph.node:
+        for attr in node.attribute:
+            if attr.type == onnx.AttributeProto.GRAPH:
+                yield from _graph_dims(attr.g)
+
+
+def infer_shapes(model: onnx.ModelProto) -> onnx.ModelProto:
+    """Infer *model* with the C++ interpreter, in the notation of the Python engines.
+
+    A fresh ``?`` dimension (``unk__otsl<N>``) becomes the ``unk__N`` name the
+    Python engines would issue, and the name onnx gives an anonymous unknown
+    dimension is removed again.
+    """
+    binary = cpp_binary()
+    assert binary is not None
+    own = {d.dim_param for d in _graph_dims(model.graph)}
+    with tempfile.TemporaryDirectory() as workdir:
+        src, dst = Path(workdir) / "in.onnx", Path(workdir) / "out.onnx"
+        onnx.save(model, src)
+        line = run_batch(binary, [(src, dst)])[str(src)]
+        if "error" in line:
+            raise RuntimeError(line["error"])
+        inferred = onnx.load(dst)
+    for dim in _graph_dims(inferred.graph):
+        if dim.dim_param in own:
+            continue
+        if re.fullmatch(r"unk__\d+", dim.dim_param):
+            dim.ClearField("dim_param")
+        elif match := re.fullmatch(r"unk__otsl(\d+)", dim.dim_param):
+            names = (f"unk__{k}" for k in itertools.count() if f"unk__{k}" not in own)
+            dim.dim_param = next(itertools.islice(names, int(match[1]), None))
+    return inferred
 
 
 def compare_cases_with_reference(

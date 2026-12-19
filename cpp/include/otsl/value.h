@@ -10,9 +10,11 @@
 //   Str    Python str: a dimension name (dim_param, fresh `?` name) or a
 //          string attribute; the numerical algebra treats every str as a name
 //   List   Python list: shapes, lists of shapes, attribute lists, values
+//   Type   onnx.TypeProto: a full ONNX type (otsl/types.h)
 #pragma once
 
 #include <cstdint>
+#include <memory>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -36,19 +38,15 @@ class ConstraintViolation : public std::runtime_error {
   using std::runtime_error::runtime_error;
 };
 
-// The spec uses a built-in the C++ interpreter does not implement.
-class Unsupported : public std::runtime_error {
- public:
-  using std::runtime_error::runtime_error;
-};
-
 [[noreturn]] void value_error(const std::string& message);
 [[noreturn]] void type_error(const std::string& message);
 [[noreturn]] void index_error(const std::string& message);
 
+struct Type;
+
 class Value {
  public:
-  enum class Kind { None, Bool, Int, Float, Str, List };
+  enum class Kind { None, Bool, Int, Float, Str, List, Type };
 
   Value() = default;
   static Value boolean(bool b);
@@ -56,6 +54,7 @@ class Value {
   static Value real(double f);
   static Value str(std::string s);
   static Value list(std::vector<Value> items = {});
+  static Value type(Type t);
 
   Kind kind() const { return kind_; }
   bool is_none() const { return kind_ == Kind::None; }
@@ -64,6 +63,7 @@ class Value {
   bool is_float() const { return kind_ == Kind::Float; }
   bool is_str() const { return kind_ == Kind::Str; }
   bool is_list() const { return kind_ == Kind::List; }
+  bool is_type() const { return kind_ == Kind::Type; }
   // int, bool or float: a Python number.
   bool is_number() const { return kind_ == Kind::Int || kind_ == Kind::Bool || kind_ == Kind::Float; }
 
@@ -72,6 +72,7 @@ class Value {
   const std::string& str_value() const { return s_; }
   const std::vector<Value>& items() const;
   std::vector<Value>& items();
+  const Type& type_value() const;
 
   // repr() of the value, for messages.
   std::string repr() const;
@@ -82,6 +83,7 @@ class Value {
   double f_ = 0.0;
   std::string s_;
   std::vector<Value> list_;
+  std::shared_ptr<const Type> type_;
 };
 
 using List = std::vector<Value>;

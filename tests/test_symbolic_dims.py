@@ -1,8 +1,9 @@
 """Regression tests for symbolic (``dim_param``) and unknown dimensions.
 
 These cases are not covered by the official ONNX backend suite, which only
-uses concrete shapes.  Every test runs against both engines.  Where the
-sympy engine keeps a dimension expression the numerical engine leaves
+uses concrete shapes.  Every test runs against both engines and, when
+``OTSL_CPP_INFER`` names its binary, the C++ interpreter.  Where the sympy
+engine keeps a dimension expression the numerical engine leaves
 unknown, the expectation is written with :func:`_expr`.
 """
 
@@ -14,6 +15,7 @@ import numpy as np
 import pytest
 from onnx import ModelProto, TensorProto, TypeProto, helper, numpy_helper
 
+from otsl.embedding import embed_spec
 from otsl.numerical_engine import (
     ConstraintViolation,
     OtslNumericalShapeInferenceEngine,
@@ -34,11 +36,20 @@ from otsl.numerical_engine import infer_shapes as numerical_infer_shapes
 from otsl.parser import parse
 from otsl.sympy_engine import OtslSympyShapeInferenceEngine
 from otsl.sympy_engine import infer_shapes as sympy_infer_shapes
+from tests.cpp_interpreter import BINARY_ENV, cpp_binary
+from tests.cpp_interpreter import infer_shapes as cpp_infer_shapes
 
 ENGINES = pytest.mark.parametrize(
     "infer_shapes",
-    [numerical_infer_shapes, sympy_infer_shapes],
-    ids=["numerical", "sympy"],
+    [
+        pytest.param(numerical_infer_shapes, id="numerical"),
+        pytest.param(sympy_infer_shapes, id="sympy"),
+        pytest.param(
+            cpp_infer_shapes,
+            id="cpp",
+            marks=pytest.mark.skipif(cpp_binary() is None, reason=f"{BINARY_ENV} is not set"),
+        ),
+    ],
 )
 
 
@@ -47,7 +58,7 @@ def _model(
     inputs: list[tuple[str, int, list[int | str] | None]],
     outputs: list[tuple[str, int]],
     opset: int = 21,
-    initializers: dict[str, list[int]] | None = None,
+    initializers: dict[str, int | list[int]] | None = None,
 ) -> ModelProto:
     graph = helper.make_graph(
         nodes,
@@ -1924,9 +1935,10 @@ def test_names_written_into_a_body_stay_reserved(infer_shapes: Callable) -> None
     model = infer_shapes(
         _model([scan, later], [("s", F, [3]), ("x", F, ["T", 4])], [("s_final", F), ("z", F), ("nz", F)])
     )
+    inferred_body = model.graph.node[0].attribute[0].g
     body_names = {
         d.dim_param
-        for vi in model.graph.node[0].attribute[0].g.value_info
+        for vi in (*inferred_body.value_info, *inferred_body.output)
         for d in vi.type.tensor_type.shape.dim
         if d.dim_param.startswith("unk__")
     }
@@ -2176,7 +2188,7 @@ def test_window_without_output_datatype_is_float(
         [("size", TensorProto.INT64, [])],
         [("y", F)],
         opset=17,
-        initializers={"size": [10]},
+        initializers={"size": 10},
     )
     inferred = infer_shapes(model)
     assert _output_shapes(inferred) == {"y": [10]}
@@ -2727,3 +2739,263 @@ def test_group_query_attention_cache_length_from_the_mask(infer_shapes: Callable
         "present_k": cache,
         "present_v": cache,
     }
+
+
+# ---------------------------------------------------------------------------
+# Values and types in control-flow bodies
+# ---------------------------------------------------------------------------
+
+
+def _branch(name: str, nodes: list[Any], output: str) -> Any:
+    return helper.make_graph(nodes, name, [], [_untyped(output)])
+
+
+@ENGINES
+def test_outer_initializer_values_are_known_in_a_branch(infer_shapes: Callable) -> None:
+    node = helper.make_node(
+        "If",
+        ["c"],
+        ["y"],
+        then_branch=_branch("t", [helper.make_node("Reshape", ["x", "target"], ["a"])], "a"),
+        else_branch=_branch("e", [helper.make_node("Reshape", ["x", "target"], ["b"])], "b"),
+    )
+    model = _model(
+        [node],
+        [("c", TensorProto.BOOL, []), ("x", F, [6])],
+        [("y", F)],
+        initializers={"target": [2, 3]},
+    )
+    assert _output_shapes(infer_shapes(model)) == {"y": [2, 3]}
+
+
+@ENGINES
+def test_values_of_a_widening_pass_do_not_survive_it(infer_shapes: Callable) -> None:
+    # The first pass infers the body with v: [1, 4], where Shape(v) is known.
+    # v grows along axis 0, so the shape, and the scan output made from it,
+    # must not keep the 1.
+    body = helper.make_graph(
+        [
+            helper.make_node("Identity", ["cond_in"], ["cond_out"]),
+            helper.make_node("Concat", ["v", "v"], ["v_out"], axis=0),
+            helper.make_node("Shape", ["v"], ["dims"]),
+            helper.make_node("ConstantOfShape", ["dims"], ["zeros"]),
+        ],
+        "body",
+        [_untyped("i"), _untyped("cond_in"), _untyped("v")],
+        [_untyped("cond_out"), _untyped("v_out"), _untyped("zeros")],
+    )
+    model = _model(
+        [helper.make_node("Loop", ["m", ""], ["last", "stacked"], body=body)],
+        [("m", TensorProto.INT64, []), ("x", F, [1, 4])],
+        [("last", F), ("stacked", F)],
+        initializers={"m": 3},
+    )
+    model.graph.node[0].input.append("x")
+    assert _output_shapes(infer_shapes(model)) == {"last": ["?", 4], "stacked": [3, "?", 4]}
+
+
+@ENGINES
+def test_nested_body_sees_the_values_of_the_outer_body(infer_shapes: Callable) -> None:
+    inner = helper.make_node(
+        "If",
+        ["cond_in"],
+        ["r"],
+        then_branch=_branch("t", [helper.make_node("Reshape", ["x", "target"], ["a"])], "a"),
+        else_branch=_branch("e", [helper.make_node("Reshape", ["x", "target"], ["b"])], "b"),
+    )
+    body = helper.make_graph(
+        [helper.make_node("Identity", ["cond_in"], ["cond_out"]), inner],
+        "body",
+        [_untyped("i"), _untyped("cond_in")],
+        [_untyped("cond_out"), _untyped("r")],
+        initializer=[numpy_helper.from_array(np.array([3, 2], dtype=np.int64), name="target")],
+    )
+    model = _model(
+        [helper.make_node("Loop", ["m", ""], ["y"], body=body)],
+        [("m", TensorProto.INT64, []), ("x", F, [6])],
+        [("y", F)],
+        initializers={"m": 5},
+    )
+    assert _output_shapes(infer_shapes(model)) == {"y": [5, 3, 2]}
+
+
+@ENGINES
+def test_control_flow_without_a_body_is_not_inferred(infer_shapes: Callable) -> None:
+    # An invalid If without branches: no types, not an empty list of them.
+    model = _model([helper.make_node("If", ["c"], ["y"])], [("c", TensorProto.BOOL, [])], [("y", F)])
+    assert _output_shapes(infer_shapes(model)) == {"y": None}
+
+
+@ENGINES
+def test_full_type_of_an_unknown_input_is_unknown(infer_shapes: Callable) -> None:
+    # The sequence the SequenceAt reads has no known type; an unrelated model
+    # value that happens to have the spec's input name does not stand in.
+    graph = helper.make_graph(
+        [
+            helper.make_node("Custom", ["input_sequence"], ["s"], domain="com.example"),
+            helper.make_node("SequenceAt", ["s", "p"], ["y"]),
+        ],
+        "g",
+        [
+            helper.make_tensor_sequence_value_info("input_sequence", F, [2, 3]),
+            helper.make_tensor_value_info("p", TensorProto.INT64, []),
+        ],
+        [_untyped("y")],
+    )
+    model = helper.make_model(
+        graph,
+        opset_imports=[helper.make_opsetid("", 21), helper.make_opsetid("com.example", 1)],
+    )
+    assert infer_shapes(model).graph.output[0].type.WhichOneof("value") is None
+
+
+@ENGINES
+def test_type_list_does_not_apply_to_one_of_several_outputs(infer_shapes: Callable) -> None:
+    constant = [helper.make_node("Constant", [], ["k"], value_float=1.0)]
+    node = helper.make_node(
+        "Two",
+        ["c"],
+        ["a", "b"],
+        domain="com.example",
+        then_branch=_branch("t", constant, "k"),
+        else_branch=_branch("e", constant, "k"),
+    )
+    graph = helper.make_graph(
+        [node],
+        "g",
+        [helper.make_tensor_value_info("c", TensorProto.BOOL, [])],
+        [_untyped("a"), _untyped("b")],
+    )
+    model = helper.make_model(
+        graph,
+        opset_imports=[helper.make_opsetid("", 21), helper.make_opsetid("com.example", 1)],
+    )
+    embed_spec(
+        model,
+        "com.example",
+        "Two",
+        "rules { inputs c; outputs a, b; result a.onnx_type = if_output_types(); result b.type = type(c); }",
+    )
+    outputs = infer_shapes(model).graph.output
+    assert outputs[0].type.WhichOneof("value") is None
+    assert outputs[1].type.tensor_type.elem_type == TensorProto.BOOL
+
+
+@ENGINES
+def test_body_outputs_that_pass_a_value_through(infer_shapes: Callable) -> None:
+    # The body returns its carried input unchanged, also as a scan output.
+    loop_body = helper.make_graph(
+        [], "body", [_untyped("i"), _untyped("cond_in"), _untyped("v")],
+        [_untyped("cond_in"), _untyped("v"), _untyped("v")],
+    )
+    # The branches return values of the main graph, or their own initializers.
+    outer_values = helper.make_node(
+        "If", ["c"], ["y"], then_branch=_branch("t", [], "x"), else_branch=_branch("e", [], "z")
+    )
+    constants = [
+        helper.make_graph(
+            [], "const", [], [_untyped("k")],
+            initializer=[numpy_helper.from_array(np.zeros(shape, dtype=np.float32), name="k")],
+        )
+        for shape in ((2, 3), (4, 3))
+    ]
+    initializers = helper.make_node(
+        "If", ["c"], ["k_out"], then_branch=constants[0], else_branch=constants[1]
+    )
+    loop = helper.make_node("Loop", ["m", "", "x"], ["last", "stacked"], body=loop_body)
+    model = _model(
+        [loop, outer_values, initializers],
+        [("c", TensorProto.BOOL, []), ("x", F, ["N", 3]), ("z", F, [5, 3])],
+        [("last", F), ("stacked", F), ("y", F), ("k_out", F)],
+        initializers={"m": 7},
+    )
+    assert _output_shapes(infer_shapes(model)) == {
+        "last": ["N", 3],
+        "stacked": [7, "N", 3],
+        "y": ["?", 3],
+        "k_out": ["?", 3],
+    }
+
+
+@ENGINES
+def test_elements_of_a_sequence_do_not_share_an_unknown_dimension(infer_shapes: Callable) -> None:
+    # The elements have 1 and 3 entries; their sum broadcasts. An equal name
+    # for both would make the sum, and the concatenation of them, wrong.
+    graph = helper.make_graph(
+        [
+            helper.make_node("SequenceConstruct", ["x"], ["s0"]),
+            helper.make_node("SequenceInsert", ["s0", "y"], ["s"]),
+            helper.make_node("SequenceAt", ["s", "i"], ["a"]),
+            helper.make_node("SequenceAt", ["s", "j"], ["b"]),
+            helper.make_node("Add", ["a", "b"], ["sum"]),
+        ],
+        "g",
+        [
+            helper.make_tensor_value_info("x", F, [1]),
+            helper.make_tensor_value_info("y", F, [3]),
+            helper.make_tensor_value_info("i", TensorProto.INT64, []),
+            helper.make_tensor_value_info("j", TensorProto.INT64, []),
+        ],
+        [_untyped("a"), _untyped("b"), _untyped("sum")],
+    )
+    model = helper.make_model(graph, opset_imports=[helper.make_opsetid("", 21)])
+    assert _output_shapes(infer_shapes(model)) == {"a": ["?"], "b": ["?"], "sum": ["?"]}
+
+
+@ENGINES
+@pytest.mark.parametrize(("levels", "known"), [(16, True), (17, False)])
+def test_nesting_of_sequence_types_is_limited(
+    infer_shapes: Callable, levels: int, known: bool
+) -> None:
+    # protobuf cannot read a model whose types nest too deeply.
+    graph = helper.make_graph(
+        [helper.make_node("Deep", ["x"], ["y"], domain="com.example")],
+        "g",
+        [helper.make_tensor_value_info("x", F, [2])],
+        [_untyped("y")],
+    )
+    model = helper.make_model(
+        graph,
+        opset_imports=[helper.make_opsetid("", 21), helper.make_opsetid("com.example", 1)],
+    )
+    wraps = "".join(f"let t{k + 1} = wrap_sequence_type(t{k}); " for k in range(levels))
+    embed_spec(
+        model,
+        "com.example",
+        "Deep",
+        f"rules {{ inputs x; outputs y; let t0 = full_type(x); {wraps}result y.onnx_type = t{levels}; }}",
+    )
+    inferred = ModelProto.FromString(infer_shapes(model).SerializeToString())
+    tp = inferred.graph.output[0].type
+    depth = 0
+    while tp.HasField("sequence_type"):
+        tp = tp.sequence_type.elem_type
+        depth += 1
+    assert depth == (levels if known else 0)
+
+
+@ENGINES
+def test_nesting_of_sequence_map_outputs_is_limited(infer_shapes: Callable) -> None:
+    # The body of every node returns the sequence of the previous node, which
+    # adds a level; without a limit protobuf could not read the result.
+    nodes = [helper.make_node("SequenceConstruct", ["x"], ["s1"])]
+    for k in range(1, 60):
+        body = helper.make_graph([], "body", [_untyped("e")], [_untyped(f"s{k}")])
+        nodes.append(helper.make_node("SequenceMap", ["s1"], [f"s{k + 1}"], body=body))
+    graph = helper.make_graph(
+        nodes,
+        "g",
+        [helper.make_tensor_value_info("x", F, [2])],
+        [_untyped("s16"), _untyped("s17")],
+    )
+    model = helper.make_model(graph, opset_imports=[helper.make_opsetid("", 21)])
+    inferred = ModelProto.FromString(infer_shapes(model).SerializeToString())
+    depths = []
+    for output in inferred.graph.output:
+        tp, depth = output.type, 0
+        while tp.HasField("sequence_type"):
+            tp = tp.sequence_type.elem_type
+            depth += 1
+        depths.append(depth)
+    # A type that would nest too deeply stays unknown.
+    assert depths == [16, 0]

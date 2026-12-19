@@ -7,11 +7,11 @@
 #include <limits>
 #include <map>
 #include <optional>
-#include <regex>
 #include <set>
 #include <tuple>
 
 #include "otsl/interpreter.h"
+#include "otsl/types.h"
 
 namespace otsl {
 
@@ -96,13 +96,6 @@ List repeat_value(const Value& v, int64_t count) {
 
 int64_t ceil_div_int(int64_t a, int64_t b) {
   return -py_floordiv(I(-a), I(b)).int_value();
-}
-
-bool is_unknown_placeholder(const Value& v) {
-  // unk__N as the reference implementation and onnx name them, unk__otslN as
-  // the onnx adapter names fresh dimensions (DimNamer).
-  static const std::regex unk("unk__(otsl)?\\d+");
-  return is_name(v) && (FreshNames::is_fresh_name(v) || std::regex_match(v.str_value(), unk));
 }
 
 // --- shapes ------------------------------------------------------------------
@@ -1524,6 +1517,37 @@ Value b_concat_values(const List& args) {
   return Value::list(result);
 }
 
+// --- full ONNX types ------------------------------------------------------------
+
+Value b_sequence_type(const List& args) {
+  expect_args(args, 2, "sequence_type");
+  List shape = to_shape(args[0]);
+  return Value::type(Type::sequence(Type::tensor(py_int(args[1]), std::move(shape))));
+}
+
+Value b_tensor_type(const List& args) {
+  expect_args(args, 1, "tensor_type");
+  return Value::type(Type::tensor(py_int(args[0])));
+}
+
+Value b_wrap_sequence_type(const List& args) {
+  expect_args(args, 1, "wrap_sequence_type");
+  if (!args[0].is_type()) return Value();
+  return Value::type(wrap_sequence(args[0].type_value()));
+}
+
+Value b_unwrap_sequence_type(const List& args) {
+  expect_args(args, 1, "unwrap_sequence_type");
+  if (!args[0].is_type() || !args[0].type_value().is_sequence()) return Value();
+  return Value::type(*args[0].type_value().elem);
+}
+
+Value b_union_type(const List& args) {
+  expect_args(args, 2, "union_type");
+  if (!args[0].is_type() || !args[1].is_type()) return Value();
+  return Value::type(union_types(args[0].type_value(), args[1].type_value()));
+}
+
 }  // namespace
 
 const std::map<std::string, Builtin>& builtins() {
@@ -1587,6 +1611,11 @@ const std::map<std::string, Builtin>& builtins() {
       {"col2im_shape", b_col2im_shape},
       {"range_output_shape", b_range_output_shape},
       {"maximum", b_maximum},
+      {"sequence_type", b_sequence_type},
+      {"tensor_type", b_tensor_type},
+      {"wrap_sequence_type", b_wrap_sequence_type},
+      {"unwrap_sequence_type", b_unwrap_sequence_type},
+      {"union_type", b_union_type},
   };
   return table;
 }
