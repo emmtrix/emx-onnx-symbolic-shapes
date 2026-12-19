@@ -679,7 +679,7 @@ The current AST includes:
 
 The textual syntax is parsed by `otsl.parser` into this AST and then evaluated directly by the numerical and the sympy engine.
 
-Embedding an equivalent canonical AST into ONNX schema definitions is future work rather than current reference-implementation behavior.
+A model can embed the textual specs of its custom operators (section 19). Embedding an equivalent canonical AST into ONNX schema definitions is future work rather than current reference-implementation behavior.
 
 ---
 
@@ -747,6 +747,11 @@ A runtime that does not interpret OTSL may:
 - perform no inference at all
 
 Lack of OTSL support must not change ONNX model validity. It changes only the amount of inference the runtime can perform.
+
+
+### Specs Embedded in a Model
+
+A model can carry the specs of its custom operators, so that any consumer infers them without a spec library of its own. The spec of operator `op_type` of domain `domain` is an entry of `ModelProto.metadata_props` with the key `otsl/<domain>/<op_type>` and the OTSL source (one or more rule blocks, section 6) as its value, for example the key `otsl/com.example/Stack2`. The layout follows the spec files (`otsl/specs/<domain>/<op_type>.otsl`), and the `op_type` is matched case-insensitively like theirs. Specs of the standard ONNX domains (the default domain, `ai.onnx.ml`, `ai.onnx.preview.training`, `ai.onnx.training`) cannot be embedded: the bundled specs define their operators. For any other (domain, `op_type`) an embedded spec takes the place of a bundled one for the nodes of that model, and its block conditions test the opset the model imports for that domain. Model-level inference reads the embedded specs before inferring; an invalid entry (a malformed key, an operator of a standard ONNX domain, a source that does not parse or nests too deeply, a second entry for the same operator) is skipped with a warning, and the operator is treated as if it had no embedded spec. `otsl.embed_spec` stores a spec after parsing it, `otsl.remove_spec` removes one and `otsl.embedded_specs` reads them. Since OTSL is not Turing-complete and its evaluation runs no host code, a spec read from a model cannot execute code; its use of time and memory is not bounded (a built-in may build a list as long as a value of the spec says).
 
 ---
 
