@@ -724,7 +724,7 @@ The public API does not currently expose a separate `exact` / `symbolic` / `part
 
 A future ONNX integration may attach OTSL rule specifications to `OpSchema` definitions.
 
-In this repository, OTSL rules are consumed directly by the Python reference engines rather than embedded into ONNX schema metadata.
+In this repository, OTSL rules are consumed directly by the Python reference engines and by a C++ interpreter that runs them as the inference functions of onnx's own C++ shape inference ("Running Specs in onnx's C++ Inference" below); they are not embedded into ONNX schema metadata.
 
 In this repository, specs are loaded from `otsl/specs` and keyed by operator domain and lowercase `op_type`: specs of the default ONNX domain (`""`, also spelled `ai.onnx`) are `otsl/specs/<op_type>.otsl`, specs of another domain are `otsl/specs/<domain>/<op_type>.otsl` (for example `otsl/specs/ai.onnx.ml/treeensemble.otsl`). A node gets the spec of its own domain only, so an operator of another domain never gets the spec of an ONNX operator with the same name. During model-level inference a node without a spec for its domain and `op_type` (a custom operator, a model-local function, an operator without a spec yet), or whose spec has no rule block for the opset the model imports (section 6), is skipped, as `onnx.shape_inference` skips operators it has no schema for: its outputs keep the types the model's `value_info` declares, and nodes behind it are inferred from those. The repository also ships specs for 81 of the 117 ONNX Runtime contrib operators of `com.microsoft` in `otsl/specs/com.microsoft`, and for ONNX Runtime's `SimplifiedLayerNormalization` of the default domain:
 
@@ -752,6 +752,20 @@ Lack of OTSL support must not change ONNX model validity. It changes only the am
 ### Specs Embedded in a Model
 
 A model can carry the specs of its custom operators, so that any consumer infers them without a spec library of its own. The spec of operator `op_type` of domain `domain` is an entry of `ModelProto.metadata_props` with the key `otsl/<domain>/<op_type>` and the OTSL source (one or more rule blocks, section 6) as its value, for example the key `otsl/com.example/Stack2`. The layout follows the spec files (`otsl/specs/<domain>/<op_type>.otsl`), and the `op_type` is matched case-insensitively like theirs. Specs of the standard ONNX domains (the default domain, `ai.onnx.ml`, `ai.onnx.preview.training`, `ai.onnx.training`) cannot be embedded: the bundled specs define their operators. For any other (domain, `op_type`) an embedded spec takes the place of a bundled one for the nodes of that model, and its block conditions test the opset the model imports for that domain. Model-level inference reads the embedded specs before inferring; an invalid entry (a malformed key, an operator of a standard ONNX domain, a source that does not parse or nests too deeply, a second entry for the same operator) is skipped with a warning, and the operator is treated as if it had no embedded spec. `otsl.embed_spec` stores a spec after parsing it, `otsl.remove_spec` removes one and `otsl.embedded_specs` reads them. Since OTSL is not Turing-complete and its evaluation runs no host code, a spec read from a model cannot execute code; its use of time and memory is not bounded (a built-in may build a list as long as a value of the spec says).
+
+### Running Specs in onnx's C++ Inference
+
+The C++ interpreter in `cpp/` shows that the specs work inside the ONNX C++ implementation itself. It parses OTSL (the grammar, block conditions and overlap check of section 6) and evaluates the statements with the evaluation model of section 17 and the numerical algebra (sections 5 and 8: integers, names, exact identities only), with the semantics of the Python numerical engine. `OtslSchemaRegistry` wraps onnx's schema registry: for an operator with a spec it hands out a copy of the operator's `OpSchema` whose `TypeAndShapeInferenceFunction` evaluates the rule block the node's opset selects on onnx's `InferenceContext`, and whose `PartialDataPropagationFunction` evaluates the same block on onnx's `DataPropagationContext` and records its `value` results. onnx's own `InferShapes` then runs the specs instead of its C++ inference functions; a custom operator onnx has no schema for gets a schema that carries only these functions, and the specs embedded in the model (above) take the place of bundled ones. The command line tool `otsl_infer` runs a model through it.
+
+The interpreter maps the evaluation model onto onnx's interfaces:
+
+- An input's shape, element type and presence come from the `InferenceContext`; its contents from a constant input (`getInputData`, at most 64 elements) or from what data propagation recorded (`getSymbolicInput`).
+- onnx's data propagation stores a value as a list of dimensions, so only integer and boolean (as 0 and 1) values propagate between nodes; floating-point values (for example the `Range` of the window functions computed in `float`) do not.
+- A falsy `require` fails the node through `fail_shape_inference`; a statement that fails to evaluate fails on its own (section 12).
+- A fresh `?` dimension is written as a name unique within the model (`unk__otsl<N>`), so two outputs share it where the spec says so; an anonymous unknown dimension is written without value or name, and onnx then gives it a name of its own.
+- The built-ins over full ONNX types (`full_type`, the sequence, optional and control-flow type built-ins, `onnx_type` results) are not implemented: a statement that needs one fails on its own, so sequence, optional and control-flow operators stay uninferred; on request onnx's own inference function takes over for them.
+
+On the official ONNX backend tests (`tests/test_cpp_interpreter.py`) the interpreter reaches the result of the Python numerical engine for all but the operators that need the full type built-ins, the floating-point values and the names onnx gives to anonymous dimensions; the remaining differences are frozen in `tests/data/cpp_interpreter_status.json`.
 
 ---
 
@@ -822,6 +836,8 @@ Suitable implementation languages include:
 - Python
 - C++
 - Rust
+
+The C++ interpreter in `cpp/` (section 19, "Running Specs in onnx's C++ Inference") implements the numerical algebra; it is checked against the numerical engine on the official ONNX backend tests.
 
 ---
 

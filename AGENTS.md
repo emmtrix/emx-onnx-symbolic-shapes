@@ -20,6 +20,7 @@ The RFC documents the behavior the reference implementation actually ships (RFC 
 - Rules are declarative and non-Turing-complete: no loops, recursion, or user-defined functions. Complex algorithms live in **built-in functions** with fixed names and signatures (RFC sections 9, 10, 20).
 - The textual syntax is the authoring format. The authoritative in-memory representation is the Python AST in `otsl/ast.py` (RFC section 16). A serialized/JSON AST embedded in ONNX schemas is future work.
 - There are two engines over the same evaluator, built-ins and specs (RFC section 21). The **sympy engine** (`otsl/sympy_engine.py`, `otsl.infer_shapes`) is the reference engine and keeps dimension expressions. The **numerical engine** (`otsl/numerical_engine.py`) is the conservative variant without dimension expressions; it also holds the evaluator and the built-ins. On concrete shapes both give the same results.
+- A C++ interpreter (`cpp/`, RFC section 19 "Running Specs in onnx's C++ Inference") evaluates the same specs with the semantics of the numerical engine as the inference and data propagation functions of onnx's own C++ `InferShapes`. It does not implement the full-type built-ins (sequences, optionals, control flow).
 - The sympy engine evaluates the specs with the sympy dimension algebra: names are sympy symbols, arithmetic on them builds expressions (`N + 1`, `floor(N/2)`) that are written as `dim_param` in sympy's printed form, and an ordering sympy cannot decide raises `TypeError` (RFC section 8, "Dimension Expressions in the Sympy Engine"). Never parse a `dim_param` with `sympy.sympify`/`parse_expr` (they `eval`); use `parse_dim_param`.
 - Dimensions are evaluated eagerly; in the numerical algebra (numerical engine) they are Python values (RFC sections 5, 8, 12):
   - concrete `int`,
@@ -72,6 +73,10 @@ otsl/
   dim_algebra.py       # dimension algebras: representation, arithmetic and comparison of dims
   sympy_engine.py      # reference engine keeping symbolic dimension expressions (sympy algebra, dim_param parser)
   specs/               # one .otsl file per operator; other domains in specs/<domain>/
+cpp/                   # C++ interpreter running the specs inside onnx's C++ InferShapes (cpp/README.md)
+  src/parser.cpp, value.cpp, builtins.cpp, interpreter.cpp   # otsl_core: parser, evaluator, built-ins (no onnx)
+  src/onnx_inference.cpp                                       # otsl_onnx: OtslSchemaRegistry on onnx's contexts
+  tools/otsl_infer.cpp                                         # command line tool
 tests/
   test_lexer.py, test_parser.py, test_loader.py
   test_numerical_engine.py                         # incl. comparison against onnx.backend.test
@@ -83,6 +88,8 @@ tests/
   test_engine_status.py                            # snapshot of docs/test-engine-status.md
   test_embedded_specs.py                           # specs embedded in a model for custom operators
   test_contrib_specs.py                            # ONNX Runtime contrib specs vs. data/contrib_ort_reference.json
+  test_cpp_interpreter.py                          # C++ interpreter vs. numerical engine (needs OTSL_CPP_INFER)
+  cpp_interpreter.py                               # runs otsl_infer on the probe models
   contrib_ort_cases.py                             # single-node models of the contrib operators
   shape_reference.py                               # probe models, reports and comparison
   update_shape_references.py                       # write reference files
@@ -90,6 +97,7 @@ tests/
   data/*_expected.json                             # frozen per-case comparison results vs. onnx
   data/shape_reference_status.json                 # frozen per-case comparison results vs. reference
   data/contrib_ort_reference.json                  # ONNX Runtime results for the contrib cases
+  data/cpp_interpreter_status.json                 # frozen differences of the C++ interpreter
   generate_*.py                                    # regenerate frozen results and status page
 docs/
   rfc-otsl.md               # normative RFC
@@ -132,6 +140,7 @@ Every change goes through a pull request and an agentic code review. There are n
   - Engine result changed and the reference is still right: `python -m tests.generate_shape_reference_status`, then `python -m tests.generate_test_engine_status`.
   - The reference itself is wrong or the expected result changes: edit the reference file, or write it from an engine result with `python -m tests.update_shape_references <case pattern>` (the sympy engine by default, `--source numerical|onnx` for another) and check the diff. New official cases after an onnx upgrade: `python -m tests.update_shape_references --missing-only`.
 - `test_contrib_specs.py` checks the ONNX Runtime operators (`otsl/specs/com.microsoft`, `SimplifiedLayerNormalization`) against what ONNX Runtime gives for the models in `tests/contrib_ort_cases.py`: the shapes of a real run where the inputs are concrete, else its static inference. The reference `tests/data/contrib_ort_reference.json` is written by `python -m tests.generate_contrib_ort_reference`, which needs `onnxruntime` (not a test dependency); regenerate it after adding a case. Intended differences go into `DEVIATIONS` with their reason. Operators without a CPU kernel give no reference; their expected outputs go into `WITHOUT_ORT`.
+- `test_cpp_interpreter.py` runs the C++ interpreter (`cpp/`, built as described in `cpp/README.md`) on every official case and expects the shape reference result of the numerical engine, except for the differences frozen in `tests/data/cpp_interpreter_status.json`. It is skipped unless `OTSL_CPP_INFER` names the `otsl_infer` binary; CI builds it. A change to the specs, the built-ins or the evaluator semantics must keep the two implementations in step: port a new or changed built-in to `cpp/src/builtins.cpp` (or `interpreter.cpp` for evaluator functions) in the same pull request, and after an intended change regenerate the file with `python -m tests.generate_cpp_interpreter_status`.
 - The official suite uses concrete shapes only. Add symbolic/unknown-dimension cases to `tests/test_symbolic_dims.py`, running against both engines; where the sympy engine gives an expression and the numerical engine gives an unknown dimension, write the expectation with `_expr`.
 
 ## Out of Scope
