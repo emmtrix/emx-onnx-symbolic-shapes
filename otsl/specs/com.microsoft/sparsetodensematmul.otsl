@@ -1,0 +1,11 @@
+rules {
+  inputs A, B;
+  outputs Y;
+  attributes transB;
+
+  # A is a sparse matrix, whose shape OTSL does not see; it gives the rows.
+  require rank(B) == 2;
+
+  result Y.shape = [unknown_nonnegative(), if attribute("transB", 0) then dim(B, 0) else dim(B, 1)];
+  result Y.type = type(B);
+}

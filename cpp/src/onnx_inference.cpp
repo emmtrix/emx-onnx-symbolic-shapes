@@ -797,14 +797,17 @@ void infer_with_spec(const ShapeSpec& spec, onnx::InferenceContext& ctx, DimName
     return;
   }
 
-  // The element type of the first input is the type of an output whose rule
-  // gives a shape but no type.
+  // An output with a shape but without a type result in the spec has the element
+  // type of the first input.
   const MaybeType first_input = node.num_inputs() > 0 ? node.present_input_type(0) : std::nullopt;
   const int64_t first_input_type = first_input ? type_elem_type(*first_input) : 0;
   auto type_or_fallback = [&](const std::string& out_name) {
     auto it = results.types.find(out_name);
-    const int64_t et = it == results.types.end() ? 0 : it->second.int_value();
-    return et == 0 ? first_input_type : et;
+    if (it != results.types.end()) return it->second.int_value();
+    const bool typed = std::any_of(spec.statements.begin(), spec.statements.end(), [&](const Statement& s) {
+      return s.kind == Statement::Kind::Result && s.field == "type" && s.name == out_name;
+    });
+    return typed ? int64_t{0} : first_input_type;
   };
 
   if (spec.outputs.size() == 1) {

@@ -1,0 +1,9 @@
+rules {
+  inputs x, dims, strides;
+  outputs y;
+  attributes dtype;
+
+  # x is the raw data; the second input holds the shape of the tensor.
+  result y.shape = shape_value(dims);
+  result y.type = attribute("dtype", float);
+}

@@ -1,0 +1,20 @@
+rules {
+  inputs boxes, scores, anchors;
+  outputs num_detections, detection_boxes, detection_scores, detection_classes;
+  attributes max_output_boxes;
+
+  # Placeholder of a TensorRT plugin (ONNX Runtime). boxes is
+  # (batch, boxes, 4) or (batch, boxes, classes, 4); the detections are padded
+  # to max_output_boxes.
+  let batch = dim(boxes, 0);
+  let count = attribute("max_output_boxes");
+
+  result num_detections.shape = [batch, 1];
+  result num_detections.type = int32;
+  result detection_boxes.shape = [batch, count, 4];
+  result detection_boxes.type = type(boxes);
+  result detection_scores.shape = [batch, count];
+  result detection_scores.type = type(boxes);
+  result detection_classes.shape = [batch, count];
+  result detection_classes.type = int32;
+}

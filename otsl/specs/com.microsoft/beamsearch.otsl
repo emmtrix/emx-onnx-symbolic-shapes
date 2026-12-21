@@ -1,0 +1,31 @@
+rules {
+  inputs input_ids, max_length, min_length, num_beams, num_return_sequences, length_penalty,
+    repetition_penalty, vocab_mask, prefix_vocab_mask, attention_mask, decoder_input_ids,
+    logits_processor;
+  outputs sequences, sequences_scores, scores;
+  attributes model_type, vocab_size;
+
+  # The sequences are padded to max_length. The sizes the contents of an input
+  # give are unknown without them.
+  let batch = dim(input_ids, 0);
+  let max_len = if value_known(max_length) then dim(known_value(max_length), 0) else unknown_nonnegative();
+  let beams = if value_known(num_beams) then dim(known_value(num_beams), 0) else unknown_nonnegative();
+  let returned =
+    if value_known(num_return_sequences) then dim(known_value(num_return_sequences), 0)
+    else unknown_nonnegative();
+  let vocab = attribute("vocab_size", 0);
+
+  result sequences.shape = [batch, returned, max_len];
+  result sequences.type = int32;
+  result sequences_scores.shape = [batch, returned];
+  result sequences_scores.type = type(length_penalty);
+
+  # One entry per generated token. An encoder-decoder model (model_type 1) does not
+  # start from input_ids.
+  let generated =
+    if attribute("model_type", 0) == 0 then max_len - dim(input_ids, 1) else unknown_nonnegative();
+  require generated >= 0;
+  result scores.shape = [
+    generated, batch, beams, if vocab > 0 then vocab else unknown_nonnegative()];
+  result scores.type = type(length_penalty);
+}

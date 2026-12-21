@@ -1,0 +1,11 @@
+rules {
+  inputs src_tokens, cur_tokens, prev_suffix_match_idx, pred_tokens;
+  outputs tokens, suffix_match_idx;
+
+  # The predicted tokens are appended up to the point where they leave the
+  # source, which depends on their values.
+  result tokens.shape = if input_present(pred_tokens) then [unknown_nonnegative()] else shape(cur_tokens);
+  result tokens.type = type(cur_tokens);
+  result suffix_match_idx.shape = [];
+  result suffix_match_idx.type = type(cur_tokens);
+}

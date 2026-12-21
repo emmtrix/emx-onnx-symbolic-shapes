@@ -3135,3 +3135,62 @@ def test_split_to_sequence_with_symbolic_scalar_split(
         [numpy_helper.from_array(np.array(0, dtype=np.int64), name="zero")],
     )
     assert _output_shapes(infer_shapes(model)) == {k: ["?"] for k in ("a", "b", "sum")}
+
+
+@ENGINES
+@pytest.mark.parametrize(
+    ("type_result", "expected"),
+    [
+        ("", TensorProto.INT64),
+        ("result Y.type = undefined;", TensorProto.UNDEFINED),
+        ("result Y.type = type(Z);", TensorProto.UNDEFINED),
+        ("result Y.type = type(X);", TensorProto.INT64),
+    ],
+)
+def test_type_of_the_first_input_only_without_a_type_result(
+    infer_shapes: Callable, type_result: str, expected: int
+) -> None:
+    """A ``.type`` result that gives no type leaves it open."""
+    node = helper.make_node("Custom", ["x"], ["y"], domain="com.example")
+    graph = helper.make_graph(
+        [node],
+        "g",
+        [helper.make_tensor_value_info("x", TensorProto.INT64, ["N", 3])],
+        [helper.make_tensor_value_info("y", TensorProto.UNDEFINED, None)],
+    )
+    model = helper.make_model(
+        graph, opset_imports=[helper.make_opsetid("", 21), helper.make_opsetid("com.example", 1)]
+    )
+    source = f"rules {{ inputs X, Z; outputs Y; result Y.shape = shape(X); {type_result} }}"
+    embed_spec(model, "com.example", "Custom", source)
+    inferred = infer_shapes(model)
+    assert _output_shapes(inferred) == {"y": ["N", 3]}
+    assert inferred.graph.output[0].type.tensor_type.elem_type == expected
+
+
+@ENGINES
+@pytest.mark.parametrize(
+    ("args", "expected"),
+    [
+        ("0, 5, 2", [2, 4, 6]),
+        ("1, 5, 3", [3, 6]),
+        ("1, -1, 2", [3, 5]),
+        ("0, 5, 9", [2]),
+        ("0, 5, 0", None),
+        ("0, 5, -1", None),
+    ],
+)
+def test_subshape_step(infer_shapes: Callable, args: str, expected: list[int] | None) -> None:
+    node = helper.make_node("Custom", ["x"], ["y"], domain="com.example")
+    graph = helper.make_graph(
+        [node],
+        "g",
+        [helper.make_tensor_value_info("x", TensorProto.FLOAT, [2, 3, 4, 5, 6])],
+        [helper.make_tensor_value_info("y", TensorProto.UNDEFINED, None)],
+    )
+    model = helper.make_model(
+        graph, opset_imports=[helper.make_opsetid("", 21), helper.make_opsetid("com.example", 1)]
+    )
+    source = f"rules {{ inputs X; outputs Y; result Y.shape = subshape(shape(X), {args}); }}"
+    embed_spec(model, "com.example", "Custom", source)
+    assert _output_shapes(infer_shapes(model)) == {"y": expected}

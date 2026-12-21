@@ -1,0 +1,40 @@
+rules {
+  inputs input_ids, max_length, min_length, num_beams, num_return_sequences, length_penalty,
+    repetition_penalty, vocab_mask, prefix_vocab_mask, attention_mask, decoder_input_ids,
+    logits_processor,
+    cross_qk_layer_head, extra_decoding_ids, temperature;
+  outputs sequences, sequences_scores, scores, cross_qk, non_speech_probs;
+  attributes vocab_size;
+
+  # The sequences are padded to max_length. The sizes the contents of an input
+  # give are unknown without them.
+  let batch = dim(input_ids, 0);
+  let max_len = if value_known(max_length) then dim(known_value(max_length), 0) else unknown_nonnegative();
+  let beams = if value_known(num_beams) then dim(known_value(num_beams), 0) else unknown_nonnegative();
+  let returned =
+    if value_known(num_return_sequences) then dim(known_value(num_return_sequences), 0)
+    else unknown_nonnegative();
+  let vocab = attribute("vocab_size", 0);
+
+  result sequences.shape = [batch, returned, max_len];
+  result sequences.type = int32;
+  result sequences_scores.shape = [batch, returned];
+  result sequences_scores.type = type(length_penalty);
+
+  # One entry per generated token. The decoder does not start from input_ids,
+  # which holds the audio features.
+  result scores.shape = [
+    unknown_nonnegative(),
+    batch, beams, if vocab > 0 then vocab else unknown_nonnegative()];
+  result scores.type = type(length_penalty);
+
+  # (batch, returned, layers * heads, generated tokens, frames), with only the
+  # (layer, head) pairs of cross_qk_layer_head if given.
+  result cross_qk.shape = [
+    batch, returned,
+    if input_present(cross_qk_layer_head) then dim(cross_qk_layer_head, 0) else unknown_nonnegative(),
+    unknown_nonnegative(), unknown_nonnegative()];
+  result cross_qk.type = float;
+  result non_speech_probs.shape = [batch];
+  result non_speech_probs.type = type(length_penalty);
+}

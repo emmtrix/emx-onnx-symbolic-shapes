@@ -1,7 +1,11 @@
 """Tests for the OTSL spec loader."""
 
-from otsl.ast import ShapeSpec
+import dataclasses
+from collections.abc import Iterator
+
+from otsl.ast import Identifier, LetStmt, ShapeSpec
 from otsl.loader import (
+    load_all_spec_blocks,
     load_all_specs,
     load_spec,
     load_spec_blocks,
@@ -9,6 +13,8 @@ from otsl.loader import (
     spec_domains,
 )
 import pytest
+
+from otsl.numerical_engine import _TYPE_NAME_CONSTANTS
 
 
 class TestLoadSpec:
@@ -103,3 +109,26 @@ class TestDomains:
         for domain in ("..", "a/b", "a\\b", "C:", "C:x"):
             with pytest.raises(ValueError):
                 load_spec("relu", domain=domain)
+
+
+def _names(node: object) -> Iterator[str]:
+    if isinstance(node, Identifier):
+        yield node.name
+    elif isinstance(node, (list, tuple)):
+        for item in node:
+            yield from _names(item)
+    elif dataclasses.is_dataclass(node):
+        for field in dataclasses.fields(node):
+            yield from _names(getattr(node, field.name))
+
+
+@pytest.mark.parametrize("domain", spec_domains())
+def test_specs_only_use_declared_names(domain: str) -> None:
+    """``type(X)`` of an undeclared name is an unknown type, not an error."""
+    for op_type, blocks in load_all_spec_blocks(domain).items():
+        for spec in blocks:
+            declared = {*_TYPE_NAME_CONSTANTS, *(i.name for i in spec.inputs), *spec.outputs, *spec.attributes}
+            for statement in spec.statements:
+                assert not set(_names(statement)) - declared, op_type
+                if isinstance(statement, LetStmt):
+                    declared.add(statement.name)

@@ -1,0 +1,8 @@
+rules {
+  inputs c2c_attention, c2p_attention, p2c_attention;
+  outputs disentangled_attention;
+
+  # Placeholder of a TensorRT plugin (ONNX Runtime).
+  result disentangled_attention.shape = shape(c2c_attention);
+  result disentangled_attention.type = type(c2c_attention);
+}

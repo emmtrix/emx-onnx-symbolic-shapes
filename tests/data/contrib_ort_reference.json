@@ -3425,6 +3425,1359 @@
     },
     "dequantizewithorder": {
       "load_error": "[ONNXRuntimeError] : 9 : NOT_IMPLEMENTED : Could not find an implementation for DequantizeWithOrder(1) node with name ''"
+    },
+    "beamsearch": {
+      "static": {
+        "sequences": {
+          "type": "INT32",
+          "shape": [
+            2,
+            3,
+            7
+          ]
+        },
+        "sequences_scores": {
+          "type": "FLOAT",
+          "shape": null
+        },
+        "scores": {
+          "type": "FLOAT",
+          "shape": [
+            4,
+            2,
+            4,
+            null
+          ]
+        }
+      },
+      "runtime": {
+        "outputs": {
+          "sequences": {
+            "type": "INT32",
+            "shape": [
+              2,
+              3,
+              7
+            ]
+          },
+          "sequences_scores": {
+            "type": "FLOAT",
+            "shape": [
+              2,
+              3
+            ]
+          },
+          "scores": {
+            "type": "FLOAT",
+            "shape": [
+              4,
+              2,
+              4,
+              10
+            ]
+          }
+        }
+      }
+    },
+    "greedysearch": {
+      "static": {
+        "sequences": {
+          "type": "INT32",
+          "shape": [
+            2,
+            7
+          ]
+        }
+      },
+      "runtime": {
+        "outputs": {
+          "sequences": {
+            "type": "INT32",
+            "shape": [
+              2,
+              7
+            ]
+          }
+        }
+      }
+    },
+    "sampling": {
+      "static": {
+        "sequences": {
+          "type": "INT32",
+          "shape": [
+            2,
+            7
+          ]
+        },
+        "filtered_logits": {
+          "type": "FLOAT",
+          "shape": [
+            2,
+            null
+          ]
+        }
+      },
+      "runtime": {
+        "outputs": {
+          "sequences": {
+            "type": "INT32",
+            "shape": [
+              2,
+              7
+            ]
+          },
+          "filtered_logits": null
+        }
+      }
+    },
+    "beamsearch_unknown_length": {
+      "static": {
+        "sequences": {
+          "type": "INT32",
+          "shape": null
+        },
+        "sequences_scores": {
+          "type": "FLOAT",
+          "shape": null
+        },
+        "scores": {
+          "type": "FLOAT",
+          "shape": null
+        }
+      },
+      "runtime": {
+        "outputs": {
+          "sequences": {
+            "type": "INT32",
+            "shape": [
+              2,
+              3,
+              7
+            ]
+          },
+          "sequences_scores": {
+            "type": "FLOAT",
+            "shape": [
+              2,
+              3
+            ]
+          },
+          "scores": {
+            "type": "FLOAT",
+            "shape": [
+              4,
+              2,
+              4,
+              10
+            ]
+          }
+        }
+      }
+    },
+    "greedysearch_unknown_length": {
+      "static": {
+        "sequences": {
+          "type": "INT32",
+          "shape": null
+        }
+      },
+      "runtime": {
+        "outputs": {
+          "sequences": {
+            "type": "INT32",
+            "shape": [
+              2,
+              7
+            ]
+          }
+        }
+      }
+    },
+    "sampling_unknown_length": {
+      "static": {
+        "sequences": {
+          "type": "INT32",
+          "shape": null
+        },
+        "filtered_logits": {
+          "type": "FLOAT",
+          "shape": null
+        }
+      },
+      "runtime": {
+        "outputs": {
+          "sequences": {
+            "type": "INT32",
+            "shape": [
+              2,
+              7
+            ]
+          },
+          "filtered_logits": null
+        }
+      }
+    },
+    "beamsearch_symbolic": {
+      "static": {
+        "sequences": {
+          "type": "INT32",
+          "shape": null
+        },
+        "sequences_scores": {
+          "type": "FLOAT",
+          "shape": null
+        },
+        "scores": {
+          "type": "FLOAT",
+          "shape": null
+        }
+      }
+    },
+    "greedysearch_symbolic": {
+      "static": {
+        "sequences": {
+          "type": "INT32",
+          "shape": null
+        }
+      }
+    },
+    "sampling_symbolic": {
+      "static": {
+        "sequences": {
+          "type": "INT32",
+          "shape": null
+        },
+        "filtered_logits": {
+          "type": "FLOAT",
+          "shape": null
+        }
+      }
+    },
+    "affine": {
+      "static": {
+        "y": {
+          "type": "FLOAT",
+          "shape": [
+            2,
+            3,
+            8,
+            10
+          ]
+        }
+      },
+      "runtime": {
+        "outputs": {
+          "y": {
+            "type": "FLOAT",
+            "shape": [
+              2,
+              3,
+              8,
+              10
+            ]
+          }
+        }
+      }
+    },
+    "parametricsoftplus": {
+      "static": {
+        "y": {
+          "type": "FLOAT",
+          "shape": [
+            2,
+            3,
+            8,
+            10
+          ]
+        }
+      },
+      "runtime": {
+        "outputs": {
+          "y": {
+            "type": "FLOAT",
+            "shape": [
+              2,
+              3,
+              8,
+              10
+            ]
+          }
+        }
+      }
+    },
+    "scale": {
+      "static": {
+        "y": {
+          "type": "FLOAT",
+          "shape": [
+            2,
+            3,
+            8,
+            10
+          ]
+        }
+      },
+      "runtime": {
+        "outputs": {
+          "y": {
+            "type": "FLOAT",
+            "shape": [
+              2,
+              3,
+              8,
+              10
+            ]
+          }
+        }
+      }
+    },
+    "scaledtanh": {
+      "static": {
+        "y": {
+          "type": "FLOAT",
+          "shape": [
+            2,
+            3,
+            8,
+            10
+          ]
+        }
+      },
+      "runtime": {
+        "outputs": {
+          "y": {
+            "type": "FLOAT",
+            "shape": [
+              2,
+              3,
+              8,
+              10
+            ]
+          }
+        }
+      }
+    },
+    "imagescaler": {
+      "static": {
+        "y": {
+          "type": "FLOAT",
+          "shape": [
+            2,
+            3,
+            8,
+            10
+          ]
+        }
+      },
+      "runtime": {
+        "outputs": {
+          "y": {
+            "type": "FLOAT",
+            "shape": [
+              2,
+              3,
+              8,
+              10
+            ]
+          }
+        }
+      }
+    },
+    "crop": {
+      "static": {
+        "y": {
+          "type": "FLOAT",
+          "shape": null
+        }
+      },
+      "runtime": {
+        "outputs": {
+          "y": {
+            "type": "FLOAT",
+            "shape": [
+              2,
+              3,
+              2,
+              6
+            ]
+          }
+        }
+      }
+    },
+    "crop_scale": {
+      "static": {
+        "y": {
+          "type": "FLOAT",
+          "shape": null
+        }
+      },
+      "runtime": {
+        "outputs": {
+          "y": {
+            "type": "FLOAT",
+            "shape": [
+              2,
+              3,
+              5,
+              4
+            ]
+          }
+        }
+      }
+    },
+    "dynamicslice": {
+      "static": {
+        "y": {
+          "type": "FLOAT",
+          "shape": null
+        }
+      },
+      "runtime": {
+        "outputs": {
+          "y": {
+            "type": "FLOAT",
+            "shape": [
+              6,
+              10
+            ]
+          }
+        }
+      }
+    },
+    "dynamicslice_axes": {
+      "static": {
+        "y": {
+          "type": "FLOAT",
+          "shape": null
+        }
+      },
+      "runtime": {
+        "outputs": {
+          "y": {
+            "type": "FLOAT",
+            "shape": [
+              2,
+              6,
+              10
+            ]
+          }
+        }
+      }
+    },
+    "affine_symbolic": {
+      "static": {
+        "y": {
+          "type": "FLOAT",
+          "shape": [
+            "N",
+            3,
+            8,
+            10
+          ]
+        }
+      }
+    },
+    "parametricsoftplus_symbolic": {
+      "static": {
+        "y": {
+          "type": "FLOAT",
+          "shape": [
+            "N",
+            3,
+            8,
+            10
+          ]
+        }
+      }
+    },
+    "scale_symbolic": {
+      "static": {
+        "y": {
+          "type": "FLOAT",
+          "shape": [
+            "N",
+            3,
+            8,
+            10
+          ]
+        }
+      }
+    },
+    "scaledtanh_symbolic": {
+      "static": {
+        "y": {
+          "type": "FLOAT",
+          "shape": [
+            "N",
+            3,
+            8,
+            10
+          ]
+        }
+      }
+    },
+    "imagescaler_symbolic": {
+      "static": {
+        "y": {
+          "type": "FLOAT",
+          "shape": [
+            "N",
+            3,
+            8,
+            10
+          ]
+        }
+      }
+    },
+    "crop_symbolic": {
+      "static": {
+        "y": {
+          "type": "FLOAT",
+          "shape": null
+        }
+      }
+    },
+    "crop_scale_symbolic": {
+      "static": {
+        "y": {
+          "type": "FLOAT",
+          "shape": null
+        }
+      }
+    },
+    "dynamicslice_symbolic": {
+      "static": {
+        "y": {
+          "type": "FLOAT",
+          "shape": null
+        }
+      },
+      "runtime": {
+        "outputs": {
+          "y": {
+            "type": "FLOAT",
+            "shape": [
+              6,
+              10
+            ]
+          }
+        }
+      }
+    },
+    "dynamicslice_axes_symbolic": {
+      "static": {
+        "y": {
+          "type": "FLOAT",
+          "shape": null
+        }
+      }
+    },
+    "dynamicslice_unknown": {
+      "static": {
+        "y": {
+          "type": "FLOAT",
+          "shape": null
+        }
+      }
+    },
+    "giventensorfill": {
+      "load_error": "[ONNXRuntimeError] : 1 : FAIL : Node () Op (GivenTensorFill) N:\\_work\\1\\s\\include\\onnxruntime\\core/common/const_pointer_container.h:78 onnxruntime::ConstPointerContainer<class std::vector<class onnxruntime::NodeArg *,class std::allocator<class onnxruntime::NodeArg *> > >::at index < data_.size() was"
+    },
+    "giventensorfill_like": {
+      "load_error": "[ONNXRuntimeError] : 9 : NOT_IMPLEMENTED : Could not find an implementation for GivenTensorFill(1) node with name ''"
+    },
+    "gruunit": {
+      "load_error": "[ONNXRuntimeError] : 9 : NOT_IMPLEMENTED : Could not find an implementation for GRUUnit(1) node with name ''"
+    },
+    "bitmaskdropout": {
+      "load_error": "[ONNXRuntimeError] : 9 : NOT_IMPLEMENTED : Could not find an implementation for BitmaskDropout(1) node with name ''"
+    },
+    "bitmaskbiasdropout": {
+      "load_error": "[ONNXRuntimeError] : 9 : NOT_IMPLEMENTED : Could not find an implementation for BitmaskBiasDropout(1) node with name ''"
+    },
+    "causalconvwithstate": {
+      "static": {
+        "y": {
+          "type": "FLOAT",
+          "shape": [
+            2,
+            4,
+            3
+          ]
+        },
+        "present": {
+          "type": "FLOAT",
+          "shape": [
+            2,
+            4,
+            2
+          ]
+        }
+      },
+      "runtime": {
+        "outputs": {
+          "y": {
+            "type": "FLOAT",
+            "shape": [
+              2,
+              4,
+              3
+            ]
+          },
+          "present": {
+            "type": "FLOAT",
+            "shape": [
+              2,
+              4,
+              2
+            ]
+          }
+        }
+      }
+    },
+    "causalconvwithstate_past": {
+      "static": {
+        "y": {
+          "type": "FLOAT",
+          "shape": [
+            2,
+            4,
+            3
+          ]
+        },
+        "present": {
+          "type": "FLOAT",
+          "shape": [
+            2,
+            4,
+            2
+          ]
+        }
+      },
+      "runtime": {
+        "outputs": {
+          "y": {
+            "type": "FLOAT",
+            "shape": [
+              2,
+              4,
+              3
+            ]
+          },
+          "present": {
+            "type": "FLOAT",
+            "shape": [
+              2,
+              4,
+              2
+            ]
+          }
+        }
+      }
+    },
+    "linearattention_past": {
+      "static": {
+        "y": {
+          "type": "FLOAT",
+          "shape": [
+            2,
+            3,
+            12
+          ]
+        },
+        "present": {
+          "type": "FLOAT",
+          "shape": [
+            2,
+            2,
+            8,
+            6
+          ]
+        }
+      },
+      "runtime": {
+        "outputs": {
+          "y": {
+            "type": "FLOAT",
+            "shape": [
+              2,
+              3,
+              12
+            ]
+          },
+          "present": {
+            "type": "FLOAT",
+            "shape": [
+              2,
+              2,
+              8,
+              6
+            ]
+          }
+        }
+      }
+    },
+    "decodermaskedmultiheadattention_cross": {
+      "static": {
+        "y": {
+          "type": "FLOAT",
+          "shape": [
+            2,
+            1,
+            8
+          ]
+        }
+      },
+      "runtime": {
+        "outputs": {
+          "y": {
+            "type": "FLOAT",
+            "shape": [
+              2,
+              1,
+              8
+            ]
+          }
+        }
+      }
+    },
+    "decodermaskedmultiheadattention_shared": {
+      "static": {
+        "y": {
+          "type": "FLOAT",
+          "shape": [
+            2,
+            1,
+            8
+          ]
+        },
+        "present_key": {
+          "type": "FLOAT",
+          "shape": null
+        },
+        "present_value": {
+          "type": "FLOAT",
+          "shape": null
+        }
+      },
+      "runtime": {
+        "outputs": {
+          "y": {
+            "type": "FLOAT",
+            "shape": [
+              2,
+              1,
+              8
+            ]
+          },
+          "present_key": {
+            "type": "FLOAT",
+            "shape": [
+              2,
+              2,
+              9,
+              4
+            ]
+          },
+          "present_value": {
+            "type": "FLOAT",
+            "shape": [
+              2,
+              2,
+              9,
+              4
+            ]
+          }
+        }
+      }
+    },
+    "decoderattention": {
+      "load_error": "[ONNXRuntimeError] : 9 : NOT_IMPLEMENTED : Could not find an implementation for DecoderAttention(1) node with name ''"
+    },
+    "gatedrelativepositionbias": {
+      "load_error": "[ONNXRuntimeError] : 9 : NOT_IMPLEMENTED : Could not find an implementation for GatedRelativePositionBias(1) node with name ''"
+    },
+    "qlinearconcat": {
+      "static": {
+        "y": {
+          "type": "UINT8",
+          "shape": [
+            2,
+            7
+          ]
+        }
+      },
+      "runtime": {
+        "outputs": {
+          "y": {
+            "type": "UINT8",
+            "shape": [
+              2,
+              7
+            ]
+          }
+        }
+      }
+    },
+    "qorderedgelu": {
+      "load_error": "[ONNXRuntimeError] : 9 : NOT_IMPLEMENTED : Could not find an implementation for QOrderedGelu(1) node with name ''"
+    },
+    "qorderedlayernormalization": {
+      "load_error": "[ONNXRuntimeError] : 9 : NOT_IMPLEMENTED : Could not find an implementation for QOrderedLayerNormalization(1) node with name ''"
+    },
+    "qorderedmatmul": {
+      "load_error": "[ONNXRuntimeError] : 9 : NOT_IMPLEMENTED : Could not find an implementation for QOrderedMatMul(1) node with name ''"
+    },
+    "sampleop": {
+      "static": {
+        "y": {
+          "type": "FLOAT",
+          "shape": [
+            2,
+            3
+          ]
+        }
+      },
+      "runtime": {
+        "outputs": {
+          "y": {
+            "type": "FLOAT",
+            "shape": [
+              2,
+              3
+            ]
+          }
+        }
+      }
+    },
+    "rfft": {
+      "load_error": "[ONNXRuntimeError] : 9 : NOT_IMPLEMENTED : Could not find an implementation for Rfft(1) node with name ''"
+    },
+    "irfft": {
+      "load_error": "[ONNXRuntimeError] : 9 : NOT_IMPLEMENTED : Could not find an implementation for Irfft(1) node with name ''"
+    },
+    "bitmaskdropout_symbolic": {
+      "load_error": "[ONNXRuntimeError] : 9 : NOT_IMPLEMENTED : Could not find an implementation for BitmaskDropout(1) node with name ''"
+    },
+    "bitmaskbiasdropout_symbolic": {
+      "load_error": "[ONNXRuntimeError] : 9 : NOT_IMPLEMENTED : Could not find an implementation for BitmaskBiasDropout(1) node with name ''"
+    },
+    "causalconvwithstate_symbolic": {
+      "static": {
+        "y": {
+          "type": "FLOAT",
+          "shape": [
+            "B",
+            4,
+            "S"
+          ]
+        },
+        "present": {
+          "type": "FLOAT",
+          "shape": [
+            "B",
+            4,
+            2
+          ]
+        }
+      }
+    },
+    "causalconvwithstate_past_symbolic": {
+      "static": {
+        "y": {
+          "type": "FLOAT",
+          "shape": [
+            "B",
+            4,
+            "S"
+          ]
+        },
+        "present": {
+          "type": "FLOAT",
+          "shape": [
+            "B",
+            4,
+            2
+          ]
+        }
+      }
+    },
+    "linearattention_past_symbolic": {
+      "static": {
+        "y": {
+          "type": "FLOAT",
+          "shape": [
+            "B",
+            "S",
+            12
+          ]
+        },
+        "present": {
+          "type": "FLOAT",
+          "shape": [
+            "B",
+            2,
+            8,
+            6
+          ]
+        }
+      }
+    },
+    "decodermaskedmultiheadattention_cross_symbolic": {
+      "static": {
+        "y": {
+          "type": "FLOAT",
+          "shape": [
+            "B",
+            1,
+            8
+          ]
+        }
+      }
+    },
+    "decodermaskedmultiheadattention_shared_symbolic": {
+      "static": {
+        "y": {
+          "type": "FLOAT",
+          "shape": [
+            "B",
+            1,
+            8
+          ]
+        },
+        "present_key": {
+          "type": "FLOAT",
+          "shape": null
+        },
+        "present_value": {
+          "type": "FLOAT",
+          "shape": null
+        }
+      }
+    },
+    "decoderattention_symbolic": {
+      "load_error": "[ONNXRuntimeError] : 9 : NOT_IMPLEMENTED : Could not find an implementation for DecoderAttention(1) node with name ''"
+    },
+    "gatedrelativepositionbias_symbolic": {
+      "load_error": "[ONNXRuntimeError] : 9 : NOT_IMPLEMENTED : Could not find an implementation for GatedRelativePositionBias(1) node with name ''"
+    },
+    "qlinearconcat_symbolic": {
+      "static": {
+        "y": {
+          "type": "UINT8",
+          "shape": [
+            "B",
+            7
+          ]
+        }
+      }
+    },
+    "qorderedgelu_symbolic": {
+      "load_error": "[ONNXRuntimeError] : 9 : NOT_IMPLEMENTED : Could not find an implementation for QOrderedGelu(1) node with name ''"
+    },
+    "qorderedlayernormalization_symbolic": {
+      "load_error": "[ONNXRuntimeError] : 9 : NOT_IMPLEMENTED : Could not find an implementation for QOrderedLayerNormalization(1) node with name ''"
+    },
+    "qorderedmatmul_symbolic": {
+      "load_error": "[ONNXRuntimeError] : 9 : NOT_IMPLEMENTED : Could not find an implementation for QOrderedMatMul(1) node with name ''"
+    },
+    "sampleop_symbolic": {
+      "static": {
+        "y": {
+          "type": "FLOAT",
+          "shape": [
+            "B",
+            3
+          ]
+        }
+      }
+    },
+    "rfft_symbolic": {
+      "load_error": "[ONNXRuntimeError] : 9 : NOT_IMPLEMENTED : Could not find an implementation for Rfft(1) node with name ''"
+    },
+    "irfft_symbolic": {
+      "load_error": "[ONNXRuntimeError] : 9 : NOT_IMPLEMENTED : Could not find an implementation for Irfft(1) node with name ''"
+    },
+    "bitmaskdropout_mask_size": {
+      "load_error": "[ONNXRuntimeError] : 9 : NOT_IMPLEMENTED : Could not find an implementation for BitmaskDropout(1) node with name ''"
+    },
+    "bitmaskdropout_empty": {
+      "load_error": "[ONNXRuntimeError] : 9 : NOT_IMPLEMENTED : Could not find an implementation for BitmaskDropout(1) node with name ''"
+    },
+    "gatedrelativepositionbias_packed": {
+      "load_error": "[ONNXRuntimeError] : 9 : NOT_IMPLEMENTED : Could not find an implementation for GatedRelativePositionBias(1) node with name ''"
+    },
+    "causalconvwithstate_2d": {
+      "load_error": "[ONNXRuntimeError] : 1 : FAIL : Exception during initialization: N:\\_work\\1\\s\\onnxruntime\\contrib_ops\\cpu\\bert\\causal_conv_with_state.cc:44 onnxruntime::contrib::CausalConvWithState<float>::CausalConvWithState ndim == 1 was false. CPU CausalConvWithState only supports ndim=1"
+    },
+    "attnlstm": {
+      "static": {
+        "y": {
+          "type": "FLOAT",
+          "shape": null
+        },
+        "y_h": {
+          "type": "FLOAT",
+          "shape": null
+        },
+        "y_c": {
+          "type": "FLOAT",
+          "shape": null
+        }
+      },
+      "runtime": {
+        "outputs": {
+          "y": {
+            "type": "FLOAT",
+            "shape": [
+              5,
+              1,
+              2,
+              4
+            ]
+          },
+          "y_h": {
+            "type": "FLOAT",
+            "shape": [
+              1,
+              2,
+              4
+            ]
+          },
+          "y_c": {
+            "type": "FLOAT",
+            "shape": [
+              1,
+              2,
+              4
+            ]
+          }
+        }
+      }
+    },
+    "bifurcationdetector": {
+      "static": {
+        "tokens": {
+          "type": "INT64",
+          "shape": null
+        },
+        "idx": {
+          "type": "INT64",
+          "shape": null
+        }
+      },
+      "runtime": {
+        "outputs": {
+          "tokens": {
+            "type": "INT64",
+            "shape": [
+              6
+            ]
+          },
+          "idx": {
+            "type": "INT64",
+            "shape": []
+          }
+        }
+      }
+    },
+    "bifurcationdetector_no_prediction": {
+      "static": {
+        "tokens": {
+          "type": "INT64",
+          "shape": null
+        },
+        "idx": {
+          "type": "INT64",
+          "shape": null
+        }
+      },
+      "runtime": {
+        "outputs": {
+          "tokens": {
+            "type": "INT64",
+            "shape": [
+              5
+            ]
+          },
+          "idx": {
+            "type": "INT64",
+            "shape": []
+          }
+        }
+      }
+    },
+    "dynamictimewarping": {
+      "static": {
+        "y": {
+          "type": "INT32",
+          "shape": [
+            2,
+            null
+          ]
+        }
+      },
+      "runtime": {
+        "outputs": {
+          "y": {
+            "type": "INT32",
+            "shape": [
+              2,
+              9
+            ]
+          }
+        }
+      }
+    },
+    "dequantizebfp": {
+      "load_error": "[ONNXRuntimeError] : 9 : NOT_IMPLEMENTED : Could not find an implementation for DequantizeBFP(1) node with name ''"
+    },
+    "quantizebfp": {
+      "load_error": "[ONNXRuntimeError] : 9 : NOT_IMPLEMENTED : Could not find an implementation for QuantizeBFP(1) node with name ''"
+    },
+    "matmulfpq4": {
+      "load_error": "[ONNXRuntimeError] : 1 : FAIL : Node () Op (MatMulFpQ4) [ShapeInferenceError] 4b quantization not yet supported on this hardware platform!"
+    },
+    "matmulfpq4_unknown": {
+      "static": {
+        "y": {
+          "type": "FLOAT",
+          "shape": null
+        }
+      }
+    },
+    "matmulnbitsmlp": {
+      "load_error": "[ONNXRuntimeError] : 9 : NOT_IMPLEMENTED : Could not find an implementation for MatMulNBitsMlp(1) node with name ''"
+    },
+    "matmulnbitsmlp_skip": {
+      "load_error": "[ONNXRuntimeError] : 9 : NOT_IMPLEMENTED : Could not find an implementation for MatMulNBitsMlp(1) node with name ''"
+    },
+    "matmulnbitsqkv": {
+      "load_error": "[ONNXRuntimeError] : 9 : NOT_IMPLEMENTED : Could not find an implementation for MatMulNBitsQkv(1) node with name ''"
+    },
+    "pagedattention": {
+      "load_error": "[ONNXRuntimeError] : 10 : INVALID_GRAPH : This is an invalid model. Type Error: Type 'tensor(float)' of input parameter (InsertedPrecisionFreeCast_q) of operator (PagedAttention) in node () is invalid."
+    },
+    "pagedattention_packed": {
+      "load_error": "[ONNXRuntimeError] : 10 : INVALID_GRAPH : This is an invalid model. Type Error: Type 'tensor(float)' of input parameter (InsertedPrecisionFreeCast_q) of operator (PagedAttention) in node () is invalid."
+    },
+    "qmoe": {
+      "static": {
+        "y": {
+          "type": "FLOAT",
+          "shape": [
+            5,
+            8
+          ]
+        }
+      },
+      "runtime": {
+        "outputs": {
+          "y": {
+            "type": "FLOAT",
+            "shape": [
+              5,
+              8
+            ]
+          }
+        }
+      }
+    },
+    "qmoe_symbolic": {
+      "static": {
+        "y": {
+          "type": "FLOAT",
+          "shape": [
+            "B",
+            "S",
+            8
+          ]
+        }
+      }
+    },
+    "qorderedattention": {
+      "load_error": "[ONNXRuntimeError] : 9 : NOT_IMPLEMENTED : Could not find an implementation for QOrderedAttention(1) node with name ''"
+    },
+    "qorderedlongformerattention": {
+      "load_error": "[ONNXRuntimeError] : 10 : INVALID_GRAPH : This is an invalid model. Type Error: Type 'tensor(float)' of input parameter (InsertedPrecisionFreeCast_mask) of operator (QOrderedLongformerAttention) in node () is invalid."
+    },
+    "reducesuminteger_keepdims_0": {
+      "load_error": "[ONNXRuntimeError] : 1 : FAIL : Node () Op (ReduceSumInteger) output arg (y) type inference failed, inferred types: index=0,tensor(int32),tensor(uint32)"
+    },
+    "reducesuminteger_keepdims_1": {
+      "load_error": "[ONNXRuntimeError] : 1 : FAIL : Node () Op (ReduceSumInteger) output arg (y) type inference failed, inferred types: index=0,tensor(int32),tensor(uint32)"
+    },
+    "tokenizer": {
+      "static": {
+        "y": {
+          "type": "STRING",
+          "shape": [
+            2,
+            3,
+            null
+          ]
+        }
+      },
+      "runtime": {
+        "outputs": {
+          "y": {
+            "type": "STRING",
+            "shape": [
+              2,
+              3,
+              3
+            ]
+          }
+        }
+      }
+    },
+    "tokenizer_1d": {
+      "static": {
+        "y": {
+          "type": "STRING",
+          "shape": [
+            3,
+            null
+          ]
+        }
+      },
+      "runtime": {
+        "outputs": {
+          "y": {
+            "type": "STRING",
+            "shape": [
+              3,
+              3
+            ]
+          }
+        }
+      }
+    },
+    "wordconvembedding": {
+      "static": {
+        "y": {
+          "type": "FLOAT",
+          "shape": null
+        }
+      },
+      "runtime": {
+        "outputs": {
+          "y": {
+            "type": "FLOAT",
+            "shape": [
+              2,
+              5
+            ]
+          }
+        }
+      }
+    },
+    "wordconvembedding_attributes": {
+      "static": {
+        "y": {
+          "type": "FLOAT",
+          "shape": null
+        }
+      },
+      "runtime": {
+        "outputs": {
+          "y": {
+            "type": "FLOAT",
+            "shape": [
+              2,
+              5
+            ]
+          }
+        }
+      }
+    },
+    "linearattention": {
+      "static": {
+        "y": {
+          "type": "FLOAT",
+          "shape": [
+            2,
+            3,
+            12
+          ]
+        },
+        "present": {
+          "type": "FLOAT",
+          "shape": [
+            2,
+            2,
+            8,
+            6
+          ]
+        }
+      },
+      "runtime": {
+        "outputs": {
+          "y": {
+            "type": "FLOAT",
+            "shape": [
+              2,
+              3,
+              24
+            ]
+          },
+          "present": {
+            "type": "FLOAT",
+            "shape": [
+              2,
+              2,
+              8,
+              6
+            ]
+          }
+        }
+      }
+    },
+    "decodermaskedmultiheadattention_symbolic": {
+      "static": {
+        "y": {
+          "type": "FLOAT",
+          "shape": [
+            "B",
+            1,
+            8
+          ]
+        },
+        "present_key": {
+          "type": "FLOAT",
+          "shape": [
+            "B",
+            2,
+            6,
+            4
+          ]
+        },
+        "present_value": {
+          "type": "FLOAT",
+          "shape": [
+            "B",
+            2,
+            6,
+            4
+          ]
+        }
+      }
+    },
+    "whisperbeamsearch": {
+      "load_error": "[ONNXRuntimeError] : 1 : FAIL : Exception during initialization: N:\\_work\\1\\s\\onnxruntime\\contrib_ops\\cpu\\transformers\\beam_search.cc:88 onnxruntime::contrib::transformers::BeamSearch::Init info.GetAttr<ONNX_NAMESPACE::GraphProto>(\"encoder\", &proto).IsOK() was false. "
+    },
+    "efficientnms_trt": {
+      "load_error": "[ONNXRuntimeError] : 9 : NOT_IMPLEMENTED : Could not find an implementation for EfficientNMS_TRT(1) node with name ''"
+    },
+    "multilevelcropandresize_trt": {
+      "load_error": "[ONNXRuntimeError] : 9 : NOT_IMPLEMENTED : Could not find an implementation for MultilevelCropAndResize_TRT(1) node with name ''"
+    },
+    "pyramidroialign_trt": {
+      "load_error": "[ONNXRuntimeError] : 9 : NOT_IMPLEMENTED : Could not find an implementation for PyramidROIAlign_TRT(1) node with name ''"
+    },
+    "disentangledattention_trt": {
+      "load_error": "[ONNXRuntimeError] : 9 : NOT_IMPLEMENTED : Could not find an implementation for DisentangledAttention_TRT(1) node with name ''"
     }
   }
 }

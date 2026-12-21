@@ -1,0 +1,13 @@
+rules {
+  inputs Inputs[];
+  outputs Y;
+  attributes axis;
+
+  # Inputs holds the scale and zero point of Y, followed by a tensor, its scale
+  # and its zero point per operand.
+  let operands = floordiv(length(Inputs) - 2, 3);
+  require length(Inputs) == operands * 3 + 2;
+
+  result Y.shape = concat_shape(subshape(Inputs, 2, length(Inputs), 3), attribute("axis"));
+  result Y.type = type(Inputs[1]);
+}

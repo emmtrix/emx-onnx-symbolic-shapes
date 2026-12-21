@@ -1,0 +1,8 @@
+rules {
+  inputs X;
+  outputs Y;
+
+  # The tokens of each string, padded to the largest number of them.
+  result Y.shape = concat(shape(X), [unknown_nonnegative()]);
+  result Y.type = string;
+}

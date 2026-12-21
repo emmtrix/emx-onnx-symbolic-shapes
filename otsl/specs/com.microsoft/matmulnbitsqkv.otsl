@@ -1,0 +1,20 @@
+rules {
+  inputs A, skip;
+  outputs Q, K, V, input_skip_bias_sum;
+  attributes Nq, Nkv;
+
+  # Three MatMulNBits, (..., K) to (..., Nq) and twice (..., Nkv), of the
+  # normalized A or A + skip.
+  let nq = attribute("Nq", 0);
+  let nkv = attribute("Nkv", 0);
+  require nq > 0 and nkv > 0;
+
+  result Q.shape = concat(prefix(shape(A), -1), [nq]);
+  result Q.type = type(A);
+  result K.shape = concat(prefix(shape(A), -1), [nkv]);
+  result K.type = type(A);
+  result V.shape = concat(prefix(shape(A), -1), [nkv]);
+  result V.type = type(A);
+  result input_skip_bias_sum.shape = shape(A);
+  result input_skip_bias_sum.type = type(A);
+}

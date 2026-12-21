@@ -1,0 +1,12 @@
+rules {
+  inputs boxes, feature_map_0, feature_map_1, feature_map_2, feature_map_3;
+  outputs patches;
+  attributes pooled_size;
+
+  # Placeholder of a TensorRT plugin (ONNX Runtime). boxes is
+  # (batch, boxes, 4), a feature map (batch, channels, height, width).
+  let size = attribute("pooled_size");
+
+  result patches.shape = [dim(boxes, 0), dim(boxes, 1), dim(feature_map_0, 1), size, size];
+  result patches.type = type(boxes);
+}

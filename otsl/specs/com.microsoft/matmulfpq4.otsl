@@ -1,0 +1,13 @@
+rules {
+  inputs A, B, B_shape;
+  outputs Y;
+
+  # B is a blob; its shape, that of a matrix, is the value of B_shape.
+  let b = shape_value(B_shape);
+  require length(b) == 2;
+  let a_known = dim_known(dim(A, -1)) and dim_known(b[0]);
+  require if a_known then dim(A, -1) == b[0] else 1;
+
+  result Y.shape = concat(prefix(shape(A), -1), [b[1]]);
+  result Y.type = type(A);
+}

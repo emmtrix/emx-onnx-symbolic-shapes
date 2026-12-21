@@ -35,6 +35,8 @@ U16 = TensorProto.UINT16
 I32 = TensorProto.INT32
 I64 = TensorProto.INT64
 BOOL = TensorProto.BOOL
+U32 = TensorProto.UINT32
+STR = TensorProto.STRING
 
 Shape = list[int | str]
 
@@ -61,6 +63,7 @@ class ContribCase:
     feeds: dict[str, np.ndarray] = field(default_factory=dict)
     constants: frozenset[str] = frozenset()
     ort_constants_as_inputs: bool = False
+    opset: int = 21
 
     @property
     def concrete(self) -> bool:
@@ -96,7 +99,7 @@ class ContribCase:
         return helper.make_model(
             graph,
             opset_imports=[
-                helper.make_opsetid("", 21),
+                helper.make_opsetid("", self.opset),
                 helper.make_opsetid(MICROSOFT, 1),
             ],
             ir_version=10,
@@ -1481,6 +1484,464 @@ def _round3_other_cases() -> list[ContribCase]:
     return cases
 
 
-CASES: list[ContribCase] = _cases()
+def _decoder(vocab: int, heads: int, head_size: int, *, encoder_decoder: bool = False) -> onnx.GraphProto:
+    """The smallest decoder subgraph the generation loops of ONNX Runtime run.
+
+    One layer with past and present ``[2, batch, heads, length, head_size]``;
+    the scores of the next token depend on the last token only.
+    """
+    past = [2, "batch", heads, "past", head_size]
+    present = [2, "batch", heads, "total", head_size]
+    table = np.random.default_rng(0).standard_normal((vocab, vocab)).astype(np.float32)
+    return helper.make_graph(
+        [
+            helper.make_node("Gather", ["table", "input_ids"], ["logits"]),
+            helper.make_node("Shape", ["input_ids"], ["ids_shape"]),
+            helper.make_node("Split", ["ids_shape"], ["batch", "length"], num_outputs=2),
+            helper.make_node("Concat", ["two", "batch", "heads", "length", "head_size"], ["new_shape"], axis=0),
+            helper.make_node("ConstantOfShape", ["new_shape"], ["new"]),
+            helper.make_node("Concat", ["past_0", "new"], ["present_0"], axis=3),
+        ],
+        "decoder",
+        [
+            helper.make_tensor_value_info("input_ids", I32, ["batch", "length"]),
+            helper.make_tensor_value_info("position_ids", I32, ["batch", "length"]),
+            helper.make_tensor_value_info("attention_mask", I32, ["batch", "total"]),
+            helper.make_tensor_value_info("past_0", F, past),
+        ],
+        [
+            helper.make_tensor_value_info("logits", F, ["batch", "length", vocab]),
+            helper.make_tensor_value_info("present_0", F, present),
+        ],
+        initializer=[
+            numpy_helper.from_array(table, "table"),
+            numpy_helper.from_array(np.array([2], np.int64), "two"),
+            numpy_helper.from_array(np.array([heads], np.int64), "heads"),
+            numpy_helper.from_array(np.array([head_size], np.int64), "head_size"),
+        ],
+    )
+
+
+def _generation_cases() -> list[ContribCase]:
+    """The generation loops, with a small decoder subgraph."""
+    cases = []
+    attrs = {"eos_token_id": 9, "pad_token_id": 0, "decoder": _decoder(10, 2, 4)}
+    scalars = {
+        "max_length": np.array([7], np.int32),
+        "min_length": np.array([1], np.int32),
+        "num_beams": np.array([4], np.int32),
+        "num_return_sequences": np.array([3], np.int32),
+    }
+    for suffix, batch, constants in (
+        ("", 2, frozenset(scalars)),
+        ("_unknown_length", 2, frozenset()),
+        ("_symbolic", "B", frozenset(scalars)),
+    ):
+        ids = ("input_ids", I32, [batch, 3])
+        feeds = {"input_ids": np.array([[1, 2, 3], [4, 5, 6]], np.int32), **scalars}
+        feeds |= {name: np.array([1.0], np.float32) for name in ("length_penalty", "repetition_penalty")}
+        beam = [
+            ids,
+            *((name, I32, [1]) for name in scalars),
+            ("length_penalty", F, [1]),
+            ("repetition_penalty", F, [1]),
+        ]
+        greedy = beam[:3]
+        for name, op_type, inputs, outputs in (
+            ("beamsearch", "BeamSearch", beam, ["sequences", "sequences_scores", "scores"]),
+            ("greedysearch", "GreedySearch", greedy, ["sequences"]),
+            ("sampling", "Sampling", greedy, ["sequences", "filtered_logits"]),
+        ):
+            used = {i[0] for i in inputs}
+            cases.append(
+                _case(
+                    name + suffix,
+                    op_type,
+                    inputs,
+                    outputs,
+                    attrs=attrs,
+                    feeds={k: v for k, v in feeds.items() if k in used},
+                    constants=frozenset(constants & used),
+                )
+            )
+    return cases
+
+
+def _legacy(name: str, op: str, inputs: list[Any], **kwargs: Any) -> ContribCase:
+    return ContribCase(name, op, "", inputs, ["y"], opset=9, **kwargs)
+
+
+def _legacy_cases() -> list[ContribCase]:
+    """Operators onnx has dropped; ONNX Runtime has them up to opset 9."""
+    cases = []
+    for suffix, batch in (("", 2), ("_symbolic", "N")):
+        x = ("x", F, [batch, 3, 8, 10])
+        for op, attrs in (
+            ("Affine", {"alpha": 2.0, "beta": 1.0}),
+            ("ParametricSoftplus", {"alpha": 2.0, "beta": 1.0}),
+            ("Scale", {"scale": 2.0}),
+            ("ScaledTanh", {"alpha": 2.0, "beta": 1.0}),
+            ("ImageScaler", {"scale": 2.0, "bias": [1.0, 2.0, 3.0]}),
+        ):
+            cases.append(_legacy(op.lower() + suffix, op, [x], attrs=attrs))
+        cases.append(_legacy("crop" + suffix, "Crop", [x], attrs={"border": [1, 2, 3, 4]}))
+        cases.append(
+            _legacy(
+                "crop_scale" + suffix, "Crop", [x], attrs={"border": [1, 2, 3, 4], "scale": [5, 4]}
+            )
+        )
+        starts, ends = np.array([1, 0], np.int64), np.array([-1, 100], np.int64)
+        for name, axes in (("dynamicslice", None), ("dynamicslice_axes", np.array([1, -1], np.int64))):
+            shape = [8, 10] if axes is None else [batch, 8, 10]
+            cases.append(
+                _legacy(
+                    name + suffix,
+                    "DynamicSlice",
+                    [("x", F, shape), ("starts", I64, [2]), ("ends", I64, [2])]
+                    + ([] if axes is None else [("axes", I64, [2])]),
+                    feeds={"starts": starts, "ends": ends, **({} if axes is None else {"axes": axes})},
+                    constants=frozenset({"starts", "ends", "axes"}),
+                )
+            )
+    cases.append(
+        _legacy(
+            "dynamicslice_unknown", "DynamicSlice",
+            [("x", F, ["N", 8]), ("starts", I64, [1]), ("ends", I64, [1]), ("axes", I64, [1])],
+        )
+    )
+    cases.append(
+        _legacy("giventensorfill", "GivenTensorFill", [], attrs={"shape": [2, 3], "values": [1.0] * 6})
+    )
+    cases.append(
+        _legacy(
+            "giventensorfill_like", "GivenTensorFill", [("shape", F, [2, 3])],
+            attrs={"extra_shape": [4], "values": [1.0] * 24},
+        )
+    )
+    cases.append(
+        _legacy(
+            "gruunit", "GRUUnit",
+            [("hidden", F, [2, 4]), ("gates", F, [2, 12]), ("lengths", F, [2]), ("t", F, [1])],
+        )
+    )
+    return cases
+
+
+def _further_cases() -> list[ContribCase]:
+    cases = []
+    for suffix, b, s in (("", 2, 3), ("_symbolic", "B", "S")):
+        cases.append(_case("bitmaskdropout" + suffix, "BitmaskDropout", [("x", F, [b, 7, 5])], ["y", "mask"]))
+        cases.append(
+            _case(
+                "bitmaskbiasdropout" + suffix, "BitmaskBiasDropout",
+                [("x", F, [b, 7, 5]), ("bias", F, [5]), ("residual", F, [b, 7, 5])], ["y", "mask"],
+            )
+        )
+        cases.append(
+            _case(
+                "causalconvwithstate" + suffix, "CausalConvWithState",
+                [("x", F, [b, 4, s]), ("w", F, [4, 1, 3])], ["y", "present"],
+            )
+        )
+        cases.append(
+            _case(
+                "causalconvwithstate_past" + suffix, "CausalConvWithState",
+                [("x", F, [b, 4, s]), ("w", F, [4, 1, 3]), None, ("past", F, [b, 4, 2])], ["y", "present"],
+            )
+        )
+        cases.append(
+            _case(
+                "linearattention_past" + suffix, "LinearAttention",
+                [("q", F, [b, s, 16]), ("k", F, [b, s, 16]), ("v", F, [b, s, 12]), ("past", F, [b, 2, 8, 6])],
+                ["y", "present"], attrs={"q_num_heads": 2, "kv_num_heads": 2, "update_rule": "linear"},
+            )
+        )
+        cases.append(
+            _case(
+                "decodermaskedmultiheadattention_cross" + suffix, "DecoderMaskedMultiHeadAttention",
+                [("q", F, [b, 1, 8]), ("k", F, [b, 2, 6, 4]), ("v", F, [b, 2, 6, 4])],
+                ["y"], attrs={"num_heads": 2},
+            )
+        )
+        cases.append(
+            _case(
+                "decodermaskedmultiheadattention_shared" + suffix, "DecoderMaskedMultiHeadAttention",
+                [("q", F, [b, 1, 8]), ("k", F, [b, 1, 8]), ("v", F, [b, 1, 8]), None, None,
+                 ("past_key", F, [b, 2, 9, 4]), ("past_value", F, [b, 2, 9, 4]), ("past_length", I32, [1])],
+                ["y", "present_key", "present_value"],
+                attrs={"num_heads": 2, "past_present_share_buffer": 1},
+                feeds={"past_length": np.array([4], np.int32)},
+            )
+        )
+        cases.append(
+            _case(
+                "decoderattention" + suffix, "DecoderAttention",
+                [("q", F, [s, b, 8]), ("k", F, [s, b, 8]), ("qw", F, [8, 8]), ("kvw", F, [8, 16]), ("bias", F, [24]),
+                 None, None, None, ("static_kv", BOOL, [1]), ("use_past", BOOL, [1]), ("has_state", BOOL, [1]),
+                 ("has_mask", BOOL, [1])],
+                ["y", "key_cache", "value_cache"], attrs={"num_heads": 2},
+            )
+        )
+        cases.append(
+            _case(
+                "gatedrelativepositionbias" + suffix, "GatedRelativePositionBias",
+                [("q", F, [b, s, 8]), ("qb", F, [8]), ("rel", F, [1, 2, s, s]), ("w", F, [4, 6]), ("bias", F, [6]),
+                 ("eco", F, [1, 2, 1, 1])],
+                ["y"], attrs={"num_heads": 2},
+            )
+        )
+        cases.append(
+            _case(
+                "qlinearconcat" + suffix, "QLinearConcat",
+                [("ys", F, []), ("yz", U8, []), ("a", U8, [b, 3]), ("a_scale", F, []), ("az", U8, []),
+                 ("b", U8, [b, 4]), ("b_scale", F, []), ("bz", U8, [])],
+                ["y"], attrs={"axis": 1}, constants=frozenset({"ys", "yz", "a_scale", "az", "b_scale", "bz"}),
+                feeds={k: np.array(0.5, np.float32) for k in ("ys", "a_scale", "b_scale")}
+                | {k: np.array(3, np.uint8) for k in ("yz", "az", "bz")},
+            )
+        )
+        cases.append(_case("qorderedgelu" + suffix, "QOrderedGelu", [("x", I8, [b, s, 8]), ("sx", F, []), ("sy", F, [])], ["y"]))
+        cases.append(
+            _case(
+                "qorderedlayernormalization" + suffix, "QOrderedLayerNormalization",
+                [("x", I8, [b, s, 8]), ("sx", F, []), ("scale", F, [8]), ("bias", F, [8]), ("sy", F, [])], ["y"],
+            )
+        )
+        cases.append(
+            _case(
+                "qorderedmatmul" + suffix, "QOrderedMatMul",
+                [("a", I8, [b, s, 8]), ("sa", F, []), ("b", I8, [8, 5]), ("sb", F, []), ("sy", F, [])], ["y"],
+                attrs={"order_A": 1, "order_B": 1, "order_Y": 1},
+            )
+        )
+        cases.append(_case("sampleop" + suffix, "SampleOp", [("x", F, [b, 3])], ["y"]))
+        cases.append(_case("rfft" + suffix, "Rfft", [("x", F, [b, 8])], ["y"], attrs={"signal_ndim": 1}))
+        cases.append(_case("irfft" + suffix, "Irfft", [("x", F, [b, 5, 2])], ["y"], attrs={"signal_ndim": 1}))
+    cases.append(_case("bitmaskdropout_mask_size", "BitmaskDropout", [("x", F, [65])], ["y", "mask"]))
+    cases.append(_case("bitmaskdropout_empty", "BitmaskDropout", [("x", F, [0, 3])], ["y", "mask"]))
+    cases.append(
+        _case(
+            "gatedrelativepositionbias_packed", "GatedRelativePositionBias",
+            [("q", F, [5, 8]), ("qb", F, [8]), ("rel", F, [1, 2, 3, 3]), ("w", F, [4, 6]), ("bias", F, [6]),
+             ("eco", F, [1, 2, 1, 1]), ("offset", I32, [2, 3])],
+            ["y"], attrs={"num_heads": 2},
+        )
+    )
+    cases.append(
+        _case(
+            "causalconvwithstate_2d", "CausalConvWithState",
+            [("x", F, [2, 4, 6, 7]), ("w", F, [4, 1, 3, 2])], ["y", "present"], attrs={"ndim": 2},
+        )
+    )
+    cases.append(
+        _case(
+            "attnlstm", "AttnLSTM",
+            [("x", F, [5, 2, 3]), ("w", F, [1, 16, 9]), ("r", F, [1, 16, 4]), None, None, None, None, None,
+             ("qw", F, [1, 4, 7]), ("mw", F, [1, 6, 7]), ("v", F, [1, 7]), ("m", F, [2, 8, 6])],
+            ["y", "y_h", "y_c"], attrs={"hidden_size": 4},
+        )
+    )
+    cases.append(
+        _case(
+            "bifurcationdetector", "BifurcationDetector",
+            [("src", I64, [4]), ("cur", I64, [5]), ("prev", I64, []), ("pred", I64, [4])], ["tokens", "idx"],
+            feeds={"prev": np.array(1, np.int64)},
+        )
+    )
+    cases.append(
+        _case(
+            "bifurcationdetector_no_prediction", "BifurcationDetector",
+            [("src", I64, [4]), ("cur", I64, [5]), ("prev", I64, [])], ["tokens", "idx"],
+            feeds={"prev": np.array(1, np.int64)},
+        )
+    )
+    cases.append(_case("dynamictimewarping", "DynamicTimeWarping", [("x", F, [4, 6])], ["y"]))
+    cases.append(
+        _case(
+            "dequantizebfp", "DequantizeBFP", [("x", U8, [10]), ("shape", I64, [2]), ("strides", I64, [2])], ["y"],
+            attrs={"bfp_type": 1}, feeds={"shape": np.array([2, 3], np.int64), "strides": np.array([3, 1], np.int64)},
+            constants=frozenset({"shape", "strides"}),
+        )
+    )
+    cases.append(_case("quantizebfp", "QuantizeBFP", [("x", F, [2, 3])], ["y", "shape", "strides"], attrs={"bfp_type": 1}))
+    b_shape = np.array([8, 5], np.int64)
+    cases.append(
+        _case(
+            "matmulfpq4", "MatMulFpQ4", [("a", F, [2, 3, 8]), ("b", U8, [100]), ("b_shape", I64, [2])], ["y"],
+            feeds={"b_shape": b_shape, "b": np.zeros(100, np.uint8)}, constants=frozenset({"b_shape", "b"}),
+        )
+    )
+    cases.append(
+        _case(
+            "matmulfpq4_unknown", "MatMulFpQ4", [("a", F, ["B", 3, 8]), ("b", U8, [100]), ("b_shape", I64, [2])], ["y"],
+        )
+    )
+    mlp = {"K": 8, "N": 5, "block_size": 32, "activation": "Silu"}
+    weight = [("B", U8, [5, 1, 16]), ("scales", F, [5, 1])]
+    gate, up = ([(p + n, t, s) for n, t, s in weight] for p in ("gate_", "up_"))
+    cases.append(_case("matmulnbitsmlp", "MatMulNBitsMlp", [("a", F, [2, 3, 8]), None, None, *gate, None, *up], ["y"], attrs=mlp))
+    cases.append(
+        _case(
+            "matmulnbitsmlp_skip", "MatMulNBitsMlp",
+            [("a", F, ["B", "S", 8]), ("skip", F, ["B", "S", 8]), ("norm", F, [8]), *gate, None, *up],
+            ["y", "sum"], attrs=mlp,
+        )
+    )
+    q, k, v = (
+        [(p + "B", U8, [n, 1, 16]), (p + "scales", F, [n, 1]), None] for p, n in (("q_", 8), ("k_", 4), ("v_", 4))
+    )
+    cases.append(
+        _case(
+            "matmulnbitsqkv", "MatMulNBitsQkv",
+            [("a", F, ["B", 3, 8]), ("skip", F, ["B", 3, 8]), ("norm", F, [8]), *q, *k, *v[:2]],
+            ["q", "k", "v", "sum"], attrs={"K": 8, "Nq": 8, "Nkv": 4, "block_size": 32},
+        )
+    )
+    paged = [
+        ("key_cache", F16, [16, 4, 2, 4]), ("value_cache", F16, [16, 4, 2, 4]), ("lengths", I32, [3]),
+        ("past", I32, [2]), ("table", I32, [2, 4]),
+    ]
+    paged_attrs = {"num_heads": 4, "kv_num_heads": 2}
+    cases.append(
+        _case(
+            "pagedattention", "PagedAttention",
+            [("q", F16, ["T", 16]), ("k", F16, ["T", 8]), ("v", F16, ["T", 8]), *paged],
+            ["y", "key_out", "value_out"], attrs=paged_attrs,
+        )
+    )
+    cases.append(
+        _case(
+            "pagedattention_packed", "PagedAttention", [("q", F16, [6, 32]), None, None, *paged],
+            ["y", "key_out", "value_out"], attrs=paged_attrs,
+        )
+    )
+    # Two experts, eight bits, hidden size 8, inter size 6.
+    cases.append(
+        _case(
+            "qmoe", "QMoE",
+            [("x", F, [5, 8]), ("probs", F, [5, 2]), ("w1", U8, [2, 6, 8]), ("s1", F, [2, 6]), None,
+             ("w2", U8, [2, 8, 6]), ("s2", F, [2, 8])],
+            ["y"], attrs={"expert_weight_bits": 8, "k": 1},
+        )
+    )
+    cases.append(
+        _case(
+            "qmoe_symbolic", "QMoE",
+            [("x", F, ["B", "S", 8]), ("probs", F, ["T", 2]), ("w1", U8, [2, 6, 8]), ("s1", F, [2, 6]), None,
+             ("w2", U8, [2, 8, 6]), ("s2", F, [2, 8])],
+            ["y"], attrs={"expert_weight_bits": 8, "k": 1},
+        )
+    )
+    weights = [(f"{p}_weight", I8, [16, n]) for p, n in (("q", 16), ("k", 16), ("v", 8))]
+    ordered = {"order_input": 1, "order_weight": 1, "order_output": 1}
+    cases.append(
+        _case(
+            "qorderedattention", "QOrderedAttention",
+            [("x", I8, ["B", 3, 16]), *((f"s{i}", F, []) for i in range(4)), *weights,
+             *((f"sw{i}", F, []) for i in range(3)), ("qb", F, [16]), ("kb", F, [16]), ("vb", F, [8]),
+             ("sqk", F, []), ("ssm", F, []), ("sv", F, [])],
+            ["y"], attrs={**ordered, "num_heads": 2, "qkv_hidden_sizes": [16, 16, 8]},
+        )
+    )
+    cases.append(
+        _case(
+            "qorderedlongformerattention", "QOrderedLongformerAttention",
+            [("x", I8, ["B", 8, 16]), ("s0", F, []), ("w", I8, [16, 48]), ("s1", F, []), ("bias", F, [48]),
+             ("s2", F, []), ("s3", F, []), ("mask", F16, ["B", 8]), ("gw", I8, [16, 48]), ("s4", F, []),
+             ("gb", F, [48]), ("s5", F, []), ("global", I32, ["B", 8]), ("s6", F, [])],
+            ["y"], attrs={**ordered, "order_global_weight": 1, "num_heads": 2, "window": 2},
+        )
+    )
+    for keepdims in (0, 1):
+        cases.append(
+            _case(
+                f"reducesuminteger_keepdims_{keepdims}", "ReduceSumInteger", [("x", U8, [2, 3, 4])], ["y"],
+                attrs={"axes": [1], "keepdims": keepdims},
+            )
+        )
+    for name, shape in (("tokenizer", [2, 3]), ("tokenizer_1d", [3])):
+        cases.append(
+            _case(
+                name, "Tokenizer", [("x", STR, shape)], ["y"],
+                attrs={"mark": 0, "mincharnum": 1, "pad_value": "#", "separators": [" "]},
+                feeds={"x": np.full(shape, "one two three", object)},
+            )
+        )
+    cases.append(
+        _case(
+            "wordconvembedding", "WordConvEmbedding",
+            [("x", I32, [2, 3, 6]), ("w", F, [5, 1, 2, 4]), ("b", F, [5]), ("c", F, [9, 4])], ["y"],
+            feeds={"x": np.ones([2, 3, 6], np.int32)},
+        )
+    )
+    cases.append(
+        _case(
+            "wordconvembedding_attributes", "WordConvEmbedding",
+            [("x", I32, [2, 6]), ("w", F, [5, 1, 2, 4]), ("b", F, [5]), ("c", F, [9, 4])], ["y"],
+            attrs={"embedding_size": 5, "conv_window_size": 2, "char_embedding_size": 4},
+            feeds={"x": np.ones([2, 6], np.int32)},
+        )
+    )
+    return cases
+
+
+def _single_cases() -> list[ContribCase]:
+    """Cases with one form only, most of them of operators without a kernel."""
+    maps = [(f"f{i}", F, [2, 3, 16, 16]) for i in range(4)]
+    boxes = ("boxes", F, [2, 50, 4])
+    nms = {
+        "background_class": 0, "box_coding": 0, "iou_threshold": 0.5, "max_output_boxes": 7,
+        "plugin_version": "1", "score_activation": 0, "score_threshold": 0.1,
+    }
+    scalars = {"max_length": 7, "min_length": 1, "num_beams": 4, "num_return_sequences": 3}
+    return [
+        # With symbolic shapes only ONNX Runtime's static inference would answer,
+        # which takes the last dimension of v without looking at the head counts.
+        _case(
+            "linearattention", "LinearAttention",
+            [("q", F, [2, 3, 32]), ("k", F, [2, 3, 16]), ("v", F, [2, 3, 12])], ["y", "present"],
+            attrs={"q_num_heads": 4, "kv_num_heads": 2, "update_rule": "linear"},
+        ),
+        # The CPU kernel only runs with a shared cache buffer.
+        _case(
+            "decodermaskedmultiheadattention_symbolic", "DecoderMaskedMultiHeadAttention",
+            [("q", F, ["B", 1, 8]), ("k", F, ["B", 1, 8]), ("v", F, ["B", 1, 8]), None, None,
+             ("past_key", F, ["B", 2, 5, 4]), ("past_value", F, ["B", 2, 5, 4])],
+            ["y", "present_key", "present_value"], attrs={"num_heads": 2},
+        ),
+        _case(
+            "whisperbeamsearch", "WhisperBeamSearch",
+            [("input_features", F, ["B", 80, 3000]), *((name, I32, [1]) for name in scalars),
+             ("length_penalty", F, [1]), ("repetition_penalty", F, [1]), None, None, None, None, None,
+             ("cross_qk_layer_head", I32, [6, 2])],
+            ["sequences", "sequences_scores", "scores", "cross_qk", "non_speech_probs"],
+            attrs={"eos_token_id": 9, "pad_token_id": 0, "decoder_start_token_id": 1, "vocab_size": 10,
+                   "decoder": _decoder(10, 2, 4)},
+            feeds={name: np.array([value], np.int32) for name, value in scalars.items()},
+            constants=frozenset(scalars),
+        ),
+        ContribCase(
+            "efficientnms_trt", "EfficientNMS_TRT", "", [boxes, ("scores", F, [2, 50, 9])],
+            ["count", "detections", "detection_scores", "classes"], attrs=nms,
+        ),
+        ContribCase(
+            "multilevelcropandresize_trt", "MultilevelCropAndResize_TRT", "", [boxes, *maps], ["y"],
+            attrs={"image_size": [8, 8], "plugin_version": "1", "pooled_size": 5},
+        ),
+        ContribCase(
+            "pyramidroialign_trt", "PyramidROIAlign_TRT", "", [boxes, *maps], ["y"],
+            attrs={"plugin_version": "1", "pooled_size": 5},
+        ),
+        ContribCase(
+            "disentangledattention_trt", "DisentangledAttention_TRT", "",
+            [("a", F, [2, "S", 4]), ("b", F, [2, "S", 5]), ("c", F, [2, "S", 6])], ["y"],
+            attrs={"factor": 0.1, "span": 2},
+        ),
+    ]
+
+
+CASES: list[ContribCase] = [
+    *_cases(), *_generation_cases(), *_legacy_cases(), *_further_cases(), *_single_cases()
+]
 CASES_BY_NAME: dict[str, ContribCase] = {case.name: case for case in CASES}
 assert len(CASES_BY_NAME) == len(CASES), "duplicate contrib case names"

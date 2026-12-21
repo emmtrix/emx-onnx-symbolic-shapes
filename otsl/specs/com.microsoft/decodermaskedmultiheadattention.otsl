@@ -1,0 +1,31 @@
+rules {
+  inputs query, key, value, mask_index, attention_bias, past_key, past_value;
+  outputs output, present_key, present_value;
+  attributes past_present_share_buffer;
+
+  # One decoding step: query is (batch, 1, hidden_size), or packed QKV without
+  # key and value. In cross attention key and value are caches (batch,
+  # num_heads, kv_sequence, head_size). The attention scores qk are not
+  # inferred (their type is not tied to an input).
+  require rank(query) == 3;
+
+  let v_hidden =
+    if input_present(value) then (if rank(value) == 4 then dim(value, 1) * dim(value, 3) else dim(value, 2))
+    else if input_present(past_value) then dim(past_value, 1) * dim(past_value, 3)
+    else unknown_nonnegative();
+
+  result output.shape = [dim(query, 0), dim(query, 1), v_hidden];
+  result output.type = type(query);
+
+  # present is (batch, num_heads, past + sequence, head_size); with
+  # past_present_share_buffer it is the past buffer itself.
+  let share = attribute("past_present_share_buffer", 0);
+  result present_key.shape =
+    if share then shape(past_key)
+    else [dim(past_key, 0), dim(past_key, 1), dim(past_key, 2) + dim(query, 1), dim(past_key, 3)];
+  result present_key.type = type(query);
+  result present_value.shape =
+    if share then shape(past_value)
+    else [dim(past_value, 0), dim(past_value, 1), dim(past_value, 2) + dim(query, 1), dim(past_value, 3)];
+  result present_value.type = type(query);
+}

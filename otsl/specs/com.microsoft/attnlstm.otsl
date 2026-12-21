@@ -1,0 +1,17 @@
+rules {
+  inputs X, W;
+  outputs Y, Y_h, Y_c;
+
+  # An LSTM with attention: X is (seq_length, batch, input_size), W
+  # (num_directions, 4 * hidden_size, input_size + attention size).
+  let directions = dim(W, 0);
+  let hidden = floordiv(dim(W, 1), 4);
+  let batch = dim(X, 1);
+
+  result Y.shape = [dim(X, 0), directions, batch, hidden];
+  result Y.type = type(X);
+  result Y_h.shape = [directions, batch, hidden];
+  result Y_h.type = type(X);
+  result Y_c.shape = [directions, batch, hidden];
+  result Y_c.type = type(X);
+}
