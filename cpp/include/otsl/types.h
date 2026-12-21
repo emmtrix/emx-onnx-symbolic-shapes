@@ -69,6 +69,9 @@ Type strip_shapes(const Type& type);
 // A sequence of `elem`; ValueError beyond 16 nested sequence and optional
 // types (_wrap_sequence).
 Type wrap_sequence(Type elem);
+// The type every element of sequence type `seq` has: a generated dimension
+// name, in which the elements may differ, is unknown (_sequence_elem_type).
+Type sequence_elem_type(const Type& seq);
 // `type` without one optional layer, if it has one.
 Type unwrap_optional_type(const Type& type);
 // `type` without the dimensions at `axes`; ValueError for an axis out of

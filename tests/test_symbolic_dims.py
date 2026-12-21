@@ -2999,3 +2999,118 @@ def test_nesting_of_sequence_map_outputs_is_limited(infer_shapes: Callable) -> N
         depths.append(depth)
     # A type that would nest too deeply stays unknown.
     assert depths == [16, 0]
+
+
+def _sequence_model(
+    nodes: list[Any],
+    inputs: list[Any],
+    initializers: list[TensorProto] | None = None,
+) -> ModelProto:
+    """A model whose *nodes* give the sequence ``s``, with two of its elements added."""
+    graph = helper.make_graph(
+        [
+            *nodes,
+            helper.make_node("SequenceAt", ["s", "i"], ["a"]),
+            helper.make_node("SequenceAt", ["s", "j"], ["b"]),
+            helper.make_node("Add", ["a", "b"], ["sum"]),
+        ],
+        "g",
+        [
+            *inputs,
+            helper.make_tensor_value_info("i", TensorProto.INT64, []),
+            helper.make_tensor_value_info("j", TensorProto.INT64, []),
+        ],
+        [_untyped("a"), _untyped("b"), _untyped("sum")],
+        initializer=initializers or [],
+    )
+    return helper.make_model(graph, opset_imports=[helper.make_opsetid("", 21)])
+
+
+@ENGINES
+@pytest.mark.parametrize(
+    ("shapes", "expected"),
+    [
+        ([["N", 3], ["N", 3]], ["N", 3]),
+        ([[1, 4], [3, 4]], ["?", 4]),
+        ([["N", 4], ["M", 4]], ["?", 4]),
+        ([[1], [3, 4]], None),
+        ([[1], None], None),
+    ],
+)
+def test_sequence_construct_covers_all_inputs(
+    infer_shapes: Callable, shapes: list[Any], expected: list[Any] | None
+) -> None:
+    names = [f"x{k}" for k in range(len(shapes))]
+    model = _sequence_model(
+        [helper.make_node("SequenceConstruct", names, ["s"])],
+        [helper.make_tensor_value_info(n, F, s) for n, s in zip(names, shapes)],
+    )
+    inferred = infer_shapes(model)
+    assert _output_shapes(inferred) == {"a": expected, "b": expected, "sum": expected}
+    assert all(o.type.tensor_type.elem_type == F for o in inferred.graph.output)
+
+
+@ENGINES
+def test_sequence_construct_with_an_untyped_input(infer_shapes: Callable) -> None:
+    # The other input still tells the element type.
+    model = _sequence_model(
+        [helper.make_node("SequenceConstruct", ["x", "y"], ["s"])],
+        [_untyped("x"), helper.make_tensor_value_info("y", F, [2])],
+    )
+    inferred = infer_shapes(model)
+    assert _output_shapes(inferred)["a"] is None
+    assert inferred.graph.output[0].type.tensor_type.elem_type == F
+
+
+@ENGINES
+@pytest.mark.parametrize(
+    ("dim", "split", "size"),
+    [
+        (4, [1, 3], "?"),
+        (4, [2, 2], 2),
+        ("N", [2], 2),
+        ("N", [2, 2], "?"),
+        # A scalar split leaves a smaller last part.
+        (6, 2, 2),
+        (5, 2, "?"),
+        (5, 3, "?"),
+        ("N", 2, "?"),
+    ],
+)
+def test_split_to_sequence_part_sizes(
+    infer_shapes: Callable, dim: int | str, split: Any, size: int | str
+) -> None:
+    model = _sequence_model(
+        [helper.make_node("SplitToSequence", ["x", "split"], ["s"], axis=1, keepdims=0)],
+        [helper.make_tensor_value_info("x", F, [3, dim])],
+        # keepdims has no effect with a split.
+        [numpy_helper.from_array(np.array(split, dtype=np.int64), name="split")],
+    )
+    assert _output_shapes(infer_shapes(model)) == {k: [3, size] for k in ("a", "b", "sum")}
+
+
+@ENGINES
+@pytest.mark.parametrize("split_shape", [[], [2], None])
+def test_split_to_sequence_with_unknown_split(
+    infer_shapes: Callable, split_shape: list[int] | None
+) -> None:
+    model = _sequence_model(
+        [helper.make_node("SplitToSequence", ["x", "split"], ["s"])],
+        [
+            helper.make_tensor_value_info("x", F, [4, 3]),
+            helper.make_tensor_value_info("split", TensorProto.INT64, split_shape),
+        ],
+    )
+    assert _output_shapes(infer_shapes(model)) == {k: ["?", 3] for k in ("a", "b", "sum")}
+
+
+@ENGINES
+@pytest.mark.parametrize(("keepdims", "expected"), [(1, [1, 3]), (0, [3])])
+def test_split_to_sequence_without_split(
+    infer_shapes: Callable, keepdims: int, expected: list[int]
+) -> None:
+    model = _sequence_model(
+        [helper.make_node("SplitToSequence", ["x"], ["s"], keepdims=keepdims)],
+        [helper.make_tensor_value_info("x", F, ["N", 3])],
+    )
+    assert _output_shapes(infer_shapes(model)) == {k: expected for k in ("a", "b", "sum")}

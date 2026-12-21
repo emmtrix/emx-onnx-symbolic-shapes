@@ -1539,10 +1539,18 @@ Value b_wrap_sequence_type(const List& args) {
 Value b_unwrap_sequence_type(const List& args) {
   expect_args(args, 1, "unwrap_sequence_type");
   if (!args[0].is_type() || !args[0].type_value().is_sequence()) return Value();
-  return Value::type(*args[0].type_value().elem);
+  return Value::type(sequence_elem_type(args[0].type_value()));
 }
 
 Value b_union_type(const List& args) {
+  if (args.size() == 1) {
+    std::optional<Type> result;
+    for (const Value& member : py_list(args[0])) {
+      const Type type = member.is_none() ? Type() : member.type_value();
+      result = result ? union_types(*result, type) : type;
+    }
+    return result ? Value::type(std::move(*result)) : Value();
+  }
   expect_args(args, 2, "union_type");
   if (!args[0].is_type() || !args[1].is_type()) return Value();
   return Value::type(union_types(args[0].type_value(), args[1].type_value()));

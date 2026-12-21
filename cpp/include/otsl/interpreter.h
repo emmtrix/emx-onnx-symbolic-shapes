@@ -73,6 +73,9 @@ struct SpecInputs {
   std::map<std::string, Value> elem_types;
   // Full type of each input with a known type.
   std::map<std::string, Type> full_types;
+  // Full types of the members of a variadic input: a list, None for an
+  // unknown one.
+  std::map<std::string, Value> variadic_types;
   // Flattened contents of each input whose value is known.
   std::map<std::string, Value> tensor_values;
   // Spec inputs the node provides.

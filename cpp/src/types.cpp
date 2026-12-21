@@ -199,4 +199,13 @@ Type forget_dim_names(const Type& type, const std::set<std::string>& keep) {
   });
 }
 
+Type sequence_elem_type(const Type& seq) {
+  std::set<std::string> names, keep;
+  collect_dim_names(*seq.elem, names);
+  for (const auto& name : names) {
+    if (!is_unknown_placeholder(Value::str(name))) keep.insert(name);
+  }
+  return forget_dim_names(*seq.elem, keep);
+}
+
 }  // namespace otsl

@@ -2,5 +2,7 @@ rules {
   inputs Xs[];
   outputs output_sequence;
 
-  result output_sequence.onnx_type = sequence_type(shape(Xs[0]), type(Xs[0]));
+  # The elements may have different shapes: only what all inputs agree on holds
+  # for every element.
+  result output_sequence.onnx_type = wrap_sequence_type(union_type(full_type(Xs)));
 }
