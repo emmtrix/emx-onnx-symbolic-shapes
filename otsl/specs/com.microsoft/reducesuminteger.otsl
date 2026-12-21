@@ -1,0 +1,9 @@
+rules {
+  inputs data;
+  outputs reduced;
+  attributes axes, keepdims;
+
+  # The type (int32 or uint32) is not inferred, as in ONNX Runtime.
+  result reduced.type = undefined;
+  result reduced.shape = reduce_shape(shape(data), attribute("axes"), attribute("keepdims", 1));
+}

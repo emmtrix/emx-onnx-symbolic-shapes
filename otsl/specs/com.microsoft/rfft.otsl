@@ -1,0 +1,9 @@
+rules {
+  inputs X;
+  outputs Y;
+
+  # One-sided transform of the last axis (n values, n even) to n / 2 + 1
+  # complex numbers, their two parts in a new last axis.
+  result Y.shape = concat(prefix(shape(X), -1), [floordiv(dim(X, -1), 2) + 1, 2]);
+  result Y.type = type(X);
+}

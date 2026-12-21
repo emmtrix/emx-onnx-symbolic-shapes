@@ -1,0 +1,8 @@
+# Only up to opset 9 (ONNX Runtime).
+rules opset < 10 {
+  inputs hidden_prev, gates, seq_lengths, t;
+  outputs hidden;
+
+  result hidden.shape = shape(hidden_prev);
+  result hidden.type = type(hidden_prev);
+}

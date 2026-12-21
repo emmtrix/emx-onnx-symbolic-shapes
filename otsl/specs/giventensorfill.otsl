@@ -1,0 +1,16 @@
+# Only up to opset 9 (ONNX Runtime).
+rules opset < 10 {
+  inputs like;
+  outputs X;
+  attributes shape, extra_shape, input_as_shape;
+
+  # The shape is given by the attribute, or it is the shape of the input
+  # followed by extra_shape. With input_as_shape the input holds the shape in a
+  # floating-point tensor, which is not evaluated.
+  let dims = attribute("shape", []);
+  require length(dims) > 0 or attribute("input_as_shape", 0) == 0;
+
+  result X.shape = if length(dims) > 0 then dims else concat(shape(like), attribute("extra_shape", []));
+  # Without input nothing tells the type.
+  result X.type = type(like);
+}

@@ -1,0 +1,24 @@
+rules {
+  inputs query, key, value, key_cache, value_cache;
+  outputs output, key_cache_out, value_cache_out;
+  attributes num_heads, kv_num_heads;
+
+  # query is (num_tokens, hidden_size), or packed QKV with
+  # (num_heads + 2 * kv_num_heads) * head_size columns without key and value.
+  let heads = attribute("num_heads", 0);
+  let kv_heads = attribute("kv_num_heads", 0);
+  require rank(query) == 2;
+  require heads > 0 and kv_heads > 0;
+
+  result output.shape = [
+    dim(query, 0),
+    if input_present(key) then dim(query, 1)
+    else heads * floordiv(dim(query, 1), heads + 2 * kv_heads)];
+  result output.type = type(query);
+
+  # The caches are updated in place.
+  result key_cache_out.shape = shape(key_cache);
+  result key_cache_out.type = type(key_cache);
+  result value_cache_out.shape = shape(value_cache);
+  result value_cache_out.type = type(value_cache);
+}

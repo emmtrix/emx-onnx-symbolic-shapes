@@ -1,0 +1,16 @@
+rules {
+  inputs query_layer, query_bias, rel_pos, weight, bias, eco_a, token_offset;
+  outputs output;
+  attributes num_heads;
+
+  # query_layer is (batch, sequence, hidden), or (token_count, hidden) without
+  # the padding, where token_offset is (batch, sequence).
+  let heads = attribute("num_heads", 0);
+  require heads > 0;
+
+  let batch = if input_present(token_offset) then dim(token_offset, 0) else dim(query_layer, 0);
+  let seq = if input_present(token_offset) then dim(token_offset, 1) else dim(query_layer, 1);
+
+  result output.shape = [batch, heads, seq, seq];
+  result output.type = type(query_layer);
+}

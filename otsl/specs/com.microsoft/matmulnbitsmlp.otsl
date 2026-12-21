@@ -1,0 +1,15 @@
+rules {
+  inputs A, skip;
+  outputs Y, input_skip_bias_sum;
+  attributes N;
+
+  # Two fused MatMulNBits, both (..., K) to (..., N), with an optional
+  # normalization of A or A + skip in front.
+  let n = attribute("N", 0);
+  require n > 0;
+
+  result Y.shape = concat(prefix(shape(A), -1), [n]);
+  result Y.type = type(A);
+  result input_skip_bias_sum.shape = shape(A);
+  result input_skip_bias_sum.type = type(A);
+}

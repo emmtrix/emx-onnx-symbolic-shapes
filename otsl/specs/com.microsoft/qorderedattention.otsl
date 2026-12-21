@@ -1,0 +1,11 @@
+rules {
+  inputs input, scale_input, scale_Q_gemm, scale_K_gemm, scale_V_gemm, Q_weight;
+  outputs output;
+
+  # input is (batch, sequence, input_hidden_size), Q_weight
+  # (input_hidden_size, hidden_size).
+  require rank(input) == 3;
+
+  result output.shape = [dim(input, 0), dim(input, 1), dim(Q_weight, 1)];
+  result output.type = type(input);
+}

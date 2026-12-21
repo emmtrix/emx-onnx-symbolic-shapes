@@ -1,0 +1,9 @@
+rules {
+  inputs Sequence, W, B, C;
+  outputs Y;
+  attributes embedding_size;
+
+  # One embedding per word; its size is the number of filters in W.
+  result Y.shape = [dim(Sequence, 0), attribute("embedding_size", dim(W, 0))];
+  result Y.type = type(W);
+}

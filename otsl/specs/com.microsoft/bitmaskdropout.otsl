@@ -1,0 +1,9 @@
+rules {
+  inputs data;
+  outputs output, mask;
+
+  # The mask is packed into 32-bit words; ONNX Runtime does not specify its shape.
+  result output.shape = shape(data);
+  result output.type = type(data);
+  result mask.type = uint32;
+}

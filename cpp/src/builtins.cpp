@@ -415,7 +415,9 @@ Value b_sum(const List& args) {
 }
 
 Value b_subshape(const List& args) {
-  expect_args(args, 3, "subshape");
+  if (args.size() != 4) expect_args(args, 3, "subshape");
+  const int64_t step = args.size() == 4 ? py_int(args[3]) : 1;
+  if (step < 1) value_error("subshape takes one positive step");
   List dims = to_shape(args[0]);
   const int64_t rank = static_cast<int64_t>(dims.size());
   int64_t start = args[1].is_none() ? 0 : py_int(args[1]);
@@ -425,7 +427,9 @@ Value b_subshape(const List& args) {
   start = std::min(std::max<int64_t>(start, 0), rank);
   end = std::min(std::max<int64_t>(end, 0), rank);
   if (end < start) end = start;
-  return Value::list(slice(dims, start, end));
+  List result;
+  for (int64_t k = start; k < end; k += std::min(step, end - k)) result.push_back(dims[static_cast<size_t>(k)]);
+  return Value::list(std::move(result));
 }
 
 Value b_unknown_nonnegative(const List&) {

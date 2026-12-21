@@ -1,0 +1,18 @@
+# Only up to opset 9 (ONNX Runtime).
+rules opset < 10 {
+  inputs input;
+  outputs output;
+  attributes border, scale;
+
+  # border is (left, top, right, bottom), scale the (height, width) to keep.
+  let border = attribute("border");
+  let scale = attribute("scale", []);
+  require rank(input) == 4;
+  require length(border) == 4;
+
+  result output.shape = concat(
+    prefix(shape(input), 2),
+    if length(scale) == 2 then scale
+    else [dim(input, 2) - (border[1] + border[3]), dim(input, 3) - (border[0] + border[2])]);
+  result output.type = type(input);
+}

@@ -1,0 +1,8 @@
+rules {
+  inputs input;
+  outputs output;
+
+  # Mixture of quantized experts: the output has the shape of input.
+  result output.shape = shape(input);
+  result output.type = type(input);
+}

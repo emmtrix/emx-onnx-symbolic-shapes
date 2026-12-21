@@ -1,0 +1,15 @@
+rules {
+  inputs input_ids, max_length;
+  outputs sequences, filtered_logits;
+  attributes vocab_size;
+
+  # The sequences are padded to max_length.
+  let batch = dim(input_ids, 0);
+  let max_len = if value_known(max_length) then dim(known_value(max_length), 0) else unknown_nonnegative();
+  let vocab = attribute("vocab_size", 0);
+
+  result sequences.shape = [batch, max_len];
+  result sequences.type = int32;
+  result filtered_logits.shape = [batch, if vocab > 0 then vocab else unknown_nonnegative()];
+  result filtered_logits.type = float;
+}

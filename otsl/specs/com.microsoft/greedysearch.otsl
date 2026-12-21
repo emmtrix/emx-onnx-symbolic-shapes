@@ -1,0 +1,11 @@
+rules {
+  inputs input_ids, max_length;
+  outputs sequences;
+
+  # The sequences are padded to max_length.
+  let batch = dim(input_ids, 0);
+  let max_len = if value_known(max_length) then dim(known_value(max_length), 0) else unknown_nonnegative();
+
+  result sequences.shape = [batch, max_len];
+  result sequences.type = int32;
+}

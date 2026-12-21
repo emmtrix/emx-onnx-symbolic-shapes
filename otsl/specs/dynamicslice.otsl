@@ -1,0 +1,12 @@
+# Only up to opset 9 (ONNX Runtime); Slice-10 took its place.
+rules opset < 10 {
+  inputs data, starts, ends, axes;
+  outputs output;
+
+  let s = shape_value(starts);
+  let raw_ax = shape_value(axes);
+  let ax = if raw_ax == [] then iota(length(s)) else raw_ax;
+
+  result output.shape = slice_shape(shape(data), s, shape_value(ends), ax, repeat(1, length(s)));
+  result output.type = type(data);
+}

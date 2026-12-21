@@ -1,0 +1,9 @@
+rules {
+  inputs input;
+  outputs output;
+
+  # The points of the cheapest path through the cost matrix; its length
+  # depends on the values.
+  result output.shape = [2, unknown_nonnegative()];
+  result output.type = int32;
+}

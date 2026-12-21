@@ -1,0 +1,20 @@
+rules {
+  inputs query, key, q_weight, kv_weight, bias, key_padding_mask, key_cache, value_cache;
+  outputs output, new_key_cache, new_value_cache;
+  attributes num_heads;
+
+  # query is (sequence, batch, hidden_size). The length of the caches depends
+  # on the flags use_past and static_kv, which are inputs.
+  let heads = attribute("num_heads", 0);
+  require rank(query) == 3;
+  require heads > 0;
+
+  let cache = [dim(query, 1), heads, unknown_nonnegative(), floordiv(dim(query, 2), heads)];
+
+  result output.shape = shape(query);
+  result output.type = type(query);
+  result new_key_cache.shape = cache;
+  result new_key_cache.type = type(query);
+  result new_value_cache.shape = cache;
+  result new_value_cache.type = type(query);
+}

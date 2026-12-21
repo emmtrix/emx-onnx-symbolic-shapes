@@ -1,0 +1,18 @@
+rules {
+  inputs query, key, value, past_state;
+  outputs output, present_state;
+  attributes q_num_heads, kv_num_heads;
+
+  # Query, key and value are (batch, sequence, heads * head_size).
+  let q_heads = attribute("q_num_heads", 0);
+  let kv_heads = attribute("kv_num_heads", 0);
+  require rank(query) == 3 and rank(key) == 3 and rank(value) == 3;
+  require q_heads > 0 and kv_heads > 0;
+
+  let v_size = floordiv(dim(value, 2), kv_heads);
+
+  result output.shape = [dim(query, 0), dim(query, 1), if q_heads == kv_heads then dim(value, 2) else q_heads * v_size];
+  result output.type = type(query);
+  result present_state.shape = [dim(query, 0), kv_heads, floordiv(dim(key, 2), kv_heads), v_size];
+  result present_state.type = if input_present(past_state) then type(past_state) else type(query);
+}

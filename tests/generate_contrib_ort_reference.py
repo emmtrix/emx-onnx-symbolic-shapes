@@ -39,6 +39,7 @@ _TYPE_NAMES = {
     "tensor(int16)": "INT16",
     "tensor(uint16)": "UINT16",
     "tensor(uint32)": "UINT32",
+    "tensor(string)": "STRING",
     "tensor(uint8)": "UINT8",
     "tensor(int32)": "INT32",
     "tensor(int64)": "INT64",

@@ -1,0 +1,12 @@
+rules {
+  inputs x;
+  outputs y, dims, strides;
+
+  # y is the raw data, whose size depends on the format.
+  result y.shape = [unknown_nonnegative()];
+  result y.type = uint8;
+  result dims.shape = [rank(x)];
+  result dims.type = int64;
+  result strides.shape = [rank(x)];
+  result strides.type = int64;
+}

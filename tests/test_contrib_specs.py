@@ -16,15 +16,18 @@ reference on purpose, with the reason.
 
 from __future__ import annotations
 
+import dataclasses
 import json
 from typing import Any
 
+import onnx
 import pytest
-from onnx import TensorProto
+from onnx import TensorProto, helper
 
 from otsl.numerical_engine import OtslNumericalShapeInferenceEngine
 from otsl.sympy_engine import OtslSympyShapeInferenceEngine
-from tests.contrib_ort_cases import CASES, CASES_BY_NAME, REFERENCE_PATH, ContribCase
+from tests import cpp_interpreter
+from tests.contrib_ort_cases import CASES, CASES_BY_NAME, MICROSOFT, REFERENCE_PATH, ContribCase
 
 ENGINES = {
     "numerical": OtslNumericalShapeInferenceEngine(),
@@ -40,7 +43,8 @@ _TOTAL_UNKNOWN = (
     "value of total_sequence_length is not known; ONNX Runtime's static "
     "inference assumes a shared buffer and keeps the past length"
 )
-_VALUE_DEPENDENT = "the number of unique values depends on the values of the input"
+_VALUE_DEPENDENT = "the size depends on the values of the inputs"
+_VOCAB_UNKNOWN = "without the vocab_size attribute only the decoder subgraph tells the vocabulary size"
 DEVIATIONS: dict[tuple[str, str], tuple[list[Any], str]] = {
     ("unique", "y"): ([None], _VALUE_DEPENDENT),
     ("unique", "counts"): ([None], _VALUE_DEPENDENT),
@@ -48,6 +52,16 @@ DEVIATIONS: dict[tuple[str, str], tuple[list[Any], str]] = {
     ("groupqueryattention_total_unknown", "present_value"): ([1, 2, None, 8], _TOTAL_UNKNOWN),
     ("groupqueryattention_symbolic", "present_key"): (["B", 2, None, 8], _TOTAL_UNKNOWN),
     ("groupqueryattention_symbolic", "present_value"): (["B", 2, None, 8], _TOTAL_UNKNOWN),
+    ("beamsearch", "scores"): ([4, 2, 4, None], _VOCAB_UNKNOWN),
+    ("beamsearch_unknown_length", "sequences"): ([2, None, None], _VALUE_DEPENDENT),
+    ("beamsearch_unknown_length", "sequences_scores"): ([2, None], _VALUE_DEPENDENT),
+    ("beamsearch_unknown_length", "scores"): ([None, 2, None, None], _VALUE_DEPENDENT),
+    ("greedysearch_unknown_length", "sequences"): ([2, None], _VALUE_DEPENDENT),
+    ("sampling_unknown_length", "sequences"): ([2, None], _VALUE_DEPENDENT),
+    ("bifurcationdetector", "tokens"): ([None], _VALUE_DEPENDENT),
+    ("dynamictimewarping", "y"): ([2, None], _VALUE_DEPENDENT),
+    ("tokenizer", "y"): ([2, 3, None], _VALUE_DEPENDENT),
+    ("tokenizer_1d", "y"): ([3, None], _VALUE_DEPENDENT),
 }
 
 # Cases ONNX Runtime cannot load on the CPU provider (no kernel), so it
@@ -58,7 +72,7 @@ DEVIATIONS: dict[tuple[str, str], tuple[list[Any], str]] = {
 # LongformerAttention, GemmFloat8) it gives the same shapes; NhwcConv follows that tool's channels-last weight layout
 # (M, kernel..., C / group); MatMulInteger16 follows the schema's type
 # constraint (uint32 for two uint16 inputs).
-WITHOUT_ORT: dict[str, dict[str, tuple[str, list[Any]]]] = {
+WITHOUT_ORT: dict[str, dict[str, tuple[str | None, list[Any] | None]]] = {
     "biasadd": {"y": ("FLOAT", [2, 3, 8])},
     "biasadd_symbolic": {"y": ("FLOAT", ["B", "S", 8])},
     "biasdropout": {"y": ("FLOAT", [2, 3, 8]), "mask": ("BOOL", [2, 3, 8])},
@@ -100,6 +114,65 @@ WITHOUT_ORT: dict[str, dict[str, tuple[str, list[Any]]]] = {
     },
     "restorepadding": {"y": ("FLOAT", [2, 4, 8])},
     "torchembedding": {"y": ("FLOAT", [2, 3, 4])},
+    "bitmaskdropout": {"y": ("FLOAT", [2, 7, 5]), "mask": ("UINT32", None)},
+    "bitmaskbiasdropout": {"y": ("FLOAT", [2, 7, 5]), "mask": ("UINT32", None)},
+    "decoderattention": {"y": ("FLOAT", [3, 2, 8]), "key_cache": ("FLOAT", [2, 2, None, 4]), "value_cache": ("FLOAT", [2, 2, None, 4])},
+    "gatedrelativepositionbias": {"y": ("FLOAT", [2, 2, 3, 3])},
+    "qorderedgelu": {"y": ("INT8", [2, 3, 8])},
+    "qorderedlayernormalization": {"y": ("INT8", [2, 3, 8])},
+    "qorderedmatmul": {"y": ("INT8", [2, 3, 5])},
+    "rfft": {"y": ("FLOAT", [2, 5, 2])},
+    "irfft": {"y": ("FLOAT", [2, 8])},
+    "bitmaskdropout_symbolic": {"y": ("FLOAT", ["B", 7, 5]), "mask": ("UINT32", None)},
+    "bitmaskbiasdropout_symbolic": {"y": ("FLOAT", ["B", 7, 5]), "mask": ("UINT32", None)},
+    "decoderattention_symbolic": {"y": ("FLOAT", ["S", "B", 8]), "key_cache": ("FLOAT", ["B", 2, None, 4]), "value_cache": ("FLOAT", ["B", 2, None, 4])},
+    "gatedrelativepositionbias_symbolic": {"y": ("FLOAT", ["B", 2, "S", "S"])},
+    "qorderedgelu_symbolic": {"y": ("INT8", ["B", "S", 8])},
+    "qorderedlayernormalization_symbolic": {"y": ("INT8", ["B", "S", 8])},
+    "qorderedmatmul_symbolic": {"y": ("INT8", ["B", "S", 5])},
+    "rfft_symbolic": {"y": ("FLOAT", ["B", 5, 2])},
+    "irfft_symbolic": {"y": ("FLOAT", ["B", 8])},
+    "bitmaskdropout_mask_size": {"y": ("FLOAT", [65]), "mask": ("UINT32", None)},
+    "bitmaskdropout_empty": {"y": ("FLOAT", [0, 3]), "mask": ("UINT32", None)},
+    "gatedrelativepositionbias_packed": {"y": ("FLOAT", [2, 2, 3, 3])},
+    # The CPU kernel has the one-dimensional form only.
+    "causalconvwithstate_2d": {"y": ("FLOAT", [2, 4, 6, 7]), "present": ("FLOAT", [2, 4, 6, 1])},
+    "dequantizebfp": {"y": ("FLOAT", [2, 3])},
+    "quantizebfp": {"y": ("UINT8", [None]), "shape": ("INT64", [2]), "strides": ("INT64", [2])},
+    # Only on some processors.
+    "matmulfpq4": {"y": ("FLOAT", [2, 3, 5])},
+    "matmulnbitsmlp": {"y": ("FLOAT", [2, 3, 5])},
+    "matmulnbitsmlp_skip": {"y": ("FLOAT", ["B", "S", 5]), "sum": ("FLOAT", ["B", "S", 8])},
+    "matmulnbitsqkv": {"q": ("FLOAT", ["B", 3, 8]), "k": ("FLOAT", ["B", 3, 4]), "v": ("FLOAT", ["B", 3, 4]), "sum": ("FLOAT", ["B", 3, 8])},
+    "pagedattention": {"y": ("FLOAT16", ["T", 16]), "key_out": ("FLOAT16", [16, 4, 2, 4]), "value_out": ("FLOAT16", [16, 4, 2, 4])},
+    "pagedattention_packed": {"y": ("FLOAT16", [6, 16]), "key_out": ("FLOAT16", [16, 4, 2, 4]), "value_out": ("FLOAT16", [16, 4, 2, 4])},
+    "qorderedattention": {"y": ("INT8", ["B", 3, 16])},
+    "qorderedlongformerattention": {"y": ("INT8", ["B", 8, 16])},
+    # The type is int32 or uint32; ONNX Runtime refuses an output without one.
+    "reducesuminteger_keepdims_0": {"y": (None, [2, 4])},
+    "reducesuminteger_keepdims_1": {"y": (None, [2, 1, 4])},
+    # Nothing tells the type; ONNX Runtime fails without an input.
+    "giventensorfill": {"y": (None, [2, 3])},
+    "giventensorfill_like": {"y": ("FLOAT", [2, 3, 4])},
+    "gruunit": {"y": ("FLOAT", [2, 4])},
+    # Needs an encoder subgraph to load.
+    "whisperbeamsearch": {
+        "sequences": ("INT32", ["B", 3, 7]),
+        "sequences_scores": ("FLOAT", ["B", 3]),
+        "scores": ("FLOAT", [None, "B", 4, 10]),
+        "cross_qk": ("FLOAT", ["B", 3, 6, None, None]),
+        "non_speech_probs": ("FLOAT", ["B"]),
+    },
+    # The inferred shapes ONNX Runtime prints when a graph output declares another one.
+    "efficientnms_trt": {
+        "count": ("INT32", [2, 1]),
+        "detections": ("FLOAT", [2, 7, 4]),
+        "detection_scores": ("FLOAT", [2, 7]),
+        "classes": ("INT32", [2, 7]),
+    },
+    "multilevelcropandresize_trt": {"y": ("FLOAT", [2, 50, 3, 5, 5])},
+    "pyramidroialign_trt": {"y": ("FLOAT", [2, 50, 3, 5, 5])},
+    "disentangledattention_trt": {"y": ("FLOAT", [2, "S", 4])},
 }
 
 
@@ -193,3 +266,36 @@ def test_matmulnbits_rejects_a_known_size_other_than_k(engine_name: str) -> None
         attrs=case.attrs,
     )
     assert _engine_outputs(bad, ENGINES[engine_name]) == {"y": (None, None)}
+
+
+@pytest.mark.skipif(cpp_interpreter.cpp_binary() is None, reason=f"{cpp_interpreter.BINARY_ENV} is not set")
+@pytest.mark.parametrize("case", CASES, ids=lambda case: case.name)
+def test_cpp_interpreter_matches_the_numerical_engine(case: ContribCase) -> None:
+    assert _engine_outputs(case, cpp_interpreter) == _engine_outputs(case, ENGINES["numerical"])
+
+
+@pytest.mark.parametrize("engine_name", sorted(ENGINES))
+@pytest.mark.parametrize("trans_b, columns", [(0, 5), (1, 4)])
+def test_sparse_to_dense_matmul(engine_name: str, trans_b: int, columns: int) -> None:
+    """The sparse operand gives the rows, which OTSL does not see."""
+    graph = helper.make_graph(
+        [helper.make_node("SparseToDenseMatMul", ["a", "b"], ["y"], domain=MICROSOFT, transB=trans_b)],
+        "sparse",
+        [
+            helper.make_sparse_tensor_value_info("a", TensorProto.FLOAT, [3, 4]),
+            helper.make_tensor_value_info("b", TensorProto.FLOAT, [4, 5]),
+        ],
+        [onnx.ValueInfoProto(name="y")],
+    )
+    model = helper.make_model(graph, opset_imports=[helper.make_opsetid("", 21), helper.make_opsetid(MICROSOFT, 1)])
+    out = ENGINES[engine_name].infer_shapes(model).graph.output[0].type.tensor_type
+    assert out.elem_type == TensorProto.FLOAT
+    assert len(out.shape.dim) == 2
+    assert not out.shape.dim[0].HasField("dim_value")
+    assert out.shape.dim[1].dim_value == columns
+
+
+@pytest.mark.parametrize("engine_name", sorted(ENGINES))
+def test_dropped_operators_only_apply_up_to_opset_9(engine_name: str) -> None:
+    case = dataclasses.replace(CASES_BY_NAME["affine"], opset=10)
+    assert _engine_outputs(case, ENGINES[engine_name]) == {"y": (None, None)}

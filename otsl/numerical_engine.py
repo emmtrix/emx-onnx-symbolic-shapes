@@ -512,8 +512,14 @@ def _builtin_sum(args: list[Any]) -> int | None:
 
 
 def _builtin_subshape(args: list[Any]) -> list[int | None]:
-    """``subshape(shape, start, end)`` - slice a shape list."""
-    shape, start, end = args
+    """``subshape(shape, start, end[, step])`` - slice a shape list.
+
+    *step* (positive, 1 by default) takes every *step*-th element.
+    """
+    shape, start, end, *rest = args
+    step = int(rest[0]) if rest else 1
+    if len(rest) > 1 or step < 1:
+        raise ValueError("subshape takes one positive step")
     dims = _to_shape(shape)
     rank = len(dims)
 
@@ -535,7 +541,7 @@ def _builtin_subshape(args: list[Any]) -> list[int | None]:
     if end < start:
         end = start
 
-    return dims[start:end]
+    return dims[start:end:step]
 
 
 def _builtin_unknown_nonnegative(args: list[Any]) -> None:
@@ -3769,6 +3775,11 @@ class OtslNumericalShapeInferenceEngine:
                         value_info_names.add(onnx_out)
                 continue
 
+            typed_outputs = {
+                stmt.target
+                for stmt in spec.statements
+                if isinstance(stmt, ResultStmt) and stmt.field == "type"
+            }
             if len(spec.outputs) == 1:
                 out_name = spec.outputs[0]
                 inferred_onnx_many = output_onnx_types.get(out_name)
@@ -3804,7 +3815,7 @@ class OtslNumericalShapeInferenceEngine:
                     and all(isinstance(shape, (list, tuple)) for shape in inferred_many)
                 ):
                     et = output_types.get(out_name, TensorProto.UNDEFINED)
-                    if et == TensorProto.UNDEFINED and node.input:
+                    if out_name not in typed_outputs and node.input:
                         et = known_elem_types.get(
                             node.input[0], TensorProto.UNDEFINED
                         )
@@ -3847,10 +3858,10 @@ class OtslNumericalShapeInferenceEngine:
                     if inferred is not None:
                         _merge_or_set_shape(known_shapes, onnx_out, inferred)
 
-                        # Determine element type from spec or inherit from
-                        # the first input as a fallback.
+                        # Element type from the spec; that of the first input
+                        # if the spec has no type result for the output.
                         et = output_types.get(out_name, TensorProto.UNDEFINED)
-                        if et == TensorProto.UNDEFINED and node.input:
+                        if out_name not in typed_outputs and node.input:
                             et = known_elem_types.get(
                                 node.input[0], TensorProto.UNDEFINED
                             )
