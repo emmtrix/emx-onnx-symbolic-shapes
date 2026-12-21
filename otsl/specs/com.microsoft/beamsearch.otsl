@@ -22,8 +22,10 @@ rules {
 
   # One entry per generated token. An encoder-decoder model (model_type 1) does not
   # start from input_ids.
+  let generated =
+    if attribute("model_type", 0) == 0 then max_len - dim(input_ids, 1) else unknown_nonnegative();
+  require generated >= 0;
   result scores.shape = [
-    if attribute("model_type", 0) == 0 then max_len - dim(input_ids, 1) else unknown_nonnegative(),
-    batch, beams, if vocab > 0 then vocab else unknown_nonnegative()];
+    generated, batch, beams, if vocab > 0 then vocab else unknown_nonnegative()];
   result scores.type = type(length_penalty);
 }

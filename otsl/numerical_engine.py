@@ -3824,7 +3824,9 @@ class OtslNumericalShapeInferenceEngine:
                             continue
                         shape = _to_shape(inferred)
                         _merge_or_set_shape(known_shapes, onnx_out, shape)
-                        known_elem_types[onnx_out] = et
+                        # An open type keeps the one the model declares.
+                        if et != TensorProto.UNDEFINED:
+                            known_elem_types[onnx_out] = et
                         tp = _make_type_proto(shape, et)
                         _merge_or_set_type(known_types, onnx_out, tp)
                         if onnx_out not in value_info_names:
@@ -3865,7 +3867,9 @@ class OtslNumericalShapeInferenceEngine:
                             et = known_elem_types.get(
                                 node.input[0], TensorProto.UNDEFINED
                             )
-                        known_elem_types[onnx_out] = et
+                        # An open type keeps the one the model declares.
+                        if et != TensorProto.UNDEFINED:
+                            known_elem_types[onnx_out] = et
 
                         # Update value_info or output
                         tp = _make_type_proto(inferred, et)

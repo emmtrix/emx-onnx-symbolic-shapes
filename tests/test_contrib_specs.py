@@ -299,3 +299,67 @@ def test_sparse_to_dense_matmul(engine_name: str, trans_b: int, columns: int) ->
 def test_dropped_operators_only_apply_up_to_opset_9(engine_name: str) -> None:
     case = dataclasses.replace(CASES_BY_NAME["affine"], opset=10)
     assert _engine_outputs(case, ENGINES[engine_name]) == {"y": (None, None)}
+
+
+ALL_ENGINES = [
+    *(pytest.param(engine, id=name) for name, engine in ENGINES.items()),
+    pytest.param(
+        cpp_interpreter,
+        id="cpp",
+        marks=pytest.mark.skipif(
+            cpp_interpreter.cpp_binary() is None, reason=f"{cpp_interpreter.BINARY_ENV} is not set"
+        ),
+    ),
+]
+
+
+def _with_shape(name: str, index: int, shape: list[Any], **attrs: Any) -> ContribCase:
+    """The case *name* with another shape of the input *index*."""
+    case = CASES_BY_NAME[name]
+    inputs = list(case.inputs)
+    inputs[index] = (*inputs[index][:2], shape)
+    return dataclasses.replace(case, inputs=inputs, attrs={**case.attrs, **attrs})
+
+
+@pytest.mark.parametrize("engine", ALL_ENGINES)
+@pytest.mark.parametrize(
+    "case",
+    [
+        pytest.param(_with_shape("crop", 0, [1, 1, 8, 8], border=[5, 0, 6, 0]), id="crop_width"),
+        pytest.param(_with_shape("crop", 0, [1, 1, 8, 8], border=[0, 5, 0, 6]), id="crop_height"),
+        pytest.param(_with_shape("crop", 0, [1, 1, 8, 8], border=[1, 1, 3, 3], scale=[8, 7]), id="crop_scale_height"),
+        pytest.param(_with_shape("crop", 0, [1, 1, 8, 8], border=[1, 1, 3, 3], scale=[7, 8]), id="crop_scale_width"),
+        pytest.param(_with_shape("beamsearch", 0, [2, 9]), id="beamsearch_prompt_too_long"),
+        pytest.param(_with_shape("irfft", 0, [3, 0, 2]), id="irfft_empty"),
+        pytest.param(_with_shape("causalconvwithstate", 1, [4, 1, 0]), id="causalconvwithstate_empty_kernel"),
+        pytest.param(_with_shape("gatedrelativepositionbias", 0, [5, 8]), id="packed_query_without_token_offset"),
+    ],
+)
+def test_invalid_sizes_leave_the_node_uninferred(case: ContribCase, engine: Any) -> None:
+    assert all(output == (None, None) for output in _engine_outputs(case, engine).values())
+
+
+@pytest.mark.parametrize("engine", ALL_ENGINES)
+def test_crop_scale_only_counts_from_the_left_and_top_border(engine: Any) -> None:
+    """ONNX Runtime ignores the right and bottom border then."""
+    case = _with_shape("crop", 0, [1, 1, 8, "W"], border=[1, 1, 3, 3], scale=[7, 7])
+    assert _engine_outputs(case, engine) == {"y": ("FLOAT", [1, 1, 7, 7])}
+
+
+@pytest.mark.parametrize("engine", ALL_ENGINES)
+def test_open_result_type_keeps_the_declared_type(engine: Any) -> None:
+    """The sum is int32 or uint32; the model's value_info tells which."""
+    graph = helper.make_graph(
+        [
+            helper.make_node("ReduceSumInteger", ["x"], ["y"], domain=MICROSOFT, axes=[1], keepdims=0),
+            helper.make_node("Abs", ["y"], ["z"]),
+        ],
+        "g",
+        [helper.make_tensor_value_info("x", TensorProto.UINT8, [2, 3])],
+        [onnx.ValueInfoProto(name="z")],
+        value_info=[helper.make_tensor_value_info("y", TensorProto.INT32, None)],
+    )
+    model = helper.make_model(graph, opset_imports=[helper.make_opsetid("", 21), helper.make_opsetid(MICROSOFT, 1)])
+    out = engine.infer_shapes(model).graph.output[0].type.tensor_type
+    assert out.elem_type == TensorProto.INT32
+    assert [d.dim_value for d in out.shape.dim] == [2]

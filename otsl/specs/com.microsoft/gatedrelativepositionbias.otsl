@@ -7,6 +7,7 @@ rules {
   # the padding, where token_offset is (batch, sequence).
   let heads = attribute("num_heads", 0);
   require heads > 0;
+  require input_present(token_offset) or rank(query_layer) == 3;
 
   let batch = if input_present(token_offset) then dim(token_offset, 0) else dim(query_layer, 0);
   let seq = if input_present(token_offset) then dim(token_offset, 1) else dim(query_layer, 1);

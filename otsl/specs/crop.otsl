@@ -4,15 +4,20 @@ rules opset < 10 {
   outputs output;
   attributes border, scale;
 
-  # border is (left, top, right, bottom), scale the (height, width) to keep.
+  # border is (left, top, right, bottom). scale is the (height, width) to keep
+  # from the left and top border on.
   let border = attribute("border");
   let scale = attribute("scale", []);
   require rank(input) == 4;
   require length(border) == 4;
 
-  result output.shape = concat(
-    prefix(shape(input), 2),
-    if length(scale) == 2 then scale
-    else [dim(input, 2) - (border[1] + border[3]), dim(input, 3) - (border[0] + border[2])]);
+  let height = dim(input, 2) - (border[1] + border[3]);
+  let width = dim(input, 3) - (border[0] + border[2]);
+  require height >= 0;
+  require width >= 0;
+  require if length(scale) == 2 then border[1] + scale[0] <= dim(input, 2) else 1;
+  require if length(scale) == 2 then border[0] + scale[1] <= dim(input, 3) else 1;
+
+  result output.shape = concat(prefix(shape(input), 2), if length(scale) == 2 then scale else [height, width]);
   result output.type = type(input);
 }

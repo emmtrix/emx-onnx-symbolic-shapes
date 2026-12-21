@@ -5,8 +5,11 @@ rules {
   # Depthwise convolution of input (batch, channels, spatial...) with weight
   # (channels, 1, kernel...), causal along the last axis: the state holds its
   # last kernel - 1 positions.
+  let kept = dim(weight, -1) - 1;
+  require kept >= 0;
+
   result output.shape = shape(input);
   result output.type = type(input);
-  result present_state.shape = concat(prefix(shape(input), -1), [dim(weight, -1) - 1]);
+  result present_state.shape = concat(prefix(shape(input), -1), [kept]);
   result present_state.type = type(input);
 }

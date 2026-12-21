@@ -3,6 +3,9 @@ rules {
   outputs Y;
 
   # The inverse of Rfft: (..., n / 2 + 1, 2) to (..., n).
-  result Y.shape = concat(prefix(shape(X), -2), [(dim(X, -2) - 1) * 2]);
+  let n = (dim(X, -2) - 1) * 2;
+  require n >= 0;
+
+  result Y.shape = concat(prefix(shape(X), -2), [n]);
   result Y.type = type(X);
 }

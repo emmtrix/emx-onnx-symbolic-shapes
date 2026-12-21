@@ -322,7 +322,7 @@ result Y.type = type(A);
 
 The target must name an output field defined by the schema, such as `Y.shape` or `Y.type`. An element type is a `TensorProto.DataType` value; a string names one (`"FLOAT"`, `"int32"`), as the `to` attribute of `Cast` before opset 6 does. A string that names no data type fails the `result`.
 
-An output with a `.shape` but without a `.type` result has the element type of the first input. `result Y.type = undefined;` leaves the type open instead; so does a `.type` result that cannot be evaluated.
+An output with a `.shape` but without a `.type` result has the element type of the first input. `result Y.type = undefined;` leaves the type open instead; so does a `.type` result that cannot be evaluated. An open type keeps the one the model declares for the output in `value_info`, if any.
 
 Conditional behavior is expressed inside expressions rather than through a separate statement form:
 
