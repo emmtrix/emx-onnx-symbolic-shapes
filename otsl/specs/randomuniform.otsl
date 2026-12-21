@@ -3,6 +3,9 @@ rules {
   outputs output;
   attributes shape, dtype;
 
+  # Negative sizes are invalid; an empty shape gives a scalar.
+  require minimum(concat(attribute("shape"), [0])) == 0;
+
   result output.shape = attribute("shape");
   result output.type = attribute("dtype", float);
 }

@@ -6,6 +6,7 @@ rules {
   let pooled = attribute("pooled_shape");
   require rank(X) == 4;
   require length(pooled) == 2;
+  require minimum(pooled) > 0;
 
   # One pooled map per region of interest; rois is [num_rois, 5].
   result Y.shape = concat([dim(rois, 0), dim(X, 1)], pooled);

@@ -1073,19 +1073,28 @@ Value b_range_output_shape(const List& args) {
   return Value::list({Value()});
 }
 
-Value b_maximum(const List& args) {
-  expect_args(args, 1, "maximum");
-  List values = py_list(args[0]);
-  if (values.empty()) value_error("maximum of an empty list");
+// The element of `values` for which `op` holds against every other one (_extreme).
+Value extreme(const char* op, const List& values) {
+  if (values.empty()) value_error("maximum or minimum of an empty list");
   Value result = values[0];
   for (size_t k = 1; k < values.size(); ++k) {
-    if (dim_decide(">=", values[k], result) == 1) {
+    if (dim_decide(op, values[k], result) == 1) {
       result = values[k];
-    } else if (dim_decide(">=", result, values[k]) != 1) {
+    } else if (dim_decide(op, result, values[k]) != 1) {
       return Value();
     }
   }
   return result;
+}
+
+Value b_maximum(const List& args) {
+  expect_args(args, 1, "maximum");
+  return extreme(">=", py_list(args[0]));
+}
+
+Value b_minimum(const List& args) {
+  expect_args(args, 1, "minimum");
+  return extreme("<=", py_list(args[0]));
 }
 
 // --- tensor values ---------------------------------------------------------------
@@ -1639,6 +1648,7 @@ const std::map<std::string, Builtin>& builtins() {
       {"col2im_shape", b_col2im_shape},
       {"range_output_shape", b_range_output_shape},
       {"maximum", b_maximum},
+      {"minimum", b_minimum},
       {"sequence_type", b_sequence_type},
       {"tensor_type", b_tensor_type},
       {"wrap_sequence_type", b_wrap_sequence_type},

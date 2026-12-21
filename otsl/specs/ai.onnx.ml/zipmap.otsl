@@ -4,7 +4,7 @@ rules {
   attributes classlabels_strings, classlabels_int64s;
 
   let strings = length(attribute("classlabels_strings", []));
-  require strings > 0 or length(attribute("classlabels_int64s", [])) > 0;
+  require (strings > 0) != (length(attribute("classlabels_int64s", [])) > 0);
   require rank(X) == 1 or rank(X) == 2;
 
   # One map from the labels to the scores per row.

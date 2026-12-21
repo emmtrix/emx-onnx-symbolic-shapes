@@ -1760,14 +1760,25 @@ def _builtin_maximum(args: list[Any]) -> DimValue:
     unknown or neither of two elements is decided to be the larger.
     """
     (values,) = args
-    values = list(values)
+    return _extreme(">=", list(values))
+
+
+def _builtin_minimum(args: list[Any]) -> DimValue:
+    """``minimum(values)`` - the smallest element, the counterpart of ``maximum``."""
+    (values,) = args
+    return _extreme("<=", list(values))
+
+
+def _extreme(op: str, values: list[Any]) -> DimValue:
+    """The element of *values* for which *op* (``>=`` or ``<=``) holds
+    against every other one; ``None`` when that is not decided."""
     if not values:
-        raise ValueError("maximum of an empty list")
+        raise ValueError("maximum or minimum of an empty list")
     result = values[0]
     for value in values[1:]:
-        if _dim_decide(">=", value, result):
+        if _dim_decide(op, value, result):
             result = value
-        elif not _dim_decide(">=", result, value):
+        elif not _dim_decide(op, result, value):
             return None
     return int(result) if _is_known_int(result) else result
 
@@ -1841,6 +1852,7 @@ _BUILTINS: dict[str, Any] = {
     "unwrap_sequence_type": _builtin_unwrap_sequence_type,
     "union_type": _builtin_union_type,
     "maximum": _builtin_maximum,
+    "minimum": _builtin_minimum,
 }
 
 
@@ -1966,7 +1978,8 @@ def _collect_dim_params(graph: onnx.GraphProto) -> set[str]:
     effect reads from them (e.g. ``N`` in the sympy expression ``N + 1``).
     Subgraphs (``If`` branches, ``Loop`` / ``Scan`` bodies, ...) matter because
     their output types are copied into the outer graph by helpers such as
-    ``if_output_types``.
+    ``if_output_types``, and types in attributes because ``attribute`` reads
+    them.
     """
     names: set[str] = set()
     algebra = current_algebra()
@@ -1997,6 +2010,11 @@ def _collect_dim_params(graph: onnx.GraphProto) -> set[str]:
                     pending.append(attr.g)
                 elif attr.type == onnx.AttributeProto.GRAPHS:
                     pending.extend(attr.graphs)
+                elif attr.type == onnx.AttributeProto.TYPE_PROTO:
+                    visit(attr.tp)
+                elif attr.type == onnx.AttributeProto.TYPE_PROTOS:
+                    for tp in attr.type_protos:
+                        visit(tp)
     return names
 
 

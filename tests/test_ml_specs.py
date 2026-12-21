@@ -43,7 +43,10 @@ def _infer(
 ) -> list[TypeProto]:
     names = [f"x{k}" for k in range(len(inputs))]
     out_names = [f"y{k}" for k in range(outputs)]
+    protos = [value for value in attrs.values() if isinstance(value, AttributeProto)]
+    attrs = {name: value for name, value in attrs.items() if not isinstance(value, AttributeProto)}
     node = helper.make_node(op_type, names, out_names, domain=domain, **attrs)
+    node.attribute.extend(protos)
     graph = helper.make_graph(
         [node],
         "g",
@@ -87,6 +90,10 @@ CASES: list[tuple[str, str, str, list[TypeProto], dict[str, Any], list[Any]]] = 
         "maxroipool_pooled_shape_length", "MaxRoiPool", "", [_tensor(F, [1, 3, 8, 8]), _tensor(F, [2, 5])],
         {"pooled_shape": [2]}, [(0, None)],
     ),
+    (
+        "maxroipool_pooled_shape_sign", "MaxRoiPool", "", [_tensor(F, [1, 3, 8, 8]), _tensor(F, [2, 5])],
+        {"pooled_shape": [2, 0]}, [(0, None)],
+    ),
     ("multinomial", "Multinomial", "", [_tensor(F, ["N", 3])], {}, [(I32, ["N", 1])]),
     (
         "multinomial_attributes", "Multinomial", "", [_tensor(F, [2, 3])],
@@ -94,6 +101,12 @@ CASES: list[tuple[str, str, str, list[TypeProto], dict[str, Any], list[Any]]] = 
     ),
     ("randomnormal", "RandomNormal", "", [], {"shape": [2, 3]}, [(F, [2, 3])]),
     ("randomuniform_dtype", "RandomUniform", "", [], {"shape": [2], "dtype": D}, [(D, [2])]),
+    (
+        "randomnormal_scalar", "RandomNormal", "", [],
+        {"shape": helper.make_attribute("shape", [], attr_type=AttributeProto.INTS)}, [(F, [])],
+    ),
+    ("randomnormal_negative_size", "RandomNormal", "", [], {"shape": [2, -3]}, [(0, None)]),
+    ("randomuniform_negative_size", "RandomUniform", "", [], {"shape": [-1]}, [(0, None)]),
     ("randomnormallike", "RandomNormalLike", "", [_tensor(D, ["N", 3])], {}, [(D, ["N", 3])]),
     ("randomnormallike_dtype", "RandomNormalLike", "", [_tensor(I32, [2])], {"dtype": F}, [(F, [2])]),
     ("categorymapper_strings", "CategoryMapper", ML, [_tensor(STR, ["N", 2])], {}, [(I64, ["N", 2])]),
@@ -143,6 +156,11 @@ CASES: list[tuple[str, str, str, list[TypeProto], dict[str, Any], list[Any]]] = 
     (
         "onehotencoder_strings", "OneHotEncoder", ML, [_tensor(STR, [2])],
         {"cats_strings": ["a", "b", "c"]}, [(F, [2, 3])],
+    ),
+    ("onehotencoder_no_categories", "OneHotEncoder", ML, [_tensor(I64, [2])], {}, [(0, None)]),
+    (
+        "onehotencoder_both_categories", "OneHotEncoder", ML, [_tensor(I64, [2])],
+        {"cats_strings": ["a", "b"], "cats_int64s": [1]}, [(0, None)],
     ),
     ("svmclassifier_binary", "SVMClassifier", ML, [_tensor(F, ["N", 3])], L2, [(I64, ["N"]), (F, ["N", 2])]),
     ("svmclassifier_linear", "SVMClassifier", ML, [_tensor(F, [3])], S4, [(STR, [1]), (F, [1, 4])]),
@@ -236,8 +254,9 @@ def test_zipmap_gives_a_sequence_of_maps(
 
 
 @ENGINES
-def test_zipmap_without_labels_is_not_inferred(infer_shapes: Callable) -> None:
-    (output,) = _infer(infer_shapes, "ZipMap", [_tensor(F, ["N", 3])], {}, ML, 1)
+@pytest.mark.parametrize("attrs", [{}, {"classlabels_strings": ["a"], "classlabels_int64s": [1]}])
+def test_zipmap_needs_exactly_one_list_of_labels(infer_shapes: Callable, attrs: dict[str, Any]) -> None:
+    (output,) = _infer(infer_shapes, "ZipMap", [_tensor(F, ["N", 3])], attrs, ML, 1)
     assert output.WhichOneof("value") is None
 
 
@@ -264,6 +283,37 @@ def test_optional_wraps_its_input_or_the_type_attribute(infer_shapes: Callable, 
         ir_version=10,
     )
     assert infer_shapes(model).graph.output[0].type == helper.make_optional_type_proto(tp)
+
+
+@ENGINES
+def test_fresh_names_avoid_those_of_a_type_attribute(infer_shapes: Callable) -> None:
+    empty = helper.make_node("Optional", [], ["o"])
+    names = [f"unk__{k}" for k in range(4)]
+    empty.attribute.append(
+        AttributeProto(name="type", type=AttributeProto.TYPE_PROTO, tp=_tensor(F, names))
+    )
+    scalar = _tensor(TensorProto.BOOL, [])
+    body = helper.make_graph(
+        [helper.make_node("Identity", ["ci"], ["co"]), helper.make_node("Identity", ["ci"], ["s"])],
+        "body",
+        [helper.make_tensor_value_info("i", I64, []), helper.make_value_info("ci", scalar)],
+        [helper.make_value_info("co", scalar), helper.make_value_info("s", scalar)],
+    )
+    # The number of iterations is a fresh name.
+    loop = helper.make_node("Loop", ["", "c"], ["y"], body=body)
+    model = helper.make_model(
+        helper.make_graph(
+            [empty, helper.make_node("OptionalGetElement", ["o"], ["x"]), loop],
+            "g",
+            [helper.make_tensor_value_info("c", TensorProto.BOOL, [])],
+            [ValueInfoProto(name="x"), ValueInfoProto(name="y")],
+        ),
+        opset_imports=[helper.make_opsetid("", 21)],
+        ir_version=10,
+    )
+    x, y = (_describe(out.type)[1] for out in infer_shapes(model).graph.output)
+    assert x == names
+    assert len(y) == 1 and y[0] is not None and y[0] not in names
 
 
 @ENGINES

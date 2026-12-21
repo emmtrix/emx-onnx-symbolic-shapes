@@ -365,6 +365,8 @@ void collect_dim_params(const onnx::GraphProto& graph, std::set<std::string>& na
     for (const auto& attr : node.attribute()) {
       if (attr.has_g()) collect_dim_params(attr.g(), names);
       for (const auto& g : attr.graphs()) collect_dim_params(g, names);
+      if (attr.has_tp()) collect_dim_params(attr.tp(), names);
+      for (const auto& tp : attr.type_protos()) collect_dim_params(tp, names);
     }
   }
 }

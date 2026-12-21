@@ -4,8 +4,9 @@ rules {
   attributes cats_int64s, cats_strings;
 
   let strings = length(attribute("cats_strings", []));
-  let categories = if strings > 0 then strings else length(attribute("cats_int64s", []));
+  let ints = length(attribute("cats_int64s", []));
+  require (strings > 0) != (ints > 0);
 
-  result Y.shape = concat(shape(X), [categories]);
+  result Y.shape = concat(shape(X), [strings + ints]);
   result Y.type = float;
 }
