@@ -9,7 +9,8 @@ rules {
 
   # A scalar split is the size of every part except for a smaller last one; a
   # 1-D split lists the sizes. All parts have the same size when the largest
-  # size times the number of parts gives the whole axis.
+  # size times the number of parts gives the whole axis, whose size must be
+  # known for that.
   let sizes = if value_known(split) then tensor_value(split) else [];
   let largest = if length(sizes) == 0 then 0 else maximum(sizes);
   let parts =
@@ -18,8 +19,8 @@ rules {
     else length(sizes);
   let size =
     if length(sizes) == 0 then (if input_present(split) then ? else 1)
-    else if rank(split) == 1 and length(sizes) == 1 then largest
-    else if parts * largest == dim(data, ax) then largest
+    else if length(sizes) == 1 and (rank(split) == 1 or largest == 1) then largest
+    else if dim_known(dim(data, ax)) and parts * largest == dim(data, ax) then largest
     else ?;
 
   # Only without split does keepdims say whether the parts keep the axis.

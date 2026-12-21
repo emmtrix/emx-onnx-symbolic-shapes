@@ -3075,10 +3075,13 @@ def test_sequence_construct_with_an_untyped_input(infer_shapes: Callable) -> Non
         (5, 2, "?"),
         (5, 3, "?"),
         ("N", 2, "?"),
+        (None, 2, "?"),
+        (None, [2, 2], "?"),
+        ("N", 1, 1),
     ],
 )
 def test_split_to_sequence_part_sizes(
-    infer_shapes: Callable, dim: int | str, split: Any, size: int | str
+    infer_shapes: Callable, dim: int | str | None, split: Any, size: int | str
 ) -> None:
     model = _sequence_model(
         [helper.make_node("SplitToSequence", ["x", "split"], ["s"], axis=1, keepdims=0)],
@@ -3114,3 +3117,21 @@ def test_split_to_sequence_without_split(
         [helper.make_tensor_value_info("x", F, ["N", 3])],
     )
     assert _output_shapes(infer_shapes(model)) == {k: expected for k in ("a", "b", "sum")}
+
+
+@ENGINES
+@pytest.mark.parametrize("dim", [None, "N", 5])
+def test_split_to_sequence_with_symbolic_scalar_split(
+    infer_shapes: Callable, dim: int | str | None
+) -> None:
+    # The parts have A entries except for the last one.
+    model = _sequence_model(
+        [
+            helper.make_node("Shape", ["y"], ["shape"]),
+            helper.make_node("Gather", ["shape", "zero"], ["split"]),
+            helper.make_node("SplitToSequence", ["x", "split"], ["s"]),
+        ],
+        [helper.make_tensor_value_info("x", F, [dim]), helper.make_tensor_value_info("y", F, ["A"])],
+        [numpy_helper.from_array(np.array(0, dtype=np.int64), name="zero")],
+    )
+    assert _output_shapes(infer_shapes(model)) == {k: ["?"] for k in ("a", "b", "sum")}
