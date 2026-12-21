@@ -1,0 +1,8 @@
+rules {
+  inputs;
+  outputs output;
+  attributes shape, dtype;
+
+  result output.shape = attribute("shape");
+  result output.type = attribute("dtype", float);
+}

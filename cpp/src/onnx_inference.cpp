@@ -178,6 +178,8 @@ List dims_of(const onnx::TensorProto& t) {
   return dims;
 }
 
+Type type_from_proto(const onnx::TypeProto& proto);
+
 AttributeInfo convert_attribute(const onnx::AttributeProto& a) {
   AttributeInfo info;
   List items;
@@ -224,6 +226,9 @@ AttributeInfo convert_attribute(const onnx::AttributeProto& a) {
       info.tensor_values = tensor_values(a.t());
       info.values = info.tensor_values;
       return info;
+    case onnx::AttributeProto::TYPE_PROTO:
+      info.value = Value::type(type_from_proto(a.tp()));
+      return info;
     default:
       return info;
   }
@@ -256,6 +261,8 @@ Type type_from_proto(const onnx::TypeProto& proto) {
       return Type::sequence(type_from_proto(proto.sequence_type().elem_type()));
     case onnx::TypeProto::kOptionalType:
       return Type::optional(type_from_proto(proto.optional_type().elem_type()));
+    case onnx::TypeProto::kMapType:
+      return Type::map(proto.map_type().key_type(), type_from_proto(proto.map_type().value_type()));
     default: {
       Type type;
       type.kind = Type::Kind::Other;
@@ -313,6 +320,10 @@ void write_type(onnx::TypeProto* out, const Type& type, FreshDimNames& fresh) {
       return;
     case Type::Kind::Optional:
       write_type(out->mutable_optional_type()->mutable_elem_type(), *type.elem, fresh);
+      return;
+    case Type::Kind::Map:
+      out->mutable_map_type()->set_key_type(static_cast<int32_t>(type.key_type));
+      write_type(out->mutable_map_type()->mutable_value_type(), *type.elem, fresh);
       return;
     case Type::Kind::Other:
       out->ParseFromString(type.other);

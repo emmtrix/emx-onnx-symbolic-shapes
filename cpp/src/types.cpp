@@ -41,7 +41,16 @@ Type merge_tensors(const Type& left, const Type& right) {
   return Type::tensor(elem_type, shape ? shape : left.shape);
 }
 
-// `type` with `change` applied to its innermost tensor, if it has one.
+// ValueError when a type around `elem` would nest too many types
+// (_check_type_nesting).
+void check_nesting(const Type& elem) {
+  int depth = 1;
+  for (const Type* t = &elem; t->elem; t = t->elem.get()) ++depth;
+  if (depth > kMaxTypeNesting) value_error("the type nests too deeply");
+}
+
+// `type` with `change` applied to its innermost tensor, if it has one; a map
+// stays as it is.
 template <typename Change>
 Type map_tensor(const Type& type, const Change& change) {
   switch (type.kind) {
@@ -75,6 +84,13 @@ Type Type::optional(Type elem) {
   return t;
 }
 
+Type Type::map(int64_t key_type, Type value) {
+  Type t = sequence(std::move(value));
+  t.kind = Kind::Map;
+  t.key_type = key_type;
+  return t;
+}
+
 bool operator==(const Type& a, const Type& b) {
   if (a.kind != b.kind) return false;
   switch (a.kind) {
@@ -84,6 +100,7 @@ bool operator==(const Type& a, const Type& b) {
       return !a.shape || py_eq(Value::list(*a.shape), Value::list(*b.shape));
     case Type::Kind::Sequence:
     case Type::Kind::Optional: return *a.elem == *b.elem;
+    case Type::Kind::Map: return a.key_type == b.key_type && *a.elem == *b.elem;
     case Type::Kind::Other: return a.other == b.other;
   }
   return false;
@@ -146,10 +163,13 @@ Type union_types(const Type& left, const Type& right) {
 }
 
 Type wrap_sequence(Type elem) {
-  int depth = 1;
-  for (const Type* t = &elem; t->elem; t = t->elem.get()) ++depth;
-  if (depth > kMaxTypeNesting) value_error("the sequence type nests too deeply");
+  check_nesting(elem);
   return Type::sequence(std::move(elem));
+}
+
+Type wrap_optional(Type elem) {
+  check_nesting(elem);
+  return Type::optional(std::move(elem));
 }
 
 Type unwrap_optional_type(const Type& type) {
@@ -183,6 +203,7 @@ void insert_dim(Type& type, int64_t axis, const Value& dim) {
 }
 
 void collect_dim_names(const Type& type, std::set<std::string>& names) {
+  if (type.is_map()) return;
   if (type.elem) return collect_dim_names(*type.elem, names);
   if (!type.shape) return;
   for (const auto& d : *type.shape) {

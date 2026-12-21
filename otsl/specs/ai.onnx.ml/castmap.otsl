@@ -1,0 +1,12 @@
+rules {
+  inputs X;
+  outputs Y;
+  attributes cast_to;
+
+  let to = attribute("cast_to", "TO_FLOAT");
+
+  # No shape: the operator is specified with a 1-D output, but ONNX Runtime
+  # gives a 2-D one with a single row. The length of a dense output is the size
+  # of the map.
+  result Y.type = if to == "TO_STRING" then string else if to == "TO_INT64" then int64 else float;
+}

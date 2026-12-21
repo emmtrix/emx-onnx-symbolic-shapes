@@ -1,0 +1,26 @@
+rules {
+  inputs X;
+  outputs Y, Z;
+  attributes classlabels_ints, classlabels_strings, vectors_per_class, prob_a;
+
+  require rank(X) <= 2;
+
+  # A 1-D X is one row.
+  let rows = if rank(X) == 1 then 1 else dim(X, 0);
+  let strings = length(attribute("classlabels_strings", []));
+  let labels = if strings > 0 then strings else length(attribute("classlabels_ints", []));
+
+  # Without support vectors (a linear model) and with probabilities there is
+  # one score per class, otherwise one per pair of classes; a single pair gives
+  # the score of both classes.
+  let scores =
+    if labels <= 2 then (if labels == 2 then 2 else unknown_nonnegative())
+    else if length(attribute("vectors_per_class", [])) == 0 then labels
+    else if length(attribute("prob_a", [])) > 0 then labels
+    else floordiv(labels * (labels - 1), 2);
+
+  result Y.shape = [rows];
+  result Y.type = if strings > 0 then string else int64;
+  result Z.shape = [rows, scores];
+  result Z.type = float;
+}

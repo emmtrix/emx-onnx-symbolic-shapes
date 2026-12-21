@@ -503,6 +503,14 @@ def _builtin_prod(args: list[Any]) -> int | None:
     return _dim_prod(_to_shape(args[0]))
 
 
+def _builtin_sum(args: list[Any]) -> int | None:
+    """``sum(values)`` - sum of a list of dimension values (``0`` for none)."""
+    result: Any = 0
+    for d in _to_shape(args[0]):
+        result = _dim_add(result, d)
+    return result
+
+
 def _builtin_subshape(args: list[Any]) -> list[int | None]:
     """``subshape(shape, start, end)`` - slice a shape list."""
     shape, start, end = args
@@ -1630,24 +1638,28 @@ def _builtin_tensor_type(args: list[Any]) -> TypeProto:
     return tp
 
 
-# Nested sequence and optional types a built-in gives at most: protobuf reads at
-# most 100 nested messages, two for each level of a type plus those of the model
-# around it.
+# Nested sequence, optional and map types a built-in gives at most: protobuf
+# reads at most 100 nested messages, two for each level of a type plus those of
+# the model around it.
 _MAX_TYPE_NESTING = 16
+
+
+def _check_type_nesting(inner: TypeProto) -> None:
+    """``ValueError`` when a type around *inner* would nest more than 16 types."""
+    depth = 1
+    while (kind := inner.WhichOneof("value")) in ("sequence_type", "optional_type", "map_type"):
+        inner = inner.map_type.value_type if kind == "map_type" else getattr(inner, kind).elem_type
+        depth += 1
+    if depth > _MAX_TYPE_NESTING:
+        raise ValueError("the type nests too deeply")
 
 
 def _wrap_sequence(elem: TypeProto) -> TypeProto:
     """The type of a sequence of *elem* values.
 
-    ``ValueError`` when it nests more than 16 sequence and optional types.
+    ``ValueError`` when it nests more than 16 sequence, optional and map types.
     """
-    depth = 1
-    inner = elem
-    while (kind := inner.WhichOneof("value")) in ("sequence_type", "optional_type"):
-        inner = getattr(inner, kind).elem_type
-        depth += 1
-    if depth > _MAX_TYPE_NESTING:
-        raise ValueError("the sequence type nests too deeply")
+    _check_type_nesting(elem)
     tp = TypeProto()
     tp.sequence_type.elem_type.CopyFrom(elem)
     return tp
@@ -1657,7 +1669,7 @@ def _builtin_wrap_sequence_type(args: list[Any]) -> TypeProto | None:
     """``wrap_sequence_type(t)`` - the type of a sequence of *t* values.
 
     Unknown (``None``) when *t* is unknown; ``ValueError`` when the result
-    nests more than 16 sequence and optional types.
+    nests more than 16 sequence, optional and map types.
     """
     (elem,) = args
     return _wrap_sequence(elem) if isinstance(elem, TypeProto) else None
@@ -1673,6 +1685,34 @@ def _sequence_elem_type(seq: TypeProto) -> TypeProto:
     elem = seq.sequence_type.elem_type
     keep = {n for n in _dim_names(elem) if _UNKNOWN_PLACEHOLDER.fullmatch(n) is None}
     return _forget_dim_names(elem, keep)
+
+
+def _builtin_wrap_optional_type(args: list[Any]) -> TypeProto | None:
+    """``wrap_optional_type(t)`` - the type of an optional of a *t* value.
+
+    Unknown (``None``) when *t* is unknown; nesting is limited as in
+    ``wrap_sequence_type``.
+    """
+    (elem,) = args
+    if not isinstance(elem, TypeProto):
+        return None
+    _check_type_nesting(elem)
+    tp = TypeProto()
+    tp.optional_type.elem_type.CopyFrom(elem)
+    return tp
+
+
+def _builtin_map_type(args: list[Any]) -> TypeProto:
+    """``map_type(key_type, value_type)`` - a map from keys to scalar tensors.
+
+    Both arguments are element types.
+    """
+    key_type, value_type = args
+    tp = TypeProto()
+    tp.map_type.key_type = int(key_type)
+    tp.map_type.value_type.tensor_type.elem_type = int(value_type)
+    tp.map_type.value_type.tensor_type.shape.SetInParent()
+    return tp
 
 
 def _builtin_unwrap_sequence_type(args: list[Any]) -> TypeProto | None:
@@ -1763,6 +1803,7 @@ _BUILTINS: dict[str, Any] = {
     "squeeze_shape": _builtin_squeeze_shape,
     "unsqueeze_shape": _builtin_unsqueeze_shape,
     "prod": _builtin_prod,
+    "sum": _builtin_sum,
     "subshape": _builtin_subshape,
     "unknown_nonnegative": _builtin_unknown_nonnegative,
     "dim_known": lambda args: _is_known_int(args[0]),
@@ -1795,6 +1836,8 @@ _BUILTINS: dict[str, Any] = {
     "sequence_type": _builtin_sequence_type,
     "tensor_type": _builtin_tensor_type,
     "wrap_sequence_type": _builtin_wrap_sequence_type,
+    "wrap_optional_type": _builtin_wrap_optional_type,
+    "map_type": _builtin_map_type,
     "unwrap_sequence_type": _builtin_unwrap_sequence_type,
     "union_type": _builtin_union_type,
     "maximum": _builtin_maximum,
@@ -2763,6 +2806,16 @@ def _eval_sequence_elem_type_func(call: FuncCall, env: _EvalEnv) -> int:
     return elem_type if elem_type != TensorProto.UNDEFINED else int(default)
 
 
+def _eval_map_value_type_func(call: FuncCall, env: _EvalEnv) -> int:
+    """Evaluate ``map_value_type(x, default)`` from a known map type."""
+    default = _eval_expr(call.args[1], env) if len(call.args) > 1 else TensorProto.UNDEFINED
+    tp = _eval_full_type_func(call.args[0], env)
+    if tp is None or not tp.HasField("map_type"):
+        return int(default)
+    elem_type = _get_elem_type(tp.map_type.value_type)
+    return elem_type if elem_type != TensorProto.UNDEFINED else int(default)
+
+
 def _eval_func(call: FuncCall, env: _EvalEnv) -> Any:
     """Evaluate a function call."""
     name = call.name
@@ -2824,6 +2877,7 @@ _SPECIAL_FUNC_DISPATCH: dict[str, Any] = {
     "attribute_values": _eval_attribute_values_func,
     "sequence_elem_shape": _eval_sequence_elem_shape_func,
     "sequence_elem_type": _eval_sequence_elem_type_func,
+    "map_value_type": _eval_map_value_type_func,
 }
 
 
@@ -3314,6 +3368,8 @@ def _get_attribute_value(attr: onnx.AttributeProto) -> Any:
         return attr.s.decode("utf-8")
     if _atype == onnx.AttributeProto.STRINGS:
         return [s.decode("utf-8") for s in attr.strings]
+    if _atype == onnx.AttributeProto.TYPE_PROTO:
+        return copy.deepcopy(attr.tp)
     return None
 
 
@@ -3352,7 +3408,7 @@ def _get_attribute_values(attr: onnx.AttributeProto) -> list[Any] | None:
     if attr.type == onnx.AttributeProto.TENSOR:
         return _get_tensor_values(attr.t)
     value = _get_attribute_value(attr)
-    if value is None:
+    if value is None or isinstance(value, TypeProto):
         return None
     if isinstance(value, list):
         return list(value)

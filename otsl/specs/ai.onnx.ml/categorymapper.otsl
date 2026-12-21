@@ -1,0 +1,9 @@
+rules {
+  inputs X;
+  outputs Y;
+
+  # Strings are mapped to integers and integers to strings.
+  result Y.shape = shape(X);
+  result Y.type =
+    if type(X) == string then int64 else if type(X) == int64 then string else undefined;
+}

@@ -1,0 +1,10 @@
+rules {
+  inputs input;
+  outputs output;
+  attributes sample_size, dtype;
+
+  require rank(input) == 2;
+
+  result output.shape = [dim(input, 0), attribute("sample_size", 1)];
+  result output.type = attribute("dtype", int32);
+}

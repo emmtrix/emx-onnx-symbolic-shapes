@@ -23,7 +23,8 @@ struct Type {
     Tensor,    // elem_type and, when known, shape
     Sequence,  // elem
     Optional,  // elem
-    Other,     // sparse tensor, map or opaque: only passed through
+    Map,       // key_type and, in elem, the value type
+    Other,     // sparse tensor or opaque: only passed through
   };
 
   Kind kind = Kind::Unset;
@@ -31,16 +32,19 @@ struct Type {
   // Dimensions: an int, a name or None.
   std::optional<List> shape;
   std::shared_ptr<const Type> elem;
+  int64_t key_type = 0;  // of a map
   // The serialized TypeProto of an Other type; equal types have equal bytes.
   std::string other;
 
   bool is_tensor() const { return kind == Kind::Tensor; }
   bool is_sequence() const { return kind == Kind::Sequence; }
   bool is_optional() const { return kind == Kind::Optional; }
+  bool is_map() const { return kind == Kind::Map; }
 
   static Type tensor(int64_t elem_type, std::optional<List> shape = std::nullopt);
   static Type sequence(Type elem);
   static Type optional(Type elem);
+  static Type map(int64_t key_type, Type value);
 };
 
 // A type that may be unknown altogether (None in the reference implementation).
@@ -66,9 +70,10 @@ Type merge_types(const Type& left, const Type& right);
 Type union_types(const Type& left, const Type& right);
 // `type` without any tensor shape (_strip_shapes).
 Type strip_shapes(const Type& type);
-// A sequence of `elem`; ValueError beyond 16 nested sequence and optional
-// types (_wrap_sequence).
+// A sequence or an optional of `elem`; ValueError beyond 16 nested sequence,
+// optional and map types (_wrap_sequence, _builtin_wrap_optional_type).
 Type wrap_sequence(Type elem);
+Type wrap_optional(Type elem);
 // The type every element of sequence type `seq` has: a generated dimension
 // name, in which the elements may differ, is unknown (_sequence_elem_type).
 Type sequence_elem_type(const Type& seq);

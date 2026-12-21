@@ -407,6 +407,13 @@ Value b_prod(const List& args) {
   return dim_prod(to_shape(args[0]));
 }
 
+Value b_sum(const List& args) {
+  if (args.empty()) index_error("list index out of range");
+  Value result = Value::integer(0);
+  for (const auto& d : to_shape(args[0])) result = dim_add(result, d);
+  return result;
+}
+
 Value b_subshape(const List& args) {
   expect_args(args, 3, "subshape");
   List dims = to_shape(args[0]);
@@ -1536,6 +1543,18 @@ Value b_wrap_sequence_type(const List& args) {
   return Value::type(wrap_sequence(args[0].type_value()));
 }
 
+Value b_wrap_optional_type(const List& args) {
+  expect_args(args, 1, "wrap_optional_type");
+  if (!args[0].is_type()) return Value();
+  return Value::type(wrap_optional(args[0].type_value()));
+}
+
+Value b_map_type(const List& args) {
+  expect_args(args, 2, "map_type");
+  const int64_t key_type = py_int(args[0]);
+  return Value::type(Type::map(key_type, Type::tensor(py_int(args[1]), List())));
+}
+
 Value b_unwrap_sequence_type(const List& args) {
   expect_args(args, 1, "unwrap_sequence_type");
   if (!args[0].is_type() || !args[0].type_value().is_sequence()) return Value();
@@ -1590,6 +1609,7 @@ const std::map<std::string, Builtin>& builtins() {
       {"squeeze_shape", b_squeeze_shape},
       {"unsqueeze_shape", b_unsqueeze_shape},
       {"prod", b_prod},
+      {"sum", b_sum},
       {"subshape", b_subshape},
       {"unknown_nonnegative", b_unknown_nonnegative},
       {"dim_known", b_dim_known},
@@ -1622,6 +1642,8 @@ const std::map<std::string, Builtin>& builtins() {
       {"sequence_type", b_sequence_type},
       {"tensor_type", b_tensor_type},
       {"wrap_sequence_type", b_wrap_sequence_type},
+      {"wrap_optional_type", b_wrap_optional_type},
+      {"map_type", b_map_type},
       {"unwrap_sequence_type", b_unwrap_sequence_type},
       {"union_type", b_union_type},
   };

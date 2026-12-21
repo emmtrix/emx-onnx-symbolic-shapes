@@ -1,0 +1,8 @@
+rules {
+  inputs X;
+  outputs Y;
+
+  # No shape: the operator is specified with a 1-D output, but ONNX Runtime
+  # gives a 2-D one with a single row.
+  result Y.type = map_value_type(X);
+}
