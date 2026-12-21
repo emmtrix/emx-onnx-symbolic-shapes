@@ -3,7 +3,7 @@
   "version": 1,
   "case": "simple::test_sequence_model8",
   "tensors": {
-    "seq_1": {"kind": "internal", "sequence": true, "dtype": "float", "dims": ["unk__0"]},
+    "seq_1": {"kind": "internal", "sequence": true, "dtype": "float", "dims": [0]},
     "len": {"kind": "output", "dtype": "int64", "dims": []}
   }
 }

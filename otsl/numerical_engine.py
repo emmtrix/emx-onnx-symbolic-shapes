@@ -1663,6 +1663,18 @@ def _builtin_wrap_sequence_type(args: list[Any]) -> TypeProto | None:
     return _wrap_sequence(elem) if isinstance(elem, TypeProto) else None
 
 
+def _sequence_elem_type(seq: TypeProto) -> TypeProto:
+    """The type every element of sequence type *seq* has.
+
+    A generated name (``unk__N``) in the element type stands for a dimension
+    in which the elements may differ, so it becomes unknown: as a name it
+    would make two elements equal.
+    """
+    elem = seq.sequence_type.elem_type
+    keep = {n for n in _dim_names(elem) if _UNKNOWN_PLACEHOLDER.fullmatch(n) is None}
+    return _forget_dim_names(elem, keep)
+
+
 def _builtin_unwrap_sequence_type(args: list[Any]) -> TypeProto | None:
     """``unwrap_sequence_type(t)`` - the element type of sequence type *t*.
 
@@ -1671,7 +1683,7 @@ def _builtin_unwrap_sequence_type(args: list[Any]) -> TypeProto | None:
     (seq,) = args
     if not isinstance(seq, TypeProto) or not seq.HasField("sequence_type"):
         return None
-    return copy.deepcopy(seq.sequence_type.elem_type)
+    return _sequence_elem_type(seq)
 
 
 def _builtin_union_type(args: list[Any]) -> TypeProto | None:
@@ -1679,7 +1691,19 @@ def _builtin_union_type(args: list[Any]) -> TypeProto | None:
 
     Dimensions both types agree on are kept, any other dimension (or the
     rank) becomes unknown. Unknown (``None``) when either type is unknown.
+
+    ``union_type(types)`` is the union of a list of types, such as the
+    ``full_type`` of a variadic input. An unknown type in it only makes the
+    shape unknown, since the others still tell the element type.
     """
+    if len(args) == 1:
+        types = [TypeProto() if tp is None else tp for tp in args[0]]
+        if not types:
+            return None
+        result = types[0]
+        for tp in types[1:]:
+            result = _union_type_protos(result, tp)
+        return result
     left, right = args
     if not isinstance(left, TypeProto) or not isinstance(right, TypeProto):
         return None
@@ -2077,11 +2101,19 @@ def _eval_type_func(arg: Expr, env: _EvalEnv) -> int:
     return TensorProto.UNDEFINED
 
 
+def _eval_full_type(call: FuncCall, env: _EvalEnv) -> TypeProto | list[TypeProto | None] | None:
+    """Evaluate ``full_type(x)``; for a variadic input, the list of its types."""
+    arg = call.args[0]
+    if isinstance(arg, Identifier) and isinstance(env.full_types.get(arg.name), list):
+        return copy.deepcopy(env.full_types[arg.name])
+    return _eval_full_type_func(arg, env)
+
+
 def _eval_full_type_func(arg: Expr, env: _EvalEnv) -> TypeProto | None:
-    """Evaluate ``full_type(expr)`` by looking up the full ONNX type."""
+    """The full ONNX type of the single input *arg* names, if known."""
     if isinstance(arg, Identifier):
         tp = env.full_types.get(arg.name)
-        if tp is not None:
+        if isinstance(tp, TypeProto):
             return copy.deepcopy(tp)
     return None
 
@@ -2348,7 +2380,7 @@ def _eval_sequence_map_output_types_func(
     input_types: list[TypeProto | None] = []
     for tp in env.node_input_types:
         if tp is not None and tp.HasField("sequence_type"):
-            input_types.append(copy.deepcopy(tp.sequence_type.elem_type))
+            input_types.append(_sequence_elem_type(tp))
         else:
             input_types.append(tp)
     keep: set[str] = set()
@@ -2713,7 +2745,7 @@ def _eval_sequence_elem_shape_func(call: FuncCall, env: _EvalEnv) -> list[DimVal
     tp = _eval_full_type_func(arg, env)
     shape = None
     if tp is not None and tp.HasField("sequence_type"):
-        shape = _get_shape_from_type(tp.sequence_type.elem_type)
+        shape = _get_shape_from_type(_sequence_elem_type(tp))
     if shape is None:
         raise ValueError("sequence element shape is unknown")
     return shape
@@ -2771,7 +2803,7 @@ def _eval_func(call: FuncCall, env: _EvalEnv) -> Any:
 # Dispatch table for env-dependent special functions (avoids long if-chain).
 _SPECIAL_FUNC_DISPATCH: dict[str, Any] = {
     "type": lambda call, env: _eval_type_func(call.args[0], env),
-    "full_type": lambda call, env: _eval_full_type_func(call.args[0], env),
+    "full_type": _eval_full_type,
     "unwrap_optional_type": _eval_unwrap_optional_type_func,
     "if_output_types": lambda call, env: _eval_if_output_types_func(env),
     "loop_output_types": _eval_loop_output_types_func,
@@ -3531,7 +3563,7 @@ class OtslNumericalShapeInferenceEngine:
             # Map ONNX node inputs -> OTSL spec input names
             input_shapes: dict[str, list[int | None]] = {}
             input_elem_types: dict[str, Any] = {}
-            input_full_types: dict[str, TypeProto] = {}
+            input_full_types: dict[str, Any] = {}
             tensor_vals: dict[str, list[int]] = {}
 
             if spec.inputs and spec.inputs[0].variadic:
@@ -3555,6 +3587,9 @@ class OtslNumericalShapeInferenceEngine:
                         var_types.append(TensorProto.UNDEFINED)
                 input_shapes[var_name] = var_shapes  # type: ignore[assignment]
                 input_elem_types[var_name] = var_types
+                input_full_types[var_name] = [
+                    known_types.get(onnx_in) if onnx_in else None for onnx_in in node.input
+                ]
                 # The contents of every member, unknown where not known.
                 tensor_vals[var_name] = [  # type: ignore[assignment]
                     list(known_tensor_values[onnx_in])

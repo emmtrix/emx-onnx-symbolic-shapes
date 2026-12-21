@@ -313,6 +313,11 @@
         "y"
       ]
     },
+    "simple::test_sequence_model8": {
+      "less_precise": [
+        "seq_1"
+      ]
+    },
     "simple::test_strnorm_model_monday_casesensintive_lower": {
       "more_precise": [
         "y"

@@ -233,20 +233,6 @@ AttributeInfo convert_attribute(const onnx::AttributeProto& a) {
 
 // --- types -----------------------------------------------------------------------
 
-// onnx names every anonymous dimension (unk__N), also the one in the element
-// type of a sequence, whose elements may differ in it. Read as a name it
-// would make all elements equal.
-Type forget_onnx_dim_names(const Type& type) {
-  std::set<std::string> names, keep;
-  collect_dim_names(type, names);
-  for (const auto& name : names) {
-    const bool generated = name.size() > 5 && name.compare(0, 5, "unk__") == 0 &&
-                           name.find_first_not_of("0123456789", 5) == std::string::npos;
-    if (!generated) keep.insert(name);
-  }
-  return keep.size() == names.size() ? type : forget_dim_names(type, keep);
-}
-
 Type type_from_proto(const onnx::TypeProto& proto) {
   switch (proto.value_case()) {
     case onnx::TypeProto::VALUE_NOT_SET:
@@ -267,7 +253,7 @@ Type type_from_proto(const onnx::TypeProto& proto) {
       return Type::tensor(tensor.elem_type(), std::move(dims));
     }
     case onnx::TypeProto::kSequenceType:
-      return Type::sequence(forget_onnx_dim_names(type_from_proto(proto.sequence_type().elem_type())));
+      return Type::sequence(type_from_proto(proto.sequence_type().elem_type()));
     case onnx::TypeProto::kOptionalType:
       return Type::optional(type_from_proto(proto.optional_type().elem_type()));
     default: {
@@ -624,18 +610,20 @@ SpecResults evaluate(const ShapeSpec& spec, const NodeView& node, bool values_on
   const size_t num_inputs = node.num_inputs();
   SpecInputs inputs;
   if (!spec.inputs.empty() && spec.inputs[0].variadic) {
-    List shapes, types, values;
+    List shapes, types, full_types, values;
     for (size_t i = 0; i < num_inputs; ++i) {
       const MaybeType type = node.present_input_type(i);
       auto shape = type ? type_shape(*type) : std::nullopt;
       shapes.push_back(shape ? Value::list(*shape) : Value());
       types.push_back(Value::integer(type ? type_elem_type(*type) : 0));
+      full_types.push_back(type ? Value::type(*type) : Value());
       // The contents of every member, unknown where not known.
       auto contents = node.has_input(i) ? node.input_values(i) : std::nullopt;
       values.push_back(contents ? Value::list(*contents) : Value());
     }
     inputs.shapes[spec.inputs[0].name] = Value::list(shapes);
     inputs.elem_types[spec.inputs[0].name] = Value::list(types);
+    inputs.variadic_types[spec.inputs[0].name] = Value::list(full_types);
     inputs.tensor_values[spec.inputs[0].name] = Value::list(values);
   } else {
     for (size_t i = 0; i < spec.inputs.size() && i < num_inputs; ++i) {

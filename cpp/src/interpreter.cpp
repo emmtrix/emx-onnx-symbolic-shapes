@@ -151,6 +151,10 @@ Value Evaluator::call(const Expr& c) {
     return type_of(c.args[0]);
   }
   if (name == "full_type") {
+    if (!c.args.empty() && c.args[0]->kind == Expr::Kind::Identifier) {
+      auto it = in_.variadic_types.find(c.args[0]->text);
+      if (it != in_.variadic_types.end()) return it->second;
+    }
     const Type* tp = full_type_of(c);
     return tp ? Value::type(*tp) : Value();
   }
@@ -160,7 +164,7 @@ Value Evaluator::call(const Expr& c) {
   }
   if (name == "sequence_elem_shape") {
     const Type* tp = full_type_of(c);
-    auto shape = tp && tp->is_sequence() ? type_shape(*tp->elem) : std::nullopt;
+    auto shape = tp && tp->is_sequence() ? type_shape(sequence_elem_type(*tp)) : std::nullopt;
     if (!shape) value_error("sequence element shape is unknown");
     return Value::list(*shape);
   }

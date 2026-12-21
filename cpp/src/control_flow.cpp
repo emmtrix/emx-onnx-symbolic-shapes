@@ -123,7 +123,7 @@ Value sequence_map_output_types(const NodeContext& node) {
   std::set<std::string> keep;
   for (auto& type : inputs) {
     if (!type) continue;
-    if (type->is_sequence()) type = Type(*type->elem);
+    if (type->is_sequence()) type = sequence_elem_type(*type);
     collect_dim_names(*type, keep);
   }
   std::vector<Type> result;
