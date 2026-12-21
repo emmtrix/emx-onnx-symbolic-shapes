@@ -1,0 +1,12 @@
+rules {
+  inputs X;
+  outputs Y;
+  attributes cats_int64s, cats_strings;
+
+  let strings = length(attribute("cats_strings", []));
+  let ints = length(attribute("cats_int64s", []));
+  require (strings > 0) != (ints > 0);
+
+  result Y.shape = concat(shape(X), [strings + ints]);
+  result Y.type = float;
+}

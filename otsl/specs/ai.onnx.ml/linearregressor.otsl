@@ -1,0 +1,11 @@
+rules {
+  inputs X;
+  outputs Y;
+  attributes targets;
+
+  require rank(X) <= 2;
+
+  # A 1-D X is one row.
+  result Y.shape = [if rank(X) == 1 then 1 else dim(X, 0), attribute("targets", 1)];
+  result Y.type = float;
+}

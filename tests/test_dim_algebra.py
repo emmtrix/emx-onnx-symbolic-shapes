@@ -288,6 +288,16 @@ def test_maximum_in_the_numerical_algebra(values: list[Any], expected: Any) -> N
     assert _builtin_maximum([values]) == expected
 
 
+def test_minimum() -> None:
+    from otsl.numerical_engine import _builtin_minimum
+
+    assert _builtin_minimum([[3, -1, 2]]) == -1
+    assert _builtin_minimum([[3, "N"]]) is None
+    assert _builtin_minimum([[3, None]]) is None
+    with pytest.raises(ValueError):
+        _builtin_minimum([[]])
+
+
 def test_maximum_in_the_sympy_algebra() -> None:
     from otsl.numerical_engine import _builtin_maximum
     from otsl.sympy_engine import SYMPY_ALGEBRA, parse_dim_param

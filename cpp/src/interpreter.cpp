@@ -174,6 +174,12 @@ Value Evaluator::call(const Expr& c) {
     const int64_t t = tp && tp->is_sequence() ? type_elem_type(*tp->elem) : kUndefined;
     return Value::integer(t != kUndefined ? t : py_int(fallback));
   }
+  if (name == "map_value_type") {
+    const Value fallback = arg_or(c, 1, Value::integer(kUndefined));
+    const Type* tp = full_type_of(c);
+    const int64_t t = tp && tp->is_map() ? type_elem_type(*tp->elem) : kUndefined;
+    return Value::integer(t != kUndefined ? t : py_int(fallback));
+  }
   if (name == "if_output_types") return if_output_types(node_);
   if (name == "loop_output_types") {
     if (c.args.empty()) return loop_output_types(node_, [this] { return fresh_.next(); });

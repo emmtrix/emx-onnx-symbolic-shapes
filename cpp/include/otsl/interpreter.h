@@ -21,7 +21,7 @@ namespace otsl {
 
 // What the built-ins see of one node attribute (_get_attribute_value & co.).
 struct AttributeInfo {
-  Value value;                       // INT, FLOAT, STRING and their lists; None otherwise
+  Value value;                       // INT, FLOAT, STRING and their lists, TYPE_PROTO; None otherwise
   int64_t value_type = 0;            // element type of the value (TENSOR: its data type)
   std::optional<List> value_shape;   // shape of the value as a tensor; none for e.g. graphs
   std::optional<List> values;        // flattened values; none if not available

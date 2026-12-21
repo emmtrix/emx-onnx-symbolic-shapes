@@ -70,7 +70,7 @@ def run_batch(binary: Path, pairs: list[tuple[Path, Path]], *args: str) -> dict[
 
 
 def _graph_dims(graph: onnx.GraphProto) -> Iterator[Any]:
-    """Every dimension in the types of *graph* and its subgraphs."""
+    """Every dimension in the types of *graph*, its attributes and its subgraphs."""
 
     def dims(tp: onnx.TypeProto) -> Iterator[Any]:
         kind = tp.WhichOneof("value")
@@ -85,6 +85,8 @@ def _graph_dims(graph: onnx.GraphProto) -> Iterator[Any]:
         for attr in node.attribute:
             if attr.type == onnx.AttributeProto.GRAPH:
                 yield from _graph_dims(attr.g)
+            elif attr.type == onnx.AttributeProto.TYPE_PROTO:
+                yield from dims(attr.tp)
 
 
 def infer_shapes(model: onnx.ModelProto) -> onnx.ModelProto:

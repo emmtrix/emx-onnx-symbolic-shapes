@@ -1,0 +1,25 @@
+rules {
+  inputs X;
+  outputs Y, Z;
+  attributes classlabels_ints, classlabels_strings, intercepts;
+
+  require rank(X) <= 2;
+
+  # A 1-D X is one row.
+  let rows = if rank(X) == 1 then 1 else dim(X, 0);
+  let strings = length(attribute("classlabels_strings", []));
+  let labels = if strings > 0 then strings else length(attribute("classlabels_ints", []));
+
+  # One score per set of coefficients, which intercepts counts; a single set
+  # for two classes gives the score of both.
+  let sets = length(attribute("intercepts", []));
+  let scores =
+    if sets == 0 then unknown_nonnegative()
+    else if sets == 1 and labels == 2 then 2
+    else sets;
+
+  result Y.shape = [rows];
+  result Y.type = if strings > 0 then string else int64;
+  result Z.shape = [rows, scores];
+  result Z.type = float;
+}

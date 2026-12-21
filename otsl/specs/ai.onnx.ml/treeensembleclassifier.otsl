@@ -1,0 +1,17 @@
+rules {
+  inputs X;
+  outputs Y, Z;
+  attributes classlabels_int64s, classlabels_strings;
+
+  require rank(X) == 2;
+
+  let strings = length(attribute("classlabels_strings", []));
+  let labels = if strings > 0 then strings else length(attribute("classlabels_int64s", []));
+
+  # One score per class. For a single label ONNX Runtime gives one score and
+  # the reference implementation of onnx two.
+  result Y.shape = [dim(X, 0)];
+  result Y.type = if strings > 0 then string else int64;
+  result Z.shape = [dim(X, 0), if labels > 1 then labels else unknown_nonnegative()];
+  result Z.type = float;
+}

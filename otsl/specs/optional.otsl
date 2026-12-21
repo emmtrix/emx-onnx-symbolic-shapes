@@ -1,0 +1,9 @@
+rules {
+  inputs input;
+  outputs output;
+  attributes type;
+
+  # Without input the optional is empty and type gives the type of its element.
+  result output.onnx_type =
+    wrap_optional_type(if input_present(input) then full_type(input) else attribute("type"));
+}

@@ -87,6 +87,7 @@ tests/
   test_shape_references.py                         # all engines vs. tests/reference (all tensors)
   test_engine_status.py                            # snapshot of docs/test-engine-status.md
   test_embedded_specs.py                           # specs embedded in a model for custom operators
+  test_ml_specs.py                                 # operators without an official shape test (ai.onnx.ml, ...); every onnx operator has a spec
   test_contrib_specs.py                            # ONNX Runtime contrib specs vs. data/contrib_ort_reference.json
   test_cpp_interpreter.py                          # C++ interpreter vs. numerical engine (needs OTSL_CPP_INFER)
   cpp_interpreter.py                               # runs otsl_infer on the probe models

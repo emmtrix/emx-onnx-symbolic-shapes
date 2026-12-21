@@ -1,0 +1,14 @@
+rules {
+  inputs X[];
+  outputs Y;
+  attributes inputdimensions;
+
+  # The inputs side by side, each taking the number of columns the attribute
+  # gives; a 1-D input is one row.
+  let columns = attribute("inputdimensions", []);
+
+  result Y.shape = [
+    if rank(X[0]) == 1 then 1 else dim(X[0], 0),
+    if length(columns) == 0 then unknown_nonnegative() else sum(columns)];
+  result Y.type = float;
+}

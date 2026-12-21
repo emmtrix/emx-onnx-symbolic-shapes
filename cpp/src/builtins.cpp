@@ -407,6 +407,13 @@ Value b_prod(const List& args) {
   return dim_prod(to_shape(args[0]));
 }
 
+Value b_sum(const List& args) {
+  if (args.empty()) index_error("list index out of range");
+  Value result = Value::integer(0);
+  for (const auto& d : to_shape(args[0])) result = dim_add(result, d);
+  return result;
+}
+
 Value b_subshape(const List& args) {
   expect_args(args, 3, "subshape");
   List dims = to_shape(args[0]);
@@ -1066,19 +1073,28 @@ Value b_range_output_shape(const List& args) {
   return Value::list({Value()});
 }
 
-Value b_maximum(const List& args) {
-  expect_args(args, 1, "maximum");
-  List values = py_list(args[0]);
-  if (values.empty()) value_error("maximum of an empty list");
+// The element of `values` for which `op` holds against every other one (_extreme).
+Value extreme(const char* op, const List& values) {
+  if (values.empty()) value_error("maximum or minimum of an empty list");
   Value result = values[0];
   for (size_t k = 1; k < values.size(); ++k) {
-    if (dim_decide(">=", values[k], result) == 1) {
+    if (dim_decide(op, values[k], result) == 1) {
       result = values[k];
-    } else if (dim_decide(">=", result, values[k]) != 1) {
+    } else if (dim_decide(op, result, values[k]) != 1) {
       return Value();
     }
   }
   return result;
+}
+
+Value b_maximum(const List& args) {
+  expect_args(args, 1, "maximum");
+  return extreme(">=", py_list(args[0]));
+}
+
+Value b_minimum(const List& args) {
+  expect_args(args, 1, "minimum");
+  return extreme("<=", py_list(args[0]));
 }
 
 // --- tensor values ---------------------------------------------------------------
@@ -1536,6 +1552,18 @@ Value b_wrap_sequence_type(const List& args) {
   return Value::type(wrap_sequence(args[0].type_value()));
 }
 
+Value b_wrap_optional_type(const List& args) {
+  expect_args(args, 1, "wrap_optional_type");
+  if (!args[0].is_type()) return Value();
+  return Value::type(wrap_optional(args[0].type_value()));
+}
+
+Value b_map_type(const List& args) {
+  expect_args(args, 2, "map_type");
+  const int64_t key_type = py_int(args[0]);
+  return Value::type(Type::map(key_type, Type::tensor(py_int(args[1]), List())));
+}
+
 Value b_unwrap_sequence_type(const List& args) {
   expect_args(args, 1, "unwrap_sequence_type");
   if (!args[0].is_type() || !args[0].type_value().is_sequence()) return Value();
@@ -1590,6 +1618,7 @@ const std::map<std::string, Builtin>& builtins() {
       {"squeeze_shape", b_squeeze_shape},
       {"unsqueeze_shape", b_unsqueeze_shape},
       {"prod", b_prod},
+      {"sum", b_sum},
       {"subshape", b_subshape},
       {"unknown_nonnegative", b_unknown_nonnegative},
       {"dim_known", b_dim_known},
@@ -1619,9 +1648,12 @@ const std::map<std::string, Builtin>& builtins() {
       {"col2im_shape", b_col2im_shape},
       {"range_output_shape", b_range_output_shape},
       {"maximum", b_maximum},
+      {"minimum", b_minimum},
       {"sequence_type", b_sequence_type},
       {"tensor_type", b_tensor_type},
       {"wrap_sequence_type", b_wrap_sequence_type},
+      {"wrap_optional_type", b_wrap_optional_type},
+      {"map_type", b_map_type},
       {"unwrap_sequence_type", b_unwrap_sequence_type},
       {"union_type", b_union_type},
   };

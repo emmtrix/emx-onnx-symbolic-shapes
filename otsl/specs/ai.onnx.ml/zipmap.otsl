@@ -1,0 +1,13 @@
+rules {
+  inputs X;
+  outputs Z;
+  attributes classlabels_strings, classlabels_int64s;
+
+  let strings = length(attribute("classlabels_strings", []));
+  require (strings > 0) != (length(attribute("classlabels_int64s", [])) > 0);
+  require rank(X) == 1 or rank(X) == 2;
+
+  # One map from the labels to the scores per row.
+  result Z.onnx_type =
+    wrap_sequence_type(map_type(if strings > 0 then string else int64, float));
+}
